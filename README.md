@@ -48,11 +48,12 @@ ruff check . && ruff format --check .
 ## Releasing
 
 1. In a pull request, bump `version` in `custom_components/circadian_layers/manifest.json`
-   (semantic versioning: `0.2.0`, `0.2.1`, `1.0.0`; `0.x` while in development).
-2. Once merged, create a GitHub release with the tag `v<version>` (for example
-   `v0.2.0`) and click *Generate release notes*. Mark it *pre-release* for betas.
-3. The *Release* workflow checks the tag against the manifest and attaches
-   `circadian_layers.zip`, which HACS installs.
+   (semantic versioning; `0.x` while in development).
+2. Once merged, go to **Actions → Release → Run workflow** on `main`. Tick
+   *pre-release* for a beta, and optionally add a short text above the notes.
+3. The workflow tags `v<version>`, publishes the GitHub release with notes
+   generated from the merged pull requests (grouped by label, see
+   `.github/release.yml`) and attaches `circadian_layers.zip`, which HACS installs.
 
 ## Credits
 
