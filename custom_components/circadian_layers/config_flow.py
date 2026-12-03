@@ -15,7 +15,7 @@ from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
     ConfigSubentryFlow,
-    OptionsFlowWithReload,
+    OptionsFlow,
     SubentryFlowResult,
 )
 from homeassistant.const import ATTR_ENTITY_ID
@@ -132,7 +132,7 @@ class CircadianLayersConfigFlow(ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlowWithReload:
+    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Return the options flow."""
         return CircadianLayersOptionsFlow()
 
@@ -145,7 +145,7 @@ class CircadianLayersConfigFlow(ConfigFlow, domain=DOMAIN):
         return {SUBENTRY_ROOM: RoomSubentryFlow, SUBENTRY_LAMP: LampSubentryFlow}
 
 
-class CircadianLayersOptionsFlow(OptionsFlowWithReload):
+class CircadianLayersOptionsFlow(OptionsFlow):
     """Change the household settings."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

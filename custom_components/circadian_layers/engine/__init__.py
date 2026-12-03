@@ -13,4 +13,6 @@ Modules:
     layers        Layer weights from sun elevation and phase.
     distribution  Splitting lumens between layers and lamps.
     decision      Whether a room needs light now, with a readable reason.
+    scenes        Temporary per-room modes (cleaning, cinema, sleep, work).
+    plan          One call from a room and a moment to lamp settings.
 """

@@ -1,8 +1,9 @@
 # Circadian Layers: guia de utilização
 
-> **Estado:** em desenvolvimento. As divisões e as lâmpadas já podem ser
-> configuradas; as entidades e o controlo das luzes chegam na próxima versão.
-> Este guia é atualizado a cada versão.
+> **Estado:** em desenvolvimento. As divisões, as lâmpadas e as entidades
+> estão prontas: cada divisão mostra o seu objetivo e a decisão que tomaria. O
+> controlo das luzes chega na próxima versão. Este guia é atualizado a cada
+> versão.
 
 ## O que faz
 
@@ -96,12 +97,31 @@ segundo, porque cada lâmpada receberia dois comandos.
 
 ## Entidades
 
-Previstas para cada divisão: um interruptor **Automação**, um sensor **Presença**,
-os sensores **iluminância alvo**, **temperatura de cor alvo**, **EDI melanópica**,
-**lúmens pedidos** e **lúmens em falta**, um sensor **Decisão** que explica porque
-a luz está acesa ou apagada, e um seletor **Cena** (normal, limpeza, cinema,
-dormir, trabalho). Entidades globais: **Modo de sono**, **Pausa na ausência** e a
-**fase circadiana**.
+Cada divisão recebe um dispositivo **Circadian Layers** colocado na sua área,
+por isso o nome das entidades começa pelo da divisão.
+
+- **Automação**: se a integração gere a divisão.
+- **Detetor: …**: um interruptor por sensor de presença, na secção de
+  configuração. Desligue-o para ignorar esse sensor, por exemplo um sensor que
+  também vê o corredor.
+- **Presença**: ligada enquanto um sensor deteta alguém e durante o atraso de
+  desligar após a última deteção. Um sensor já desligado no arranque do Home
+  Assistant não conta como presença recente.
+- **Iluminância alvo**, **Temperatura de cor alvo**, **EDI melanópica** e
+  **Lúmens pedidos**: o que a divisão deve receber agora.
+- **Lúmens em falta** (diagnóstico): a luz que as lâmpadas não conseguem dar.
+  Acima de zero, as lâmpadas são fracas demais para o objetivo.
+- **Decisão**: porque é que a divisão está iluminada ou não. Os atributos dão o
+  nível medido, o limiar e a potência prevista de cada lâmpada.
+- **Cena**: normal, limpeza (todas as lâmpadas no máximo), cinema (luz ambiente
+  fraca), sono (iluminação noturna) ou trabalho (nível de dia mantido à noite,
+  mais luz de tarefa). Estes efeitos são provisórios.
+
+Entidades da casa: **Modo de sono** (noite em todo o lado), **Pausa na ausência** e
+**Fase circadiana**, cujos atributos dão as horas até deitar, a elevação do sol
+e a parte de cada camada.
+
+Sem sensor de luz, a divisão é considerada escura sempre que há alguém.
 
 ## Valores predefinidos
 

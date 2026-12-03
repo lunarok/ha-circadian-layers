@@ -1,0 +1,202 @@
+"""Sensors: what each room should get now, why, and the circadian phase."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
+from homeassistant.const import LIGHT_LUX, EntityCategory, UnitOfTemperature
+
+from .engine.decision import Reason
+from .engine.defaults import Phase
+from .engine.layers import layer_weights
+from .entity import CircadianEntity, RoomEntity
+
+if TYPE_CHECKING:
+    from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+
+    from .coordinator import CircadianCoordinator, RoomState
+    from .entity import CircadianConfigEntry
+
+LUMEN = "lm"
+KELVIN = UnitOfTemperature.KELVIN
+
+
+@dataclass(frozen=True, kw_only=True)
+class RoomSensorDescription(SensorEntityDescription):
+    """A room sensor and how to read it from the room state."""
+
+    value: Callable[[RoomState], float]
+
+
+ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
+    RoomSensorDescription(
+        key="target_illuminance",
+        device_class=SensorDeviceClass.ILLUMINANCE,
+        native_unit_of_measurement=LIGHT_LUX,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        value=lambda s: s.plan.total_lux,
+    ),
+    RoomSensorDescription(
+        key="target_color_temperature",
+        native_unit_of_measurement=KELVIN,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        icon="mdi:thermometer-lines",
+        value=lambda s: s.plan.target.cct_kelvin,
+    ),
+    RoomSensorDescription(
+        key="melanopic_edi",
+        native_unit_of_measurement=LIGHT_LUX,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        icon="mdi:eye-outline",
+        value=lambda s: s.plan.edi,
+    ),
+    RoomSensorDescription(
+        key="requested_lumens",
+        native_unit_of_measurement=LUMEN,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        icon="mdi:lightbulb-on-outline",
+        value=lambda s: s.plan.distribution.requested_lumens,
+    ),
+    RoomSensorDescription(
+        key="missing_lumens",
+        native_unit_of_measurement=LUMEN,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        icon="mdi:lightbulb-alert-outline",
+        value=lambda s: s.plan.unmet_lumens,
+    ),
+)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: CircadianConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
+) -> None:
+    """Add the phase sensor, then each room's sensors."""
+    coordinator = entry.runtime_data
+    async_add_entities([PhaseSensor(coordinator)])
+    for room_id in coordinator.rooms:
+        async_add_entities(
+            [
+                *(RoomValueSensor(coordinator, room_id, desc) for desc in ROOM_SENSORS),
+                DecisionSensor(coordinator, room_id),
+            ],
+            config_subentry_id=room_id,
+        )
+
+
+class PhaseSensor(CircadianEntity, SensorEntity):
+    """Circadian phase of the household, with the layer shares of the moment."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [phase.value for phase in Phase]  # noqa: RUF012 - read only
+    _attr_icon = "mdi:sun-clock-outline"
+
+    def __init__(self, coordinator: CircadianCoordinator) -> None:
+        """Household sensor."""
+        super().__init__(coordinator, "phase")
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the phase."""
+        data = self.coordinator.data
+        return data.clock.phase.value if data else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Hours to bedtime, sun and layer shares (before each room's Task share)."""
+        data = self.coordinator.data
+        if not data:
+            return None
+        weights = layer_weights(
+            phase=data.clock.phase,
+            sun_elevation=data.sun_elevation,
+            hours_to_bedtime=data.clock.hours_to_bedtime,
+        )
+        return {
+            "hours_to_bedtime": round(data.clock.hours_to_bedtime, 2),
+            "sun_elevation": round(data.sun_elevation, 1),
+            "sun_rising": data.sun_rising,
+            "layer_weights": {layer.value: round(share, 3) for layer, share in weights.items()},
+        }
+
+
+class RoomValueSensor(RoomEntity, SensorEntity):
+    """A number computed for the room."""
+
+    entity_description: RoomSensorDescription
+
+    def __init__(
+        self, coordinator: CircadianCoordinator, room_id: str, description: RoomSensorDescription
+    ) -> None:
+        """Room sensor."""
+        super().__init__(coordinator, room_id, description.key)
+        self.entity_description = description
+
+    @property
+    def native_value(self) -> float | None:
+        """Return the value from the last computation."""
+        state = self.state_data
+        return self.entity_description.value(state) if state else None
+
+
+class DecisionSensor(RoomEntity, SensorEntity):
+    """Why the room is lit or not, with the planned lamp settings."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [reason.value for reason in Reason]  # noqa: RUF012 - read only
+    _attr_icon = "mdi:head-question-outline"
+
+    def __init__(self, coordinator: CircadianCoordinator, room_id: str) -> None:
+        """Room sensor."""
+        super().__init__(coordinator, room_id, "decision")
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the reason of the last decision."""
+        state = self.state_data
+        return state.decision.reason.value if state else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Measured level, threshold, scene and the plan for each lamp."""
+        state = self.state_data
+        if not state:
+            return None
+        decision = state.decision
+        settings = state.plan.distribution.settings
+        lamps = {
+            lamp.lamp_id: {
+                "layer": lamp.layer.value,
+                "lumens": round(settings[lamp.lamp_id].lumens) if lamp.lamp_id in settings else 0,
+                "level_pct": round(settings[lamp.lamp_id].level * 100, 1)
+                if lamp.lamp_id in settings
+                else 0,
+            }
+            for lamp in self.room.room.lamps
+        }
+        return {
+            "light_needed": decision.light_needed,
+            "measured_lux": decision.measured_lux,
+            "threshold_lux": round(decision.threshold_lux, 1)
+            if decision.threshold_lux is not None
+            else None,
+            "scene": self.coordinator.controls[self.room_id].scene.value,
+            "edi_capped": state.plan.capped,
+            "lamps": lamps,
+        }

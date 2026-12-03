@@ -1,8 +1,9 @@
 # Circadian Layers : guide d'utilisation
 
-> **État :** en développement. Les pièces et les lampes se configurent
-> désormais ; les entités et le pilotage des lumières arrivent dans la version
-> suivante. Ce guide suit chaque version.
+> **État :** en développement. Les pièces, les lampes et les entités sont
+> prêtes : chaque pièce affiche sa cible et la décision qu'elle prendrait. Le
+> pilotage des lumières arrive dans la version suivante. Ce guide suit chaque
+> version.
 
 ## Ce que fait l'intégration
 
@@ -97,12 +98,32 @@ l'intégration refuse le second, car chaque lampe recevrait deux commandes.
 
 ## Entités
 
-Prévues pour chaque pièce : un interrupteur **Automatisation**, un capteur
-**Présence**, les capteurs **éclairement visé**, **température de couleur visée**,
-**EDI mélanopique**, **lumens demandés** et **lumens manquants**, un capteur
-**Décision** qui explique pourquoi la lumière est allumée ou non, et un sélecteur
-**Scène** (normal, ménage, cinéma, sommeil, travail). Entités globales : **Mode
-sommeil**, **Pause en absence** et la **phase circadienne**.
+Chaque pièce reçoit un appareil **Circadian Layers** placé dans sa zone : le
+nom des entités commence donc par celui de la pièce.
+
+- **Automatisation** : la pièce est-elle gérée par l'intégration.
+- **Détecteur : …** : un interrupteur par capteur de présence, dans la section
+  configuration. Éteignez-le pour ignorer ce capteur, par exemple un capteur qui
+  voit aussi le couloir.
+- **Présence** : allumée tant qu'un capteur détecte quelqu'un, puis pendant le
+  délai d'extinction après la dernière détection. Un capteur déjà éteint au
+  démarrage de Home Assistant ne compte pas comme une présence récente.
+- **Éclairement visé**, **Température de couleur visée**, **EDI mélanopique** et
+  **Lumens demandés** : ce que la pièce doit recevoir maintenant.
+- **Lumens manquants** (diagnostic) : la lumière que les lampes ne peuvent pas
+  fournir. Au-dessus de zéro, les lampes sont trop faibles pour la cible.
+- **Décision** : pourquoi la pièce est éclairée ou non. Ses attributs donnent le
+  niveau mesuré, le seuil et la puissance prévue pour chaque lampe.
+- **Scène** : normal, ménage (toutes les lampes à fond), cinéma (lumière
+  d'ambiance faible), sommeil (éclairage de nuit) ou travail (niveau de journée
+  gardé le soir, plus de lumière de tâche). Ces effets sont provisoires.
+
+Entités du foyer : **Mode sommeil** (nuit partout), **Pause en absence** et
+**Phase circadienne**, dont les attributs donnent les heures avant le coucher,
+l'élévation du soleil et la part de chaque couche.
+
+Sans capteur de luminosité, la pièce est considérée sombre dès que quelqu'un
+est présent.
 
 ## Valeurs par défaut
 

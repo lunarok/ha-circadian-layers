@@ -1,8 +1,9 @@
 # Circadian Layers: Benutzerhandbuch
 
-> **Stand:** in Entwicklung. Räume und Lampen lassen sich jetzt einrichten;
-> die Entitäten und die Lichtsteuerung folgen in der nächsten Version. Dieses
-> Handbuch wird mit jeder Version aktualisiert.
+> **Stand:** in Entwicklung. Räume, Lampen und Entitäten sind fertig: Jeder
+> Raum zeigt sein Ziel und die Entscheidung, die er treffen würde. Die
+> Lichtsteuerung folgt in der nächsten Version. Dieses Handbuch wird mit jeder
+> Version aktualisiert.
 
 ## Was die Integration macht
 
@@ -97,12 +98,32 @@ Integration lehnt das Zweite ab, da jede Lampe sonst zwei Befehle erhielte.
 
 ## Entitäten
 
-Geplant pro Raum: ein Schalter **Automatik**, ein Sensor **Anwesenheit**, die
-Sensoren **Ziel-Beleuchtungsstärke**, **Ziel-Farbtemperatur**, **melanopische
-EDI**, **angeforderte Lumen** und **fehlende Lumen**, ein Sensor **Entscheidung**,
-der erklärt, warum das Licht an oder aus ist, und eine Auswahl **Szene** (normal,
-putzen, Kino, schlafen, arbeiten). Globale Entitäten: **Schlafmodus**, **Pause bei
-Abwesenheit** und die **zirkadiane Phase**.
+Jeder Raum erhält ein Gerät **Circadian Layers** in seinem Bereich, daher
+beginnen die Entitätsnamen mit dem Raumnamen.
+
+- **Automatik**: ob die Integration den Raum steuert.
+- **Melder: …**: ein Schalter pro Präsenzsensor, im Konfigurationsbereich.
+  Ausschalten, um diesen Sensor zu ignorieren, etwa einen Sensor, der auch den
+  Flur sieht.
+- **Anwesenheit**: an, solange ein Sensor jemanden erkennt, und danach für die
+  Ausschaltverzögerung. Ein Sensor, der beim Start von Home Assistant schon aus
+  ist, gilt nicht als kürzliche Anwesenheit.
+- **Ziel-Beleuchtungsstärke**, **Ziel-Farbtemperatur**, **Melanopische EDI** und
+  **Angeforderte Lumen**: was der Raum gerade bekommen soll.
+- **Fehlende Lumen** (Diagnose): Licht, das die Lampen nicht liefern können.
+  Über null sind die Lampen für das Ziel zu schwach.
+- **Entscheidung**: warum der Raum beleuchtet ist oder nicht. Die Attribute
+  zeigen den gemessenen Wert, die Schwelle und die geplante Leistung jeder
+  Lampe.
+- **Szene**: normal, Putzen (alle Lampen voll), Kino (gedämpftes
+  Umgebungslicht), Schlaf (Nachtlicht) oder Arbeit (Tageswert auch am Abend,
+  mehr Arbeitslicht). Diese Wirkungen sind vorläufig.
+
+Haushaltsentitäten: **Schlafmodus** (überall Nacht), **Pause bei Abwesenheit**
+und **Zirkadiane Phase**, deren Attribute die Stunden bis zur Schlafenszeit, die
+Sonnenhöhe und die Anteile der Ebenen zeigen.
+
+Ohne Lichtsensor gilt der Raum als dunkel, sobald jemand da ist.
 
 ## Standardwerte
 

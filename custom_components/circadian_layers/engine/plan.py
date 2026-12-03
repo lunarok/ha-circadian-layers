@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .curves import CircadianProfile, RoomTarget, VisualTargets, apply_edi_cap, room_target
-from .defaults import DEFAULT_UTILISATION_FACTOR, Layer
+from .defaults import DEFAULT_UTILISATION_FACTOR, Layer, Phase
 from .distribution import Distribution, Lamp, distribute, resolve_weights
 from .layers import layer_weights
+from .melanopic import melanopic_edi
 from .photometry import lumens_for_lux, lux_for_lumens
+from .scenes import CINEMA_LUX, CLEANING_CCT, WORK_TASK_SHARE, Scene
 from .schedule import CircadianClock
+
+NIGHT_CLOCK = CircadianClock(phase=Phase.NIGHT, hours_to_bedtime=0.0, hours_since_bedtime=0.0)
 
 
 @dataclass(frozen=True)
@@ -67,13 +71,33 @@ def plan_room(
     sun_elevation: float,
     profile: CircadianProfile,
     lamps: Sequence[Lamp] | None = None,
+    scene: Scene = Scene.NORMAL,
 ) -> RoomPlan:
     """Compute target, layer shares, circadian cap and lamp settings.
 
     ``lamps`` overrides ``room.lamps`` (for example to leave out lamps under
-    manual control).
+    manual control). ``scene`` changes the plan as described in ``scenes``.
     """
     lamps = tuple(room.lamps if lamps is None else lamps)
+    if scene is Scene.CLEANING:
+        return _full_output(room, lamps, clock)
+    if scene is Scene.SLEEP:
+        clock = NIGHT_CLOCK
+    elif scene is Scene.WORK:
+        room = replace(
+            room,
+            task_share=max(room.task_share, WORK_TASK_SHARE),
+            targets=replace(room.targets, evening=room.targets.day),
+        )
+    elif scene is Scene.CINEMA:
+        room = replace(
+            room,
+            targets=replace(
+                room.targets,
+                day=min(CINEMA_LUX, room.targets.day),
+                evening=min(CINEMA_LUX, room.targets.evening),
+            ),
+        )
     target = room_target(
         phase=clock.phase,
         hours_to_bedtime=clock.hours_to_bedtime,
@@ -89,6 +113,8 @@ def plan_room(
         hours_to_bedtime=clock.hours_to_bedtime,
         task_share=room.task_share,
     )
+    if scene is Scene.CINEMA and clock.phase is not Phase.NIGHT:
+        raw = {Layer.AMBIENT: 1.0}
     weights = resolve_weights(
         raw,
         {lamp.layer for lamp in lamps},
@@ -111,6 +137,31 @@ def plan_room(
         edi=capped.edi,
         capped=capped.capped,
         distribution=distribute(budgets, lamps),
+        area_m2=room.area_m2,
+        utilisation=room.utilisation,
+    )
+
+
+def _full_output(room: Room, lamps: Sequence[Lamp], clock: CircadianClock) -> RoomPlan:
+    """Every lamp at full output (cleaning scene), without circadian cap."""
+    capacity: dict[Layer, float] = {}
+    for lamp in lamps:
+        capacity[lamp.layer] = capacity.get(lamp.layer, 0.0) + lamp.max_lumens
+    total = sum(capacity.values())
+    layer_lux = {
+        layer: lux_for_lumens(lumens, room.area_m2, room.utilisation)
+        for layer, lumens in capacity.items()
+    }
+    visual = sum(layer_lux.values())
+    return RoomPlan(
+        target=RoomTarget(
+            phase=clock.phase, visual_lux=visual, cct_kelvin=CLEANING_CCT, edi_cap=None
+        ),
+        weights={layer: lumens / total for layer, lumens in capacity.items()} if total else {},
+        layer_lux=layer_lux,
+        edi=melanopic_edi(layer_lux, CLEANING_CCT, conservative=True),
+        capped=False,
+        distribution=distribute(capacity, lamps),
         area_m2=room.area_m2,
         utilisation=room.utilisation,
     )

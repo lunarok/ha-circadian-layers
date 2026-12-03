@@ -8,6 +8,7 @@ import pytest
 
 from custom_components.circadian_layers.engine.decision import Reason
 from custom_components.circadian_layers.engine.defaults import Layer, Phase, RoomUsage
+from custom_components.circadian_layers.engine.scenes import Scene
 
 TRANSLATIONS = Path(__file__).parents[1] / "custom_components" / "circadian_layers" / "translations"
 REFERENCE = "en"
@@ -65,6 +66,7 @@ def test_placeholders_match_reference(language):
     [
         (Reason, ("entity", "sensor", "decision", "state")),
         (Phase, ("entity", "sensor", "phase", "state")),
+        (Scene, ("entity", "select", "scene", "state")),
         (Layer, ("selector", "layer", "options")),
         (RoomUsage, ("selector", "room_usage", "options")),
     ],

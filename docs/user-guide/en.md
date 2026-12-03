@@ -1,8 +1,8 @@
 # Circadian Layers: user guide
 
-> **Status:** in development. Rooms and lamps can now be configured; the
-> entities and the light control come in the next version. This guide is
-> updated with each version.
+> **Status:** in development. Rooms, lamps and entities are ready: each room
+> shows its target and the decision it would take. Driving the lights comes in
+> the next version. This guide is updated with each version.
 
 ## What it does
 
@@ -96,12 +96,31 @@ the second one, because each lamp would receive two commands.
 
 ## Entities
 
-Planned for each room: an **Automation** switch, a **Presence** sensor, the
-**target illuminance**, **target colour temperature**, **melanopic EDI**,
-**requested lumens** and **missing lumens** sensors, a **Decision** sensor that
-explains why the light is on or off, and a **Scene** selector (normal, cleaning,
-cinema, sleep, work). Global entities: **Sleep mode**, **Pause while away** and
-the **circadian phase**.
+Each room gets a **Circadian Layers** device placed in its area, so the
+entity names start with the room name.
+
+- **Automation**: whether the integration manages the room.
+- **Detector: …**: one switch per presence sensor, in the configuration
+  section. Turn one off to ignore that sensor, for example a sensor that also
+  sees the hallway.
+- **Presence**: on while a sensor detects someone, and for the switch-off delay
+  after the last detection. A sensor already off when Home Assistant starts does
+  not count as a recent presence.
+- **Target illuminance**, **Target colour temperature**, **Melanopic EDI** and
+  **Requested lumens**: what the room should get right now.
+- **Missing lumens** (diagnostic): light the lamps cannot produce. Above zero,
+  the room's lamps are too weak for its target.
+- **Decision**: why the room is lit or not. Its attributes give the measured
+  level, the threshold and the planned output of each lamp.
+- **Scene**: normal, cleaning (every lamp at full output), cinema (dim ambient
+  light), sleep (night lighting) or work (day level kept in the evening, more
+  task light). These effects are provisional.
+
+Household entities: **Sleep mode** (night everywhere), **Pause while away** and
+**Circadian phase**, whose attributes give the hours to bedtime, the sun
+elevation and the layer shares.
+
+Without a light sensor, the room is treated as dark whenever someone is there.
 
 ## Default values
 
