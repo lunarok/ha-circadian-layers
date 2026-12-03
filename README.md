@@ -1,0 +1,53 @@
+# Circadian Layers
+
+> **Work in progress.** Not usable in Home Assistant yet: this repository holds
+> the lighting engine; the configuration UI and entities come next.
+
+Circadian Layers is a Home Assistant integration that lights each room **just
+enough, in the right white, at the right time**. It computes a light target that
+follows the sun and circadian recommendations (Brown et al., *PLOS Biology*,
+2022), then splits it between the lamps of the room according to their **real
+output in lumens** and their **layer**:
+
+| Layer | Examples | When it leads |
+|---|---|---|
+| `ceiling` | ceiling lights, downlights | sun high |
+| `ambient` | floor and table lamps, wall lights | low sun and evening |
+| `task` | desk lamp, under-cabinet light | depends on the room |
+| `night` | night lights, low amber strips | night |
+
+Light comes from above during the day and moves down in the evening, with
+smooth transitions.
+
+## How the engine works
+
+1. **Target of the moment**: comfort lux for the room usage, colour temperature
+   from the sun, then a circadian cap on melanopic EDI before bedtime
+   (*moderate* profile by default: 30 lx EDI three hours before bedtime, down to
+   10 lx one hour before; *strict* profile: 10 lx from three hours before).
+2. **Layer weights** from sun elevation, the evening window and the night.
+3. **Lumens to produce** = lux × area ÷ utilisation factor.
+4. **Distribution**: per layer, then per lamp in proportion to its lumens (even
+   light) or primary lamp first; saturation spills to other layers; lamps that
+   would go below their minimum dimming level are switched off or held at it.
+
+The engine (`custom_components/circadian_layers/engine/`) is pure Python and
+does not import Home Assistant. Default values live in `engine/defaults.py`
+and are **provisional** until reviewed.
+
+## Development
+
+```bash
+pip install -r requirements_test.txt
+pytest
+ruff check . && ruff format --check .
+```
+
+## Credits
+
+Inspired by [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting)
+(Apache 2.0), HCL Lighting, Calm and Magic Areas. No code was copied.
+
+## License
+
+GPL-3.0. See [LICENSE](LICENSE).

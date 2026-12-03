@@ -1,0 +1,218 @@
+"""Splitting lumens between layers and between the lamps of each layer.
+
+Rule "B" of the specification:
+
+1. a layer with a share but no lamp gives its share to a fallback layer;
+2. each layer gets its lumen budget; a layer that cannot produce its budget
+   (all lamps at 100 %) passes the excess to the other active layers;
+3. inside a layer, lamps get lumens **in proportion to their maximum lumens**
+   (same output level for all, so the light stays even), or, when a lamp of the
+   layer is marked primary, the primary lamp first and the others as top-up;
+4. a lamp asked for less than its minimum level is either raised to its minimum
+   (if the request is at least half of it) or switched off, and its lumens go to
+   the other lamps of the layer.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
+
+from .defaults import DEFAULT_MIN_LEVEL, LAYER_FALLBACK, Layer
+
+_EPSILON = 1e-9
+
+
+@dataclass(frozen=True)
+class Lamp:
+    """A lamp as the engine sees it."""
+
+    lamp_id: str
+    layer: Layer
+    max_lumens: float
+    min_level: float = DEFAULT_MIN_LEVEL
+    """Lowest stable output level (0-1); below it the lamp flickers or goes out."""
+    primary: bool = False
+
+    def __post_init__(self) -> None:
+        """Validate values."""
+        if self.max_lumens <= 0:
+            raise ValueError(f"{self.lamp_id}: max_lumens must be positive")
+        if not 0 <= self.min_level < 1:
+            raise ValueError(f"{self.lamp_id}: min_level must be in [0, 1)")
+
+
+@dataclass(frozen=True)
+class LampSetting:
+    """Output requested from one lamp."""
+
+    lamp_id: str
+    layer: Layer
+    lumens: float
+    level: float
+    """Output level, 0-1 of the lamp's maximum lumens. 0 means off."""
+
+    @property
+    def is_on(self) -> bool:
+        """Return True when the lamp should be on."""
+        return self.level > 0
+
+
+@dataclass(frozen=True)
+class Distribution:
+    """Result of a distribution."""
+
+    settings: dict[str, LampSetting]
+    requested_lumens: float
+    delivered_lumens: float
+    layer_lumens: dict[Layer, float]
+    """Lumens actually delivered by each layer."""
+
+    @property
+    def unmet_lumens(self) -> float:
+        """Lumens the room could not produce (lamps saturated or below minimum)."""
+        return max(0.0, self.requested_lumens - self.delivered_lumens)
+
+
+def resolve_weights(
+    weights: Mapping[Layer, float],
+    present_layers: Iterable[Layer],
+    *,
+    no_fallback: Iterable[Layer] = (),
+) -> dict[Layer, float]:
+    """Move the share of absent layers to their fallback and renormalise.
+
+    Layers listed in ``no_fallback`` lose their share when they have no lamp
+    instead of passing it on. Returns shares over ``present_layers`` only,
+    summing to 1, or an empty dict when no present layer has a share.
+    """
+    present = set(present_layers)
+    no_fallback = set(no_fallback)
+    resolved = dict.fromkeys(present, 0.0)
+    for layer, weight in weights.items():
+        if weight <= 0:
+            continue
+        if layer in present:
+            resolved[layer] += weight
+            continue
+        if layer in no_fallback:
+            continue
+        target = next((fb for fb in LAYER_FALLBACK[layer] if fb in present), None)
+        if target is not None:
+            resolved[target] += weight
+    total = sum(resolved.values())
+    if total <= _EPSILON:
+        return {}
+    return {layer: weight / total for layer, weight in resolved.items() if weight > 0}
+
+
+def _spill_saturated(
+    budgets: Mapping[Layer, float], capacities: Mapping[Layer, float]
+) -> dict[Layer, float]:
+    """Clamp layer budgets to their capacity and pass the excess to other layers.
+
+    Excess goes to layers that already have a budget, in proportion to it. What
+    no layer can absorb is dropped (reported later as unmet lumens).
+    """
+    result = {layer: max(0.0, b) for layer, b in budgets.items()}
+    while True:
+        excess = 0.0
+        for layer, budget in result.items():
+            cap = capacities.get(layer, 0.0)
+            if budget > cap:
+                excess += budget - cap
+                result[layer] = cap
+        if excess <= _EPSILON:
+            return result
+        open_layers = {
+            layer: budget
+            for layer, budget in result.items()
+            if budget > 0 and budget < capacities.get(layer, 0.0) - _EPSILON
+        }
+        total = sum(open_layers.values())
+        if total <= _EPSILON:
+            return result
+        for layer, budget in open_layers.items():
+            result[layer] = budget + excess * budget / total
+
+
+def _settle_minimum(lamp: Lamp, level: float) -> float:
+    """Apply the minimum level rule to a single requested level."""
+    if level <= _EPSILON:
+        return 0.0
+    if level >= lamp.min_level:
+        return min(level, 1.0)
+    return lamp.min_level if level >= lamp.min_level / 2 else 0.0
+
+
+def _proportional(budget: float, lamps: Sequence[Lamp]) -> dict[str, float]:
+    """Give every lamp the same output level, dropping lamps that would go under their minimum."""
+    active = list(lamps)
+    levels = {lamp.lamp_id: 0.0 for lamp in lamps}
+    while active:
+        capacity = sum(lamp.max_lumens for lamp in active)
+        level = min(1.0, budget / capacity)
+        below = [lamp for lamp in active if lamp.min_level > level]
+        if not below or len(active) == 1:
+            for lamp in active:
+                levels[lamp.lamp_id] = _settle_minimum(lamp, level)
+            return levels
+        # Switch off the most demanding lamp (highest minimum, then the weakest)
+        # and give its share to the others.
+        drop = max(below, key=lambda lamp: (lamp.min_level, -lamp.max_lumens))
+        active.remove(drop)
+    return levels
+
+
+def _primary_first(budget: float, lamps: Sequence[Lamp]) -> dict[str, float]:
+    """Fill the primary lamp first, then the others from the strongest to the weakest."""
+    ordered = sorted(lamps, key=lambda lamp: (not lamp.primary, -lamp.max_lumens))
+    levels: dict[str, float] = {}
+    remaining = budget
+    for lamp in ordered:
+        level = _settle_minimum(lamp, min(1.0, max(0.0, remaining) / lamp.max_lumens))
+        levels[lamp.lamp_id] = level
+        remaining -= level * lamp.max_lumens
+    return levels
+
+
+def distribute(layer_budgets: Mapping[Layer, float], lamps: Sequence[Lamp]) -> Distribution:
+    """Split lumen budgets per layer between the lamps of the room.
+
+    ``layer_budgets`` should already be resolved with :func:`resolve_weights`
+    (budgets for layers without lamps are dropped). Returns a setting for every
+    lamp, including lamps that stay off.
+    """
+    by_layer: dict[Layer, list[Lamp]] = {}
+    for lamp in lamps:
+        by_layer.setdefault(lamp.layer, []).append(lamp)
+    capacities = {
+        layer: sum(lamp.max_lumens for lamp in members) for layer, members in by_layer.items()
+    }
+    requested = sum(max(0.0, b) for b in layer_budgets.values())
+    budgets = _spill_saturated(
+        {layer: b for layer, b in layer_budgets.items() if layer in by_layer}, capacities
+    )
+
+    settings: dict[str, LampSetting] = {}
+    layer_lumens: dict[Layer, float] = {}
+    for layer, members in by_layer.items():
+        budget = budgets.get(layer, 0.0)
+        if any(lamp.primary for lamp in members):
+            levels = _primary_first(budget, members)
+        else:
+            levels = _proportional(budget, members)
+        delivered = 0.0
+        for lamp in members:
+            level = levels[lamp.lamp_id]
+            lumens = level * lamp.max_lumens
+            delivered += lumens
+            settings[lamp.lamp_id] = LampSetting(lamp.lamp_id, layer, lumens, level)
+        layer_lumens[layer] = delivered
+
+    return Distribution(
+        settings=settings,
+        requested_lumens=requested,
+        delivered_lumens=sum(layer_lumens.values()),
+        layer_lumens=layer_lumens,
+    )
