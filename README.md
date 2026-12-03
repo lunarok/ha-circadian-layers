@@ -2,8 +2,8 @@
 
 # Circadian Layers
 
-> **Work in progress.** Not usable in Home Assistant yet: this repository holds
-> the lighting engine; the configuration UI and entities come next.
+> **Work in progress.** Rooms and lamps can be configured from the UI; the
+> entities and the light control come next.
 
 Circadian Layers is a Home Assistant integration that lights each room **just
 enough, in the right white, at the right time**. It computes a light target that

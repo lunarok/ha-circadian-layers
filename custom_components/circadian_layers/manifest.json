@@ -1,12 +1,15 @@
 {
   "domain": "circadian_layers",
   "name": "Circadian Layers",
-  "codeowners": ["@lunarok"],
-  "config_flow": false,
+  "codeowners": [
+    "@lunarok"
+  ],
+  "config_flow": true,
   "documentation": "https://github.com/lunarok/ha-circadian-layers",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/lunarok/ha-circadian-layers/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "single_config_entry": true,
+  "version": "0.2.0"
 }

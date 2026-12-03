@@ -1,8 +1,8 @@
 # Circadian Layers: Benutzerhandbuch
 
-> **Stand:** in Entwicklung. Version 0.1 enthält nur die Lichtberechnung: Die
-> Integration lässt sich installieren, aber noch nicht konfigurieren. Dieses
-> Handbuch erklärt die Funktionsweise und wird mit jeder Version aktualisiert.
+> **Stand:** in Entwicklung. Räume und Lampen lassen sich jetzt einrichten;
+> die Entitäten und die Lichtsteuerung folgen in der nächsten Version. Dieses
+> Handbuch wird mit jeder Version aktualisiert.
 
 ## Was die Integration macht
 
@@ -73,16 +73,27 @@ letzten Stunde.
 
 ## Konfiguration
 
-Noch nicht verfügbar. Die Konfiguration erfolgt vollständig in der
-Benutzeroberfläche, ohne YAML:
+Alles geschieht in der Benutzeroberfläche, ohne YAML.
 
-- ein globaler Eintrag: Schlafenszeit, Weckzeit, zirkadianes Profil;
-- ein Gerät pro Home-Assistant-Bereich, das durch Zuweisen von Lampen aktiv wird;
-- pro Lampe: Ebene, Lumen (oder Watt und Lampentyp), Hauptlampe, minimaler
-  Dimmwert;
-- pro Raum: Nutzung, Fläche, Anwesenheitssensoren, Lichtsensor, höherer
-  Lichtbedarf und Verhalten nachts ohne Nachtlicht (gedimmtes Ambientelicht oder
-  kein Licht).
+1. **Einstellungen > Geräte & Dienste > Integration hinzufügen > Circadian
+   Layers.** Haushaltseinstellungen eingeben: Schlafenszeit, Weckzeit (die Nacht
+   endet mit der ersten erkannten Anwesenheit danach) und zirkadianes Profil.
+   Später über **Konfigurieren** änderbar.
+2. **Raum hinzufügen** auf der Seite der Integration. Einen Home-Assistant-Bereich
+   wählen, dann Nutzung, Fläche und Ausschaltverzögerung. Die im Bereich
+   gefundenen Anwesenheitssensoren (Bewegung, Belegung, Anwesenheit) und der
+   Lichtsensor sind bereits ausgewählt. Zwei Optionen: **Bewohner mit höherem
+   Lichtbedarf** und das Verhalten **nachts ohne Nachtlicht** (gedimmtes
+   Ambientelicht oder kein Licht).
+3. **Lampe hinzufügen** für jedes Licht. Das Licht wählen, dann Raum, Ebene und
+   Lichtstrom in Lumen. Ist nur die Leistung bekannt, Watt und Lampentyp
+   eingeben: Die Lumen werden geschätzt. Im Gerät gefundene Werte (zum Beispiel
+   „806 lumen“ in einem Zigbee2MQTT-Modell oder „Decke“ im Namen) sind
+   vorausgefüllt. Außerdem festlegen, ob es die **Hauptlampe** ihrer Ebene ist,
+   den **minimalen Dimmwert** und die **Dimmkurve**.
+
+Entweder eine Lichtgruppe oder ihre Mitglieder angeben, nie beides: Die
+Integration lehnt das Zweite ab, da jede Lampe sonst zwei Befehle erhielte.
 
 ## Entitäten
 

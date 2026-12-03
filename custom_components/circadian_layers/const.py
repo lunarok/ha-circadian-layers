@@ -1,0 +1,64 @@
+"""Constants for the Home Assistant side of Circadian Layers."""
+
+from __future__ import annotations
+
+from typing import Final
+
+from .engine.defaults import LAMP_EFFICACY_LM_PER_W, Layer, RoomUsage
+
+DOMAIN: Final = "circadian_layers"
+
+# Subentry types
+SUBENTRY_ROOM: Final = "room"
+SUBENTRY_LAMP: Final = "lamp"
+
+# Global entry (options)
+CONF_BEDTIME: Final = "bedtime"
+CONF_WAKE_TIME: Final = "wake_time"
+CONF_PROFILE: Final = "profile"
+
+DEFAULT_BEDTIME: Final = "22:30:00"
+DEFAULT_WAKE_TIME: Final = "07:00:00"
+
+PROFILE_STRICT: Final = "strict"
+PROFILE_MODERATE: Final = "moderate"
+PROFILES: Final = (PROFILE_MODERATE, PROFILE_STRICT)
+DEFAULT_PROFILE: Final = PROFILE_MODERATE
+
+# Room subentry
+CONF_AREA: Final = "area"
+CONF_USAGE: Final = "usage"
+CONF_SURFACE: Final = "surface"
+CONF_PRESENCE_SENSORS: Final = "presence_sensors"
+CONF_ILLUMINANCE_SENSOR: Final = "illuminance_sensor"
+CONF_OFF_DELAY: Final = "off_delay"
+CONF_HIGHER_NEEDS: Final = "higher_light_needs"
+CONF_NIGHT_WITHOUT_NIGHT_LAMP: Final = "night_without_night_lamp"
+
+NIGHT_DIM_AMBIENT: Final = "dim_ambient"
+NIGHT_OFF: Final = "off"
+NIGHT_OPTIONS: Final = (NIGHT_DIM_AMBIENT, NIGHT_OFF)
+
+ROOM_USAGES: Final = tuple(usage.value for usage in RoomUsage)
+DEFAULT_USAGE: Final = RoomUsage.LIVING.value
+DEFAULT_SURFACE: Final = 15.0
+DEFAULT_OFF_DELAY_MIN: Final = 5.0
+PRESENCE_DEVICE_CLASSES: Final = ("motion", "occupancy", "presence")
+
+# Lamp subentry
+CONF_ROOM: Final = "room"
+CONF_LIGHT: Final = "light"
+CONF_LAYER: Final = "layer"
+CONF_LUMENS: Final = "lumens"
+CONF_WATTS: Final = "watts"
+CONF_LAMP_KIND: Final = "lamp_kind"
+CONF_PRIMARY: Final = "primary"
+CONF_MIN_LEVEL: Final = "min_level"
+CONF_GAMMA: Final = "gamma"
+
+LAYERS: Final = tuple(layer.value for layer in Layer)
+DEFAULT_LAYER: Final = Layer.AMBIENT.value
+LAMP_KINDS: Final = tuple(LAMP_EFFICACY_LM_PER_W)
+DEFAULT_LAMP_KIND: Final = "led_bulb"
+DEFAULT_MIN_LEVEL_PCT: Final = 2.0
+DEFAULT_GAMMA: Final = 1.0

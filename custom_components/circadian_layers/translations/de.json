@@ -92,14 +92,193 @@
     "profile": {
       "options": {
         "strict": "Strenge Empfehlungen",
-        "moderate": "Moderat",
-        "custom": "Benutzerdefiniert"
+        "moderate": "Moderat"
       }
     },
     "night_without_night_lamp": {
       "options": {
         "dim_ambient": "Gedimmtes Ambientelicht",
         "off": "Kein Licht"
+      }
+    },
+    "lamp_kind": {
+      "options": {
+        "led_bulb": "LED-Lampe oder -Spot",
+        "led_strip": "LED-Streifen",
+        "led_panel": "LED-Panel",
+        "fluorescent": "Leuchtstofflampe",
+        "halogen": "Halogen",
+        "incandescent": "Glühlampe"
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Circadian Layers",
+        "description": "Haushaltseinstellungen. Räume und Lampen werden danach auf der Seite der Integration hinzugefügt.",
+        "data": {
+          "bedtime": "Schlafenszeit",
+          "wake_time": "Weckzeit",
+          "profile": "Zirkadianes Profil"
+        },
+        "data_description": {
+          "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
+          "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
+          "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Haushaltseinstellungen",
+        "data": {
+          "bedtime": "Schlafenszeit",
+          "wake_time": "Weckzeit",
+          "profile": "Zirkadianes Profil"
+        },
+        "data_description": {
+          "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
+          "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
+          "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Raum hinzufügen",
+        "reconfigure": "Raum ändern"
+      },
+      "entry_type": "Raum",
+      "step": {
+        "user": {
+          "title": "Raum hinzufügen",
+          "description": "Jeder Raum entspricht einem Home-Assistant-Bereich.",
+          "data": {
+            "area": "Bereich"
+          }
+        },
+        "room": {
+          "title": "Raumeinstellungen",
+          "description": "Einstellungen für {area}. Im Bereich gefundene Sensoren sind bereits ausgewählt.",
+          "data": {
+            "usage": "Raumnutzung",
+            "surface": "Fläche",
+            "presence_sensors": "Anwesenheitssensoren",
+            "illuminance_sensor": "Lichtsensor",
+            "higher_light_needs": "Bewohner mit höherem Lichtbedarf",
+            "night_without_night_lamp": "Nachts ohne Nachtlicht",
+            "off_delay": "Ausschaltverzögerung"
+          },
+          "data_description": {
+            "usage": "Legt die Standard-Lichtziele fest.",
+            "surface": "Dient zur Umrechnung des Lux-Ziels in Lumen.",
+            "presence_sensors": "Bewegungs-, Belegungs- oder Anwesenheitssensoren. Das Licht geht aus, wenn alle für die Verzögerung inaktiv waren.",
+            "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt.",
+            "higher_light_needs": "Erhöht die Ziele um 50 %, zum Beispiel für eine sehbehinderte Person.",
+            "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat.",
+            "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht."
+          }
+        },
+        "reconfigure": {
+          "title": "Raumeinstellungen",
+          "description": "Einstellungen für {area}. Im Bereich gefundene Sensoren sind bereits ausgewählt.",
+          "data": {
+            "usage": "Raumnutzung",
+            "surface": "Fläche",
+            "presence_sensors": "Anwesenheitssensoren",
+            "illuminance_sensor": "Lichtsensor",
+            "higher_light_needs": "Bewohner mit höherem Lichtbedarf",
+            "night_without_night_lamp": "Nachts ohne Nachtlicht",
+            "off_delay": "Ausschaltverzögerung"
+          },
+          "data_description": {
+            "usage": "Legt die Standard-Lichtziele fest.",
+            "surface": "Dient zur Umrechnung des Lux-Ziels in Lumen.",
+            "presence_sensors": "Bewegungs-, Belegungs- oder Anwesenheitssensoren. Das Licht geht aus, wenn alle für die Verzögerung inaktiv waren.",
+            "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt.",
+            "higher_light_needs": "Erhöht die Ziele um 50 %, zum Beispiel für eine sehbehinderte Person.",
+            "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat.",
+            "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht."
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "Dieser Bereich ist bereits eingerichtet."
+      }
+    },
+    "lamp": {
+      "initiate_flow": {
+        "user": "Lampe hinzufügen",
+        "reconfigure": "Lampe ändern"
+      },
+      "entry_type": "Lampe",
+      "step": {
+        "user": {
+          "title": "Lampe hinzufügen",
+          "description": "Licht auswählen. Entweder eine Lichtgruppe oder ihre Mitglieder angeben, nie beides.",
+          "data": {
+            "light": "Licht"
+          }
+        },
+        "lamp": {
+          "title": "Lampeneinstellungen",
+          "description": "Einstellungen für {light}. Aus dem Gerät abgeleitete Werte sind vorausgefüllt: bitte prüfen.",
+          "data": {
+            "room": "Raum",
+            "layer": "Ebene",
+            "lumens": "Lichtstrom",
+            "watts": "Leistung",
+            "lamp_kind": "Lampentyp",
+            "primary": "Hauptlampe ihrer Ebene",
+            "min_level": "Minimaler Dimmwert",
+            "gamma": "Dimmkurve"
+          },
+          "data_description": {
+            "layer": "Decke, Ambiente, Arbeitslicht oder Nacht: bestimmt, wann die Lampe genutzt wird.",
+            "lumens": "Steht auf der Verpackung oder dem Datenblatt. Leer lassen, um ihn aus der Leistung zu schätzen.",
+            "watts": "Dient zur Schätzung des Lichtstroms, wenn die Lumen unbekannt sind.",
+            "lamp_kind": "Dient zusammen mit der Leistung zur Schätzung des Lichtstroms.",
+            "primary": "Die Hauptlampe wird zuerst genutzt; die anderen Lampen der Ebene ergänzen.",
+            "min_level": "Niedrigster Wert, bei dem die Lampe stabil bleibt (viele flackern unter wenigen %).",
+            "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt."
+          }
+        },
+        "reconfigure": {
+          "title": "Lampeneinstellungen",
+          "description": "Einstellungen für {light}. Aus dem Gerät abgeleitete Werte sind vorausgefüllt: bitte prüfen.",
+          "data": {
+            "room": "Raum",
+            "layer": "Ebene",
+            "lumens": "Lichtstrom",
+            "watts": "Leistung",
+            "lamp_kind": "Lampentyp",
+            "primary": "Hauptlampe ihrer Ebene",
+            "min_level": "Minimaler Dimmwert",
+            "gamma": "Dimmkurve"
+          },
+          "data_description": {
+            "layer": "Decke, Ambiente, Arbeitslicht oder Nacht: bestimmt, wann die Lampe genutzt wird.",
+            "lumens": "Steht auf der Verpackung oder dem Datenblatt. Leer lassen, um ihn aus der Leistung zu schätzen.",
+            "watts": "Dient zur Schätzung des Lichtstroms, wenn die Lumen unbekannt sind.",
+            "lamp_kind": "Dient zusammen mit der Leistung zur Schätzung des Lichtstroms.",
+            "primary": "Die Hauptlampe wird zuerst genutzt; die anderen Lampen der Ebene ergänzen.",
+            "min_level": "Niedrigster Wert, bei dem die Lampe stabil bleibt (viele flackern unter wenigen %).",
+            "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt."
+          }
+        }
+      },
+      "error": {
+        "lumens_or_watts": "Lichtstrom oder Leistung angeben.",
+        "group_conflict": "Dieses Licht überschneidet sich mit {other}, das bereits eingerichtet ist (Gruppe und Mitglied). Nur eines behalten."
+      },
+      "abort": {
+        "already_configured": "Dieses Licht ist bereits eingerichtet.",
+        "no_rooms": "Zuerst einen Raum hinzufügen."
       }
     }
   }
