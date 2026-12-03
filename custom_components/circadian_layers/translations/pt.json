@@ -92,14 +92,193 @@
     "profile": {
       "options": {
         "strict": "Recomendações estritas",
-        "moderate": "Moderado",
-        "custom": "Personalizado"
+        "moderate": "Moderado"
       }
     },
     "night_without_night_lamp": {
       "options": {
         "dim_ambient": "Luz ambiente fraca",
         "off": "Sem luz"
+      }
+    },
+    "lamp_kind": {
+      "options": {
+        "led_bulb": "Lâmpada ou foco LED",
+        "led_strip": "Fita LED",
+        "led_panel": "Painel LED",
+        "fluorescent": "Fluorescente",
+        "halogen": "Halogénio",
+        "incandescent": "Incandescente"
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Circadian Layers",
+        "description": "Definições da casa. As divisões e lâmpadas adicionam-se depois a partir da página da integração.",
+        "data": {
+          "bedtime": "Hora de deitar",
+          "wake_time": "Hora de acordar",
+          "profile": "Perfil circadiano"
+        },
+        "data_description": {
+          "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
+          "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
+          "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Definições da casa",
+        "data": {
+          "bedtime": "Hora de deitar",
+          "wake_time": "Hora de acordar",
+          "profile": "Perfil circadiano"
+        },
+        "data_description": {
+          "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
+          "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
+          "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Adicionar uma divisão",
+        "reconfigure": "Alterar a divisão"
+      },
+      "entry_type": "Divisão",
+      "step": {
+        "user": {
+          "title": "Adicionar uma divisão",
+          "description": "Cada divisão corresponde a uma área do Home Assistant.",
+          "data": {
+            "area": "Área"
+          }
+        },
+        "room": {
+          "title": "Definições da divisão",
+          "description": "Definições de {area}. Os sensores encontrados na área já estão selecionados.",
+          "data": {
+            "usage": "Uso da divisão",
+            "surface": "Área do pavimento",
+            "presence_sensors": "Sensores de presença",
+            "illuminance_sensor": "Sensor de luz",
+            "higher_light_needs": "Ocupante com maior necessidade de luz",
+            "night_without_night_lamp": "À noite, sem luz de presença",
+            "off_delay": "Atraso para desligar"
+          },
+          "data_description": {
+            "usage": "Define os objetivos de luz predefinidos.",
+            "surface": "Serve para converter o objetivo em lux em lúmens.",
+            "presence_sensors": "Sensores de movimento, ocupação ou presença. A luz apaga quando todos estão inativos durante o atraso.",
+            "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento.",
+            "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
+            "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite.",
+            "off_delay": "Minutos sem presença antes de a luz apagar."
+          }
+        },
+        "reconfigure": {
+          "title": "Definições da divisão",
+          "description": "Definições de {area}. Os sensores encontrados na área já estão selecionados.",
+          "data": {
+            "usage": "Uso da divisão",
+            "surface": "Área do pavimento",
+            "presence_sensors": "Sensores de presença",
+            "illuminance_sensor": "Sensor de luz",
+            "higher_light_needs": "Ocupante com maior necessidade de luz",
+            "night_without_night_lamp": "À noite, sem luz de presença",
+            "off_delay": "Atraso para desligar"
+          },
+          "data_description": {
+            "usage": "Define os objetivos de luz predefinidos.",
+            "surface": "Serve para converter o objetivo em lux em lúmens.",
+            "presence_sensors": "Sensores de movimento, ocupação ou presença. A luz apaga quando todos estão inativos durante o atraso.",
+            "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento.",
+            "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
+            "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite.",
+            "off_delay": "Minutos sem presença antes de a luz apagar."
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "Esta área já está configurada."
+      }
+    },
+    "lamp": {
+      "initiate_flow": {
+        "user": "Adicionar uma lâmpada",
+        "reconfigure": "Alterar a lâmpada"
+      },
+      "entry_type": "Lâmpada",
+      "step": {
+        "user": {
+          "title": "Adicionar uma lâmpada",
+          "description": "Escolha uma luz. Declare um grupo ou os seus membros, nunca ambos.",
+          "data": {
+            "light": "Luz"
+          }
+        },
+        "lamp": {
+          "title": "Definições da lâmpada",
+          "description": "Definições de {light}. Os valores deduzidos do dispositivo já estão preenchidos: verifique-os.",
+          "data": {
+            "room": "Divisão",
+            "layer": "Camada",
+            "lumens": "Fluxo luminoso",
+            "watts": "Potência",
+            "lamp_kind": "Tipo de lâmpada",
+            "primary": "Lâmpada principal da sua camada",
+            "min_level": "Nível mínimo",
+            "gamma": "Curva de regulação"
+          },
+          "data_description": {
+            "layer": "Teto, Ambiente, Tarefa ou Noite: decide quando a lâmpada é usada.",
+            "lumens": "Indicado na caixa ou na ficha do produto. Deixe vazio para o estimar a partir da potência.",
+            "watts": "Serve para estimar o fluxo quando os lúmens são desconhecidos.",
+            "lamp_kind": "Serve, com a potência, para estimar o fluxo.",
+            "primary": "A lâmpada principal é usada primeiro; as outras lâmpadas da camada completam.",
+            "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
+            "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho."
+          }
+        },
+        "reconfigure": {
+          "title": "Definições da lâmpada",
+          "description": "Definições de {light}. Os valores deduzidos do dispositivo já estão preenchidos: verifique-os.",
+          "data": {
+            "room": "Divisão",
+            "layer": "Camada",
+            "lumens": "Fluxo luminoso",
+            "watts": "Potência",
+            "lamp_kind": "Tipo de lâmpada",
+            "primary": "Lâmpada principal da sua camada",
+            "min_level": "Nível mínimo",
+            "gamma": "Curva de regulação"
+          },
+          "data_description": {
+            "layer": "Teto, Ambiente, Tarefa ou Noite: decide quando a lâmpada é usada.",
+            "lumens": "Indicado na caixa ou na ficha do produto. Deixe vazio para o estimar a partir da potência.",
+            "watts": "Serve para estimar o fluxo quando os lúmens são desconhecidos.",
+            "lamp_kind": "Serve, com a potência, para estimar o fluxo.",
+            "primary": "A lâmpada principal é usada primeiro; as outras lâmpadas da camada completam.",
+            "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
+            "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho."
+          }
+        }
+      },
+      "error": {
+        "lumens_or_watts": "Indique o fluxo luminoso ou a potência.",
+        "group_conflict": "Esta luz sobrepõe-se a {other}, já configurada (grupo e membro). Mantenha apenas uma."
+      },
+      "abort": {
+        "already_configured": "Esta luz já está configurada.",
+        "no_rooms": "Adicione primeiro uma divisão."
       }
     }
   }

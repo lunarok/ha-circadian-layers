@@ -1,8 +1,8 @@
 # Circadian Layers: guia de utilização
 
-> **Estado:** em desenvolvimento. A versão 0.1 contém apenas o motor de
-> iluminação: a integração instala-se mas ainda não pode ser configurada. Este
-> guia explica o funcionamento e é atualizado a cada versão.
+> **Estado:** em desenvolvimento. As divisões e as lâmpadas já podem ser
+> configuradas; as entidades e o controlo das luzes chegam na próxima versão.
+> Este guia é atualizado a cada versão.
 
 ## O que faz
 
@@ -72,16 +72,27 @@ superfície de trabalho. A temperatura de cor também desce: 2700 K ao fim do di
 
 ## Configuração
 
-Ainda não disponível. A configuração será feita inteiramente na interface, sem
-YAML:
+Tudo é feito na interface, sem YAML.
 
-- uma entrada global: hora de deitar, hora de acordar, perfil circadiano;
-- um dispositivo por área do Home Assistant, ativado ao atribuir-lhe lâmpadas;
-- para cada lâmpada: camada, lúmens (ou watts e tipo de lâmpada), lâmpada
-  principal, nível mínimo de regulação;
-- para cada divisão: uso, área, sensores de presença, sensor de luz, maior
-  necessidade de luz e o que fazer à noite sem luz de presença (luz ambiente fraca
-  ou sem luz).
+1. **Definições > Dispositivos e serviços > Adicionar integração > Circadian
+   Layers.** Introduza as definições da casa: hora de deitar, hora de acordar (a
+   noite termina com a primeira presença detetada depois dela) e perfil
+   circadiano. Pode alterá-las depois em **Configurar**.
+2. **Adicione uma divisão** a partir da página da integração. Escolha uma área do
+   Home Assistant e depois o seu uso, a área do pavimento e o atraso para
+   desligar. Os sensores de presença (movimento, ocupação, presença) e o sensor
+   de luz encontrados na área já estão selecionados. Duas opções: **ocupante com
+   maior necessidade de luz** e o que fazer **à noite sem luz de presença** (luz
+   ambiente fraca ou sem luz).
+3. **Adicione uma lâmpada** para cada luz. Escolha a luz e depois a divisão, a
+   camada e o fluxo em lúmens. Se só souber a potência, introduza os watts e o
+   tipo de lâmpada: os lúmens são estimados. Os valores encontrados no
+   dispositivo (por exemplo «806 lumen» num modelo Zigbee2MQTT, ou «teto» no
+   nome) já estão preenchidos. Indique também se é a **lâmpada principal** da sua
+   camada, o seu **nível mínimo** e a sua **curva de regulação**.
+
+Declare um grupo de luzes ou os seus membros, nunca ambos: a integração recusa o
+segundo, porque cada lâmpada receberia dois comandos.
 
 ## Entidades
 

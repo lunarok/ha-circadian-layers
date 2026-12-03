@@ -1,8 +1,8 @@
 # Circadian Layers: user guide
 
-> **Status:** in development. Version 0.1 contains the lighting engine only:
-> the integration installs but cannot be configured yet. This guide describes
-> how it works and is updated with each version.
+> **Status:** in development. Rooms and lamps can now be configured; the
+> entities and the light control come in the next version. This guide is
+> updated with each version.
 
 ## What it does
 
@@ -73,15 +73,26 @@ evening, 2200 K in the last hour.
 
 ## Configuration
 
-Not available yet. Configuration will be done entirely in the user interface,
-without YAML:
+Everything is done in the user interface, without YAML.
 
-- one global entry: bedtime, wake time, circadian profile;
-- one device per Home Assistant area, which you activate by giving it lamps;
-- for each lamp: layer, lumens (or watts and lamp type), primary lamp, minimum
-  dimming level;
-- for each room: use, area, presence sensors, light sensor, higher light needs,
-  and what to do at night without a night light (dim ambient light or no light).
+1. **Settings > Devices & services > Add integration > Circadian Layers.** Enter
+   the household settings: bedtime, wake time (the night ends at the first
+   presence detected after it) and circadian profile. You can change them later
+   with **Configure**.
+2. **Add a room** from the integration page. Pick a Home Assistant area, then
+   its use, floor area and switch-off delay. Presence sensors (motion, occupancy,
+   presence) and the light sensor found in the area are already selected. Two
+   options: **occupant with higher light needs** and what to do **at night
+   without a night light** (dim ambient light or no light).
+3. **Add a lamp** for each light. Pick the light, then its room, layer and light
+   output in lumens. If you only know the power, enter the watts and the lamp
+   type: the lumens are estimated. Values found in the device (for example
+   "806 lumen" in a Zigbee2MQTT model, or "ceiling" in the name) are pre-filled.
+   Also set whether it is the **primary lamp** of its layer, its **minimum
+   level** and its **dimming curve**.
+
+Declare either a light group or its members, never both: the integration refuses
+the second one, because each lamp would receive two commands.
 
 ## Entities
 

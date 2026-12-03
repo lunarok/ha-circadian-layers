@@ -1,8 +1,8 @@
 # Circadian Layers: panduan penggunaan
 
-> **Status:** dalam pengembangan. Versi 0.1 hanya berisi mesin pencahayaan:
-> integrasi dapat dipasang tetapi belum dapat dikonfigurasi. Panduan ini
-> menjelaskan cara kerjanya dan diperbarui di setiap versi.
+> **Status:** dalam pengembangan. Ruangan dan lampu kini dapat
+> dikonfigurasi; entitas dan kendali lampu hadir di versi berikutnya. Panduan
+> ini diperbarui di setiap versi.
 
 ## Fungsinya
 
@@ -74,15 +74,27 @@ terakhir.
 
 ## Konfigurasi
 
-Belum tersedia. Konfigurasi akan dilakukan sepenuhnya di antarmuka, tanpa YAML:
+Semua dilakukan di antarmuka, tanpa YAML.
 
-- satu entri global: waktu tidur, waktu bangun, profil sirkadian;
-- satu perangkat per area Home Assistant, yang aktif setelah diberi lampu;
-- untuk setiap lampu: lapisan, lumen (atau watt dan jenis lampu), lampu utama,
-  tingkat redup minimum;
-- untuk setiap ruangan: fungsi, luas, sensor kehadiran, sensor cahaya, kebutuhan
-  cahaya lebih tinggi, dan apa yang dilakukan pada malam hari tanpa lampu tidur
-  (cahaya suasana redup atau tanpa cahaya).
+1. **Pengaturan > Perangkat & layanan > Tambah integrasi > Circadian Layers.**
+   Masukkan pengaturan rumah: waktu tidur, waktu bangun (malam berakhir pada
+   kehadiran pertama yang terdeteksi setelahnya), dan profil sirkadian. Dapat
+   diubah nanti melalui **Konfigurasi**.
+2. **Tambah ruangan** dari halaman integrasi. Pilih area Home Assistant, lalu
+   fungsinya, luas lantai, dan jeda pemadaman. Sensor kehadiran (gerak,
+   okupansi, kehadiran) dan sensor cahaya yang ditemukan di area sudah dipilih.
+   Dua opsi: **penghuni dengan kebutuhan cahaya lebih tinggi** dan apa yang
+   dilakukan **pada malam hari tanpa lampu tidur** (cahaya suasana redup atau
+   tanpa cahaya).
+3. **Tambah lampu** untuk setiap lampu. Pilih lampunya, lalu ruangan, lapisan,
+   dan fluks cahaya dalam lumen. Jika hanya tahu dayanya, masukkan watt dan
+   jenis lampu: lumen akan diperkirakan. Nilai yang ditemukan di perangkat
+   (misalnya "806 lumen" pada model Zigbee2MQTT, atau "plafon" pada nama) sudah
+   diisi. Tentukan juga apakah ini **lampu utama** lapisannya, **tingkat
+   minimum**, dan **kurva peredupan**.
+
+Daftarkan grup lampu atau anggotanya, jangan keduanya: integrasi menolak yang
+kedua, karena setiap lampu akan menerima dua perintah.
 
 ## Entitas
 

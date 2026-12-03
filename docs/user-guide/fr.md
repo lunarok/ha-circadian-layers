@@ -1,8 +1,8 @@
 # Circadian Layers : guide d'utilisation
 
-> **État :** en développement. La version 0.1 contient seulement le moteur
-> d'éclairage : l'intégration s'installe mais ne se configure pas encore. Ce
-> guide explique son fonctionnement et suit chaque version.
+> **État :** en développement. Les pièces et les lampes se configurent
+> désormais ; les entités et le pilotage des lumières arrivent dans la version
+> suivante. Ce guide suit chaque version.
 
 ## Ce que fait l'intégration
 
@@ -72,16 +72,28 @@ plan de travail. La température de couleur baisse aussi : 2700 K le soir,
 
 ## Configuration
 
-Pas encore disponible. La configuration se fera entièrement dans l'interface,
-sans YAML :
+Tout se fait dans l'interface, sans YAML.
 
-- une entrée globale : heure de coucher, heure de réveil, profil circadien ;
-- un appareil par zone Home Assistant, qu'on active en lui donnant des lampes ;
-- pour chaque lampe : couche, lumens (ou watts et type de lampe), lampe
-  principale, minimum de variation ;
-- pour chaque pièce : usage, surface, détecteurs de présence, capteur de
-  luminosité, besoin de lumière plus important, et comportement la nuit sans
-  veilleuse (ambiance au minimum ou pas de lumière).
+1. **Paramètres > Appareils et services > Ajouter une intégration > Circadian
+   Layers.** Saisissez les réglages du foyer : heure de coucher, heure de réveil
+   (la nuit se termine à la première présence détectée après elle) et profil
+   circadien. Vous pourrez les modifier avec **Configurer**.
+2. **Ajoutez une pièce** depuis la page de l'intégration. Choisissez une zone
+   Home Assistant, puis son usage, sa surface et le délai d'extinction. Les
+   détecteurs de présence (mouvement, occupation, présence) et le capteur de
+   luminosité trouvés dans la zone sont déjà sélectionnés. Deux options :
+   **occupant avec un besoin de lumière plus important** et le comportement **la
+   nuit sans veilleuse** (ambiance au minimum ou pas de lumière).
+3. **Ajoutez une lampe** pour chaque lumière. Choisissez la lumière, puis sa
+   pièce, sa couche et son flux en lumens. Si vous ne connaissez que la
+   puissance, saisissez les watts et le type de lampe : les lumens sont estimés.
+   Les valeurs trouvées dans l'appareil (par exemple « 806 lumen » dans un modèle
+   Zigbee2MQTT, ou « plafonnier » dans le nom) sont pré-remplies. Indiquez aussi
+   si c'est la **lampe principale** de sa couche, son **niveau minimum** et sa
+   **courbe de variation**.
+
+Déclarez soit un groupe de lumières, soit ses membres, jamais les deux :
+l'intégration refuse le second, car chaque lampe recevrait deux commandes.
 
 ## Entités
 

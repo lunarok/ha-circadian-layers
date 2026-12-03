@@ -92,14 +92,193 @@
     "profile": {
       "options": {
         "strict": "Rekomendasi ketat",
-        "moderate": "Sedang",
-        "custom": "Kustom"
+        "moderate": "Sedang"
       }
     },
     "night_without_night_lamp": {
       "options": {
         "dim_ambient": "Cahaya suasana redup",
         "off": "Tanpa cahaya"
+      }
+    },
+    "lamp_kind": {
+      "options": {
+        "led_bulb": "Bohlam atau spot LED",
+        "led_strip": "Strip LED",
+        "led_panel": "Panel LED",
+        "fluorescent": "Neon (fluoresen)",
+        "halogen": "Halogen",
+        "incandescent": "Pijar"
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Circadian Layers",
+        "description": "Pengaturan rumah. Ruangan dan lampu ditambahkan setelahnya dari halaman integrasi.",
+        "data": {
+          "bedtime": "Waktu tidur",
+          "wake_time": "Waktu bangun",
+          "profile": "Profil sirkadian"
+        },
+        "data_description": {
+          "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
+          "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
+          "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pengaturan rumah",
+        "data": {
+          "bedtime": "Waktu tidur",
+          "wake_time": "Waktu bangun",
+          "profile": "Profil sirkadian"
+        },
+        "data_description": {
+          "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
+          "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
+          "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Tambah ruangan",
+        "reconfigure": "Ubah ruangan"
+      },
+      "entry_type": "Ruangan",
+      "step": {
+        "user": {
+          "title": "Tambah ruangan",
+          "description": "Setiap ruangan adalah sebuah area Home Assistant.",
+          "data": {
+            "area": "Area"
+          }
+        },
+        "room": {
+          "title": "Pengaturan ruangan",
+          "description": "Pengaturan untuk {area}. Sensor yang ditemukan di area sudah dipilih.",
+          "data": {
+            "usage": "Fungsi ruangan",
+            "surface": "Luas lantai",
+            "presence_sensors": "Sensor kehadiran",
+            "illuminance_sensor": "Sensor cahaya",
+            "higher_light_needs": "Penghuni dengan kebutuhan cahaya lebih tinggi",
+            "night_without_night_lamp": "Malam hari tanpa lampu tidur",
+            "off_delay": "Jeda pemadaman"
+          },
+          "data_description": {
+            "usage": "Menentukan target cahaya bawaan.",
+            "surface": "Dipakai untuk mengubah target lux menjadi lumen.",
+            "presence_sensors": "Sensor gerak, okupansi, atau kehadiran. Lampu mati setelah semuanya tidak aktif selama jeda waktu.",
+            "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu.",
+            "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
+            "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam.",
+            "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan."
+          }
+        },
+        "reconfigure": {
+          "title": "Pengaturan ruangan",
+          "description": "Pengaturan untuk {area}. Sensor yang ditemukan di area sudah dipilih.",
+          "data": {
+            "usage": "Fungsi ruangan",
+            "surface": "Luas lantai",
+            "presence_sensors": "Sensor kehadiran",
+            "illuminance_sensor": "Sensor cahaya",
+            "higher_light_needs": "Penghuni dengan kebutuhan cahaya lebih tinggi",
+            "night_without_night_lamp": "Malam hari tanpa lampu tidur",
+            "off_delay": "Jeda pemadaman"
+          },
+          "data_description": {
+            "usage": "Menentukan target cahaya bawaan.",
+            "surface": "Dipakai untuk mengubah target lux menjadi lumen.",
+            "presence_sensors": "Sensor gerak, okupansi, atau kehadiran. Lampu mati setelah semuanya tidak aktif selama jeda waktu.",
+            "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu.",
+            "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
+            "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam.",
+            "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan."
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "Area ini sudah dikonfigurasi."
+      }
+    },
+    "lamp": {
+      "initiate_flow": {
+        "user": "Tambah lampu",
+        "reconfigure": "Ubah lampu"
+      },
+      "entry_type": "Lampu",
+      "step": {
+        "user": {
+          "title": "Tambah lampu",
+          "description": "Pilih lampu. Daftarkan grup lampu atau anggotanya, jangan keduanya.",
+          "data": {
+            "light": "Lampu"
+          }
+        },
+        "lamp": {
+          "title": "Pengaturan lampu",
+          "description": "Pengaturan untuk {light}. Nilai yang ditebak dari perangkat sudah diisi: periksa kembali.",
+          "data": {
+            "room": "Ruangan",
+            "layer": "Lapisan",
+            "lumens": "Fluks cahaya",
+            "watts": "Daya",
+            "lamp_kind": "Jenis lampu",
+            "primary": "Lampu utama di lapisannya",
+            "min_level": "Tingkat minimum",
+            "gamma": "Kurva peredupan"
+          },
+          "data_description": {
+            "layer": "Plafon, Suasana, Tugas, atau Malam: menentukan kapan lampu dipakai.",
+            "lumens": "Tertera di kemasan atau lembar produk. Kosongkan untuk memperkirakannya dari daya.",
+            "watts": "Dipakai untuk memperkirakan fluks jika lumen tidak diketahui.",
+            "lamp_kind": "Dipakai bersama daya untuk memperkirakan fluks.",
+            "primary": "Lampu utama dipakai lebih dulu; lampu lain di lapisan yang sama melengkapi.",
+            "min_level": "Tingkat terendah saat lampu tetap stabil (banyak lampu berkedip di bawah beberapa %).",
+            "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan."
+          }
+        },
+        "reconfigure": {
+          "title": "Pengaturan lampu",
+          "description": "Pengaturan untuk {light}. Nilai yang ditebak dari perangkat sudah diisi: periksa kembali.",
+          "data": {
+            "room": "Ruangan",
+            "layer": "Lapisan",
+            "lumens": "Fluks cahaya",
+            "watts": "Daya",
+            "lamp_kind": "Jenis lampu",
+            "primary": "Lampu utama di lapisannya",
+            "min_level": "Tingkat minimum",
+            "gamma": "Kurva peredupan"
+          },
+          "data_description": {
+            "layer": "Plafon, Suasana, Tugas, atau Malam: menentukan kapan lampu dipakai.",
+            "lumens": "Tertera di kemasan atau lembar produk. Kosongkan untuk memperkirakannya dari daya.",
+            "watts": "Dipakai untuk memperkirakan fluks jika lumen tidak diketahui.",
+            "lamp_kind": "Dipakai bersama daya untuk memperkirakan fluks.",
+            "primary": "Lampu utama dipakai lebih dulu; lampu lain di lapisan yang sama melengkapi.",
+            "min_level": "Tingkat terendah saat lampu tetap stabil (banyak lampu berkedip di bawah beberapa %).",
+            "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan."
+          }
+        }
+      },
+      "error": {
+        "lumens_or_watts": "Masukkan fluks cahaya atau daya.",
+        "group_conflict": "Lampu ini tumpang tindih dengan {other} yang sudah dikonfigurasi (grup dan anggota). Pertahankan salah satu saja."
+      },
+      "abort": {
+        "already_configured": "Lampu ini sudah dikonfigurasi.",
+        "no_rooms": "Tambahkan ruangan terlebih dahulu."
       }
     }
   }

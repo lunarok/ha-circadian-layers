@@ -1,8 +1,8 @@
 # Circadian Layers: guía de uso
 
-> **Estado:** en desarrollo. La versión 0.1 solo contiene el motor de
-> iluminación: la integración se instala pero todavía no se puede configurar.
-> Esta guía explica su funcionamiento y se actualiza con cada versión.
+> **Estado:** en desarrollo. Las estancias y las lámparas ya se pueden
+> configurar; las entidades y el control de las luces llegan en la próxima
+> versión. Esta guía se actualiza con cada versión.
 
 ## Qué hace
 
@@ -72,16 +72,27 @@ tarde-noche y 2200 K en la última hora.
 
 ## Configuración
 
-Todavía no disponible. La configuración se hará por completo en la interfaz, sin
-YAML:
+Todo se hace en la interfaz, sin YAML.
 
-- una entrada global: hora de acostarse, hora de despertar, perfil circadiano;
-- un dispositivo por área de Home Assistant, que se activa al asignarle lámparas;
-- para cada lámpara: capa, lúmenes (o vatios y tipo de lámpara), lámpara
-  principal, nivel mínimo de regulación;
-- para cada estancia: uso, superficie, sensores de presencia, sensor de luz,
-  mayor necesidad de luz y qué hacer de noche sin luz de noche (luz ambiente
-  tenue o sin luz).
+1. **Ajustes > Dispositivos y servicios > Añadir integración > Circadian
+   Layers.** Introduce los ajustes del hogar: hora de acostarse, hora de despertar
+   (la noche termina con la primera presencia detectada después) y perfil
+   circadiano. Se pueden cambiar después con **Configurar**.
+2. **Añade una estancia** desde la página de la integración. Elige un área de
+   Home Assistant y después su uso, su superficie y el retardo de apagado. Los
+   sensores de presencia (movimiento, ocupación, presencia) y el sensor de luz
+   encontrados en el área ya están seleccionados. Dos opciones: **ocupante con
+   mayor necesidad de luz** y qué hacer **de noche sin luz de noche** (luz
+   ambiente tenue o sin luz).
+3. **Añade una lámpara** para cada luz. Elige la luz y después su estancia, su
+   capa y su flujo en lúmenes. Si solo conoces la potencia, introduce los vatios
+   y el tipo de lámpara: los lúmenes se estiman. Los valores encontrados en el
+   dispositivo (por ejemplo «806 lumen» en un modelo de Zigbee2MQTT, o «techo»
+   en el nombre) ya están rellenados. Indica también si es la **lámpara
+   principal** de su capa, su **nivel mínimo** y su **curva de regulación**.
+
+Declara un grupo de luces o sus miembros, nunca ambos: la integración rechaza el
+segundo, porque cada lámpara recibiría dos órdenes.
 
 ## Entidades
 

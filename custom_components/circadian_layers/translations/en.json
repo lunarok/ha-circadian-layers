@@ -92,14 +92,193 @@
     "profile": {
       "options": {
         "strict": "Strict recommendations",
-        "moderate": "Moderate",
-        "custom": "Custom"
+        "moderate": "Moderate"
       }
     },
     "night_without_night_lamp": {
       "options": {
         "dim_ambient": "Dim ambient light",
         "off": "No light"
+      }
+    },
+    "lamp_kind": {
+      "options": {
+        "led_bulb": "LED bulb or spot",
+        "led_strip": "LED strip",
+        "led_panel": "LED panel",
+        "fluorescent": "Fluorescent",
+        "halogen": "Halogen",
+        "incandescent": "Incandescent"
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Circadian Layers",
+        "description": "Household settings. Rooms and lamps are added afterwards from the integration page.",
+        "data": {
+          "bedtime": "Bedtime",
+          "wake_time": "Wake time",
+          "profile": "Circadian profile"
+        },
+        "data_description": {
+          "bedtime": "Evening light is lowered during the 3 hours before this time.",
+          "wake_time": "The night ends at the first presence detected after this time.",
+          "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Household settings",
+        "data": {
+          "bedtime": "Bedtime",
+          "wake_time": "Wake time",
+          "profile": "Circadian profile"
+        },
+        "data_description": {
+          "bedtime": "Evening light is lowered during the 3 hours before this time.",
+          "wake_time": "The night ends at the first presence detected after this time.",
+          "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Add a room",
+        "reconfigure": "Change the room"
+      },
+      "entry_type": "Room",
+      "step": {
+        "user": {
+          "title": "Add a room",
+          "description": "Each room is a Home Assistant area.",
+          "data": {
+            "area": "Area"
+          }
+        },
+        "room": {
+          "title": "Room settings",
+          "description": "Settings for {area}. Sensors found in the area are already selected.",
+          "data": {
+            "usage": "Room use",
+            "surface": "Floor area",
+            "presence_sensors": "Presence sensors",
+            "illuminance_sensor": "Light sensor",
+            "higher_light_needs": "Occupant with higher light needs",
+            "night_without_night_lamp": "At night without a night light",
+            "off_delay": "Switch-off delay"
+          },
+          "data_description": {
+            "usage": "Sets the default light targets.",
+            "surface": "Used to turn the lux target into lumens.",
+            "presence_sensors": "Motion, occupancy or presence sensors. The light goes off when they have all been off for the delay.",
+            "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment.",
+            "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
+            "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer.",
+            "off_delay": "Minutes without presence before the light goes off."
+          }
+        },
+        "reconfigure": {
+          "title": "Room settings",
+          "description": "Settings for {area}. Sensors found in the area are already selected.",
+          "data": {
+            "usage": "Room use",
+            "surface": "Floor area",
+            "presence_sensors": "Presence sensors",
+            "illuminance_sensor": "Light sensor",
+            "higher_light_needs": "Occupant with higher light needs",
+            "night_without_night_lamp": "At night without a night light",
+            "off_delay": "Switch-off delay"
+          },
+          "data_description": {
+            "usage": "Sets the default light targets.",
+            "surface": "Used to turn the lux target into lumens.",
+            "presence_sensors": "Motion, occupancy or presence sensors. The light goes off when they have all been off for the delay.",
+            "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment.",
+            "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
+            "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer.",
+            "off_delay": "Minutes without presence before the light goes off."
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "This area is already configured."
+      }
+    },
+    "lamp": {
+      "initiate_flow": {
+        "user": "Add a lamp",
+        "reconfigure": "Change the lamp"
+      },
+      "entry_type": "Lamp",
+      "step": {
+        "user": {
+          "title": "Add a lamp",
+          "description": "Choose a light. Declare either a light group or its members, never both.",
+          "data": {
+            "light": "Light"
+          }
+        },
+        "lamp": {
+          "title": "Lamp settings",
+          "description": "Settings for {light}. Values guessed from the device are pre-filled: check them.",
+          "data": {
+            "room": "Room",
+            "layer": "Layer",
+            "lumens": "Light output",
+            "watts": "Power",
+            "lamp_kind": "Lamp type",
+            "primary": "Primary lamp of its layer",
+            "min_level": "Minimum level",
+            "gamma": "Dimming curve"
+          },
+          "data_description": {
+            "layer": "Ceiling, Ambient, Task or Night: decides when the lamp is used.",
+            "lumens": "Found on the box or the product page. Leave empty to estimate it from the power.",
+            "watts": "Used to estimate the output when the lumens are unknown.",
+            "lamp_kind": "Used with the power to estimate the output.",
+            "primary": "The primary lamp is used first; the other lamps of the layer top it up.",
+            "min_level": "Lowest level at which the lamp stays stable (many lamps flicker below a few %).",
+            "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness."
+          }
+        },
+        "reconfigure": {
+          "title": "Lamp settings",
+          "description": "Settings for {light}. Values guessed from the device are pre-filled: check them.",
+          "data": {
+            "room": "Room",
+            "layer": "Layer",
+            "lumens": "Light output",
+            "watts": "Power",
+            "lamp_kind": "Lamp type",
+            "primary": "Primary lamp of its layer",
+            "min_level": "Minimum level",
+            "gamma": "Dimming curve"
+          },
+          "data_description": {
+            "layer": "Ceiling, Ambient, Task or Night: decides when the lamp is used.",
+            "lumens": "Found on the box or the product page. Leave empty to estimate it from the power.",
+            "watts": "Used to estimate the output when the lumens are unknown.",
+            "lamp_kind": "Used with the power to estimate the output.",
+            "primary": "The primary lamp is used first; the other lamps of the layer top it up.",
+            "min_level": "Lowest level at which the lamp stays stable (many lamps flicker below a few %).",
+            "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness."
+          }
+        }
+      },
+      "error": {
+        "lumens_or_watts": "Enter the light output or the power.",
+        "group_conflict": "This light overlaps with {other}, already configured (group and member). Keep only one of them."
+      },
+      "abort": {
+        "already_configured": "This light is already configured.",
+        "no_rooms": "Add a room first."
       }
     }
   }

@@ -92,14 +92,193 @@
     "profile": {
       "options": {
         "strict": "Recommandations strictes",
-        "moderate": "Modéré",
-        "custom": "Personnalisé"
+        "moderate": "Modéré"
       }
     },
     "night_without_night_lamp": {
       "options": {
         "dim_ambient": "Ambiance au minimum",
         "off": "Pas de lumière"
+      }
+    },
+    "lamp_kind": {
+      "options": {
+        "led_bulb": "Ampoule ou spot LED",
+        "led_strip": "Ruban LED",
+        "led_panel": "Panneau LED",
+        "fluorescent": "Fluorescent (néon)",
+        "halogen": "Halogène",
+        "incandescent": "Incandescence"
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Circadian Layers",
+        "description": "Réglages du foyer. Les pièces et les lampes s'ajoutent ensuite depuis la page de l'intégration.",
+        "data": {
+          "bedtime": "Heure de coucher",
+          "wake_time": "Heure de réveil",
+          "profile": "Profil circadien"
+        },
+        "data_description": {
+          "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
+          "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
+          "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages du foyer",
+        "data": {
+          "bedtime": "Heure de coucher",
+          "wake_time": "Heure de réveil",
+          "profile": "Profil circadien"
+        },
+        "data_description": {
+          "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
+          "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
+          "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Ajouter une pièce",
+        "reconfigure": "Modifier la pièce"
+      },
+      "entry_type": "Pièce",
+      "step": {
+        "user": {
+          "title": "Ajouter une pièce",
+          "description": "Chaque pièce correspond à une zone Home Assistant.",
+          "data": {
+            "area": "Zone"
+          }
+        },
+        "room": {
+          "title": "Réglages de la pièce",
+          "description": "Réglages de {area}. Les capteurs trouvés dans la zone sont déjà sélectionnés.",
+          "data": {
+            "usage": "Usage de la pièce",
+            "surface": "Surface",
+            "presence_sensors": "Détecteurs de présence",
+            "illuminance_sensor": "Capteur de luminosité",
+            "higher_light_needs": "Occupant avec un besoin de lumière plus important",
+            "night_without_night_lamp": "La nuit, sans veilleuse",
+            "off_delay": "Délai d'extinction"
+          },
+          "data_description": {
+            "usage": "Fixe les cibles de lumière par défaut.",
+            "surface": "Sert à convertir la cible en lux en lumens.",
+            "presence_sensors": "Détecteurs de mouvement, d'occupation ou de présence. La lumière s'éteint quand ils sont tous inactifs pendant le délai.",
+            "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment.",
+            "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
+            "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit.",
+            "off_delay": "Minutes sans présence avant que la lumière s'éteigne."
+          }
+        },
+        "reconfigure": {
+          "title": "Réglages de la pièce",
+          "description": "Réglages de {area}. Les capteurs trouvés dans la zone sont déjà sélectionnés.",
+          "data": {
+            "usage": "Usage de la pièce",
+            "surface": "Surface",
+            "presence_sensors": "Détecteurs de présence",
+            "illuminance_sensor": "Capteur de luminosité",
+            "higher_light_needs": "Occupant avec un besoin de lumière plus important",
+            "night_without_night_lamp": "La nuit, sans veilleuse",
+            "off_delay": "Délai d'extinction"
+          },
+          "data_description": {
+            "usage": "Fixe les cibles de lumière par défaut.",
+            "surface": "Sert à convertir la cible en lux en lumens.",
+            "presence_sensors": "Détecteurs de mouvement, d'occupation ou de présence. La lumière s'éteint quand ils sont tous inactifs pendant le délai.",
+            "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment.",
+            "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
+            "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit.",
+            "off_delay": "Minutes sans présence avant que la lumière s'éteigne."
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "Cette zone est déjà configurée."
+      }
+    },
+    "lamp": {
+      "initiate_flow": {
+        "user": "Ajouter une lampe",
+        "reconfigure": "Modifier la lampe"
+      },
+      "entry_type": "Lampe",
+      "step": {
+        "user": {
+          "title": "Ajouter une lampe",
+          "description": "Choisissez une lumière. Déclarez soit un groupe, soit ses membres, jamais les deux.",
+          "data": {
+            "light": "Lumière"
+          }
+        },
+        "lamp": {
+          "title": "Réglages de la lampe",
+          "description": "Réglages de {light}. Les valeurs devinées depuis l'appareil sont pré-remplies : vérifiez-les.",
+          "data": {
+            "room": "Pièce",
+            "layer": "Couche",
+            "lumens": "Flux lumineux",
+            "watts": "Puissance",
+            "lamp_kind": "Type de lampe",
+            "primary": "Lampe principale de sa couche",
+            "min_level": "Niveau minimum",
+            "gamma": "Courbe de variation"
+          },
+          "data_description": {
+            "layer": "Plafond, Ambiance, Tâche ou Nuit : décide quand la lampe sert.",
+            "lumens": "Indiqué sur la boîte ou la fiche produit. Laissez vide pour l'estimer depuis la puissance.",
+            "watts": "Sert à estimer le flux quand les lumens sont inconnus.",
+            "lamp_kind": "Sert, avec la puissance, à estimer le flux.",
+            "primary": "La lampe principale sert en premier ; les autres lampes de la couche complètent.",
+            "min_level": "Niveau le plus bas où la lampe reste stable (beaucoup scintillent sous quelques %).",
+            "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité."
+          }
+        },
+        "reconfigure": {
+          "title": "Réglages de la lampe",
+          "description": "Réglages de {light}. Les valeurs devinées depuis l'appareil sont pré-remplies : vérifiez-les.",
+          "data": {
+            "room": "Pièce",
+            "layer": "Couche",
+            "lumens": "Flux lumineux",
+            "watts": "Puissance",
+            "lamp_kind": "Type de lampe",
+            "primary": "Lampe principale de sa couche",
+            "min_level": "Niveau minimum",
+            "gamma": "Courbe de variation"
+          },
+          "data_description": {
+            "layer": "Plafond, Ambiance, Tâche ou Nuit : décide quand la lampe sert.",
+            "lumens": "Indiqué sur la boîte ou la fiche produit. Laissez vide pour l'estimer depuis la puissance.",
+            "watts": "Sert à estimer le flux quand les lumens sont inconnus.",
+            "lamp_kind": "Sert, avec la puissance, à estimer le flux.",
+            "primary": "La lampe principale sert en premier ; les autres lampes de la couche complètent.",
+            "min_level": "Niveau le plus bas où la lampe reste stable (beaucoup scintillent sous quelques %).",
+            "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité."
+          }
+        }
+      },
+      "error": {
+        "lumens_or_watts": "Indiquez le flux lumineux ou la puissance.",
+        "group_conflict": "Cette lumière recoupe {other}, déjà configurée (groupe et membre). N'en gardez qu'une."
+      },
+      "abort": {
+        "already_configured": "Cette lumière est déjà configurée.",
+        "no_rooms": "Ajoutez d'abord une pièce."
       }
     }
   }

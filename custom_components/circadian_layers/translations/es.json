@@ -92,14 +92,193 @@
     "profile": {
       "options": {
         "strict": "Recomendaciones estrictas",
-        "moderate": "Moderado",
-        "custom": "Personalizado"
+        "moderate": "Moderado"
       }
     },
     "night_without_night_lamp": {
       "options": {
         "dim_ambient": "Luz ambiente tenue",
         "off": "Sin luz"
+      }
+    },
+    "lamp_kind": {
+      "options": {
+        "led_bulb": "Bombilla o foco LED",
+        "led_strip": "Tira LED",
+        "led_panel": "Panel LED",
+        "fluorescent": "Fluorescente",
+        "halogen": "Halógena",
+        "incandescent": "Incandescente"
+      }
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Circadian Layers",
+        "description": "Ajustes del hogar. Las estancias y lámparas se añaden después desde la página de la integración.",
+        "data": {
+          "bedtime": "Hora de acostarse",
+          "wake_time": "Hora de despertar",
+          "profile": "Perfil circadiano"
+        },
+        "data_description": {
+          "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
+          "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
+          "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ajustes del hogar",
+        "data": {
+          "bedtime": "Hora de acostarse",
+          "wake_time": "Hora de despertar",
+          "profile": "Perfil circadiano"
+        },
+        "data_description": {
+          "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
+          "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
+          "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra."
+        }
+      }
+    }
+  },
+  "config_subentries": {
+    "room": {
+      "initiate_flow": {
+        "user": "Añadir una estancia",
+        "reconfigure": "Modificar la estancia"
+      },
+      "entry_type": "Estancia",
+      "step": {
+        "user": {
+          "title": "Añadir una estancia",
+          "description": "Cada estancia corresponde a un área de Home Assistant.",
+          "data": {
+            "area": "Área"
+          }
+        },
+        "room": {
+          "title": "Ajustes de la estancia",
+          "description": "Ajustes de {area}. Los sensores encontrados en el área ya están seleccionados.",
+          "data": {
+            "usage": "Uso de la estancia",
+            "surface": "Superficie",
+            "presence_sensors": "Sensores de presencia",
+            "illuminance_sensor": "Sensor de luz",
+            "higher_light_needs": "Ocupante con mayor necesidad de luz",
+            "night_without_night_lamp": "De noche, sin luz de noche",
+            "off_delay": "Retardo de apagado"
+          },
+          "data_description": {
+            "usage": "Define los objetivos de luz por defecto.",
+            "surface": "Sirve para convertir el objetivo en lux en lúmenes.",
+            "presence_sensors": "Sensores de movimiento, ocupación o presencia. La luz se apaga cuando todos llevan inactivos el tiempo de espera.",
+            "illuminance_sensor": "La luz solo se enciende si el nivel medido está por debajo del objetivo del momento.",
+            "higher_light_needs": "Aumenta los objetivos un 50 %, por ejemplo para una persona con baja visión.",
+            "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche.",
+            "off_delay": "Minutos sin presencia antes de que se apague la luz."
+          }
+        },
+        "reconfigure": {
+          "title": "Ajustes de la estancia",
+          "description": "Ajustes de {area}. Los sensores encontrados en el área ya están seleccionados.",
+          "data": {
+            "usage": "Uso de la estancia",
+            "surface": "Superficie",
+            "presence_sensors": "Sensores de presencia",
+            "illuminance_sensor": "Sensor de luz",
+            "higher_light_needs": "Ocupante con mayor necesidad de luz",
+            "night_without_night_lamp": "De noche, sin luz de noche",
+            "off_delay": "Retardo de apagado"
+          },
+          "data_description": {
+            "usage": "Define los objetivos de luz por defecto.",
+            "surface": "Sirve para convertir el objetivo en lux en lúmenes.",
+            "presence_sensors": "Sensores de movimiento, ocupación o presencia. La luz se apaga cuando todos llevan inactivos el tiempo de espera.",
+            "illuminance_sensor": "La luz solo se enciende si el nivel medido está por debajo del objetivo del momento.",
+            "higher_light_needs": "Aumenta los objetivos un 50 %, por ejemplo para una persona con baja visión.",
+            "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche.",
+            "off_delay": "Minutos sin presencia antes de que se apague la luz."
+          }
+        }
+      },
+      "abort": {
+        "already_configured": "Esta área ya está configurada."
+      }
+    },
+    "lamp": {
+      "initiate_flow": {
+        "user": "Añadir una lámpara",
+        "reconfigure": "Modificar la lámpara"
+      },
+      "entry_type": "Lámpara",
+      "step": {
+        "user": {
+          "title": "Añadir una lámpara",
+          "description": "Elige una luz. Declara un grupo o sus miembros, nunca ambos.",
+          "data": {
+            "light": "Luz"
+          }
+        },
+        "lamp": {
+          "title": "Ajustes de la lámpara",
+          "description": "Ajustes de {light}. Los valores deducidos del dispositivo ya están rellenados: compruébalos.",
+          "data": {
+            "room": "Estancia",
+            "layer": "Capa",
+            "lumens": "Flujo luminoso",
+            "watts": "Potencia",
+            "lamp_kind": "Tipo de lámpara",
+            "primary": "Lámpara principal de su capa",
+            "min_level": "Nivel mínimo",
+            "gamma": "Curva de regulación"
+          },
+          "data_description": {
+            "layer": "Techo, Ambiente, Tarea o Noche: decide cuándo se usa la lámpara.",
+            "lumens": "Indicado en la caja o la ficha del producto. Déjalo vacío para estimarlo a partir de la potencia.",
+            "watts": "Sirve para estimar el flujo cuando no se conocen los lúmenes.",
+            "lamp_kind": "Sirve, junto con la potencia, para estimar el flujo.",
+            "primary": "La lámpara principal se usa primero; las demás lámparas de la capa completan.",
+            "min_level": "Nivel más bajo en el que la lámpara se mantiene estable (muchas parpadean por debajo de unos pocos %).",
+            "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo."
+          }
+        },
+        "reconfigure": {
+          "title": "Ajustes de la lámpara",
+          "description": "Ajustes de {light}. Los valores deducidos del dispositivo ya están rellenados: compruébalos.",
+          "data": {
+            "room": "Estancia",
+            "layer": "Capa",
+            "lumens": "Flujo luminoso",
+            "watts": "Potencia",
+            "lamp_kind": "Tipo de lámpara",
+            "primary": "Lámpara principal de su capa",
+            "min_level": "Nivel mínimo",
+            "gamma": "Curva de regulación"
+          },
+          "data_description": {
+            "layer": "Techo, Ambiente, Tarea o Noche: decide cuándo se usa la lámpara.",
+            "lumens": "Indicado en la caja o la ficha del producto. Déjalo vacío para estimarlo a partir de la potencia.",
+            "watts": "Sirve para estimar el flujo cuando no se conocen los lúmenes.",
+            "lamp_kind": "Sirve, junto con la potencia, para estimar el flujo.",
+            "primary": "La lámpara principal se usa primero; las demás lámparas de la capa completan.",
+            "min_level": "Nivel más bajo en el que la lámpara se mantiene estable (muchas parpadean por debajo de unos pocos %).",
+            "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo."
+          }
+        }
+      },
+      "error": {
+        "lumens_or_watts": "Indica el flujo luminoso o la potencia.",
+        "group_conflict": "Esta luz se solapa con {other}, ya configurada (grupo y miembro). Conserva solo una."
+      },
+      "abort": {
+        "already_configured": "Esta luz ya está configurada.",
+        "no_rooms": "Añade primero una estancia."
       }
     }
   }
