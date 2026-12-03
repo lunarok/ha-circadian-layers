@@ -1,0 +1,39 @@
+name: Release
+
+# Publishing a GitHub release tagged vX.Y.Z (matching manifest.json) builds the
+# zip that HACS installs. HACS then offers the release versions instead of commits.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and attach zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches manifest version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          manifest_version=$(jq -r .version custom_components/circadian_layers/manifest.json)
+          if [ "${TAG#v}" != "$manifest_version" ]; then
+            echo "::error::Tag $TAG does not match manifest version $manifest_version"
+            exit 1
+          fi
+
+      - name: Build zip
+        run: |
+          cd custom_components/circadian_layers
+          zip -r "$GITHUB_WORKSPACE/circadian_layers.zip" . -x '*__pycache__*'
+
+      - name: Attach zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" circadian_layers.zip --clobber
