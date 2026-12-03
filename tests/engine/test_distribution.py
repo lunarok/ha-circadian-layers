@@ -19,6 +19,10 @@ def test_resolve_weights_night_falls_back_to_ambient():
     assert resolve_weights({N: 1.0}, {C, A}) == {A: pytest.approx(1)}
 
 
+def test_resolve_weights_without_fallback_drops_share():
+    assert resolve_weights({N: 1.0}, {C, A}, no_fallback={N}) == {}
+
+
 def test_resolve_weights_renormalises():
     # Task has no lamp: its share goes to its first fallback, Ambient.
     result = resolve_weights({C: 0.3, A: 0.3, T: 0.4}, {C, A})

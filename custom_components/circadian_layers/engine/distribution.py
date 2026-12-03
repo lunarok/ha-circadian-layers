@@ -75,20 +75,27 @@ class Distribution:
 
 
 def resolve_weights(
-    weights: Mapping[Layer, float], present_layers: Iterable[Layer]
+    weights: Mapping[Layer, float],
+    present_layers: Iterable[Layer],
+    *,
+    no_fallback: Iterable[Layer] = (),
 ) -> dict[Layer, float]:
     """Move the share of absent layers to their fallback and renormalise.
 
-    Returns shares over ``present_layers`` only, summing to 1, or an empty dict
-    when no present layer has a share.
+    Layers listed in ``no_fallback`` lose their share when they have no lamp
+    instead of passing it on. Returns shares over ``present_layers`` only,
+    summing to 1, or an empty dict when no present layer has a share.
     """
     present = set(present_layers)
+    no_fallback = set(no_fallback)
     resolved = dict.fromkeys(present, 0.0)
     for layer, weight in weights.items():
         if weight <= 0:
             continue
         if layer in present:
             resolved[layer] += weight
+            continue
+        if layer in no_fallback:
             continue
         target = next((fb for fb in LAYER_FALLBACK[layer] if fb in present), None)
         if target is not None:

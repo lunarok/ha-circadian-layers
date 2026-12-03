@@ -9,7 +9,7 @@ from .curves import CircadianProfile, RoomTarget, VisualTargets, apply_edi_cap, 
 from .defaults import DEFAULT_UTILISATION_FACTOR, Layer
 from .distribution import Distribution, Lamp, distribute, resolve_weights
 from .layers import layer_weights
-from .photometry import lumens_for_lux
+from .photometry import lumens_for_lux, lux_for_lumens
 from .schedule import CircadianClock
 
 
@@ -24,6 +24,8 @@ class Room:
     utilisation: float = DEFAULT_UTILISATION_FACTOR
     sleeping_room: bool = False
     need_factor: float = 1.0
+    night_fallback_to_ambient: bool = True
+    """At night, without a Night lamp: dim ambient light (True) or nothing (False)."""
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,18 @@ class RoomPlan:
     """Estimated melanopic EDI at the eye (conservative)."""
     capped: bool
     distribution: Distribution
+    area_m2: float
+    utilisation: float
+
+    @property
+    def unmet_lumens(self) -> float:
+        """Lumens the lamps could not produce (for the diagnostic sensor)."""
+        return self.distribution.unmet_lumens
+
+    @property
+    def unmet_lux(self) -> float:
+        """Horizontal lux missing because the lamps could not produce enough."""
+        return lux_for_lumens(self.unmet_lumens, self.area_m2, self.utilisation)
 
     @property
     def total_lux(self) -> float:
@@ -75,7 +89,11 @@ def plan_room(
         hours_to_bedtime=clock.hours_to_bedtime,
         task_share=room.task_share,
     )
-    weights = resolve_weights(raw, {lamp.layer for lamp in lamps})
+    weights = resolve_weights(
+        raw,
+        {lamp.layer for lamp in lamps},
+        no_fallback=() if room.night_fallback_to_ambient else (Layer.NIGHT,),
+    )
     capped = apply_edi_cap(
         {layer: target.visual_lux * share for layer, share in weights.items()},
         target.cct_kelvin,
@@ -93,4 +111,6 @@ def plan_room(
         edi=capped.edi,
         capped=capped.capped,
         distribution=distribute(budgets, lamps),
+        area_m2=room.area_m2,
+        utilisation=room.utilisation,
     )

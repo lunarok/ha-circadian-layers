@@ -88,3 +88,21 @@ def test_undersized_room_reports_unmet_lumens():
     assert result.distribution.requested_lumens == pytest.approx(7500)
     assert result.distribution.delivered_lumens == pytest.approx(3537)
     assert all(s.level == pytest.approx(1) for s in result.distribution.settings.values())
+    assert result.unmet_lumens == pytest.approx(7500 - 3537)
+    assert result.unmet_lux == pytest.approx((7500 - 3537) * 0.5 / 25)
+
+
+def test_night_without_night_lamp_can_stay_dark():
+    dark = Room(
+        area_m2=10,
+        targets=LIVING.targets,
+        lamps=LIVING.lamps,
+        night_fallback_to_ambient=False,
+    )
+    result = plan(2, 0, elevation=-40, room=dark)
+    assert result.weights == {}
+    assert not any(s.is_on for s in result.distribution.settings.values())
+
+
+def test_daytime_plan_has_no_unmet_light():
+    assert plan(13, elevation=35).unmet_lux == pytest.approx(0)
