@@ -45,6 +45,15 @@ pytest
 ruff check . && ruff format --check .
 ```
 
+## Releasing
+
+1. In a pull request, bump `version` in `custom_components/circadian_layers/manifest.json`
+   (semantic versioning: `0.2.0`, `0.2.1`, `1.0.0`; `0.x` while in development).
+2. Once merged, create a GitHub release with the tag `v<version>` (for example
+   `v0.2.0`) and click *Generate release notes*. Mark it *pre-release* for betas.
+3. The *Release* workflow checks the tag against the manifest and attaches
+   `circadian_layers.zip`, which HACS installs.
+
 ## Credits
 
 Inspired by [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting)
