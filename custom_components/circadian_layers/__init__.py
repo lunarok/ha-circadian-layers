@@ -1,26 +1,66 @@
 """Circadian Layers: circadian, lumen-aware lighting per room for Home Assistant.
 
-This version sets up the configuration (household settings, rooms, lamps).
-Entities and light control come next. The lighting logic lives in the
-``engine`` package, which is pure Python and does not import Home Assistant.
+The coordinator runs the engine for every room and exposes the result as
+entities. Lights are not driven yet. The lighting logic lives in the ``engine``
+package, which is pure Python and does not import Home Assistant.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from homeassistant.const import Platform
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import device_registry as dr
+
+from .const import DOMAIN
+from .coordinator import CircadianCoordinator
+from .entity import household_device, room_device
+
 if TYPE_CHECKING:
-    from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
 
-DOMAIN = "circadian_layers"
+    from .entity import CircadianConfigEntry
+
+PLATFORMS = (Platform.BINARY_SENSOR, Platform.SELECT, Platform.SENSOR, Platform.SWITCH)
+
+__all__ = ["DOMAIN"]
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: CircadianConfigEntry) -> bool:
     """Set up Circadian Layers from a config entry."""
+    coordinator = CircadianCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+    _register_devices(hass, entry, coordinator)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    coordinator.async_start()
+    entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: CircadianConfigEntry) -> bool:
     """Unload a config entry."""
-    return True
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def _async_reload(hass: HomeAssistant, entry: CircadianConfigEntry) -> None:
+    """Reload when the settings, rooms or lamps change."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+def _register_devices(
+    hass: HomeAssistant, entry: CircadianConfigEntry, coordinator: CircadianCoordinator
+) -> None:
+    """One device for the household and one per room, placed in the room's area."""
+    registry = dr.async_get(hass)
+    registry.async_get_or_create(config_entry_id=entry.entry_id, **household_device(entry))
+    areas = ar.async_get(hass)
+    for room_id, room in coordinator.rooms.items():
+        device = registry.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            config_subentry_id=room_id,
+            **room_device(room),
+        )
+        if device.area_id is None and room.area_id and areas.async_get_area(room.area_id):
+            registry.async_update_device(device.id, area_id=room.area_id)

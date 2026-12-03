@@ -49,6 +49,9 @@
       "automation": {
         "name": "Automação"
       },
+      "detector": {
+        "name": "Detetor: {sensor}"
+      },
       "sleep_mode": {
         "name": "Modo de sono"
       },

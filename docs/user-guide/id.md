@@ -1,8 +1,8 @@
 # Circadian Layers: panduan penggunaan
 
-> **Status:** dalam pengembangan. Ruangan dan lampu kini dapat
-> dikonfigurasi; entitas dan kendali lampu hadir di versi berikutnya. Panduan
-> ini diperbarui di setiap versi.
+> **Status:** dalam pengembangan. Ruangan, lampu, dan entitas sudah siap:
+> setiap ruangan menampilkan targetnya dan keputusan yang akan diambil. Kendali
+> lampu hadir di versi berikutnya. Panduan ini diperbarui di setiap versi.
 
 ## Fungsinya
 
@@ -98,12 +98,31 @@ kedua, karena setiap lampu akan menerima dua perintah.
 
 ## Entitas
 
-Direncanakan untuk setiap ruangan: sakelar **Otomasi**, sensor **Kehadiran**,
-sensor **target iluminansi**, **target suhu warna**, **EDI melanopik**, **lumen
-yang diminta** dan **lumen yang kurang**, sensor **Keputusan** yang menjelaskan
-mengapa lampu menyala atau mati, serta pemilih **Adegan** (normal, bersih-bersih,
-bioskop, tidur, bekerja). Entitas global: **Mode tidur**, **Jeda saat tidak di
-rumah**, dan **fase sirkadian**.
+Setiap ruangan mendapat perangkat **Circadian Layers** yang ditempatkan di
+areanya, sehingga nama entitas diawali nama ruangan.
+
+- **Otomasi**: apakah integrasi mengelola ruangan ini.
+- **Detektor: …**: satu sakelar per sensor kehadiran, di bagian konfigurasi.
+  Matikan untuk mengabaikan sensor itu, misalnya sensor yang juga melihat
+  lorong.
+- **Kehadiran**: menyala selama sensor mendeteksi seseorang, lalu selama jeda
+  mati setelah deteksi terakhir. Sensor yang sudah mati saat Home Assistant
+  dimulai tidak dihitung sebagai kehadiran baru.
+- **Target iluminansi**, **Target suhu warna**, **EDI melanopik**, dan **Lumen
+  yang diminta**: apa yang harus diterima ruangan saat ini.
+- **Lumen yang kurang** (diagnostik): cahaya yang tidak dapat dihasilkan lampu.
+  Di atas nol, lampu terlalu lemah untuk targetnya.
+- **Keputusan**: mengapa ruangan diterangi atau tidak. Atributnya memberi
+  tingkat terukur, ambang, dan keluaran yang direncanakan untuk setiap lampu.
+- **Adegan**: normal, bersih-bersih (semua lampu penuh), bioskop (cahaya ambien
+  redup), tidur (pencahayaan malam), atau kerja (tingkat siang tetap di malam
+  hari, lebih banyak cahaya tugas). Efek ini masih sementara.
+
+Entitas rumah: **Mode tidur** (malam di mana-mana), **Jeda saat tidak di rumah**, dan
+**Fase sirkadian**, yang atributnya memberi jam menuju waktu tidur, elevasi
+matahari, dan porsi tiap lapisan.
+
+Tanpa sensor cahaya, ruangan dianggap gelap setiap kali ada orang.
 
 ## Nilai bawaan
 

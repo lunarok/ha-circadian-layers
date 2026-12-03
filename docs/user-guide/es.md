@@ -1,8 +1,9 @@
 # Circadian Layers: guía de uso
 
-> **Estado:** en desarrollo. Las estancias y las lámparas ya se pueden
-> configurar; las entidades y el control de las luces llegan en la próxima
-> versión. Esta guía se actualiza con cada versión.
+> **Estado:** en desarrollo. Las estancias, las lámparas y las entidades
+> están listas: cada estancia muestra su objetivo y la decisión que tomaría. El
+> control de las luces llega en la próxima versión. Esta guía se actualiza con
+> cada versión.
 
 ## Qué hace
 
@@ -96,12 +97,31 @@ segundo, porque cada lámpara recibiría dos órdenes.
 
 ## Entidades
 
-Previstas para cada estancia: un interruptor **Automatización**, un sensor
-**Presencia**, los sensores **iluminancia objetivo**, **temperatura de color
-objetivo**, **EDI melanópica**, **lúmenes solicitados** y **lúmenes que faltan**,
-un sensor **Decisión** que explica por qué la luz está encendida o apagada, y un
-selector **Escena** (normal, limpieza, cine, dormir, trabajo). Entidades globales:
-**Modo sueño**, **Pausa en ausencia** y la **fase circadiana**.
+Cada estancia recibe un dispositivo **Circadian Layers** colocado en su área,
+así que el nombre de las entidades empieza por el de la estancia.
+
+- **Automatización**: si la integración gestiona la estancia.
+- **Detector: …**: un interruptor por sensor de presencia, en la sección de
+  configuración. Apáguelo para ignorar ese sensor, por ejemplo uno que también
+  ve el pasillo.
+- **Presencia**: encendida mientras un sensor detecta a alguien y durante el
+  retardo de apagado tras la última detección. Un sensor ya apagado al arrancar
+  Home Assistant no cuenta como presencia reciente.
+- **Iluminancia objetivo**, **Temperatura de color objetivo**, **EDI
+  melanópica** y **Lúmenes solicitados**: lo que la estancia debe recibir ahora.
+- **Lúmenes que faltan** (diagnóstico): la luz que las lámparas no pueden dar.
+  Por encima de cero, las lámparas son demasiado débiles para el objetivo.
+- **Decisión**: por qué la estancia está iluminada o no. Sus atributos dan el
+  nivel medido, el umbral y la potencia prevista de cada lámpara.
+- **Escena**: normal, limpieza (todas las lámparas al máximo), cine (luz
+  ambiental tenue), sueño (iluminación nocturna) o trabajo (nivel de día también
+  por la tarde, más luz de tarea). Estos efectos son provisionales.
+
+Entidades del hogar: **Modo sueño** (noche en todas partes), **Pausa en
+ausencia** y **Fase circadiana**, cuyos atributos dan las horas hasta acostarse,
+la elevación del sol y el reparto entre capas.
+
+Sin sensor de luz, la estancia se considera oscura en cuanto hay alguien.
 
 ## Valores por defecto
 

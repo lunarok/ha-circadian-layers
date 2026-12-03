@@ -49,6 +49,9 @@
       "automation": {
         "name": "Otomasi"
       },
+      "detector": {
+        "name": "Detektor: {sensor}"
+      },
       "sleep_mode": {
         "name": "Mode tidur"
       },
