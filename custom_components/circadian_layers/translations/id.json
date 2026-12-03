@@ -123,12 +123,14 @@
         "data": {
           "bedtime": "Waktu tidur",
           "wake_time": "Waktu bangun",
-          "profile": "Profil sirkadian"
+          "profile": "Profil sirkadian",
+          "manual_timeout": "Kembali ke otomatis setelah"
         },
         "data_description": {
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
-          "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis."
+          "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
+          "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong."
         }
       }
     }
@@ -140,12 +142,14 @@
         "data": {
           "bedtime": "Waktu tidur",
           "wake_time": "Waktu bangun",
-          "profile": "Profil sirkadian"
+          "profile": "Profil sirkadian",
+          "manual_timeout": "Kembali ke otomatis setelah"
         },
         "data_description": {
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
-          "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis."
+          "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
+          "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong."
         }
       }
     }
@@ -283,6 +287,33 @@
         "already_configured": "Lampu ini sudah dikonfigurasi.",
         "no_rooms": "Tambahkan ruangan terlebih dahulu."
       }
+    }
+  },
+  "services": {
+    "bedtime": {
+      "name": "Mulai waktu tidur",
+      "description": "Menyalakan mode tidur sekarang, atau pada jam yang ditentukan (malam ini atau besok). Mode tidur berakhir pada kehadiran pertama setelah jam bangun.",
+      "fields": {
+        "at": {
+          "name": "Jam",
+          "description": "Kosongkan untuk mulai sekarang."
+        }
+      }
+    },
+    "reset_manual": {
+      "name": "Kembalikan lampu ke otomatis",
+      "description": "Lampu yang diubah manual langsung kembali dikendalikan.",
+      "fields": {
+        "area": {
+          "name": "Area",
+          "description": "Kosongkan untuk semua ruangan."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Circadian Layers belum dimuat."
     }
   }
 }

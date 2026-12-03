@@ -1,8 +1,8 @@
 # Circadian Layers: user guide
 
-> **Status:** in development. Rooms, lamps and entities are ready: each room
-> shows its target and the decision it would take. Driving the lights comes in
-> the next version. This guide is updated with each version.
+> **Status:** in development. Rooms, lamps, entities and light control work.
+> Values are provisional and will be tuned with real use. This guide is
+> updated with each version.
 
 ## What it does
 
@@ -121,6 +121,34 @@ Household entities: **Sleep mode** (night everywhere), **Pause while away** and
 elevation and the layer shares.
 
 Without a light sensor, the room is treated as dark whenever someone is there.
+
+## Light control
+
+- **Switching on**: when someone is present and the room is darker than its
+  target, the lamps go on at the planned level and colour (1 second fade).
+- **Following the day**: while the room is lit, lamps follow the plan every
+  minute with a slow fade (5 seconds). A command is only sent when the change
+  is visible.
+- **Staying on**: once lit, the room stays lit while someone is there, even if
+  the light sensor now sees enough light, because it sees the lamps themselves.
+- **Switching off**: when the room empties (after the switch-off delay), during
+  a pause while away, or when no light is planned (at night in a room without
+  night light).
+- **Colour**: in kelvins for white lamps. Below a lamp's warmest white, colour
+  lamps get the same warm white as a colour; white-only lamps stay at their
+  warmest.
+- **Manual control**: a lamp changed from a dashboard, a voice assistant, an
+  automation or a wall switch is left alone. It returns to automatic after the
+  delay set in the household settings (**Return to automatic after**, 60 minutes
+  by default) or when the room empties. Turning a room's **Automation** switch
+  off leaves its lamps as they are.
+
+Services:
+
+- **Start bedtime** (`circadian_layers.bedtime`): sleep mode now, or at a given
+  time. Sleep mode ends by itself at the first presence after the wake time.
+- **Give lamps back to automatic** (`circadian_layers.reset_manual`): for some
+  areas or for every room.
 
 ## Default values
 

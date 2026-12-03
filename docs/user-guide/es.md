@@ -1,9 +1,8 @@
 # Circadian Layers: guía de uso
 
-> **Estado:** en desarrollo. Las estancias, las lámparas y las entidades
-> están listas: cada estancia muestra su objetivo y la decisión que tomaría. El
-> control de las luces llega en la próxima versión. Esta guía se actualiza con
-> cada versión.
+> **Estado:** en desarrollo. Las estancias, las lámparas, las entidades y el
+> control de las luces funcionan. Los valores son provisionales y se ajustarán
+> con el uso. Esta guía se actualiza con cada versión.
 
 ## Qué hace
 
@@ -122,6 +121,38 @@ ausencia** y **Fase circadiana**, cuyos atributos dan las horas hasta acostarse,
 la elevación del sol y el reparto entre capas.
 
 Sin sensor de luz, la estancia se considera oscura en cuanto hay alguien.
+
+## Control de las luces
+
+- **Encendido**: cuando hay alguien y la estancia está más oscura que su
+  objetivo, las lámparas se encienden al nivel y color previstos (fundido de 1
+  segundo).
+- **Seguimiento del día**: mientras la estancia está iluminada, las lámparas
+  siguen el plan cada minuto con un fundido lento (5 segundos). Solo se envía
+  una orden si el cambio se ve.
+- **Mantenimiento**: una vez encendida, la estancia sigue iluminada mientras haya
+  alguien, aunque el sensor de luz vea luz suficiente, porque ve las propias
+  lámparas.
+- **Apagado**: cuando la estancia se vacía (tras el retardo de apagado), durante
+  la pausa en ausencia o cuando no hay luz prevista (de noche en una estancia sin
+  luz nocturna).
+- **Color**: en kelvin para las lámparas blancas. Por debajo del blanco más cálido
+  de una lámpara, las lámparas de color reciben ese mismo blanco cálido como
+  color; las lámparas solo blancas se quedan en su blanco más cálido.
+- **Control manual**: una lámpara cambiada desde un panel, un asistente de voz,
+  una automatización o un interruptor de pared se deja en paz. Vuelve al
+  automático tras el tiempo fijado en los ajustes del hogar (**Volver a
+  automático tras**, 60 minutos por defecto) o cuando la estancia se vacía.
+  Apagar el interruptor **Automatización** de una estancia deja sus lámparas como
+  están.
+
+Servicios:
+
+- **Iniciar la hora de dormir** (`circadian_layers.bedtime`): modo sueño ahora o a
+  una hora dada. El modo sueño termina solo con la primera presencia tras la
+  hora de despertar.
+- **Devolver las lámparas al automático** (`circadian_layers.reset_manual`): para
+  algunas áreas o para todas las estancias.
 
 ## Valores por defecto
 

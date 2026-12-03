@@ -16,6 +16,7 @@ from custom_components.circadian_layers.const import (
     CONF_LAYER,
     CONF_LIGHT,
     CONF_LUMENS,
+    CONF_MANUAL_TIMEOUT,
     CONF_MIN_LEVEL,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
@@ -32,7 +33,12 @@ from custom_components.circadian_layers.const import (
     SUBENTRY_ROOM,
 )
 
-SETTINGS = {CONF_BEDTIME: "23:00:00", CONF_WAKE_TIME: "06:30:00", CONF_PROFILE: "strict"}
+SETTINGS = {
+    CONF_BEDTIME: "23:00:00",
+    CONF_WAKE_TIME: "06:30:00",
+    CONF_PROFILE: "strict",
+    CONF_MANUAL_TIMEOUT: 30,
+}
 ROOM_INPUT = {
     CONF_USAGE: "living",
     CONF_SURFACE: 25,

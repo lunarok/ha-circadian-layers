@@ -5,7 +5,7 @@ from types import MappingProxyType
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.config_entries import ConfigSubentry, ConfigSubentryData
+from homeassistant.config_entries import ConfigSubentry
 from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import area_registry as ar
@@ -17,108 +17,31 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.circadian_layers.const import (
-    CONF_AREA,
-    CONF_BEDTIME,
-    CONF_ILLUMINANCE_SENSOR,
     CONF_LAYER,
     CONF_LIGHT,
     CONF_LUMENS,
-    CONF_OFF_DELAY,
-    CONF_PRESENCE_SENSORS,
-    CONF_PROFILE,
     CONF_ROOM,
-    CONF_SURFACE,
-    CONF_USAGE,
-    CONF_WAKE_TIME,
     DOMAIN,
     SUBENTRY_LAMP,
-    SUBENTRY_ROOM,
 )
-
-MOTION = "binary_sensor.motion"
-LUX = "sensor.lux"
-ROOM_ID = "room_living"
-
-AUTOMATION = "switch.living_room_circadian_layers_automation"
-DETECTOR = "switch.living_room_circadian_layers_detector_motion"
-PRESENCE = "binary_sensor.living_room_circadian_layers_presence"
-DECISION = "sensor.living_room_circadian_layers_decision"
-SCENE = "select.living_room_circadian_layers_scene"
-REQUESTED = "sensor.living_room_circadian_layers_requested_lumens"
-MISSING = "sensor.living_room_circadian_layers_missing_lumens"
-TARGET = "sensor.living_room_circadian_layers_target_illuminance"
-PHASE = "sensor.circadian_layers_circadian_phase"
-SLEEP = "switch.circadian_layers_sleep_mode"
-AWAY = "switch.circadian_layers_pause_while_away"
-
-
-@pytest.fixture
-async def setup(
-    hass: HomeAssistant, living_area: ar.AreaEntry, freezer: FrozenDateTimeFactory
-) -> MockConfigEntry:
-    """A living room with one motion sensor, one light sensor and two lamps, at noon."""
-    await hass.config.async_set_time_zone("Europe/Paris")
-    hass.config.latitude, hass.config.longitude = 48.85, 2.35
-    freezer.move_to("2026-06-15 10:00:00+00:00")  # noon in Paris
-    hass.states.async_set(MOTION, STATE_OFF, {"device_class": "motion", "friendly_name": "Motion"})
-    hass.states.async_set(LUX, "20", {"device_class": "illuminance"})
-    entry = MockConfigEntry(
-        domain=DOMAIN,
-        title="Circadian Layers",
-        options={CONF_BEDTIME: "22:30:00", CONF_WAKE_TIME: "07:00:00", CONF_PROFILE: "moderate"},
-        subentries_data=[
-            ConfigSubentryData(
-                data={
-                    CONF_AREA: living_area.id,
-                    CONF_USAGE: "living",
-                    CONF_SURFACE: 10,
-                    CONF_PRESENCE_SENSORS: [MOTION],
-                    CONF_ILLUMINANCE_SENSOR: LUX,
-                    CONF_OFF_DELAY: 5,
-                },
-                subentry_id=ROOM_ID,
-                subentry_type=SUBENTRY_ROOM,
-                title="Living room",
-                unique_id=living_area.id,
-            ),
-            ConfigSubentryData(
-                data={
-                    CONF_LIGHT: "light.ceiling",
-                    CONF_ROOM: ROOM_ID,
-                    CONF_LAYER: "ceiling",
-                    CONF_LUMENS: 806,
-                },
-                subentry_type=SUBENTRY_LAMP,
-                title="Ceiling",
-                unique_id="light.ceiling",
-            ),
-            ConfigSubentryData(
-                data={
-                    CONF_LIGHT: "light.floor",
-                    CONF_ROOM: ROOM_ID,
-                    CONF_LAYER: "ambient",
-                    CONF_LUMENS: 1055,
-                },
-                subentry_type=SUBENTRY_LAMP,
-                title="Floor lamp",
-                unique_id="light.floor",
-            ),
-        ],
-    )
-    entry.add_to_hass(hass)
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    return entry
-
-
-async def set_state(hass: HomeAssistant, entity_id: str, state: str, **attributes) -> None:
-    hass.states.async_set(entity_id, state, attributes)
-    await hass.async_block_till_done()
-
-
-async def call(hass: HomeAssistant, domain: str, service: str, entity_id: str, **data) -> None:
-    await hass.services.async_call(domain, service, {"entity_id": entity_id, **data}, blocking=True)
-    await hass.async_block_till_done()
+from tests.integration.common import (
+    AUTOMATION,
+    AWAY,
+    DECISION,
+    DETECTOR,
+    LUX,
+    MISSING,
+    MOTION,
+    PHASE,
+    PRESENCE,
+    REQUESTED,
+    ROOM_ID,
+    SCENE,
+    SLEEP,
+    TARGET,
+    call,
+    set_state,
+)
 
 
 async def test_entities_are_created(hass: HomeAssistant, setup: MockConfigEntry):

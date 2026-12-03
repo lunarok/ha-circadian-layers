@@ -198,5 +198,6 @@ class DecisionSensor(RoomEntity, SensorEntity):
             else None,
             "scene": self.coordinator.controls[self.room_id].scene.value,
             "edi_capped": state.plan.capped,
+            "manual_lamps": list(state.manual_lamps),
             "lamps": lamps,
         }

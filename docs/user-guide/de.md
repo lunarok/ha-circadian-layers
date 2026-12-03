@@ -1,9 +1,8 @@
 # Circadian Layers: Benutzerhandbuch
 
-> **Stand:** in Entwicklung. Räume, Lampen und Entitäten sind fertig: Jeder
-> Raum zeigt sein Ziel und die Entscheidung, die er treffen würde. Die
-> Lichtsteuerung folgt in der nächsten Version. Dieses Handbuch wird mit jeder
-> Version aktualisiert.
+> **Stand:** in Entwicklung. Räume, Lampen, Entitäten und Lichtsteuerung
+> funktionieren. Die Werte sind vorläufig und werden im Alltag angepasst. Dieses
+> Handbuch wird mit jeder Version aktualisiert.
 
 ## Was die Integration macht
 
@@ -124,6 +123,37 @@ und **Zirkadiane Phase**, deren Attribute die Stunden bis zur Schlafenszeit, die
 Sonnenhöhe und die Anteile der Ebenen zeigen.
 
 Ohne Lichtsensor gilt der Raum als dunkel, sobald jemand da ist.
+
+## Lichtsteuerung
+
+- **Einschalten**: Wenn jemand da ist und der Raum dunkler als sein Ziel ist,
+  gehen die Lampen mit geplanter Helligkeit und Farbe an (1 Sekunde Überblendung).
+- **Tagesverlauf**: Solange der Raum beleuchtet ist, folgen die Lampen jede
+  Minute dem Plan mit langsamer Überblendung (5 Sekunden). Ein Befehl wird nur
+  gesendet, wenn die Änderung sichtbar ist.
+- **Anbleiben**: Einmal eingeschaltet, bleibt der Raum beleuchtet, solange jemand
+  da ist, auch wenn der Lichtsensor genug Licht sieht, denn er sieht die Lampen
+  selbst.
+- **Ausschalten**: wenn der Raum leer ist (nach der Ausschaltverzögerung),
+  während der Pause bei Abwesenheit oder wenn kein Licht geplant ist (nachts in
+  einem Raum ohne Nachtlicht).
+- **Farbe**: in Kelvin für weiße Lampen. Unterhalb des wärmsten Weiß einer Lampe
+  bekommen Farblampen dasselbe warme Weiß als Farbe; reine Weißlampen bleiben
+  bei ihrem wärmsten Weiß.
+- **Manuelle Steuerung**: Eine Lampe, die über ein Dashboard, einen
+  Sprachassistenten, eine Automatisierung oder einen Wandschalter geändert wird,
+  bleibt in Ruhe. Sie kehrt nach der in den Haushaltseinstellungen festgelegten
+  Zeit (**Zurück zur Automatik nach**, standardmäßig 60 Minuten) oder wenn der
+  Raum leer ist zur Automatik zurück. Den Schalter **Automatik** eines Raums
+  auszuschalten, lässt seine Lampen, wie sie sind.
+
+Dienste:
+
+- **Schlafenszeit starten** (`circadian_layers.bedtime`): Schlafmodus jetzt oder
+  zu einer bestimmten Uhrzeit. Der Schlafmodus endet von selbst bei der ersten
+  Anwesenheit nach der Weckzeit.
+- **Lampen an die Automatik zurückgeben** (`circadian_layers.reset_manual`): für
+  bestimmte Bereiche oder für alle Räume.
 
 ## Standardwerte
 

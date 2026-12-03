@@ -11,7 +11,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from .entity import CircadianEntity, RoomEntity
 
 if TYPE_CHECKING:
-    from homeassistant.core import HomeAssistant
+    from homeassistant.core import HomeAssistant, State
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
     from .coordinator import CircadianCoordinator
@@ -59,7 +59,11 @@ class _RestoredSwitch(SwitchEntity, RestoreEntity):
         last = await self.async_get_last_state()
         if last is not None and last.state in (STATE_ON, STATE_OFF):
             self._set(last.state == STATE_ON)
+            self._restored(last)
             self.coordinator.async_recompute()
+
+    def _restored(self, last: State) -> None:
+        """Restore more than the on/off value (hook)."""
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Turn on."""
@@ -86,6 +90,10 @@ class SleepModeSwitch(CircadianEntity, _RestoredSwitch):
 
     def _set(self, value: bool) -> None:
         self.coordinator.sleep_mode = value
+
+    def _restored(self, last: State) -> None:
+        # Sleep mode ends at the first wake-up after it started, not after the restart.
+        self.coordinator.sleep_started(last.last_changed)
 
 
 class AbsencePauseSwitch(CircadianEntity, _RestoredSwitch):

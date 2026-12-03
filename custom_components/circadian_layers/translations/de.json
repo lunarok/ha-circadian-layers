@@ -123,12 +123,14 @@
         "data": {
           "bedtime": "Schlafenszeit",
           "wake_time": "Weckzeit",
-          "profile": "Zirkadianes Profil"
+          "profile": "Zirkadianes Profil",
+          "manual_timeout": "Zurück zur Automatik nach"
         },
         "data_description": {
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
-          "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau."
+          "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
+          "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist."
         }
       }
     }
@@ -140,12 +142,14 @@
         "data": {
           "bedtime": "Schlafenszeit",
           "wake_time": "Weckzeit",
-          "profile": "Zirkadianes Profil"
+          "profile": "Zirkadianes Profil",
+          "manual_timeout": "Zurück zur Automatik nach"
         },
         "data_description": {
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
-          "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau."
+          "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
+          "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist."
         }
       }
     }
@@ -283,6 +287,33 @@
         "already_configured": "Dieses Licht ist bereits eingerichtet.",
         "no_rooms": "Zuerst einen Raum hinzufügen."
       }
+    }
+  },
+  "services": {
+    "bedtime": {
+      "name": "Schlafenszeit starten",
+      "description": "Schaltet den Schlafmodus jetzt oder zur angegebenen Uhrzeit ein (heute Abend oder morgen). Der Schlafmodus endet bei der ersten Anwesenheit nach der Weckzeit.",
+      "fields": {
+        "at": {
+          "name": "Uhrzeit",
+          "description": "Leer lassen, um sofort zu starten."
+        }
+      }
+    },
+    "reset_manual": {
+      "name": "Lampen an die Automatik zurückgeben",
+      "description": "Von Hand geänderte Lampen werden sofort wieder gesteuert.",
+      "fields": {
+        "area": {
+          "name": "Bereiche",
+          "description": "Leer lassen für alle Räume."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Circadian Layers ist nicht geladen."
     }
   }
 }

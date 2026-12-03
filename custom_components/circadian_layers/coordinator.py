@@ -1,7 +1,7 @@
 """Coordinator: gathers presence, light level, sun and time, then runs the engine.
 
 It recomputes every minute and whenever a presence or light sensor changes.
-Lights are not driven yet: the plan is only exposed through entities.
+The light controller (``controller.py``) applies the result to the lamps.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from astral.sun import elevation as solar_elevation
 from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers.event import (
+    async_track_point_in_time,
     async_track_point_in_utc_time,
     async_track_state_change_event,
 )
@@ -25,11 +26,13 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_AREA,
     CONF_BEDTIME,
+    CONF_GAMMA,
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_SENSOR,
     CONF_LAYER,
     CONF_LIGHT,
     CONF_LUMENS,
+    CONF_MANUAL_TIMEOUT,
     CONF_MIN_LEVEL,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
@@ -41,6 +44,8 @@ from .const import (
     CONF_USAGE,
     CONF_WAKE_TIME,
     DEFAULT_BEDTIME,
+    DEFAULT_GAMMA,
+    DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
     DEFAULT_PROFILE,
@@ -59,6 +64,7 @@ from .engine.defaults import (
     HIGHER_NEEDS_FACTOR,
     ROOM_USAGE_TARGETS_LUX,
     TASK_LAYER_SHARE,
+    WAKE_LATEST_DELAY_HOURS,
     Layer,
     RoomUsage,
 )
@@ -88,6 +94,8 @@ class RoomConfig:
     presence_sensors: tuple[str, ...]
     illuminance_sensor: str | None
     off_delay: timedelta
+    gammas: dict[str, float] = field(default_factory=dict)
+    """Dimming curve of each lamp, by light entity id."""
 
 
 @dataclass
@@ -107,6 +115,8 @@ class RoomState:
     measured_lux: float | None
     plan: RoomPlan
     decision: Decision
+    manual_lamps: tuple[str, ...] = ()
+    """Lamps changed by hand, left out of the plan."""
 
 
 @dataclass(frozen=True)
@@ -126,6 +136,7 @@ def _parse_time(value: str) -> time:
 def build_rooms(entry: ConfigEntry) -> dict[str, RoomConfig]:
     """Turn the room and lamp subentries into engine rooms."""
     lamps: dict[str, list[Lamp]] = {}
+    gammas: dict[str, dict[str, float]] = {}
     for subentry in entry.subentries.values():
         if subentry.subentry_type != SUBENTRY_LAMP:
             continue
@@ -139,14 +150,21 @@ def build_rooms(entry: ConfigEntry) -> dict[str, RoomConfig]:
                 primary=bool(data.get(CONF_PRIMARY, False)),
             )
         )
+        gammas.setdefault(data[CONF_ROOM], {})[data[CONF_LIGHT]] = float(
+            data.get(CONF_GAMMA, DEFAULT_GAMMA)
+        )
     return {
-        subentry_id: _room_config(subentry, tuple(lamps.get(subentry_id, ())))
+        subentry_id: _room_config(
+            subentry, tuple(lamps.get(subentry_id, ())), gammas.get(subentry_id, {})
+        )
         for subentry_id, subentry in entry.subentries.items()
         if subentry.subentry_type == SUBENTRY_ROOM
     }
 
 
-def _room_config(subentry: ConfigSubentry, lamps: tuple[Lamp, ...]) -> RoomConfig:
+def _room_config(
+    subentry: ConfigSubentry, lamps: tuple[Lamp, ...], gammas: dict[str, float]
+) -> RoomConfig:
     data = subentry.data
     usage = RoomUsage(data.get(CONF_USAGE, DEFAULT_USAGE))
     day, evening, night = ROOM_USAGE_TARGETS_LUX[usage]
@@ -167,6 +185,7 @@ def _room_config(subentry: ConfigSubentry, lamps: tuple[Lamp, ...]) -> RoomConfi
         presence_sensors=tuple(data.get(CONF_PRESENCE_SENSORS, ())),
         illuminance_sensor=data.get(CONF_ILLUMINANCE_SENSOR),
         off_delay=timedelta(minutes=float(data.get(CONF_OFF_DELAY, DEFAULT_OFF_DELAY_MIN))),
+        gammas=gammas,
     )
 
 
@@ -192,9 +211,19 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self.profile = (
             curves.PROFILE_STRICT if profile == PROFILE_STRICT else curves.PROFILE_MODERATE
         )
+        timeout = float(options.get(CONF_MANUAL_TIMEOUT, DEFAULT_MANUAL_TIMEOUT_MIN))
+        self.manual_timeout = timedelta(minutes=timeout) if timeout > 0 else None
         self.rooms = build_rooms(entry)
+        self.room_of_lamp = {
+            lamp.lamp_id: room_id for room_id, c in self.rooms.items() for lamp in c.room.lamps
+        }
         self.controls = {room_id: RoomControls() for room_id in self.rooms}
-        self.sleep_mode = False
+        self.manual: dict[str, datetime | None] = {}
+        """Lamps changed by hand, with the time they return to automatic (None: when the
+        room empties)."""
+        self._sleep_mode = False
+        self._sleep_since: datetime | None = None
+        self._sleep_timer: Any = None
         self.absence_pause = False
         self._last_presence: datetime | None = None
         # States older than this were not seen changing (Home Assistant just
@@ -227,6 +256,9 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         for cancel in self._presence_timers.values():
             cancel()
         self._presence_timers.clear()
+        if self._sleep_timer:
+            self._sleep_timer()
+            self._sleep_timer = None
 
     @callback
     def _on_sensor(self, _event: Event[EventStateChangedData]) -> None:
@@ -239,6 +271,78 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
 
     async def _async_update_data(self) -> CircadianData:
         return self.compute()
+
+    # --- sleep mode and manual control ------------------------------------
+
+    @property
+    def sleep_mode(self) -> bool:
+        """Night everywhere until the first presence after the wake time."""
+        return self._sleep_mode
+
+    @sleep_mode.setter
+    def sleep_mode(self, value: bool) -> None:
+        if value and not self._sleep_mode:
+            self._sleep_since = dt_util.utcnow()
+        self._sleep_mode = value
+
+    @callback
+    def schedule_sleep(self, at: time | None = None) -> datetime:
+        """Turn sleep mode on now, or at the next occurrence of ``at``; return when."""
+        if self._sleep_timer:
+            self._sleep_timer()
+            self._sleep_timer = None
+        now = dt_util.now()
+        if at is None:
+            self.sleep_mode = True
+            self.async_recompute()
+            return now
+        when = now.replace(hour=at.hour, minute=at.minute, second=at.second, microsecond=0)
+        if when <= now:
+            when += timedelta(days=1)
+
+        @callback
+        def _start(_now: datetime) -> None:
+            self._sleep_timer = None
+            self.sleep_mode = True
+            self.async_recompute()
+
+        self._sleep_timer = async_track_point_in_time(self.hass, _start, when)
+        return when
+
+    def sleep_started(self, since: datetime) -> None:
+        """Set when the current sleep mode started (restored after a restart)."""
+        if self._sleep_mode:
+            self._sleep_since = since
+
+    def _end_sleep_at_wake(self, now: datetime) -> None:
+        """Turn sleep mode off once the night it started is over."""
+        if not self._sleep_mode or self._sleep_since is None:
+            return
+        wake = self._last_wake(now)
+        if wake <= self._sleep_since:
+            return
+        latest = wake + timedelta(hours=WAKE_LATEST_DELAY_HOURS)
+        if (self._last_presence is not None and self._last_presence >= wake) or now >= latest:
+            self._sleep_mode = False
+
+    @callback
+    def set_manual(self, lamp_id: str, now: datetime | None = None) -> None:
+        """Leave a lamp to the user until the timeout or until its room empties."""
+        now = now or dt_util.utcnow()
+        self.manual[lamp_id] = now + self.manual_timeout if self.manual_timeout else None
+
+    @callback
+    def clear_manual(self, room_ids: set[str] | None = None) -> None:
+        """Give the lamps of these rooms (all rooms when None) back to automatic."""
+        for lamp_id in list(self.manual):
+            if room_ids is None or self.room_of_lamp.get(lamp_id) in room_ids:
+                del self.manual[lamp_id]
+
+    def _expire_manual(self, now: datetime, presences: dict[str, bool]) -> None:
+        for lamp_id, until in list(self.manual.items()):
+            room_id = self.room_of_lamp.get(lamp_id)
+            if (until is not None and until <= now) or not presences.get(room_id, False):
+                del self.manual[lamp_id]
 
     # --- inputs ------------------------------------------------------------
 
@@ -290,8 +394,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             self.hass, _expired, when + timedelta(seconds=1)
         )
 
-    def _awake(self, now: datetime) -> bool:
-        """Return True once someone was detected after the last wake time."""
+    def _last_wake(self, now: datetime) -> datetime:
+        """Return the last occurrence of the wake time, at or before ``now``."""
         local = dt_util.as_local(now)
         wake = local.replace(
             hour=self.wake_time.hour,
@@ -301,6 +405,11 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         )
         if wake > local:
             wake -= timedelta(days=1)
+        return wake
+
+    def _awake(self, now: datetime) -> bool:
+        """Return True once someone was detected after the last wake time."""
+        wake = self._last_wake(now)
         return self._last_presence is not None and self._last_presence >= wake
 
     def _illuminance(self, config: RoomConfig) -> float | None:
@@ -319,6 +428,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         now = now or dt_util.utcnow()
         elevation, rising = self._sun(now)
         presences = {room_id: self._presence(c, now) for room_id, c in self.rooms.items()}
+        self._expire_manual(now, presences)
+        self._end_sleep_at_wake(now)
         clock = circadian_clock(
             dt_util.as_local(now),
             bedtime=self.bedtime,
@@ -338,11 +449,13 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self, config: RoomConfig, clock: CircadianClock, elevation: float, presence: bool
     ) -> RoomState:
         controls = self.controls[config.subentry_id]
+        manual = tuple(lamp.lamp_id for lamp in config.room.lamps if lamp.lamp_id in self.manual)
         plan = plan_room(
             config.room,
             clock,
             sun_elevation=elevation,
             profile=self.profile,
+            lamps=[lamp for lamp in config.room.lamps if lamp.lamp_id not in manual],
             scene=controls.scene,
         )
         measured = self._illuminance(config)
@@ -357,4 +470,10 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             was_bright_enough=self._was_bright.get(config.subentry_id, False),
         )
         self._was_bright[config.subentry_id] = decision.reason is Reason.BRIGHT_ENOUGH
-        return RoomState(presence=presence, measured_lux=measured, plan=plan, decision=decision)
+        return RoomState(
+            presence=presence,
+            measured_lux=measured,
+            plan=plan,
+            decision=decision,
+            manual_lamps=manual,
+        )

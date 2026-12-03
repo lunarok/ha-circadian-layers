@@ -16,9 +16,12 @@ SUBENTRY_LAMP: Final = "lamp"
 CONF_BEDTIME: Final = "bedtime"
 CONF_WAKE_TIME: Final = "wake_time"
 CONF_PROFILE: Final = "profile"
+CONF_MANUAL_TIMEOUT: Final = "manual_timeout"
 
 DEFAULT_BEDTIME: Final = "22:30:00"
 DEFAULT_WAKE_TIME: Final = "07:00:00"
+DEFAULT_MANUAL_TIMEOUT_MIN: Final = 60.0
+"""A lamp changed by hand returns to automatic after this delay (0: when the room empties)."""
 
 PROFILE_STRICT: Final = "strict"
 PROFILE_MODERATE: Final = "moderate"
