@@ -1,39 +1,72 @@
 name: Release
 
-# Publishing a GitHub release tagged vX.Y.Z (matching manifest.json) builds the
-# zip that HACS installs. HACS then offers the release versions instead of commits.
+# Actions > Release > Run workflow (on main):
+#   1. reads "version" from manifest.json (bumped beforehand in a pull request),
+#   2. tags vX.Y.Z and publishes a GitHub release with generated notes,
+#   3. attaches circadian_layers.zip, which HACS installs.
+# The workflow never commits: main only changes through reviewed pull requests.
 
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: "Mark as pre-release (beta)"
+        type: boolean
+        default: false
+      notes:
+        description: "Optional text shown above the generated notes"
+        type: string
+        required: false
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
-    name: Build and attach zip
+    name: Tag and publish
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Check tag matches manifest version
-        env:
-          TAG: ${{ github.event.release.tag_name }}
+      - name: Refuse to run outside main
+        if: github.ref != 'refs/heads/main'
         run: |
-          manifest_version=$(jq -r .version custom_components/circadian_layers/manifest.json)
-          if [ "${TAG#v}" != "$manifest_version" ]; then
-            echo "::error::Tag $TAG does not match manifest version $manifest_version"
+          echo "::error::Run the release from the main branch."
+          exit 1
+
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        run: |
+          version=$(jq -r .version custom_components/circadian_layers/manifest.json)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::manifest.json version '$version' is not X.Y.Z"
             exit 1
           fi
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::v$version is already released. Bump the version in manifest.json first."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Build zip
         run: |
           cd custom_components/circadian_layers
           zip -r "$GITHUB_WORKSPACE/circadian_layers.zip" . -x '*__pycache__*'
 
-      - name: Attach zip to the release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" circadian_layers.zip --clobber
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          args=(--title "v$VERSION" --generate-notes --target "$GITHUB_SHA")
+          if [ -n "$NOTES" ]; then args+=(--notes "$NOTES"); fi
+          if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+          gh release create "v$VERSION" circadian_layers.zip "${args[@]}"
