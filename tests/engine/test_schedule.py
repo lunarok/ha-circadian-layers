@@ -60,3 +60,23 @@ def test_hours_to_bedtime_reported():
     result = clock(21, 0, elevation=-15)
     assert result.hours_to_bedtime == pytest.approx(1.5)
     assert result.hours_since_bedtime == pytest.approx(22.5)
+
+
+def test_night_lasts_until_first_presence_after_wake_time():
+    def at(hour, minute, awake):
+        return circadian_clock(
+            time(hour, minute),
+            bedtime=BED,
+            wake_time=WAKE,
+            sun_elevation=-5,
+            sun_rising=True,
+            awake=awake,
+        ).phase
+
+    assert at(7, 30, awake=False) is Phase.NIGHT
+    assert at(7, 30, awake=True) is Phase.MORNING
+    # Presence before the floor does not end the night.
+    assert at(6, 30, awake=True) is Phase.NIGHT
+    # Nobody detected: the night ends anyway 3 h after the wake time.
+    assert at(9, 59, awake=False) is Phase.NIGHT
+    assert at(10, 0, awake=False) is not Phase.NIGHT

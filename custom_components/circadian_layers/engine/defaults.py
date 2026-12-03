@@ -153,6 +153,9 @@ EVENING_WINDOW_HOURS = 3.0
 EVENING_VISUAL_RAMP_END_HOURS = 1.0
 # The Night layer fades in during the last part of the evening.
 NIGHT_LAYER_FADE_IN_HOURS = 0.5
+# Night ends at the first presence after the wake time (a floor). If nobody is
+# detected, it ends anyway this many hours after the wake time. PROVISIONAL.
+WAKE_LATEST_DELAY_HOURS = 3.0
 # The morning phase ends when the sun reaches this elevation while rising.
 MORNING_END_ELEVATION = 10.0
 
