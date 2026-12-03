@@ -1,0 +1,106 @@
+{
+  "title": "Circadian Layers",
+  "entity": {
+    "sensor": {
+      "decision": {
+        "name": "Decision",
+        "state": {
+          "automation_off": "Automation off",
+          "not_allowed": "Not allowed now",
+          "absence_pause": "Paused while away",
+          "no_presence": "Nobody present",
+          "no_target": "No light planned",
+          "bright_enough": "Bright enough",
+          "sun_high": "Sun high enough",
+          "light_needed": "Light needed"
+        }
+      },
+      "phase": {
+        "name": "Circadian phase",
+        "state": {
+          "morning": "Morning",
+          "day": "Day",
+          "evening": "Evening",
+          "night": "Night"
+        }
+      },
+      "target_illuminance": {
+        "name": "Target illuminance"
+      },
+      "target_color_temperature": {
+        "name": "Target colour temperature"
+      },
+      "melanopic_edi": {
+        "name": "Melanopic EDI"
+      },
+      "requested_lumens": {
+        "name": "Requested lumens"
+      },
+      "missing_lumens": {
+        "name": "Missing lumens"
+      }
+    },
+    "binary_sensor": {
+      "presence": {
+        "name": "Presence"
+      }
+    },
+    "switch": {
+      "automation": {
+        "name": "Automation"
+      },
+      "sleep_mode": {
+        "name": "Sleep mode"
+      },
+      "absence_pause": {
+        "name": "Pause while away"
+      }
+    },
+    "select": {
+      "scene": {
+        "name": "Scene",
+        "state": {
+          "normal": "Normal",
+          "cleaning": "Cleaning",
+          "cinema": "Cinema",
+          "sleep": "Sleep",
+          "work": "Work"
+        }
+      }
+    }
+  },
+  "selector": {
+    "layer": {
+      "options": {
+        "ceiling": "Ceiling",
+        "ambient": "Ambient",
+        "task": "Task",
+        "night": "Night"
+      }
+    },
+    "room_usage": {
+      "options": {
+        "passage": "Hallway or landing",
+        "stairs": "Stairs",
+        "living": "Living room",
+        "kitchen": "Kitchen",
+        "bedroom": "Bedroom",
+        "office": "Office",
+        "bathroom": "Bathroom"
+      }
+    },
+    "profile": {
+      "options": {
+        "strict": "Strict recommendations",
+        "moderate": "Moderate",
+        "custom": "Custom"
+      }
+    },
+    "night_without_night_lamp": {
+      "options": {
+        "dim_ambient": "Dim ambient light",
+        "off": "No light"
+      }
+    }
+  }
+}

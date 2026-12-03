@@ -1,0 +1,123 @@
+# Circadian Layers : guide d'utilisation
+
+> **État :** en développement. La version 0.1 contient seulement le moteur
+> d'éclairage : l'intégration s'installe mais ne se configure pas encore. Ce
+> guide explique son fonctionnement et suit chaque version.
+
+## Ce que fait l'intégration
+
+Circadian Layers éclaire chaque pièce **juste assez, dans le bon blanc, au bon
+moment**. Pour chaque pièce, elle calcule une cible de lumière qui suit le
+soleil et les recommandations sur la lumière et le sommeil (Brown et al.,
+*PLOS Biology*, 2022), puis répartit cette cible entre les lampes de la pièce
+selon leur puissance réelle en lumens et leur couche.
+
+## Principes
+
+### Couches
+
+Chaque lampe appartient à une couche :
+
+| Couche | Exemples | Quand elle domine |
+|---|---|---|
+| Plafond | plafonniers, spots encastrés | soleil haut |
+| Ambiance | lampadaires, lampes à poser, appliques | soleil bas et soirée |
+| Tâche | lampe de bureau, éclairage sous meuble | selon la pièce |
+| Nuit | veilleuses, rubans ambre bas | nuit |
+
+La lumière vient d'en haut le jour et descend le soir, sans à-coup. Une pièce
+sans lampe dans une couche reporte la part de cette couche sur une autre.
+
+### Cibles de lumière par pièce
+
+Chaque pièce a une cible en lux, fixée par son usage (passage, séjour, cuisine,
+chambre, bureau, salle d'eau, escalier) et sa surface. L'intégration la convertit
+en lumens et les répartit entre les lampes proportionnellement à leur puissance,
+pour un éclairage homogène. Une lampe peut être la *lampe principale* de sa
+couche : elle sert en premier, les autres complètent. Les lampes ne descendent
+jamais sous leur minimum de variation, là où beaucoup scintillent.
+
+L'option **occupant avec un besoin de lumière plus important** augmente les cibles
+de la pièce de 50 %, par exemple pour une personne malvoyante.
+
+### Profils circadiens
+
+Le soir, l'intégration limite la lumière qui atteint les yeux, mesurée en
+*EDI mélanopique* (la part de la lumière qui agit sur le sommeil) :
+
+| Profil | 3 h avant le coucher | 1 h avant le coucher | Nuit |
+|---|---|---|---|
+| Strict | 10 lx | 10 lx | 1 lx dans les chambres, 10 lx ailleurs |
+| Modéré (par défaut) | 30 lx | 10 lx | 3 lx dans les chambres, 10 lx ailleurs |
+
+Avec le profil modéré, la couche Tâche n'est pas limitée : on voit toujours son
+plan de travail. La température de couleur baisse aussi : 2700 K le soir,
+2200 K pendant la dernière heure.
+
+### Phases de la journée
+
+- **Nuit** : du coucher jusqu'à la première présence détectée après l'heure de
+  réveil (7 h par défaut). Sans aucune présence, la nuit se termine 3 h après
+  l'heure de réveil.
+- **Matin** : après le réveil, tant que le soleil est bas et monte.
+- **Journée** : le reste de la journée.
+- **Soirée** : les 3 heures avant le coucher.
+
+## Installation
+
+1. Dans HACS, ouvrez le menu (⋮) > **Dépôts personnalisés**.
+2. Ajoutez `https://github.com/lunarok/ha-circadian-layers` avec le type
+   **Intégration**.
+3. Cherchez **Circadian Layers**, téléchargez-la, puis redémarrez Home Assistant.
+
+## Configuration
+
+Pas encore disponible. La configuration se fera entièrement dans l'interface,
+sans YAML :
+
+- une entrée globale : heure de coucher, heure de réveil, profil circadien ;
+- un appareil par zone Home Assistant, qu'on active en lui donnant des lampes ;
+- pour chaque lampe : couche, lumens (ou watts et type de lampe), lampe
+  principale, minimum de variation ;
+- pour chaque pièce : usage, surface, détecteurs de présence, capteur de
+  luminosité, besoin de lumière plus important, et comportement la nuit sans
+  veilleuse (ambiance au minimum ou pas de lumière).
+
+## Entités
+
+Prévues pour chaque pièce : un interrupteur **Automatisation**, un capteur
+**Présence**, les capteurs **éclairement visé**, **température de couleur visée**,
+**EDI mélanopique**, **lumens demandés** et **lumens manquants**, un capteur
+**Décision** qui explique pourquoi la lumière est allumée ou non, et un sélecteur
+**Scène** (normal, ménage, cinéma, sommeil, travail). Entités globales : **Mode
+sommeil**, **Pause en absence** et la **phase circadienne**.
+
+## Valeurs par défaut
+
+Éclairement horizontal moyen, en lux. Ces valeurs sont provisoires.
+
+| Pièce | Journée | Soirée | Nuit |
+|---|---|---|---|
+| Passage (entrée, palier) | 100 | 50 | 3 |
+| Escalier | 100 | 75 | 5 |
+| Séjour | 150 | 75 | 3 |
+| Cuisine | 300 | 150 | 5 |
+| Chambre | 100 | 50 | 1 |
+| Bureau | 300 | 150 | éteint |
+| Salle d'eau | 200 | 100 | 3 |
+
+## Dépannage
+
+Le capteur **Décision** donne la raison de la dernière décision : automatisation
+désactivée, non autorisé pour l'instant, en pause pendant l'absence, personne,
+aucune lumière prévue, assez clair, soleil assez haut, ou lumière nécessaire. Le
+capteur **lumens manquants** indique quand les lampes d'une pièce ne sont pas
+assez puissantes pour sa cible.
+
+## Références
+
+- Brown T.M. et al., *Recommendations for daytime, evening, and nighttime indoor
+  light exposure to best support physiology, sleep, and wakefulness in healthy
+  adults*, PLOS Biology, 2022.
+- CIE S 026:2018 et CIE TN 015:2023 (EDI mélanopique).
+- IES Lighting Handbook, 10e édition, et EN 12464-1:2021 (niveaux d'éclairement).

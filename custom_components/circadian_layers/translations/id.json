@@ -1,0 +1,106 @@
+{
+  "title": "Circadian Layers",
+  "entity": {
+    "sensor": {
+      "decision": {
+        "name": "Keputusan",
+        "state": {
+          "automation_off": "Otomasi mati",
+          "not_allowed": "Belum diizinkan",
+          "absence_pause": "Dijeda saat tidak di rumah",
+          "no_presence": "Tidak ada orang",
+          "no_target": "Tidak ada cahaya yang direncanakan",
+          "bright_enough": "Sudah cukup terang",
+          "sun_high": "Matahari cukup tinggi",
+          "light_needed": "Cahaya diperlukan"
+        }
+      },
+      "phase": {
+        "name": "Fase sirkadian",
+        "state": {
+          "morning": "Pagi",
+          "day": "Siang",
+          "evening": "Petang",
+          "night": "Malam"
+        }
+      },
+      "target_illuminance": {
+        "name": "Target iluminansi"
+      },
+      "target_color_temperature": {
+        "name": "Target suhu warna"
+      },
+      "melanopic_edi": {
+        "name": "EDI melanopik"
+      },
+      "requested_lumens": {
+        "name": "Lumen yang diminta"
+      },
+      "missing_lumens": {
+        "name": "Lumen yang kurang"
+      }
+    },
+    "binary_sensor": {
+      "presence": {
+        "name": "Kehadiran"
+      }
+    },
+    "switch": {
+      "automation": {
+        "name": "Otomasi"
+      },
+      "sleep_mode": {
+        "name": "Mode tidur"
+      },
+      "absence_pause": {
+        "name": "Jeda saat tidak di rumah"
+      }
+    },
+    "select": {
+      "scene": {
+        "name": "Adegan",
+        "state": {
+          "normal": "Normal",
+          "cleaning": "Bersih-bersih",
+          "cinema": "Bioskop",
+          "sleep": "Tidur",
+          "work": "Bekerja"
+        }
+      }
+    }
+  },
+  "selector": {
+    "layer": {
+      "options": {
+        "ceiling": "Plafon",
+        "ambient": "Suasana",
+        "task": "Tugas",
+        "night": "Malam"
+      }
+    },
+    "room_usage": {
+      "options": {
+        "passage": "Lorong atau bordes",
+        "stairs": "Tangga",
+        "living": "Ruang keluarga",
+        "kitchen": "Dapur",
+        "bedroom": "Kamar tidur",
+        "office": "Ruang kerja",
+        "bathroom": "Kamar mandi"
+      }
+    },
+    "profile": {
+      "options": {
+        "strict": "Rekomendasi ketat",
+        "moderate": "Sedang",
+        "custom": "Kustom"
+      }
+    },
+    "night_without_night_lamp": {
+      "options": {
+        "dim_ambient": "Cahaya suasana redup",
+        "off": "Tanpa cahaya"
+      }
+    }
+  }
+}

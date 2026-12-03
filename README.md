@@ -21,6 +21,14 @@ output in lumens** and their **layer**:
 Light comes from above during the day and moves down in the evening, with
 smooth transitions.
 
+## Documentation
+
+User guide: [English](docs/user-guide/en.md) · [Français](docs/user-guide/fr.md) ·
+[Deutsch](docs/user-guide/de.md) · [Español](docs/user-guide/es.md) ·
+[Português](docs/user-guide/pt.md) · [Bahasa Indonesia](docs/user-guide/id.md)
+
+The interface is translated into the same six languages.
+
 ## How the engine works
 
 1. **Target of the moment**: comfort lux for the room usage, colour temperature
@@ -44,6 +52,12 @@ pip install -r requirements_test.txt
 pytest
 ruff check . && ruff format --check .
 ```
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Every change that adds or changes a
+label or a behaviour must update the translations and the user guide in all six
+languages; the tests fail otherwise.
 
 ## Releasing
 

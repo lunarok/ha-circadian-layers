@@ -1,0 +1,106 @@
+{
+  "title": "Circadian Layers",
+  "entity": {
+    "sensor": {
+      "decision": {
+        "name": "Entscheidung",
+        "state": {
+          "automation_off": "Automatik aus",
+          "not_allowed": "Derzeit nicht erlaubt",
+          "absence_pause": "Pausiert bei Abwesenheit",
+          "no_presence": "Niemand anwesend",
+          "no_target": "Kein Licht vorgesehen",
+          "bright_enough": "Hell genug",
+          "sun_high": "Sonne hoch genug",
+          "light_needed": "Licht benötigt"
+        }
+      },
+      "phase": {
+        "name": "Zirkadiane Phase",
+        "state": {
+          "morning": "Morgen",
+          "day": "Tag",
+          "evening": "Abend",
+          "night": "Nacht"
+        }
+      },
+      "target_illuminance": {
+        "name": "Ziel-Beleuchtungsstärke"
+      },
+      "target_color_temperature": {
+        "name": "Ziel-Farbtemperatur"
+      },
+      "melanopic_edi": {
+        "name": "Melanopische EDI"
+      },
+      "requested_lumens": {
+        "name": "Angeforderte Lumen"
+      },
+      "missing_lumens": {
+        "name": "Fehlende Lumen"
+      }
+    },
+    "binary_sensor": {
+      "presence": {
+        "name": "Anwesenheit"
+      }
+    },
+    "switch": {
+      "automation": {
+        "name": "Automatik"
+      },
+      "sleep_mode": {
+        "name": "Schlafmodus"
+      },
+      "absence_pause": {
+        "name": "Pause bei Abwesenheit"
+      }
+    },
+    "select": {
+      "scene": {
+        "name": "Szene",
+        "state": {
+          "normal": "Normal",
+          "cleaning": "Putzen",
+          "cinema": "Kino",
+          "sleep": "Schlafen",
+          "work": "Arbeiten"
+        }
+      }
+    }
+  },
+  "selector": {
+    "layer": {
+      "options": {
+        "ceiling": "Decke",
+        "ambient": "Ambiente",
+        "task": "Arbeitslicht",
+        "night": "Nacht"
+      }
+    },
+    "room_usage": {
+      "options": {
+        "passage": "Flur oder Diele",
+        "stairs": "Treppe",
+        "living": "Wohnzimmer",
+        "kitchen": "Küche",
+        "bedroom": "Schlafzimmer",
+        "office": "Büro",
+        "bathroom": "Badezimmer"
+      }
+    },
+    "profile": {
+      "options": {
+        "strict": "Strenge Empfehlungen",
+        "moderate": "Moderat",
+        "custom": "Benutzerdefiniert"
+      }
+    },
+    "night_without_night_lamp": {
+      "options": {
+        "dim_ambient": "Gedimmtes Ambientelicht",
+        "off": "Kein Licht"
+      }
+    }
+  }
+}
