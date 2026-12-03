@@ -1,0 +1,106 @@
+{
+  "title": "Circadian Layers",
+  "entity": {
+    "sensor": {
+      "decision": {
+        "name": "Décision",
+        "state": {
+          "automation_off": "Automatisation désactivée",
+          "not_allowed": "Non autorisé pour l'instant",
+          "absence_pause": "En pause pendant l'absence",
+          "no_presence": "Personne",
+          "no_target": "Aucune lumière prévue",
+          "bright_enough": "Assez clair",
+          "sun_high": "Soleil assez haut",
+          "light_needed": "Lumière nécessaire"
+        }
+      },
+      "phase": {
+        "name": "Phase circadienne",
+        "state": {
+          "morning": "Matin",
+          "day": "Journée",
+          "evening": "Soirée",
+          "night": "Nuit"
+        }
+      },
+      "target_illuminance": {
+        "name": "Éclairement visé"
+      },
+      "target_color_temperature": {
+        "name": "Température de couleur visée"
+      },
+      "melanopic_edi": {
+        "name": "EDI mélanopique"
+      },
+      "requested_lumens": {
+        "name": "Lumens demandés"
+      },
+      "missing_lumens": {
+        "name": "Lumens manquants"
+      }
+    },
+    "binary_sensor": {
+      "presence": {
+        "name": "Présence"
+      }
+    },
+    "switch": {
+      "automation": {
+        "name": "Automatisation"
+      },
+      "sleep_mode": {
+        "name": "Mode sommeil"
+      },
+      "absence_pause": {
+        "name": "Pause en absence"
+      }
+    },
+    "select": {
+      "scene": {
+        "name": "Scène",
+        "state": {
+          "normal": "Normal",
+          "cleaning": "Ménage",
+          "cinema": "Cinéma",
+          "sleep": "Sommeil",
+          "work": "Travail"
+        }
+      }
+    }
+  },
+  "selector": {
+    "layer": {
+      "options": {
+        "ceiling": "Plafond",
+        "ambient": "Ambiance",
+        "task": "Tâche",
+        "night": "Nuit"
+      }
+    },
+    "room_usage": {
+      "options": {
+        "passage": "Passage (entrée, palier)",
+        "stairs": "Escalier",
+        "living": "Séjour",
+        "kitchen": "Cuisine",
+        "bedroom": "Chambre",
+        "office": "Bureau",
+        "bathroom": "Salle d'eau"
+      }
+    },
+    "profile": {
+      "options": {
+        "strict": "Recommandations strictes",
+        "moderate": "Modéré",
+        "custom": "Personnalisé"
+      }
+    },
+    "night_without_night_lamp": {
+      "options": {
+        "dim_ambient": "Ambiance au minimum",
+        "off": "Pas de lumière"
+      }
+    }
+  }
+}

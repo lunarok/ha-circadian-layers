@@ -1,0 +1,122 @@
+# Circadian Layers: user guide
+
+> **Status:** in development. Version 0.1 contains the lighting engine only:
+> the integration installs but cannot be configured yet. This guide describes
+> how it works and is updated with each version.
+
+## What it does
+
+Circadian Layers lights each room **just enough, in the right white, at the
+right time**. For every room it computes a light target that follows the sun
+and the recommendations on light and sleep (Brown et al., *PLOS Biology*,
+2022), then shares that target between the lamps of the room according to
+their real output in lumens and their layer.
+
+## Key ideas
+
+### Layers
+
+Each lamp belongs to one layer:
+
+| Layer | Examples | When it leads |
+|---|---|---|
+| Ceiling | ceiling lights, downlights | sun high |
+| Ambient | floor and table lamps, wall lights | low sun and evening |
+| Task | desk lamp, under-cabinet light | according to the room |
+| Night | night lights, low amber strips | night |
+
+Light comes from above during the day and moves down in the evening, with
+smooth transitions. A room without a lamp in a layer gives that layer's share
+to another layer.
+
+### Light targets per room
+
+Each room has a target in lux, set by its use (hallway, living room, kitchen,
+bedroom, office, bathroom, stairs) and its area. The integration turns it into
+lumens and shares them between lamps in proportion to their power, so the light
+stays even. A lamp can be marked as the *primary* lamp of its layer: it is used
+first, the others top it up. Lamps never go below their minimum dimming level,
+where many of them flicker.
+
+The option **occupant with higher light needs** raises a room's targets by 50 %,
+for example for someone with low vision.
+
+### Circadian profiles
+
+In the evening, the integration limits the light that reaches the eyes, measured
+as *melanopic EDI* (the part of light that affects sleep):
+
+| Profile | 3 h before bedtime | 1 h before bedtime | Night |
+|---|---|---|---|
+| Strict | 10 lx | 10 lx | 1 lx in bedrooms, 10 lx elsewhere |
+| Moderate (default) | 30 lx | 10 lx | 3 lx in bedrooms, 10 lx elsewhere |
+
+With the moderate profile, the Task layer is not limited, so you can still see
+your work surface. The colour temperature also goes down: 2700 K in the
+evening, 2200 K in the last hour.
+
+### Day phases
+
+- **Night**: from bedtime until the first presence detected after the wake time
+  (7:00 by default). Without any presence, the night ends 3 hours after the
+  wake time.
+- **Morning**: after waking, while the sun is low and rising.
+- **Day**: the rest of the day.
+- **Evening**: the 3 hours before bedtime.
+
+## Installation
+
+1. In HACS, open the menu (⋮) > **Custom repositories**.
+2. Add `https://github.com/lunarok/ha-circadian-layers` with the type
+   **Integration**.
+3. Search for **Circadian Layers**, download it, then restart Home Assistant.
+
+## Configuration
+
+Not available yet. Configuration will be done entirely in the user interface,
+without YAML:
+
+- one global entry: bedtime, wake time, circadian profile;
+- one device per Home Assistant area, which you activate by giving it lamps;
+- for each lamp: layer, lumens (or watts and lamp type), primary lamp, minimum
+  dimming level;
+- for each room: use, area, presence sensors, light sensor, higher light needs,
+  and what to do at night without a night light (dim ambient light or no light).
+
+## Entities
+
+Planned for each room: an **Automation** switch, a **Presence** sensor, the
+**target illuminance**, **target colour temperature**, **melanopic EDI**,
+**requested lumens** and **missing lumens** sensors, a **Decision** sensor that
+explains why the light is on or off, and a **Scene** selector (normal, cleaning,
+cinema, sleep, work). Global entities: **Sleep mode**, **Pause while away** and
+the **circadian phase**.
+
+## Default values
+
+Average horizontal illuminance, in lux. These values are provisional.
+
+| Room | Day | Evening | Night |
+|---|---|---|---|
+| Hallway or landing | 100 | 50 | 3 |
+| Stairs | 100 | 75 | 5 |
+| Living room | 150 | 75 | 3 |
+| Kitchen | 300 | 150 | 5 |
+| Bedroom | 100 | 50 | 1 |
+| Office | 300 | 150 | off |
+| Bathroom | 200 | 100 | 3 |
+
+## Troubleshooting
+
+The **Decision** sensor gives the reason for the last decision: automation off,
+not allowed now, paused while away, nobody present, no light planned, bright
+enough, sun high enough, or light needed. The **missing lumens** sensor shows
+when a room's lamps are not powerful enough for its target.
+
+## References
+
+- Brown T.M. et al., *Recommendations for daytime, evening, and nighttime indoor
+  light exposure to best support physiology, sleep, and wakefulness in healthy
+  adults*, PLOS Biology, 2022.
+- CIE S 026:2018 and CIE TN 015:2023 (melanopic EDI).
+- IES Lighting Handbook, 10th edition, and EN 12464-1:2021 (illuminance levels).

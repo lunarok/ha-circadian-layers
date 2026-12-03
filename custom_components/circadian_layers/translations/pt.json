@@ -1,0 +1,106 @@
+{
+  "title": "Circadian Layers",
+  "entity": {
+    "sensor": {
+      "decision": {
+        "name": "Decisão",
+        "state": {
+          "automation_off": "Automação desligada",
+          "not_allowed": "Não permitido agora",
+          "absence_pause": "Em pausa por ausência",
+          "no_presence": "Ninguém presente",
+          "no_target": "Sem luz prevista",
+          "bright_enough": "Luz suficiente",
+          "sun_high": "Sol suficientemente alto",
+          "light_needed": "Luz necessária"
+        }
+      },
+      "phase": {
+        "name": "Fase circadiana",
+        "state": {
+          "morning": "Manhã",
+          "day": "Dia",
+          "evening": "Fim do dia",
+          "night": "Noite"
+        }
+      },
+      "target_illuminance": {
+        "name": "Iluminância alvo"
+      },
+      "target_color_temperature": {
+        "name": "Temperatura de cor alvo"
+      },
+      "melanopic_edi": {
+        "name": "EDI melanópica"
+      },
+      "requested_lumens": {
+        "name": "Lúmens pedidos"
+      },
+      "missing_lumens": {
+        "name": "Lúmens em falta"
+      }
+    },
+    "binary_sensor": {
+      "presence": {
+        "name": "Presença"
+      }
+    },
+    "switch": {
+      "automation": {
+        "name": "Automação"
+      },
+      "sleep_mode": {
+        "name": "Modo de sono"
+      },
+      "absence_pause": {
+        "name": "Pausa na ausência"
+      }
+    },
+    "select": {
+      "scene": {
+        "name": "Cena",
+        "state": {
+          "normal": "Normal",
+          "cleaning": "Limpeza",
+          "cinema": "Cinema",
+          "sleep": "Dormir",
+          "work": "Trabalho"
+        }
+      }
+    }
+  },
+  "selector": {
+    "layer": {
+      "options": {
+        "ceiling": "Teto",
+        "ambient": "Ambiente",
+        "task": "Tarefa",
+        "night": "Noite"
+      }
+    },
+    "room_usage": {
+      "options": {
+        "passage": "Corredor ou patamar",
+        "stairs": "Escada",
+        "living": "Sala de estar",
+        "kitchen": "Cozinha",
+        "bedroom": "Quarto",
+        "office": "Escritório",
+        "bathroom": "Casa de banho"
+      }
+    },
+    "profile": {
+      "options": {
+        "strict": "Recomendações estritas",
+        "moderate": "Moderado",
+        "custom": "Personalizado"
+      }
+    },
+    "night_without_night_lamp": {
+      "options": {
+        "dim_ambient": "Luz ambiente fraca",
+        "off": "Sem luz"
+      }
+    }
+  }
+}
