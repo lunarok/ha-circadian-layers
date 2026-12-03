@@ -1,0 +1,123 @@
+import pytest
+
+from custom_components.circadian_layers.engine.defaults import Layer
+from custom_components.circadian_layers.engine.distribution import (
+    Lamp,
+    distribute,
+    resolve_weights,
+)
+
+C, A, T, N = Layer.CEILING, Layer.AMBIENT, Layer.TASK, Layer.NIGHT
+
+
+def test_resolve_weights_moves_absent_layer_to_fallback():
+    result = resolve_weights({C: 0.6, A: 0.4, N: 0.0}, {A})
+    assert result == {A: pytest.approx(1)}
+
+
+def test_resolve_weights_night_falls_back_to_ambient():
+    assert resolve_weights({N: 1.0}, {C, A}) == {A: pytest.approx(1)}
+
+
+def test_resolve_weights_renormalises():
+    # Task has no lamp: its share goes to its first fallback, Ambient.
+    result = resolve_weights({C: 0.3, A: 0.3, T: 0.4}, {C, A})
+    assert result[C] == pytest.approx(0.3)
+    assert result[A] == pytest.approx(0.7)
+
+
+def test_resolve_weights_empty_when_nothing_applies():
+    assert resolve_weights({C: 0.0}, {C}) == {}
+
+
+def test_lamp_validation():
+    with pytest.raises(ValueError):
+        Lamp("bad", C, 0)
+    with pytest.raises(ValueError):
+        Lamp("bad", C, 100, min_level=1.2)
+
+
+def test_proportional_same_level_for_all_lamps():
+    lamps = [Lamp("big", A, 800), Lamp("small", A, 250)]
+    result = distribute({A: 525}, lamps)
+    big, small = result.settings["big"], result.settings["small"]
+    assert big.level == pytest.approx(small.level)
+    assert big.lumens == pytest.approx(400)
+    assert small.lumens == pytest.approx(125)
+    assert result.unmet_lumens == pytest.approx(0)
+
+
+def test_layer_saturation_spills_to_other_layers():
+    lamps = [Lamp("ceil", C, 1000), Lamp("amb", A, 200)]
+    result = distribute({C: 300, A: 600}, lamps)
+    assert result.settings["amb"].level == pytest.approx(1)
+    assert result.settings["ceil"].lumens == pytest.approx(700)
+    assert result.delivered_lumens == pytest.approx(900)
+
+
+def test_saturation_everywhere_reports_unmet():
+    lamps = [Lamp("ceil", C, 500), Lamp("amb", A, 200)]
+    result = distribute({C: 1000, A: 1000}, lamps)
+    assert all(s.level == pytest.approx(1) for s in result.settings.values())
+    assert result.unmet_lumens == pytest.approx(1300)
+
+
+def test_spill_does_not_wake_a_layer_without_share():
+    lamps = [Lamp("ceil", C, 1000), Lamp("amb", A, 200)]
+    result = distribute({A: 600}, lamps)
+    assert result.settings["ceil"].level == 0
+    assert result.unmet_lumens == pytest.approx(400)
+
+
+def test_lamp_below_minimum_is_switched_off_and_others_take_over():
+    lamps = [Lamp("strong", A, 1000, min_level=0.01), Lamp("flicker", A, 100, min_level=0.2)]
+    result = distribute({A: 55}, lamps)
+    assert result.settings["flicker"].level == 0
+    assert result.settings["strong"].lumens == pytest.approx(55)
+
+
+def test_single_lamp_rounded_up_to_minimum():
+    lamps = [Lamp("only", N, 100, min_level=0.1)]
+    result = distribute({N: 6}, lamps)
+    assert result.settings["only"].level == pytest.approx(0.1)
+
+
+def test_single_lamp_switched_off_when_far_below_minimum():
+    lamps = [Lamp("only", N, 100, min_level=0.1)]
+    result = distribute({N: 3}, lamps)
+    assert not result.settings["only"].is_on
+    assert result.unmet_lumens == pytest.approx(3)
+
+
+def test_primary_lamp_first_then_top_up():
+    lamps = [
+        Lamp("side", C, 800),
+        Lamp("main", C, 400, primary=True),
+        Lamp("small", C, 200),
+    ]
+    result = distribute({C: 600}, lamps)
+    assert result.settings["main"].level == pytest.approx(1)
+    # Then the strongest of the others.
+    assert result.settings["side"].lumens == pytest.approx(200)
+    assert result.settings["small"].level == 0
+
+
+def test_primary_top_up_respects_minimum():
+    lamps = [Lamp("main", C, 400, primary=True), Lamp("extra", C, 1000, min_level=0.05)]
+    # 410 lm: extra would get 10 lm = 1 %, under half its 5 % minimum: off.
+    result = distribute({C: 410}, lamps)
+    assert result.settings["main"].level == pytest.approx(1)
+    assert result.settings["extra"].level == 0
+
+
+def test_every_lamp_gets_a_setting():
+    lamps = [Lamp("a", A, 300), Lamp("n", N, 50)]
+    result = distribute({A: 100}, lamps)
+    assert set(result.settings) == {"a", "n"}
+    assert result.layer_lumens[N] == 0
+
+
+def test_no_lamp_level_above_one():
+    lamps = [Lamp("a", A, 300), Lamp("b", A, 300, primary=True), Lamp("c", C, 100)]
+    result = distribute({A: 5000, C: 5000}, lamps)
+    assert all(0 <= s.level <= 1 for s in result.settings.values())

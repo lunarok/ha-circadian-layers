@@ -1,0 +1,185 @@
+"""Room target of the moment: visual lux, colour temperature and circadian cap."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+
+from ._math import countdown_curve, interpolate, smoothstep
+from .defaults import (
+    DAY_CCT_BY_ELEVATION,
+    EVENING_VISUAL_RAMP_END_HOURS,
+    EVENING_WINDOW_HOURS,
+    LAYER_VERTICAL_FACTOR,
+    MODERATE_EVENING_CCT_CAP,
+    MODERATE_EVENING_EDI_CAP,
+    MODERATE_NIGHT_EDI_CAP,
+    NIGHT_CCT,
+    STRICT_EVENING_CCT_CAP,
+    STRICT_EVENING_EDI_CAP,
+    STRICT_NIGHT_EDI_CAP,
+    Layer,
+    Phase,
+)
+from .melanopic import melanopic_der
+
+
+@dataclass(frozen=True)
+class CircadianProfile:
+    """How closely the evening and night follow Brown et al. 2022."""
+
+    name: str
+    evening_edi_cap: tuple[tuple[float, float], ...]
+    """(hours_before_bedtime, max melanopic EDI) in decreasing hours."""
+    evening_cct_cap: tuple[tuple[float, float], ...]
+    """(hours_before_bedtime, max kelvin) in decreasing hours."""
+    night_edi_cap_sleeping_room: float
+    night_edi_cap_other_room: float
+    task_exempt: bool
+    """When True the Task layer is not limited by the EDI cap."""
+
+
+PROFILE_STRICT = CircadianProfile(
+    name="strict",
+    evening_edi_cap=STRICT_EVENING_EDI_CAP,
+    evening_cct_cap=STRICT_EVENING_CCT_CAP,
+    night_edi_cap_sleeping_room=STRICT_NIGHT_EDI_CAP[0],
+    night_edi_cap_other_room=STRICT_NIGHT_EDI_CAP[1],
+    task_exempt=False,
+)
+PROFILE_MODERATE = CircadianProfile(
+    name="moderate",
+    evening_edi_cap=MODERATE_EVENING_EDI_CAP,
+    evening_cct_cap=MODERATE_EVENING_CCT_CAP,
+    night_edi_cap_sleeping_room=MODERATE_NIGHT_EDI_CAP[0],
+    night_edi_cap_other_room=MODERATE_NIGHT_EDI_CAP[1],
+    task_exempt=True,
+)
+
+
+@dataclass(frozen=True)
+class VisualTargets:
+    """Horizontal lux wanted for comfort in a room, by moment."""
+
+    day: float
+    evening: float
+    night: float | None = None
+    """None means no light at night (lights stay off)."""
+
+
+@dataclass(frozen=True)
+class RoomTarget:
+    """What a room should get right now, before the circadian cap."""
+
+    phase: Phase
+    visual_lux: float
+    cct_kelvin: float
+    edi_cap: float | None
+    """Maximum melanopic EDI at the eye, or None when uncapped."""
+
+
+def day_cct(sun_elevation: float) -> float:
+    """Colour temperature that follows the sun during the day."""
+    return interpolate(DAY_CCT_BY_ELEVATION, sun_elevation)
+
+
+def visual_lux(phase: Phase, hours_to_bedtime: float, targets: VisualTargets) -> float:
+    """Comfort target in horizontal lux, moving smoothly from day to evening."""
+    if phase is Phase.NIGHT:
+        return targets.night or 0.0
+    if hours_to_bedtime > EVENING_WINDOW_HOURS:
+        return targets.day
+    progress = smoothstep(EVENING_WINDOW_HOURS, EVENING_VISUAL_RAMP_END_HOURS, hours_to_bedtime)
+    return targets.day + (targets.evening - targets.day) * progress
+
+
+def room_target(
+    *,
+    phase: Phase,
+    hours_to_bedtime: float,
+    sun_elevation: float,
+    targets: VisualTargets,
+    profile: CircadianProfile,
+    sleeping_room: bool = False,
+    need_factor: float = 1.0,
+) -> RoomTarget:
+    """Compute the target of the moment for a room.
+
+    ``need_factor`` scales the visual targets for occupants with higher light
+    needs; it never raises the circadian cap.
+    """
+    if phase is Phase.NIGHT:
+        cap = (
+            profile.night_edi_cap_sleeping_room
+            if sleeping_room
+            else profile.night_edi_cap_other_room
+        )
+        return RoomTarget(
+            phase=phase,
+            visual_lux=visual_lux(phase, hours_to_bedtime, targets) * need_factor,
+            cct_kelvin=NIGHT_CCT,
+            edi_cap=cap,
+        )
+
+    cct = day_cct(sun_elevation)
+    cct_cap = countdown_curve(profile.evening_cct_cap, hours_to_bedtime)
+    if cct_cap is not None:
+        cct = min(cct, cct_cap)
+    return RoomTarget(
+        phase=phase,
+        visual_lux=visual_lux(phase, hours_to_bedtime, targets) * need_factor,
+        cct_kelvin=cct,
+        edi_cap=countdown_curve(profile.evening_edi_cap, hours_to_bedtime),
+    )
+
+
+@dataclass(frozen=True)
+class CappedLux:
+    """Horizontal lux per layer after applying the circadian cap."""
+
+    layer_lux: dict[Layer, float]
+    edi: float
+    """Estimated melanopic EDI at the eye (conservative M-DER), all layers."""
+    capped: bool
+    """True when the cap lowered at least one layer."""
+    scale: float = 1.0
+    """Factor applied to the capped layers (1.0 when not capped)."""
+    exempt_layers: frozenset[Layer] = field(default_factory=frozenset)
+
+
+def apply_edi_cap(
+    layer_lux: Mapping[Layer, float],
+    cct_kelvin: float,
+    edi_cap: float | None,
+    *,
+    task_exempt: bool,
+) -> CappedLux:
+    """Scale down layers so that the melanopic EDI at the eye stays under ``edi_cap``.
+
+    The estimate uses the conservative M-DER and each layer's vertical factor.
+    When ``task_exempt`` is set, the Task layer keeps its lux and the cap applies
+    to the other layers only (their own contribution must stay under the cap).
+    """
+    mder = melanopic_der(cct_kelvin, conservative=True)
+    exempt = frozenset({Layer.TASK}) if task_exempt else frozenset()
+    lux = dict(layer_lux)
+
+    def contribution(layers: Mapping[Layer, float]) -> float:
+        return sum(v * LAYER_VERTICAL_FACTOR[k] * mder for k, v in layers.items())
+
+    capped_part = {k: v for k, v in lux.items() if k not in exempt}
+    edi_capped_part = contribution(capped_part)
+    scale = 1.0
+    if edi_cap is not None and edi_capped_part > edi_cap > 0:
+        scale = edi_cap / edi_capped_part
+    elif edi_cap is not None and edi_cap <= 0:
+        scale = 0.0
+    for layer, value in capped_part.items():
+        lux[layer] = value * scale
+    return CappedLux(
+        layer_lux=lux,
+        edi=contribution(lux),
+        capped=scale < 1.0,
+        scale=scale,
+        exempt_layers=exempt,
+    )

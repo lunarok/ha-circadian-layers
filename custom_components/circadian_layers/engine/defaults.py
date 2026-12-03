@@ -1,0 +1,195 @@
+"""Default values for the engine.
+
+PROVISIONAL: every value in this module is a first estimate taken from the
+research note "Cibles lumineuses par défaut" (Brown et al. 2022, CIE TN 015:2023,
+US DOE 2017/2018/2020, IES Lighting Handbook 10th ed., EN 12464-1:2021).
+They are meant to be reviewed before the first release and most of them will be
+user-editable. Values flagged ``LOW CONFIDENCE`` are extrapolated, not measured.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+
+class Layer(StrEnum):
+    """Light layers, from the highest source to the lowest."""
+
+    CEILING = "ceiling"
+    AMBIENT = "ambient"
+    TASK = "task"
+    NIGHT = "night"
+
+
+class Phase(StrEnum):
+    """Circadian phase of the day."""
+
+    MORNING = "morning"
+    DAY = "day"
+    EVENING = "evening"
+    NIGHT = "night"
+
+
+class RoomUsage(StrEnum):
+    """Room usage, which selects the default visual targets."""
+
+    PASSAGE = "passage"
+    STAIRS = "stairs"
+    LIVING = "living"
+    KITCHEN = "kitchen"
+    BEDROOM = "bedroom"
+    OFFICE = "office"
+    BATHROOM = "bathroom"
+
+
+# --- Melanopic DER (CIE S 026, D65 = 1) -----------------------------------
+# PROVISIONAL. (cct_kelvin, typical, conservative) for white LEDs, interpolated
+# linearly in CCT. "conservative" is the top of the measured range and is used
+# whenever we must not exceed a cap (evening, night).
+# 2200 K is LOW CONFIDENCE (extrapolated).
+MELANOPIC_DER_WHITE_LED: tuple[tuple[int, float, float], ...] = (
+    (2200, 0.27, 0.33),
+    (2700, 0.38, 0.46),
+    (3000, 0.42, 0.50),
+    (3500, 0.46, 0.53),
+    (4000, 0.50, 0.60),
+    (5000, 0.65, 0.77),
+    (6500, 0.82, 0.96),
+)
+# PROVISIONAL, LOW CONFIDENCE: amber/red light on RGB lamps (typical, conservative).
+MELANOPIC_DER_AMBER: tuple[float, float] = (0.05, 0.10)
+
+# --- Vertical (eye) / horizontal illuminance ratio per layer -----------------
+# PROVISIONAL engineering estimates, to be calibrated in V2.
+LAYER_VERTICAL_FACTOR: dict[Layer, float] = {
+    Layer.CEILING: 0.5,
+    Layer.AMBIENT: 0.8,
+    Layer.TASK: 0.3,
+    Layer.NIGHT: 0.3,
+}
+
+# --- Visual targets per room usage (average horizontal lux) ----------------
+# PROVISIONAL. (day, evening, night); None means "no light at night".
+ROOM_USAGE_TARGETS_LUX: dict[RoomUsage, tuple[float, float, float | None]] = {
+    RoomUsage.PASSAGE: (100, 50, 3),
+    RoomUsage.STAIRS: (100, 75, 5),
+    RoomUsage.LIVING: (150, 75, 3),
+    RoomUsage.KITCHEN: (300, 150, 5),
+    RoomUsage.BEDROOM: (100, 50, 1),
+    RoomUsage.OFFICE: (300, 150, None),
+    RoomUsage.BATHROOM: (200, 100, 3),
+}
+
+# PROVISIONAL. Share of the room target given to the Task layer by usage, when
+# the room has task lamps. Open question: a separate task target in lux
+# (300-500 lx on the work plane) may be a better model.
+TASK_LAYER_SHARE: dict[RoomUsage, float] = {
+    RoomUsage.PASSAGE: 0.0,
+    RoomUsage.STAIRS: 0.0,
+    RoomUsage.LIVING: 0.15,
+    RoomUsage.KITCHEN: 0.35,
+    RoomUsage.BEDROOM: 0.15,
+    RoomUsage.OFFICE: 0.4,
+    RoomUsage.BATHROOM: 0.25,
+}
+
+# Multiplier for the per-room "occupant with higher light needs" option.
+# PROVISIONAL: the IES doubles its values for older eyes; 1.5 is a middle ground.
+HIGHER_NEEDS_FACTOR = 1.5
+
+# --- Circadian profiles -------------------------------------------------------
+# Caps are melanopic EDI (lux at the eye) as a function of hours before bedtime.
+# Points are (hours_before_bedtime, cap) in decreasing hours; above the first
+# point there is no cap. The first point is a short ramp from a value that
+# never binds, so the cap fades in instead of jumping.
+UNCAPPED_EDI = 1000.0
+
+# Strict: Brown et al. 2022 as written.
+STRICT_EVENING_EDI_CAP: tuple[tuple[float, float], ...] = (
+    (3.5, UNCAPPED_EDI),
+    (3.0, 10.0),
+    (0.0, 10.0),
+)
+# Moderate (default): 30 lx EDI at bedtime -3 h, down to 10 lx at -1 h
+# (validated by Cédric on 2026-12-03).
+MODERATE_EVENING_EDI_CAP: tuple[tuple[float, float], ...] = (
+    (3.5, UNCAPPED_EDI),
+    (3.0, 30.0),
+    (1.0, 10.0),
+    (0.0, 10.0),
+)
+# Night caps (between bedtime and wake time): sleeping rooms / other rooms.
+STRICT_NIGHT_EDI_CAP = (1.0, 10.0)
+MODERATE_NIGHT_EDI_CAP = (3.0, 10.0)
+
+# Evening colour temperature ceilings, same (hours_before_bedtime, kelvin) shape.
+STRICT_EVENING_CCT_CAP: tuple[tuple[float, float], ...] = (
+    (3.5, 6500.0),
+    (3.0, 2200.0),
+    (0.0, 2200.0),
+)
+MODERATE_EVENING_CCT_CAP: tuple[tuple[float, float], ...] = (
+    (3.5, 6500.0),
+    (3.0, 2700.0),
+    (1.0, 2700.0),
+    (0.0, 2200.0),
+)
+NIGHT_CCT = 2200.0
+
+# Daytime colour temperature follows the sun: (elevation_deg, kelvin).
+# PROVISIONAL: 4000-5000 K at day, 6500 K only if lamps allow and without glare.
+DAY_CCT_BY_ELEVATION: tuple[tuple[float, float], ...] = (
+    (-6.0, 2700.0),
+    (0.0, 3000.0),
+    (15.0, 4000.0),
+    (35.0, 5000.0),
+)
+
+DAY_EDI_GOAL = 250.0  # displayed, never enforced
+
+# Length of the circadian evening window, in hours before bedtime.
+EVENING_WINDOW_HOURS = 3.0
+# The visual target moves from day to evening value between -3 h and this point.
+EVENING_VISUAL_RAMP_END_HOURS = 1.0
+# The Night layer fades in during the last part of the evening.
+NIGHT_LAYER_FADE_IN_HOURS = 0.5
+# The morning phase ends when the sun reaches this elevation while rising.
+MORNING_END_ELEVATION = 10.0
+
+# --- Layer weights ------------------------------------------------------------
+# Sun elevations (deg) between which "daylightness" goes from 0 to 1.
+LAYER_SUN_LOW = -6.0
+LAYER_SUN_HIGH = 20.0
+# Floors so that neither ceiling nor ambient disappears before the evening.
+CEILING_MIN_SHARE = 0.25
+AMBIENT_MIN_SHARE = 0.25
+
+# Where a layer's share goes when the room has no lamp in that layer.
+LAYER_FALLBACK: dict[Layer, tuple[Layer, ...]] = {
+    Layer.CEILING: (Layer.AMBIENT, Layer.TASK),
+    Layer.AMBIENT: (Layer.CEILING, Layer.TASK),
+    Layer.TASK: (Layer.AMBIENT, Layer.CEILING),
+    Layer.NIGHT: (Layer.AMBIENT, Layer.TASK, Layer.CEILING),
+}
+
+# --- Photometry ---------------------------------------------------------------
+# PROVISIONAL. Utilisation factor: share of emitted lumens reaching the floor.
+DEFAULT_UTILISATION_FACTOR = 0.5
+
+# PROVISIONAL. Luminous efficacy (lm/W) used to estimate lumens from watts.
+LAMP_EFFICACY_LM_PER_W: dict[str, float] = {
+    "led_bulb": 100.0,
+    "led_strip": 75.0,
+    "led_panel": 100.0,
+    "fluorescent": 60.0,
+    "halogen": 15.0,
+    "incandescent": 12.0,
+}
+
+# Default minimum dimming level (fraction of full output) below which many
+# lamps flicker or switch off. PROVISIONAL.
+DEFAULT_MIN_LEVEL = 0.02
+
+# Switch-on hysteresis: once off, light is needed only when the measured level
+# drops below target * (1 - hysteresis).
+DEFAULT_HYSTERESIS = 0.15
