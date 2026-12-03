@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="" width="96" align="right">
+
 # Circadian Layers
 
 > **Work in progress.** Not usable in Home Assistant yet: this repository holds

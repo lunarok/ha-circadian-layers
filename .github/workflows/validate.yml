@@ -23,5 +23,3 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # No brand icon yet: remove once custom_components/circadian_layers/brand/ exists.
-          ignore: brands
