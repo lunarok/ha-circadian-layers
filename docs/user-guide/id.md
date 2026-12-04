@@ -102,6 +102,9 @@ Setiap ruangan mendapat perangkat **Circadian Layers** yang ditempatkan di
 areanya, sehingga nama entitas diawali nama ruangan.
 
 - **Otomasi**: apakah integrasi mengelola ruangan ini.
+- **Adopsi penyalaan eksternal**, **Nyala saat ada gerakan**, dan **Pelacakan
+  sirkadian**: tiga sakelar, menyala secara bawaan, yang dapat diubah oleh
+  skenario. Lihat Kendali lampu.
 - **Detektor: …**: satu sakelar per sensor kehadiran, di bagian konfigurasi.
   Matikan untuk mengabaikan sensor itu, misalnya sensor yang juga melihat
   lorong.
@@ -140,11 +143,22 @@ Tanpa sensor cahaya, ruangan dianggap gelap setiap kali ada orang.
 - **Warna**: dalam kelvin untuk lampu putih. Di bawah putih terhangat sebuah
   lampu, lampu berwarna mendapat putih hangat yang sama sebagai warna; lampu
   yang hanya putih tetap pada putih terhangatnya.
-- **Kendali manual**: lampu yang diubah dari dasbor, asisten suara, otomasi,
-  atau sakelar dinding dibiarkan. Lampu kembali ke otomatis setelah jeda yang
-  diatur di pengaturan rumah (**Kembali ke otomatis setelah**, bawaan 60 menit)
-  atau saat ruangan kosong. Mematikan sakelar **Otomasi** sebuah ruangan
-  membiarkan lampunya apa adanya.
+- **Penyalaan dari luar**: perintah nyala, mati, atau alihkan biasa dari
+  aplikasi, asisten suara, tombol, atau sakelar dinding diikuti (**Adopsi
+  penyalaan eksternal** aktif). Lampu yang dinyalakan dengan cara ini mendapat
+  kecerahan dan warna ruangan dan mati bersama ruangan; lampu itu juga tetap
+  menyala di ruangan tanpa sensor kehadiran. Lampu yang dimatikan di ruangan
+  yang terang tetap mati.
+- **Kendali manual**: perintah yang mengatur kecerahan, warna, atau efek (atau
+  perintah apa pun saat **Adopsi penyalaan eksternal** mati) membiarkan lampu
+  itu. Lampu kembali ke otomatis setelah jeda yang diatur di pengaturan rumah
+  (**Kembali ke otomatis setelah**, bawaan 60 menit) atau saat ruangan kosong.
+  Mematikan sakelar **Otomasi** sebuah ruangan membiarkan lampunya apa adanya.
+- **Nyala saat ada gerakan** mati: kehadiran tidak lagi menyalakan atau
+  mematikan ruangan. Lampu yang sudah menyala tetap menyala dan terus mengikuti
+  hari.
+- **Pelacakan sirkadian** mati: lampu hanya dinyalakan dan dimatikan, tanpa
+  kecerahan atau warna yang dihitung.
 
 Layanan:
 
@@ -170,7 +184,7 @@ Iluminansi horizontal rata-rata, dalam lux. Nilai-nilai ini masih sementara.
 
 ## Pemecahan masalah
 
-Sensor **Keputusan** memberi alasan keputusan terakhir: otomasi mati, belum
+Sensor **Keputusan** memberi alasan keputusan terakhir: otomasi mati, nyala saat ada gerakan mati, belum
 diizinkan, dijeda saat tidak di rumah, tidak ada orang, tidak ada cahaya yang
 direncanakan, sudah cukup terang, matahari cukup tinggi, atau cahaya diperlukan.
 Sensor **lumen yang kurang** menunjukkan saat lampu di sebuah ruangan tidak cukup

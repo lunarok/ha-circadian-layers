@@ -6,6 +6,7 @@
         "name": "Decision",
         "state": {
           "automation_off": "Automation off",
+          "motion_off": "Motion lighting off",
           "not_allowed": "Not allowed now",
           "absence_pause": "Paused while away",
           "no_presence": "Nobody present",
@@ -48,6 +49,15 @@
     "switch": {
       "automation": {
         "name": "Automation"
+      },
+      "adopt_external": {
+        "name": "Adopt external switching"
+      },
+      "motion": {
+        "name": "Motion lighting"
+      },
+      "circadian": {
+        "name": "Circadian tracking"
       },
       "detector": {
         "name": "Detector: {sensor}"

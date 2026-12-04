@@ -100,6 +100,9 @@ Cada divisão recebe um dispositivo **Circadian Layers** colocado na sua área,
 por isso o nome das entidades começa pelo da divisão.
 
 - **Automação**: se a integração gere a divisão.
+- **Adotar ligações externas**, **Ligar por movimento** e **Acompanhamento
+  circadiano**: três interruptores, ligados por predefinição, que os cenários
+  podem alterar. Ver Controlo das luzes.
 - **Detetor: …**: um interruptor por sensor de presença, na secção de
   configuração. Desligue-o para ignorar esse sensor, por exemplo um sensor que
   também vê o corredor.
@@ -137,12 +140,22 @@ Sem sensor de luz, a divisão é considerada escura sempre que há alguém.
 - **Cor**: em kelvin para as lâmpadas brancas. Abaixo do branco mais quente de
   uma lâmpada, as lâmpadas de cor recebem esse mesmo branco quente como cor; as
   lâmpadas só brancas ficam no seu branco mais quente.
-- **Controlo manual**: uma lâmpada alterada a partir de um painel, um assistente
-  de voz, uma automação ou um interruptor de parede é deixada em paz. Volta ao
-  automático após o tempo definido nas definições da casa (**Voltar ao
-  automático após**, 60 minutos por predefinição) ou quando a divisão fica
-  vazia. Desligar o interruptor **Automação** de uma divisão deixa as lâmpadas
-  como estão.
+- **Ligações externas**: um simples ligar, desligar ou alternar a partir de uma
+  app, um assistente de voz, um botão ou um interruptor de parede é seguido
+  (**Adotar ligações externas** ligado). Uma lâmpada ligada assim recebe o
+  brilho e a cor da divisão e desliga-se com ela; também fica ligada numa
+  divisão sem sensor de presença. Uma lâmpada desligada numa divisão iluminada
+  fica desligada.
+- **Controlo manual**: um comando que define um brilho, uma cor ou um efeito (ou
+  qualquer comando quando **Adotar ligações externas** está desligado) deixa
+  essa lâmpada em paz. Volta ao automático após o tempo definido nas definições
+  da casa (**Voltar ao automático após**, 60 minutos por predefinição) ou quando
+  a divisão fica vazia. Desligar o interruptor **Automação** de uma divisão deixa
+  as lâmpadas como estão.
+- **Ligar por movimento** desligado: a presença já não liga nem desliga a
+  divisão. As lâmpadas já ligadas ficam ligadas e continuam a seguir o dia.
+- **Acompanhamento circadiano** desligado: as lâmpadas só são ligadas e
+  desligadas, sem brilho nem cor calculados.
 
 Serviços:
 
@@ -168,7 +181,7 @@ Iluminância horizontal média, em lux. Estes valores são provisórios.
 
 ## Resolução de problemas
 
-O sensor **Decisão** indica o motivo da última decisão: automação desligada, não
+O sensor **Decisão** indica o motivo da última decisão: automação desligada, ligar por movimento desligado, não
 permitido agora, em pausa por ausência, ninguém presente, sem luz prevista, luz
 suficiente, sol suficientemente alto ou luz necessária. O sensor **lúmens em
 falta** mostra quando as lâmpadas de uma divisão não são potentes o suficiente

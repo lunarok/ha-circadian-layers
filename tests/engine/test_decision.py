@@ -20,6 +20,7 @@ def run(**overrides):
     ("overrides", "reason"),
     [
         ({"automation_enabled": False}, Reason.AUTOMATION_OFF),
+        ({"motion_enabled": False}, Reason.MOTION_OFF),
         ({"allowed": False}, Reason.NOT_ALLOWED),
         ({"absence_pause": True}, Reason.ABSENCE_PAUSE),
         ({"presence": False}, Reason.NO_PRESENCE),

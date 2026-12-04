@@ -6,6 +6,7 @@
         "name": "Keputusan",
         "state": {
           "automation_off": "Otomasi mati",
+          "motion_off": "Nyala saat ada gerakan dimatikan",
           "not_allowed": "Belum diizinkan",
           "absence_pause": "Dijeda saat tidak di rumah",
           "no_presence": "Tidak ada orang",
@@ -48,6 +49,15 @@
     "switch": {
       "automation": {
         "name": "Otomasi"
+      },
+      "adopt_external": {
+        "name": "Adopsi penyalaan eksternal"
+      },
+      "motion": {
+        "name": "Nyala saat ada gerakan"
+      },
+      "circadian": {
+        "name": "Pelacakan sirkadian"
       },
       "detector": {
         "name": "Detektor: {sensor}"

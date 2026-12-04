@@ -6,6 +6,7 @@
         "name": "Decisión",
         "state": {
           "automation_off": "Automatización desactivada",
+          "motion_off": "Encendido por movimiento desactivado",
           "not_allowed": "No permitido ahora",
           "absence_pause": "En pausa por ausencia",
           "no_presence": "No hay nadie",
@@ -48,6 +49,15 @@
     "switch": {
       "automation": {
         "name": "Automatización"
+      },
+      "adopt_external": {
+        "name": "Adoptar encendidos externos"
+      },
+      "motion": {
+        "name": "Encendido por movimiento"
+      },
+      "circadian": {
+        "name": "Seguimiento circadiano"
       },
       "detector": {
         "name": "Detector: {sensor}"

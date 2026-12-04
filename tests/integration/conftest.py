@@ -79,6 +79,7 @@ def light_calls(hass: HomeAssistant) -> dict[str, list]:
     return {
         "turn_on": async_mock_service(hass, "light", "turn_on"),
         "turn_off": async_mock_service(hass, "light", "turn_off"),
+        "toggle": async_mock_service(hass, "light", "toggle"),
     }
 
 

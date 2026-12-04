@@ -29,3 +29,8 @@ async def set_state(hass: HomeAssistant, entity_id: str, state: str, **attribute
 async def call(hass: HomeAssistant, domain: str, service: str, entity_id: str, **data) -> None:
     await hass.services.async_call(domain, service, {"entity_id": entity_id, **data}, blocking=True)
     await hass.async_block_till_done()
+
+
+ADOPT = "switch.living_room_circadian_layers_adopt_external_switching"
+MOTION_LIGHTING = "switch.living_room_circadian_layers_motion_lighting"
+CIRCADIAN = "switch.living_room_circadian_layers_circadian_tracking"
