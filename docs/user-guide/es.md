@@ -100,6 +100,9 @@ Cada estancia recibe un dispositivo **Circadian Layers** colocado en su área,
 así que el nombre de las entidades empieza por el de la estancia.
 
 - **Automatización**: si la integración gestiona la estancia.
+- **Adoptar encendidos externos**, **Encendido por movimiento** y
+  **Seguimiento circadiano**: tres interruptores, activados por defecto, que los
+  escenarios pueden cambiar. Ver Control de las luces.
 - **Detector: …**: un interruptor por sensor de presencia, en la sección de
   configuración. Apáguelo para ignorar ese sensor, por ejemplo uno que también
   ve el pasillo.
@@ -139,12 +142,22 @@ Sin sensor de luz, la estancia se considera oscura en cuanto hay alguien.
 - **Color**: en kelvin para las lámparas blancas. Por debajo del blanco más cálido
   de una lámpara, las lámparas de color reciben ese mismo blanco cálido como
   color; las lámparas solo blancas se quedan en su blanco más cálido.
-- **Control manual**: una lámpara cambiada desde un panel, un asistente de voz,
-  una automatización o un interruptor de pared se deja en paz. Vuelve al
-  automático tras el tiempo fijado en los ajustes del hogar (**Volver a
-  automático tras**, 60 minutos por defecto) o cuando la estancia se vacía.
-  Apagar el interruptor **Automatización** de una estancia deja sus lámparas como
-  están.
+- **Encendidos externos**: un simple encendido, apagado o cambio desde una app,
+  un asistente de voz, un botón o un interruptor de pared se sigue (**Adoptar
+  encendidos externos** activado). Una lámpara encendida así recibe el brillo y
+  el color de la estancia y se apaga con ella; también sigue encendida en una
+  estancia sin sensor de presencia. Una lámpara apagada en una estancia
+  iluminada sigue apagada.
+- **Control manual**: una orden que fija un brillo, un color o un efecto (o
+  cualquier orden cuando **Adoptar encendidos externos** está desactivado) deja
+  esa lámpara en paz. Vuelve al automático tras el tiempo fijado en los ajustes
+  del hogar (**Volver a automático tras**, 60 minutos por defecto) o cuando la
+  estancia se vacía. Apagar el interruptor **Automatización** de una estancia
+  deja sus lámparas como están.
+- **Encendido por movimiento** desactivado: la presencia ya no enciende ni apaga
+  la estancia. Las lámparas ya encendidas siguen encendidas y siguen el día.
+- **Seguimiento circadiano** desactivado: las lámparas solo se encienden y
+  apagan, sin brillo ni color calculados.
 
 Servicios:
 
@@ -170,8 +183,7 @@ Iluminancia horizontal media, en lux. Estos valores son provisionales.
 
 ## Solución de problemas
 
-El sensor **Decisión** indica el motivo de la última decisión: automatización
-desactivada, no permitido ahora, en pausa por ausencia, no hay nadie, sin luz
+El sensor **Decisión** indica el motivo de la última decisión: automatización desactivada, encendido por movimiento desactivado, no permitido ahora, en pausa por ausencia, no hay nadie, sin luz
 prevista, suficiente luz, sol suficientemente alto o se necesita luz. El sensor
 **lúmenes que faltan** indica cuándo las lámparas de una estancia no son lo
 bastante potentes para su objetivo.

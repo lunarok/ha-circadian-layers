@@ -6,6 +6,7 @@
         "name": "Décision",
         "state": {
           "automation_off": "Automatisation désactivée",
+          "motion_off": "Allumage sur mouvement coupé",
           "not_allowed": "Non autorisé pour l'instant",
           "absence_pause": "En pause pendant l'absence",
           "no_presence": "Personne",
@@ -48,6 +49,15 @@
     "switch": {
       "automation": {
         "name": "Automatisation"
+      },
+      "adopt_external": {
+        "name": "Adopter les allumages externes"
+      },
+      "motion": {
+        "name": "Allumage sur mouvement"
+      },
+      "circadian": {
+        "name": "Suivi circadien"
       },
       "detector": {
         "name": "Détecteur : {sensor}"

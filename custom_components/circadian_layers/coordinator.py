@@ -103,6 +103,12 @@ class RoomControls:
     """What the user changes at runtime for a room (restored by the entities)."""
 
     automation: bool = True
+    adopt_external: bool = True
+    """Lamps switched on or off from outside (app, voice, button) follow the room."""
+    motion: bool = True
+    """Presence switches the room on and off."""
+    circadian: bool = True
+    """False: plain on/off, without computed brightness or colour."""
     scene: Scene = Scene.NORMAL
     ignored_sensors: set[str] = field(default_factory=set)
 
@@ -117,6 +123,12 @@ class RoomState:
     decision: Decision
     manual_lamps: tuple[str, ...] = ()
     """Lamps changed by hand, left out of the plan."""
+    adopted_lamps: tuple[str, ...] = ()
+    """Lamps switched on from outside and adopted by the room."""
+    adopted_plan: RoomPlan | None = None
+    """The room target shared by the adopted lamps alone (lamps the full plan leaves off)."""
+    presence_ended: bool = False
+    """True on the computation where the room just emptied."""
 
 
 @dataclass(frozen=True)
@@ -218,6 +230,11 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             lamp.lamp_id: room_id for room_id, c in self.rooms.items() for lamp in c.room.lamps
         }
         self.controls = {room_id: RoomControls() for room_id in self.rooms}
+        self.lit: set[str] = set()
+        """Rooms lit by presence (the light controller keeps this up to date)."""
+        self.adopted: set[str] = set()
+        """Lamps switched on from outside and adopted (see ``RoomControls.adopt_external``)."""
+        self._was_present: dict[str, bool] = {}
         self.manual: dict[str, datetime | None] = {}
         """Lamps changed by hand, with the time they return to automatic (None: when the
         room empties)."""
@@ -338,11 +355,31 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             if room_ids is None or self.room_of_lamp.get(lamp_id) in room_ids:
                 del self.manual[lamp_id]
 
-    def _expire_manual(self, now: datetime, presences: dict[str, bool]) -> None:
+    @callback
+    def adopt(self, lamp_id: str) -> None:
+        """Take a lamp switched on from outside under the room's control."""
+        self.manual.pop(lamp_id, None)
+        self.adopted.add(lamp_id)
+
+    def _expire_manual(self, now: datetime, ended: set[str]) -> None:
+        """Drop lamps whose delay is over, and every lamp of rooms that just emptied."""
         for lamp_id, until in list(self.manual.items()):
-            room_id = self.room_of_lamp.get(lamp_id)
-            if (until is not None and until <= now) or not presences.get(room_id, False):
+            if (until is not None and until <= now) or self.room_of_lamp.get(lamp_id) in ended:
                 del self.manual[lamp_id]
+
+    def _presence_ended(self, presences: dict[str, bool]) -> set[str]:
+        """Return the rooms that were occupied at the previous computation and are not now.
+
+        Only this transition empties a room: a room whose sensors never saw anyone
+        (or that has none) keeps the lamps someone switched on.
+        """
+        ended = {
+            room_id
+            for room_id, present in presences.items()
+            if self._was_present.get(room_id, False) and not present
+        }
+        self._was_present = dict(presences)
+        return ended
 
     # --- inputs ------------------------------------------------------------
 
@@ -428,7 +465,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         now = now or dt_util.utcnow()
         elevation, rising = self._sun(now)
         presences = {room_id: self._presence(c, now) for room_id, c in self.rooms.items()}
-        self._expire_manual(now, presences)
+        ended = self._presence_ended(presences)
+        self._expire_manual(now, ended)
         self._end_sleep_at_wake(now)
         clock = circadian_clock(
             dt_util.as_local(now),
@@ -440,27 +478,50 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             awake=self._awake(now),
         )
         rooms = {
-            room_id: self._room_state(config, clock, elevation, presences[room_id])
+            room_id: self._room_state(
+                config, clock, elevation, presences[room_id], ended=room_id in ended
+            )
             for room_id, config in self.rooms.items()
         }
         return CircadianData(clock=clock, sun_elevation=elevation, sun_rising=rising, rooms=rooms)
 
     def _room_state(
-        self, config: RoomConfig, clock: CircadianClock, elevation: float, presence: bool
+        self,
+        config: RoomConfig,
+        clock: CircadianClock,
+        elevation: float,
+        presence: bool,
+        *,
+        ended: bool = False,
     ) -> RoomState:
         controls = self.controls[config.subentry_id]
         manual = tuple(lamp.lamp_id for lamp in config.room.lamps if lamp.lamp_id in self.manual)
-        plan = plan_room(
-            config.room,
-            clock,
-            sun_elevation=elevation,
-            profile=self.profile,
-            lamps=[lamp for lamp in config.room.lamps if lamp.lamp_id not in manual],
-            scene=controls.scene,
+        adopted = tuple(
+            lamp.lamp_id
+            for lamp in config.room.lamps
+            if lamp.lamp_id in self.adopted and lamp.lamp_id not in manual
+        )
+
+        def plan_for(lamps: list) -> RoomPlan:
+            return plan_room(
+                config.room,
+                clock,
+                sun_elevation=elevation,
+                profile=self.profile,
+                lamps=lamps,
+                scene=controls.scene,
+            )
+
+        plan = plan_for([lamp for lamp in config.room.lamps if lamp.lamp_id not in manual])
+        adopted_plan = (
+            plan_for([lamp for lamp in config.room.lamps if lamp.lamp_id in adopted])
+            if adopted
+            else None
         )
         measured = self._illuminance(config)
         decision = decide(
             automation_enabled=controls.automation,
+            motion_enabled=controls.motion,
             allowed=True,
             absence_pause=self.absence_pause,
             presence=presence,
@@ -476,4 +537,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             plan=plan,
             decision=decision,
             manual_lamps=manual,
+            adopted_lamps=adopted,
+            adopted_plan=adopted_plan,
+            presence_ended=ended,
         )

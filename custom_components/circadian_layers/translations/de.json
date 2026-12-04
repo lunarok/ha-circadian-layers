@@ -6,6 +6,7 @@
         "name": "Entscheidung",
         "state": {
           "automation_off": "Automatik aus",
+          "motion_off": "Licht bei Bewegung aus",
           "not_allowed": "Derzeit nicht erlaubt",
           "absence_pause": "Pausiert bei Abwesenheit",
           "no_presence": "Niemand anwesend",
@@ -48,6 +49,15 @@
     "switch": {
       "automation": {
         "name": "Automatik"
+      },
+      "adopt_external": {
+        "name": "Externes Schalten übernehmen"
+      },
+      "motion": {
+        "name": "Licht bei Bewegung"
+      },
+      "circadian": {
+        "name": "Zirkadiane Steuerung"
       },
       "detector": {
         "name": "Melder: {sensor}"

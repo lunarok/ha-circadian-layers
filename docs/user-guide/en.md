@@ -100,6 +100,8 @@ Each room gets a **Circadian Layers** device placed in its area, so the
 entity names start with the room name.
 
 - **Automation**: whether the integration manages the room.
+- **Adopt external switching**, **Motion lighting** and **Circadian tracking**:
+  three switches, on by default, that scenarios can change. See Light control.
 - **Detector: …**: one switch per presence sensor, in the configuration
   section. Turn one off to ignore that sensor, for example a sensor that also
   sees the hallway.
@@ -137,11 +139,21 @@ Without a light sensor, the room is treated as dark whenever someone is there.
 - **Colour**: in kelvins for white lamps. Below a lamp's warmest white, colour
   lamps get the same warm white as a colour; white-only lamps stay at their
   warmest.
-- **Manual control**: a lamp changed from a dashboard, a voice assistant, an
-  automation or a wall switch is left alone. It returns to automatic after the
-  delay set in the household settings (**Return to automatic after**, 60 minutes
-  by default) or when the room empties. Turning a room's **Automation** switch
-  off leaves its lamps as they are.
+- **Switching from outside**: a plain on, off or toggle from an app, a voice
+  assistant, a button or a wall switch is followed (**Adopt external switching**
+  on). A lamp switched on this way gets the room's brightness and colour and
+  goes off with the room; it also stays on in a room with no presence sensor. A
+  lamp switched off in a lit room stays off.
+- **Manual control**: a command that sets a brightness, a colour or an effect
+  (or any command when **Adopt external switching** is off) leaves that lamp
+  alone. It returns to automatic after the delay set in the household settings
+  (**Return to automatic after**, 60 minutes by default) or when the room
+  empties. Turning a room's **Automation** switch off leaves its lamps as they
+  are.
+- **Motion lighting** off: presence no longer switches the room on or off. Lamps
+  already on stay on and keep following the day.
+- **Circadian tracking** off: lamps are only switched on and off, without
+  computed brightness or colour.
 
 Services:
 
@@ -166,7 +178,7 @@ Average horizontal illuminance, in lux. These values are provisional.
 
 ## Troubleshooting
 
-The **Decision** sensor gives the reason for the last decision: automation off,
+The **Decision** sensor gives the reason for the last decision: automation off, motion lighting off,
 not allowed now, paused while away, nobody present, no light planned, bright
 enough, sun high enough, or light needed. The **missing lumens** sensor shows
 when a room's lamps are not powerful enough for its target.

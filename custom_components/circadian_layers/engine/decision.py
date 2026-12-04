@@ -16,6 +16,7 @@ class Reason(StrEnum):
     """Why a room is or is not lit. Values double as translation keys."""
 
     AUTOMATION_OFF = "automation_off"
+    MOTION_OFF = "motion_off"
     NOT_ALLOWED = "not_allowed"
     ABSENCE_PAUSE = "absence_pause"
     NO_PRESENCE = "no_presence"
@@ -43,6 +44,7 @@ def decide(  # noqa: PLR0911 - one exit per reason reads best
     presence: bool,
     target_lux: float,
     measured_lux: float | None,
+    motion_enabled: bool = True,
     sun_elevation: float | None = None,
     sun_elevation_threshold: float | None = None,
     was_bright_enough: bool = False,
@@ -50,7 +52,7 @@ def decide(  # noqa: PLR0911 - one exit per reason reads best
 ) -> Decision:
     """Decide whether the room needs light.
 
-    Checks, in order: automation switch, authorisation (schedule or entity),
+    Checks, in order: automation switch, motion lighting switch, authorisation (schedule or entity),
     absence pause, presence, target, then brightness. Brightness uses
     ``measured_lux`` when a sensor is available, otherwise the sun elevation
     against ``sun_elevation_threshold``.
@@ -61,6 +63,8 @@ def decide(  # noqa: PLR0911 - one exit per reason reads best
     """
     if not automation_enabled:
         return Decision(False, Reason.AUTOMATION_OFF)
+    if not motion_enabled:
+        return Decision(False, Reason.MOTION_OFF)
     if not allowed:
         return Decision(False, Reason.NOT_ALLOWED)
     if absence_pause:

@@ -101,6 +101,9 @@ Jeder Raum erhält ein Gerät **Circadian Layers** in seinem Bereich, daher
 beginnen die Entitätsnamen mit dem Raumnamen.
 
 - **Automatik**: ob die Integration den Raum steuert.
+- **Externes Schalten übernehmen**, **Licht bei Bewegung** und **Zirkadiane
+  Steuerung**: drei Schalter, standardmäßig an, die Szenarien ändern können.
+  Siehe Lichtsteuerung.
 - **Melder: …**: ein Schalter pro Präsenzsensor, im Konfigurationsbereich.
   Ausschalten, um diesen Sensor zu ignorieren, etwa einen Sensor, der auch den
   Flur sieht.
@@ -140,12 +143,22 @@ Ohne Lichtsensor gilt der Raum als dunkel, sobald jemand da ist.
 - **Farbe**: in Kelvin für weiße Lampen. Unterhalb des wärmsten Weiß einer Lampe
   bekommen Farblampen dasselbe warme Weiß als Farbe; reine Weißlampen bleiben
   bei ihrem wärmsten Weiß.
-- **Manuelle Steuerung**: Eine Lampe, die über ein Dashboard, einen
-  Sprachassistenten, eine Automatisierung oder einen Wandschalter geändert wird,
-  bleibt in Ruhe. Sie kehrt nach der in den Haushaltseinstellungen festgelegten
-  Zeit (**Zurück zur Automatik nach**, standardmäßig 60 Minuten) oder wenn der
-  Raum leer ist zur Automatik zurück. Den Schalter **Automatik** eines Raums
+- **Schalten von außen**: Ein einfaches Ein, Aus oder Umschalten aus einer App,
+  einem Sprachassistenten, einem Taster oder einem Wandschalter wird übernommen
+  (**Externes Schalten übernehmen** an). Eine so eingeschaltete Lampe bekommt
+  Helligkeit und Farbe des Raums und geht mit dem Raum aus; in einem Raum ohne
+  Präsenzsensor bleibt sie an. Eine in einem beleuchteten Raum ausgeschaltete
+  Lampe bleibt aus.
+- **Manuelle Steuerung**: Ein Befehl mit Helligkeit, Farbe oder Effekt (oder
+  jeder Befehl, wenn **Externes Schalten übernehmen** aus ist) lässt diese Lampe
+  in Ruhe. Sie kehrt nach der in den Haushaltseinstellungen festgelegten Zeit
+  (**Zurück zur Automatik nach**, standardmäßig 60 Minuten) oder wenn der Raum
+  leer ist zur Automatik zurück. Den Schalter **Automatik** eines Raums
   auszuschalten, lässt seine Lampen, wie sie sind.
+- **Licht bei Bewegung** aus: Anwesenheit schaltet den Raum nicht mehr ein oder
+  aus. Bereits eingeschaltete Lampen bleiben an und folgen weiter dem Tag.
+- **Zirkadiane Steuerung** aus: Lampen werden nur ein- und ausgeschaltet, ohne
+  berechnete Helligkeit oder Farbe.
 
 Dienste:
 
@@ -171,8 +184,7 @@ Mittlere horizontale Beleuchtungsstärke in Lux. Diese Werte sind vorläufig.
 
 ## Fehlerbehebung
 
-Der Sensor **Entscheidung** nennt den Grund der letzten Entscheidung: Automatik
-aus, derzeit nicht erlaubt, pausiert bei Abwesenheit, niemand anwesend, kein Licht
+Der Sensor **Entscheidung** nennt den Grund der letzten Entscheidung: Automatik aus, Licht bei Bewegung aus, derzeit nicht erlaubt, pausiert bei Abwesenheit, niemand anwesend, kein Licht
 vorgesehen, hell genug, Sonne hoch genug oder Licht benötigt. Der Sensor **fehlende
 Lumen** zeigt, wenn die Lampen eines Raums für sein Ziel nicht stark genug sind.
 

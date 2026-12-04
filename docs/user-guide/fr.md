@@ -101,6 +101,9 @@ Chaque pièce reçoit un appareil **Circadian Layers** placé dans sa zone : le
 nom des entités commence donc par celui de la pièce.
 
 - **Automatisation** : la pièce est-elle gérée par l'intégration.
+- **Adopter les allumages externes**, **Allumage sur mouvement** et **Suivi
+  circadien** : trois interrupteurs, activés par défaut, que des scénarios
+  peuvent changer. Voir Pilotage des lumières.
 - **Détecteur : …** : un interrupteur par capteur de présence, dans la section
   configuration. Éteignez-le pour ignorer ce capteur, par exemple un capteur qui
   voit aussi le couloir.
@@ -141,12 +144,22 @@ est présent.
 - **Couleur** : en kelvins pour les lampes blanches. Sous le blanc le plus chaud
   d'une lampe, les lampes couleur reçoivent ce même blanc chaud en couleur ; les
   lampes seulement blanches restent à leur blanc le plus chaud.
-- **Contrôle manuel** : une lampe changée depuis un tableau de bord, un
-  assistant vocal, une automatisation ou un interrupteur mural est laissée
-  tranquille. Elle revient en automatique après le délai réglé dans les
-  paramètres du foyer (**Retour en automatique après**, 60 minutes par défaut) ou
-  quand la pièce se vide. Éteindre l'interrupteur **Automatisation** d'une pièce
-  laisse ses lampes telles quelles.
+- **Allumages externes** : un simple allumage, extinction ou basculement depuis
+  une application, un assistant vocal, un bouton ou un interrupteur mural est
+  suivi (**Adopter les allumages externes** activé). Une lampe allumée ainsi
+  reçoit la luminosité et la couleur de la pièce et s'éteint avec elle ; elle
+  reste aussi allumée dans une pièce sans capteur de présence. Une lampe éteinte
+  dans une pièce éclairée reste éteinte.
+- **Contrôle manuel** : une commande qui fixe une luminosité, une couleur ou un
+  effet (ou toute commande quand **Adopter les allumages externes** est coupé)
+  laisse cette lampe tranquille. Elle revient en automatique après le délai
+  réglé dans les paramètres du foyer (**Retour en automatique après**, 60 minutes
+  par défaut) ou quand la pièce se vide. Éteindre l'interrupteur
+  **Automatisation** d'une pièce laisse ses lampes telles quelles.
+- **Allumage sur mouvement** coupé : la présence n'allume ni n'éteint plus la
+  pièce. Les lampes déjà allumées le restent et continuent de suivre la journée.
+- **Suivi circadien** coupé : les lampes sont seulement allumées et éteintes,
+  sans luminosité ni couleur calculées.
 
 Services :
 
@@ -172,8 +185,7 @@ Services :
 
 ## Dépannage
 
-Le capteur **Décision** donne la raison de la dernière décision : automatisation
-désactivée, non autorisé pour l'instant, en pause pendant l'absence, personne,
+Le capteur **Décision** donne la raison de la dernière décision : automatisation désactivée, allumage sur mouvement coupé, non autorisé pour l'instant, en pause pendant l'absence, personne,
 aucune lumière prévue, assez clair, soleil assez haut, ou lumière nécessaire. Le
 capteur **lumens manquants** indique quand les lampes d'une pièce ne sont pas
 assez puissantes pour sa cible.

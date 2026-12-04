@@ -30,6 +30,7 @@ async def async_setup_entry(
         async_add_entities(
             [
                 AutomationSwitch(coordinator, room_id),
+                *(RoomOptionSwitch(coordinator, room_id, key, icon) for key, icon in ROOM_OPTIONS),
                 *(DetectorSwitch(coordinator, room_id, sensor) for sensor in room.presence_sensors),
             ],
             config_subentry_id=room_id,
@@ -126,6 +127,32 @@ class AutomationSwitch(RoomEntity, _RestoredSwitch):
 
     def _set(self, value: bool) -> None:
         self.coordinator.controls[self.room_id].automation = value
+
+
+ROOM_OPTIONS = (
+    ("adopt_external", "mdi:gesture-tap-button"),
+    ("motion", "mdi:motion-sensor"),
+    ("circadian", "mdi:theme-light-dark"),
+)
+"""Room switches backed by the ``RoomControls`` field of the same name."""
+
+
+class RoomOptionSwitch(RoomEntity, _RestoredSwitch):
+    """A room behaviour that scenarios can turn on and off (all on by default)."""
+
+    def __init__(
+        self, coordinator: CircadianCoordinator, room_id: str, key: str, icon: str
+    ) -> None:
+        """Room switch."""
+        super().__init__(coordinator, room_id, key)
+        self.key = key
+        self._attr_icon = icon
+
+    def _get(self) -> bool:
+        return getattr(self.coordinator.controls[self.room_id], self.key)
+
+    def _set(self, value: bool) -> None:
+        setattr(self.coordinator.controls[self.room_id], self.key, value)
 
 
 class DetectorSwitch(RoomEntity, _RestoredSwitch):

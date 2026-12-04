@@ -1,16 +1,22 @@
 """Apply the coordinator's plan to the lamps and notice when someone takes over.
 
-* A room is lit when its decision says light is needed. Once lit, it stays lit
-  while someone is there, even if the light sensor now sees enough light: the
-  sensor sees our own lamps (closed loop is V2).
+* Presence (Motion lighting switch): a room is lit when its decision says light
+  is needed. Once lit, it stays lit while someone is there, even if the light
+  sensor now sees enough light: the sensor sees our own lamps (closed loop is V2).
 * While lit, lamps follow the plan every minute, with a slow transition, and a
   command is only sent when the change is visible.
-* The room is switched off when it empties, when paused or when no light is
-  planned. Turning the room's Automation switch off leaves the lamps as they are.
-* Manual control: a light command that does not come from the integration
-  (dashboard, voice, automation, remote) leaves that lamp alone. So does a lamp
-  switched on or off outside Home Assistant (wall switch). The lamp returns to
-  automatic after the configured delay or when the room empties.
+* The room is switched off when it empties (the moment its presence ends), when
+  paused or when no light is planned. Turning the room's Automation switch off
+  leaves the lamps as they are.
+* Switching from outside (Adopt external switching): a plain on, off or toggle
+  from an app, a voice assistant, a button or a wall switch is followed. A lamp
+  switched on is adopted: it gets the room's brightness and colour and goes off
+  with the room. A lamp switched off in a lit room stays off.
+* Manual control: a command with brightness, colour or effect (or any command
+  when adoption is off) leaves that lamp alone. The lamp returns to automatic
+  after the configured delay or when the room empties.
+* Circadian tracking off: lamps are only switched on and off, without computed
+  brightness or colour.
 """
 
 from __future__ import annotations
@@ -34,7 +40,11 @@ from homeassistant.components.light import (
 )
 from homeassistant.components.light import DOMAIN as LIGHT_DOMAIN
 from homeassistant.const import (
+    ATTR_AREA_ID,
+    ATTR_DEVICE_ID,
     ATTR_ENTITY_ID,
+    ATTR_FLOOR_ID,
+    ATTR_LABEL_ID,
     ATTR_SUPPORTED_FEATURES,
     EVENT_CALL_SERVICE,
     SERVICE_TOGGLE,
@@ -57,6 +67,7 @@ if TYPE_CHECKING:
     from homeassistant.core import State
 
     from .coordinator import CircadianCoordinator, CircadianData, RoomConfig, RoomState
+    from .engine.distribution import Lamp
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -70,6 +81,10 @@ ECHO_WINDOW = timedelta(seconds=10)
 KEEP_LIT = (Reason.BRIGHT_ENOUGH, Reason.SUN_HIGH)
 UNREACHABLE = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 LIGHT_SERVICES = (SERVICE_TURN_ON, SERVICE_TURN_OFF, SERVICE_TOGGLE)
+# Keys of a plain on/off command: anything else (brightness, colour, effect) is manual.
+PLAIN_KEYS = frozenset(
+    {ATTR_ENTITY_ID, ATTR_DEVICE_ID, ATTR_AREA_ID, ATTR_FLOOR_ID, ATTR_LABEL_ID, ATTR_TRANSITION}
+)
 
 
 def capabilities(state: State | None, gamma: float = 1.0) -> LampCapabilities:
@@ -112,8 +127,6 @@ class LightController:
         """Start with every room unlit and no command sent."""
         self.hass = hass
         self.coordinator = coordinator
-        self.lit: set[str] = set()
-        """Rooms the integration has lit."""
         self._contexts: deque[str] = deque(maxlen=200)
         self._last_command: dict[str, datetime] = {}
         self._lock = asyncio.Lock()
@@ -130,7 +143,7 @@ class LightController:
             )
         entry.async_on_unload(self.hass.bus.async_listen(EVENT_CALL_SERVICE, self._on_service))
 
-    # --- manual control ----------------------------------------------------
+    # --- switching from outside and manual control -------------------------
 
     def _ours(self, context: Context) -> bool:
         return context.id in self._contexts or (
@@ -139,46 +152,76 @@ class LightController:
 
     @callback
     def _on_service(self, event: Event) -> None:
-        """Leave alone the lamps targeted by a light command from someone else."""
+        """Sort a light command from someone else: plain on/off, or manual control."""
         data = event.data
-        if data.get("domain") != LIGHT_DOMAIN or data.get("service") not in LIGHT_SERVICES:
+        service = data.get("service")
+        if data.get("domain") != LIGHT_DOMAIN or service not in LIGHT_SERVICES:
             return
         if self._ours(event.context):
             return
-        selected = async_extract_referenced_entity_ids(
-            self.hass, TargetSelection(data.get("service_data") or {})
-        )
+        service_data = data.get("service_data") or {}
+        selected = async_extract_referenced_entity_ids(self.hass, TargetSelection(service_data))
         lamps = (selected.referenced | selected.indirectly_referenced) & set(
             self.coordinator.room_of_lamp
         )
-        self._take_over(lamps)
+        plain = not (set(service_data) - PLAIN_KEYS)
+        for lamp in sorted(lamps):
+            if not plain:
+                self._take_over(lamp)
+                continue
+            state = self.hass.states.get(lamp)
+            was_on = state is not None and state.state == STATE_ON
+            turns_on = service == SERVICE_TURN_ON or (service == SERVICE_TOGGLE and not was_on)
+            self._switched(lamp, on=turns_on)
+        if lamps:
+            self.coordinator.async_recompute()
 
     @callback
     def _on_lamp_state(self, event: Event[EventStateChangedData]) -> None:
-        """Leave alone a lamp switched on or off outside Home Assistant (wall switch)."""
+        """Notice a lamp switched on or off outside Home Assistant (wall switch)."""
         old, new = event.data["old_state"], event.data["new_state"]
+        lamp = event.data["entity_id"]
+        if new is not None and new.state != STATE_ON:
+            self.coordinator.adopted.discard(lamp)
         if old is None or new is None or self._ours(new.context):
-            return
-        if (old.state == STATE_ON) == (new.state == STATE_ON):
             return
         if old.state in UNREACHABLE or new.state in UNREACHABLE:
             return
-        lamp = event.data["entity_id"]
+        if (old.state == STATE_ON) == (new.state == STATE_ON):
+            return
         sent = self._last_command.get(lamp)
         if sent is not None and dt_util.utcnow() - sent < ECHO_WINDOW:
             return
-        self._take_over({lamp})
+        self._switched(lamp, on=new.state == STATE_ON)
+        self.coordinator.async_recompute()
 
     @callback
-    def _take_over(self, lamps: set[str]) -> None:
-        if not lamps:
+    def _switched(self, lamp: str, *, on: bool) -> None:
+        """Handle a lamp switched on or off from outside, without brightness or colour."""
+        room_id = self.coordinator.room_of_lamp[lamp]
+        controls = self.coordinator.controls[room_id]
+        if not controls.automation:
             return
-        for lamp in lamps:
-            room_id = self.coordinator.room_of_lamp[lamp]
-            if not self.coordinator.controls[room_id].automation:
-                continue
-            _LOGGER.debug("%s changed by hand, left alone", lamp)
-            self.coordinator.set_manual(lamp)
+        if not controls.adopt_external:
+            self._take_over(lamp)
+            return
+        if on:
+            _LOGGER.debug("%s switched on from outside, adopted", lamp)
+            self.coordinator.adopt(lamp)
+            return
+        self.coordinator.adopted.discard(lamp)
+        if room_id in self.coordinator.lit:
+            # Lit by presence: without this the lamp would be switched back on.
+            self._take_over(lamp)
+
+    @callback
+    def _take_over(self, lamp: str) -> None:
+        room_id = self.coordinator.room_of_lamp[lamp]
+        if not self.coordinator.controls[room_id].automation:
+            return
+        _LOGGER.debug("%s changed by hand, left alone", lamp)
+        self.coordinator.adopted.discard(lamp)
+        self.coordinator.set_manual(lamp)
         self.coordinator.async_recompute()
 
     # --- applying the plan ---------------------------------------------------
@@ -197,40 +240,82 @@ class LightController:
             for room_id, state in data.rooms.items():
                 config = self.coordinator.rooms[room_id]
                 if not self.coordinator.controls[room_id].automation:
-                    self.lit.discard(room_id)
+                    self.coordinator.lit.discard(room_id)
                     continue
                 await self._apply_room(config, state)
 
     async def _apply_room(self, config: RoomConfig, state: RoomState) -> None:
         room_id = config.subentry_id
+        controls = self.coordinator.controls[room_id]
+        lit = self.coordinator.lit
+        adopted = set(state.adopted_lamps)
         reason = state.decision.reason
-        was_lit = room_id in self.lit
-        if state.decision.light_needed or (was_lit and reason in KEEP_LIT):
-            self.lit.add(room_id)
-            transition = ADAPT_TRANSITION if was_lit else ON_TRANSITION
-            settings = state.plan.distribution.settings
-            for lamp in config.room.lamps:
-                if lamp.lamp_id in state.manual_lamps:
-                    continue
-                lamp_state = self.hass.states.get(lamp.lamp_id)
-                if lamp_state is None or lamp_state.state in UNREACHABLE:
-                    continue
-                level = settings[lamp.lamp_id].level if lamp.lamp_id in settings else 0.0
-                target = lamp_command(
-                    level,
-                    state.plan.target.cct_kelvin,
-                    capabilities(lamp_state, config.gammas.get(lamp.lamp_id, 1.0)),
-                )
-                if visible_change(current_command(lamp_state), target):
-                    await self._send(lamp.lamp_id, target, lamp_state, transition)
-        elif was_lit:
-            self.lit.discard(room_id)
-            for lamp in config.room.lamps:
-                if lamp.lamp_id in state.manual_lamps:
-                    continue
-                lamp_state = self.hass.states.get(lamp.lamp_id)
-                if current_command(lamp_state).on:
-                    await self._send(lamp.lamp_id, OFF, lamp_state, OFF_TRANSITION)
+        free = [lamp for lamp in config.room.lamps if lamp.lamp_id not in state.manual_lamps]
+
+        if state.presence_ended and controls.motion and (room_id in lit or adopted):
+            lit.discard(room_id)
+            self.coordinator.adopted -= {lamp.lamp_id for lamp in config.room.lamps}
+            await self._switch_off(free)
+            return
+        if reason is Reason.MOTION_OFF and room_id in lit:
+            # Motion lighting turned off while lit: the lamps stay on, adopted.
+            lit.discard(room_id)
+            for lamp in free:
+                if current_command(self.hass.states.get(lamp.lamp_id)).on:
+                    self.coordinator.adopt(lamp.lamp_id)
+            # Plan again with the adopted lamps before touching them.
+            self.coordinator.async_recompute()
+            return
+
+        by_presence = state.decision.light_needed or (room_id in lit and reason in KEEP_LIT)
+        if by_presence:
+            lit.add(room_id)
+        elif room_id in lit:
+            lit.discard(room_id)
+            await self._switch_off([lamp for lamp in free if lamp.lamp_id not in adopted])
+
+        driven = free if by_presence else [lamp for lamp in free if lamp.lamp_id in adopted]
+        for lamp in driven:
+            lamp_state = self.hass.states.get(lamp.lamp_id)
+            if lamp_state is None or lamp_state.state in UNREACHABLE:
+                continue
+            target = self._target(config, state, lamp, lamp_state, by_presence=by_presence)
+            current = current_command(lamp_state)
+            if visible_change(current, target):
+                transition = ADAPT_TRANSITION if current.on else ON_TRANSITION
+                await self._send(lamp.lamp_id, target, lamp_state, transition)
+
+    def _target(
+        self,
+        config: RoomConfig,
+        state: RoomState,
+        lamp: Lamp,
+        lamp_state: State,
+        *,
+        by_presence: bool,
+    ) -> LampCommand:
+        """Return what a driven lamp should do now."""
+        if not self.coordinator.controls[config.subentry_id].circadian:
+            return LampCommand(on=True)
+        level = 0.0
+        if by_presence and (setting := state.plan.distribution.settings.get(lamp.lamp_id)):
+            level = setting.level
+        if level <= 0 and lamp.lamp_id in state.adopted_lamps:
+            # Switched on by someone: it stays on, sharing the target with other adopted lamps.
+            adopted = state.adopted_plan
+            setting = adopted.distribution.settings.get(lamp.lamp_id) if adopted else None
+            level = max(setting.level if setting else 0.0, lamp.min_level)
+        return lamp_command(
+            level,
+            state.plan.target.cct_kelvin,
+            capabilities(lamp_state, config.gammas.get(lamp.lamp_id, 1.0)),
+        )
+
+    async def _switch_off(self, lamps: list[Lamp]) -> None:
+        for lamp in lamps:
+            lamp_state = self.hass.states.get(lamp.lamp_id)
+            if current_command(lamp_state).on:
+                await self._send(lamp.lamp_id, OFF, lamp_state, OFF_TRANSITION)
 
     async def _send(
         self, lamp: str, command: LampCommand, state: State | None, transition: float
