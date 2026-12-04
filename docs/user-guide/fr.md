@@ -1,9 +1,8 @@
 # Circadian Layers : guide d'utilisation
 
-> **État :** en développement. Les pièces, les lampes et les entités sont
-> prêtes : chaque pièce affiche sa cible et la décision qu'elle prendrait. Le
-> pilotage des lumières arrive dans la version suivante. Ce guide suit chaque
-> version.
+> **État :** en développement. Les pièces, les lampes, les entités et le
+> pilotage des lumières fonctionnent. Les valeurs sont provisoires et seront
+> ajustées à l'usage. Ce guide suit chaque version.
 
 ## Ce que fait l'intégration
 
@@ -124,6 +123,38 @@ l'élévation du soleil et la part de chaque couche.
 
 Sans capteur de luminosité, la pièce est considérée sombre dès que quelqu'un
 est présent.
+
+## Pilotage des lumières
+
+- **Allumage** : quand quelqu'un est présent et que la pièce est plus sombre que
+  sa cible, les lampes s'allument au niveau et à la couleur prévus (fondu d'une
+  seconde).
+- **Suivi de la journée** : tant que la pièce est éclairée, les lampes suivent
+  le plan chaque minute avec un fondu lent (5 secondes). Une commande n'est
+  envoyée que si le changement se voit.
+- **Maintien** : une fois allumée, la pièce reste éclairée tant que quelqu'un est
+  là, même si le capteur de luminosité voit assez de lumière, car il voit les
+  lampes elles-mêmes.
+- **Extinction** : quand la pièce se vide (après le délai d'extinction), pendant
+  la pause en absence, ou quand aucune lumière n'est prévue (la nuit dans une
+  pièce sans veilleuse).
+- **Couleur** : en kelvins pour les lampes blanches. Sous le blanc le plus chaud
+  d'une lampe, les lampes couleur reçoivent ce même blanc chaud en couleur ; les
+  lampes seulement blanches restent à leur blanc le plus chaud.
+- **Contrôle manuel** : une lampe changée depuis un tableau de bord, un
+  assistant vocal, une automatisation ou un interrupteur mural est laissée
+  tranquille. Elle revient en automatique après le délai réglé dans les
+  paramètres du foyer (**Retour en automatique après**, 60 minutes par défaut) ou
+  quand la pièce se vide. Éteindre l'interrupteur **Automatisation** d'une pièce
+  laisse ses lampes telles quelles.
+
+Services :
+
+- **Lancer le coucher** (`circadian_layers.bedtime`) : mode sommeil maintenant,
+  ou à une heure donnée. Le mode sommeil s'arrête seul à la première présence
+  après l'heure de réveil.
+- **Rendre les lampes à l'automatique** (`circadian_layers.reset_manual`) : pour
+  certaines zones ou pour toutes les pièces.
 
 ## Valeurs par défaut
 

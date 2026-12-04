@@ -123,12 +123,14 @@
         "data": {
           "bedtime": "Heure de coucher",
           "wake_time": "Heure de réveil",
-          "profile": "Profil circadien"
+          "profile": "Profil circadien",
+          "manual_timeout": "Retour en automatique après"
         },
         "data_description": {
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
-          "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre."
+          "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
+          "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide."
         }
       }
     }
@@ -140,12 +142,14 @@
         "data": {
           "bedtime": "Heure de coucher",
           "wake_time": "Heure de réveil",
-          "profile": "Profil circadien"
+          "profile": "Profil circadien",
+          "manual_timeout": "Retour en automatique après"
         },
         "data_description": {
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
-          "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre."
+          "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
+          "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide."
         }
       }
     }
@@ -283,6 +287,33 @@
         "already_configured": "Cette lumière est déjà configurée.",
         "no_rooms": "Ajoutez d'abord une pièce."
       }
+    }
+  },
+  "services": {
+    "bedtime": {
+      "name": "Lancer le coucher",
+      "description": "Active le mode sommeil maintenant, ou à l'heure donnée (ce soir ou demain). Le mode sommeil s'arrête à la première présence après l'heure de réveil.",
+      "fields": {
+        "at": {
+          "name": "Heure",
+          "description": "Laisser vide pour lancer maintenant."
+        }
+      }
+    },
+    "reset_manual": {
+      "name": "Rendre les lampes à l'automatique",
+      "description": "Les lampes réglées à la main reviennent sous contrôle tout de suite.",
+      "fields": {
+        "area": {
+          "name": "Zones",
+          "description": "Laisser vide pour toutes les pièces."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Circadian Layers n'est pas chargé."
     }
   }
 }

@@ -48,6 +48,7 @@ from .const import (
     CONF_LAYER,
     CONF_LIGHT,
     CONF_LUMENS,
+    CONF_MANUAL_TIMEOUT,
     CONF_MIN_LEVEL,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
@@ -63,6 +64,7 @@ from .const import (
     DEFAULT_GAMMA,
     DEFAULT_LAMP_KIND,
     DEFAULT_LAYER,
+    DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
     DEFAULT_PROFILE,
@@ -115,6 +117,10 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(CONF_PROFILE, default=values.get(CONF_PROFILE, DEFAULT_PROFILE)): _select(
                 PROFILES, "profile"
             ),
+            vol.Required(
+                CONF_MANUAL_TIMEOUT,
+                default=values.get(CONF_MANUAL_TIMEOUT, DEFAULT_MANUAL_TIMEOUT_MIN),
+            ): _number(min=0, max=720, step=5, unit="min"),
         }
     )
 

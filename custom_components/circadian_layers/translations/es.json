@@ -123,12 +123,14 @@
         "data": {
           "bedtime": "Hora de acostarse",
           "wake_time": "Hora de despertar",
-          "profile": "Perfil circadiano"
+          "profile": "Perfil circadiano",
+          "manual_timeout": "Volver a automático tras"
         },
         "data_description": {
           "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
-          "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra."
+          "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra.",
+          "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía."
         }
       }
     }
@@ -140,12 +142,14 @@
         "data": {
           "bedtime": "Hora de acostarse",
           "wake_time": "Hora de despertar",
-          "profile": "Perfil circadiano"
+          "profile": "Perfil circadiano",
+          "manual_timeout": "Volver a automático tras"
         },
         "data_description": {
           "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
-          "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra."
+          "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra.",
+          "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía."
         }
       }
     }
@@ -283,6 +287,33 @@
         "already_configured": "Esta luz ya está configurada.",
         "no_rooms": "Añade primero una estancia."
       }
+    }
+  },
+  "services": {
+    "bedtime": {
+      "name": "Iniciar la hora de dormir",
+      "description": "Activa el modo sueño ahora o a la hora indicada (esta noche o mañana). El modo sueño termina con la primera presencia tras la hora de despertar.",
+      "fields": {
+        "at": {
+          "name": "Hora",
+          "description": "Dejar vacío para iniciar ahora."
+        }
+      }
+    },
+    "reset_manual": {
+      "name": "Devolver las lámparas al automático",
+      "description": "Las lámparas cambiadas a mano vuelven al control de inmediato.",
+      "fields": {
+        "area": {
+          "name": "Áreas",
+          "description": "Dejar vacío para todas las estancias."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Circadian Layers no está cargado."
     }
   }
 }

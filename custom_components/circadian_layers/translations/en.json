@@ -123,12 +123,14 @@
         "data": {
           "bedtime": "Bedtime",
           "wake_time": "Wake time",
-          "profile": "Circadian profile"
+          "profile": "Circadian profile",
+          "manual_timeout": "Return to automatic after"
         },
         "data_description": {
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
           "wake_time": "The night ends at the first presence detected after this time.",
-          "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter."
+          "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
+          "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties."
         }
       }
     }
@@ -140,12 +142,14 @@
         "data": {
           "bedtime": "Bedtime",
           "wake_time": "Wake time",
-          "profile": "Circadian profile"
+          "profile": "Circadian profile",
+          "manual_timeout": "Return to automatic after"
         },
         "data_description": {
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
           "wake_time": "The night ends at the first presence detected after this time.",
-          "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter."
+          "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
+          "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties."
         }
       }
     }
@@ -283,6 +287,33 @@
         "already_configured": "This light is already configured.",
         "no_rooms": "Add a room first."
       }
+    }
+  },
+  "services": {
+    "bedtime": {
+      "name": "Start bedtime",
+      "description": "Turns sleep mode on now, or at the given time (tonight or tomorrow). Sleep mode ends at the first presence after the wake time.",
+      "fields": {
+        "at": {
+          "name": "Time",
+          "description": "Leave empty to start now."
+        }
+      }
+    },
+    "reset_manual": {
+      "name": "Give lamps back to automatic",
+      "description": "Lamps changed by hand return under control right away.",
+      "fields": {
+        "area": {
+          "name": "Areas",
+          "description": "Leave empty for every room."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Circadian Layers is not loaded."
     }
   }
 }

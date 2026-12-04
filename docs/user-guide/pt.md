@@ -1,9 +1,8 @@
 # Circadian Layers: guia de utilização
 
-> **Estado:** em desenvolvimento. As divisões, as lâmpadas e as entidades
-> estão prontas: cada divisão mostra o seu objetivo e a decisão que tomaria. O
-> controlo das luzes chega na próxima versão. Este guia é atualizado a cada
-> versão.
+> **Estado:** em desenvolvimento. As divisões, as lâmpadas, as entidades e o
+> controlo das luzes funcionam. Os valores são provisórios e serão ajustados com
+> o uso. Este guia é atualizado a cada versão.
 
 ## O que faz
 
@@ -122,6 +121,36 @@ Entidades da casa: **Modo de sono** (noite em todo o lado), **Pausa na ausência
 e a parte de cada camada.
 
 Sem sensor de luz, a divisão é considerada escura sempre que há alguém.
+
+## Controlo das luzes
+
+- **Ligar**: quando há alguém e a divisão está mais escura do que o objetivo, as
+  lâmpadas acendem ao nível e cor previstos (transição de 1 segundo).
+- **Acompanhar o dia**: enquanto a divisão está iluminada, as lâmpadas seguem o
+  plano a cada minuto com uma transição lenta (5 segundos). Só é enviado um
+  comando se a mudança for visível.
+- **Manter**: depois de acesa, a divisão fica iluminada enquanto houver alguém,
+  mesmo que o sensor de luz veja luz suficiente, porque vê as próprias lâmpadas.
+- **Desligar**: quando a divisão fica vazia (após o atraso de desligar), durante
+  a pausa na ausência ou quando não há luz prevista (à noite numa divisão sem
+  luz de presença).
+- **Cor**: em kelvin para as lâmpadas brancas. Abaixo do branco mais quente de
+  uma lâmpada, as lâmpadas de cor recebem esse mesmo branco quente como cor; as
+  lâmpadas só brancas ficam no seu branco mais quente.
+- **Controlo manual**: uma lâmpada alterada a partir de um painel, um assistente
+  de voz, uma automação ou um interruptor de parede é deixada em paz. Volta ao
+  automático após o tempo definido nas definições da casa (**Voltar ao
+  automático após**, 60 minutos por predefinição) ou quando a divisão fica
+  vazia. Desligar o interruptor **Automação** de uma divisão deixa as lâmpadas
+  como estão.
+
+Serviços:
+
+- **Iniciar a hora de deitar** (`circadian_layers.bedtime`): modo de sono agora ou
+  a uma hora dada. O modo de sono termina sozinho com a primeira presença após a
+  hora de acordar.
+- **Devolver as lâmpadas ao automático** (`circadian_layers.reset_manual`): para
+  algumas áreas ou para todas as divisões.
 
 ## Valores predefinidos
 

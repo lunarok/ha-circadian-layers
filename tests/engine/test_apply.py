@@ -1,0 +1,64 @@
+import pytest
+
+from custom_components.circadian_layers.engine.apply import (
+    OFF,
+    LampCapabilities,
+    LampCommand,
+    kelvin_to_xy,
+    lamp_command,
+    visible_change,
+)
+
+WHITE = LampCapabilities.from_modes(["color_temp"], 2200, 6500)
+WHITE_2700 = LampCapabilities.from_modes(["color_temp"], 2700, 6500)
+COLOR_2700 = LampCapabilities.from_modes(["color_temp", "xy"], 2700, 6500)
+RGB = LampCapabilities.from_modes(["hs"])
+DIMMER = LampCapabilities.from_modes(["brightness"])
+SWITCH = LampCapabilities.from_modes(None)
+
+
+@pytest.mark.parametrize(
+    ("kelvin", "xy"),
+    [(2700, (0.4599, 0.4106)), (4000, (0.3805, 0.3768)), (6500, (0.3135, 0.3237))],
+)
+def test_kelvin_to_xy_matches_the_planckian_locus(kelvin, xy):
+    assert kelvin_to_xy(kelvin) == pytest.approx(xy, abs=0.002)
+
+
+def test_level_zero_is_off():
+    assert lamp_command(0, 3000, WHITE) == OFF
+
+
+def test_white_lamp_gets_kelvins_clamped_to_its_range():
+    assert lamp_command(0.5, 3000, WHITE) == LampCommand(True, 128, kelvin=3000)
+    assert lamp_command(0.5, 2200, WHITE_2700).kelvin == 2700
+
+
+def test_colour_lamp_goes_below_its_white_range_in_xy():
+    command = lamp_command(0.1, 2200, COLOR_2700)
+    assert command.kelvin is None
+    assert command.xy == kelvin_to_xy(2200)
+
+
+def test_colour_only_lamp_uses_xy():
+    assert lamp_command(1, 3000, RGB).xy == kelvin_to_xy(3000)
+
+
+def test_dimmer_and_switch():
+    assert lamp_command(0.5, 3000, DIMMER) == LampCommand(True, 128)
+    assert lamp_command(0.01, 3000, SWITCH) == LampCommand(True)
+
+
+def test_gamma_changes_brightness():
+    caps = LampCapabilities.from_modes(["brightness"], gamma=2.0)
+    assert lamp_command(0.25, 3000, caps).brightness == 128
+
+
+def test_visible_change_ignores_tiny_steps():
+    current = LampCommand(True, 100, kelvin=3000)
+    assert not visible_change(current, LampCommand(True, 101, kelvin=3020))
+    assert visible_change(current, LampCommand(True, 110, kelvin=3000))
+    assert visible_change(current, LampCommand(True, 100, kelvin=2900))
+    assert visible_change(current, OFF)
+    assert not visible_change(OFF, OFF)
+    assert visible_change(current, LampCommand(True, 100, xy=(0.5, 0.41)))

@@ -1,8 +1,8 @@
 # Circadian Layers: panduan penggunaan
 
-> **Status:** dalam pengembangan. Ruangan, lampu, dan entitas sudah siap:
-> setiap ruangan menampilkan targetnya dan keputusan yang akan diambil. Kendali
-> lampu hadir di versi berikutnya. Panduan ini diperbarui di setiap versi.
+> **Status:** dalam pengembangan. Ruangan, lampu, entitas, dan kendali lampu
+> sudah berfungsi. Nilai-nilainya masih sementara dan akan disesuaikan dengan
+> pemakaian. Panduan ini diperbarui di setiap versi.
 
 ## Fungsinya
 
@@ -123,6 +123,36 @@ Entitas rumah: **Mode tidur** (malam di mana-mana), **Jeda saat tidak di rumah**
 matahari, dan porsi tiap lapisan.
 
 Tanpa sensor cahaya, ruangan dianggap gelap setiap kali ada orang.
+
+## Kendali lampu
+
+- **Menyalakan**: saat ada orang dan ruangan lebih gelap dari targetnya, lampu
+  menyala pada tingkat dan warna yang direncanakan (transisi 1 detik).
+- **Mengikuti hari**: selama ruangan terang, lampu mengikuti rencana setiap
+  menit dengan transisi lambat (5 detik). Perintah hanya dikirim jika
+  perubahannya terlihat.
+- **Tetap menyala**: setelah dinyalakan, ruangan tetap terang selama ada orang,
+  walaupun sensor cahaya melihat cukup cahaya, karena sensor melihat lampu itu
+  sendiri.
+- **Mematikan**: saat ruangan kosong (setelah jeda mati), selama jeda saat tidak
+  di rumah, atau saat tidak ada cahaya yang direncanakan (malam hari di ruangan
+  tanpa lampu malam).
+- **Warna**: dalam kelvin untuk lampu putih. Di bawah putih terhangat sebuah
+  lampu, lampu berwarna mendapat putih hangat yang sama sebagai warna; lampu
+  yang hanya putih tetap pada putih terhangatnya.
+- **Kendali manual**: lampu yang diubah dari dasbor, asisten suara, otomasi,
+  atau sakelar dinding dibiarkan. Lampu kembali ke otomatis setelah jeda yang
+  diatur di pengaturan rumah (**Kembali ke otomatis setelah**, bawaan 60 menit)
+  atau saat ruangan kosong. Mematikan sakelar **Otomasi** sebuah ruangan
+  membiarkan lampunya apa adanya.
+
+Layanan:
+
+- **Mulai waktu tidur** (`circadian_layers.bedtime`): mode tidur sekarang, atau
+  pada jam tertentu. Mode tidur berakhir sendiri pada kehadiran pertama setelah
+  jam bangun.
+- **Kembalikan lampu ke otomatis** (`circadian_layers.reset_manual`): untuk area
+  tertentu atau untuk semua ruangan.
 
 ## Nilai bawaan
 

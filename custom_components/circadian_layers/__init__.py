@@ -1,8 +1,9 @@
 """Circadian Layers: circadian, lumen-aware lighting per room for Home Assistant.
 
 The coordinator runs the engine for every room and exposes the result as
-entities. Lights are not driven yet. The lighting logic lives in the ``engine``
-package, which is pure Python and does not import Home Assistant.
+entities; the light controller applies it to the lamps. The lighting logic
+lives in the ``engine`` package, which is pure Python and does not import Home
+Assistant.
 """
 
 from __future__ import annotations
@@ -11,20 +12,30 @@ from typing import TYPE_CHECKING
 
 from homeassistant.const import Platform
 from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 
 from .const import DOMAIN
+from .controller import LightController
 from .coordinator import CircadianCoordinator
 from .entity import household_device, room_device
+from .services import async_setup_services
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.typing import ConfigType
 
     from .entity import CircadianConfigEntry
 
 PLATFORMS = (Platform.BINARY_SENSOR, Platform.SELECT, Platform.SENSOR, Platform.SWITCH)
 
-__all__ = ["DOMAIN"]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the services once, whatever the entries."""
+    async_setup_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CircadianConfigEntry) -> bool:
@@ -35,6 +46,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CircadianConfigEntry) ->
     _register_devices(hass, entry, coordinator)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     coordinator.async_start()
+    LightController(hass, coordinator).async_start()
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 

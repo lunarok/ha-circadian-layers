@@ -1,0 +1,15 @@
+bedtime:
+  fields:
+    at:
+      required: false
+      example: "22:30:00"
+      selector:
+        time:
+
+reset_manual:
+  fields:
+    area:
+      required: false
+      selector:
+        area:
+          multiple: true

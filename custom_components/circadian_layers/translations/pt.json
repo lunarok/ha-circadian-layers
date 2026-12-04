@@ -123,12 +123,14 @@
         "data": {
           "bedtime": "Hora de deitar",
           "wake_time": "Hora de acordar",
-          "profile": "Perfil circadiano"
+          "profile": "Perfil circadiano",
+          "manual_timeout": "Voltar ao automático após"
         },
         "data_description": {
           "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
-          "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra."
+          "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra.",
+          "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia."
         }
       }
     }
@@ -140,12 +142,14 @@
         "data": {
           "bedtime": "Hora de deitar",
           "wake_time": "Hora de acordar",
-          "profile": "Perfil circadiano"
+          "profile": "Perfil circadiano",
+          "manual_timeout": "Voltar ao automático após"
         },
         "data_description": {
           "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
-          "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra."
+          "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra.",
+          "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia."
         }
       }
     }
@@ -283,6 +287,33 @@
         "already_configured": "Esta luz já está configurada.",
         "no_rooms": "Adicione primeiro uma divisão."
       }
+    }
+  },
+  "services": {
+    "bedtime": {
+      "name": "Iniciar a hora de deitar",
+      "description": "Liga o modo de sono agora ou à hora indicada (esta noite ou amanhã). O modo de sono termina com a primeira presença após a hora de acordar.",
+      "fields": {
+        "at": {
+          "name": "Hora",
+          "description": "Deixar vazio para iniciar agora."
+        }
+      }
+    },
+    "reset_manual": {
+      "name": "Devolver as lâmpadas ao automático",
+      "description": "As lâmpadas alteradas à mão voltam ao controlo de imediato.",
+      "fields": {
+        "area": {
+          "name": "Áreas",
+          "description": "Deixar vazio para todas as divisões."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "O Circadian Layers não está carregado."
     }
   }
 }

@@ -2,8 +2,9 @@
 
 # Circadian Layers
 
-> **Work in progress.** Rooms and lamps are configured from the UI, and each
-> room exposes its target and decision as entities. Light control comes next.
+> **Work in progress.** Rooms and lamps are configured from the UI; each room
+> exposes its target and decision as entities and its lamps are driven, with
+> manual control detection. Default values are provisional.
 
 Circadian Layers is a Home Assistant integration that lights each room **just
 enough, in the right white, at the right time**. It computes a light target that
