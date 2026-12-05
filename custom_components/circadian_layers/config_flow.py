@@ -39,6 +39,10 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import (
+    ALLOW_ENTITY_DOMAINS,
+    CONF_ALLOW_ENTITY,
+    CONF_ALLOWED_FROM,
+    CONF_ALLOWED_UNTIL,
     CONF_AREA,
     CONF_BEDTIME,
     CONF_GAMMA,
@@ -52,6 +56,7 @@ from .const import (
     CONF_MIN_LEVEL,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
+    CONF_PREFER_RED,
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
     CONF_PROFILE,
@@ -183,11 +188,17 @@ def area_entities(hass: HomeAssistant, area_id: str) -> list[er.RegistryEntry]:
     return result
 
 
-def _device_class(hass: HomeAssistant, entry: er.RegistryEntry) -> str | None:
+def entity_device_class(hass: HomeAssistant, entry: er.RegistryEntry) -> str | None:
+    """Return the device class of an entity, from the registry or its state."""
     if entry.device_class or entry.original_device_class:
         return entry.device_class or entry.original_device_class
     state = hass.states.get(entry.entity_id)
     return state.attributes.get("device_class") if state else None
+
+
+def _suggested(values: dict[str, Any], key: str) -> dict[str, Any] | None:
+    value = values.get(key)
+    return {"suggested_value": value} if value else None
 
 
 def _room_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
@@ -223,6 +234,15 @@ def _room_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
                 CONF_NIGHT_WITHOUT_NIGHT_LAMP,
                 default=values.get(CONF_NIGHT_WITHOUT_NIGHT_LAMP, NIGHT_DIM_AMBIENT),
             ): _select(NIGHT_OPTIONS, "night_without_night_lamp"),
+            vol.Optional(
+                CONF_ALLOWED_FROM, description=_suggested(values, CONF_ALLOWED_FROM)
+            ): TimeSelector(),
+            vol.Optional(
+                CONF_ALLOWED_UNTIL, description=_suggested(values, CONF_ALLOWED_UNTIL)
+            ): TimeSelector(),
+            vol.Optional(
+                CONF_ALLOW_ENTITY, description=_suggested(values, CONF_ALLOW_ENTITY)
+            ): EntitySelector(EntitySelectorConfig(domain=list(ALLOW_ENTITY_DOMAINS))),
         }
     )
 
@@ -232,7 +252,7 @@ def _room_defaults(hass: HomeAssistant, area_id: str) -> dict[str, Any]:
     presence: list[str] = []
     illuminance: str | None = None
     for entry in area_entities(hass, area_id):
-        device_class = _device_class(hass, entry)
+        device_class = entity_device_class(hass, entry)
         if entry.domain == "binary_sensor" and device_class in PRESENCE_DEVICE_CLASSES:
             presence.append(entry.entity_id)
         elif entry.domain == "sensor" and device_class == "illuminance" and illuminance is None:
@@ -348,6 +368,9 @@ def _lamp_schema(values: dict[str, Any], rooms: list[SelectOptionDict]) -> vol.S
             vol.Required(CONF_GAMMA, default=values.get(CONF_GAMMA, DEFAULT_GAMMA)): _number(
                 min=0.5, max=3, step=0.1
             ),
+            vol.Required(
+                CONF_PREFER_RED, default=values.get(CONF_PREFER_RED, False)
+            ): BooleanSelector(),
         }
     )
 

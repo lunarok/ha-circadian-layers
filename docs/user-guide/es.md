@@ -94,6 +94,13 @@ Todo se hace en la interfaz, sin YAML.
 Declara un grupo de luces o sus miembros, nunca ambos: la integración rechaza el
 segundo, porque cada lámpara recibiría dos órdenes.
 
+Ajustes opcionales de la estancia: **Encendido automático desde / hasta** (una
+franja diaria, que puede pasar la medianoche) y **Solo cuando esto esté activo**
+(un sensor binario, ayudante, interruptor o programa, por ejemplo «rutina de la
+mañana hecha»). Fuera de ellos, la presencia no enciende la estancia; una
+estancia ya encendida sigue así hasta que se vacía. Opción de lámpara: **Rojo en
+lugar de blanco cálido por la noche**, para lámparas de color.
+
 ## Entidades
 
 Cada estancia recibe un dispositivo **Circadian Layers** colocado en su área,
@@ -187,6 +194,15 @@ El sensor **Decisión** indica el motivo de la última decisión: automatizació
 prevista, suficiente luz, sol suficientemente alto o se necesita luz. El sensor
 **lúmenes que faltan** indica cuándo las lámparas de una estancia no son lo
 bastante potentes para su objetivo.
+
+Un reinicio de Home Assistant lo conserva todo: interruptores, escenas,
+lámparas en manual o adoptadas, estancias encendidas, modo sueño y una hora de
+dormir programada.
+
+**Reparaciones** (Ajustes > Reparaciones) avisa cuando una lámpara también está
+en Adaptive Lighting (ambos se la disputarían) y sugiere luces o sensores
+añadidos al área de una estancia que aún no están configurados. Una sugerencia
+ignorada solo vuelve si la lista cambia.
 
 ## Referencias
 

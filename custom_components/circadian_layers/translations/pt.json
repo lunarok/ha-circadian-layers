@@ -189,7 +189,10 @@
             "illuminance_sensor": "Sensor de luz",
             "higher_light_needs": "Ocupante com maior necessidade de luz",
             "night_without_night_lamp": "À noite, sem luz de presença",
-            "off_delay": "Atraso para desligar"
+            "off_delay": "Atraso para desligar",
+            "allowed_from": "Ligar automaticamente a partir de",
+            "allowed_until": "Ligar automaticamente até",
+            "allow_entity": "Só quando isto estiver ligado"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -198,7 +201,10 @@
             "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento.",
             "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
             "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite.",
-            "off_delay": "Minutos sem presença antes de a luz apagar."
+            "off_delay": "Minutos sem presença antes de a luz apagar.",
+            "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
+            "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
+            "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã."
           }
         },
         "reconfigure": {
@@ -211,7 +217,10 @@
             "illuminance_sensor": "Sensor de luz",
             "higher_light_needs": "Ocupante com maior necessidade de luz",
             "night_without_night_lamp": "À noite, sem luz de presença",
-            "off_delay": "Atraso para desligar"
+            "off_delay": "Atraso para desligar",
+            "allowed_from": "Ligar automaticamente a partir de",
+            "allowed_until": "Ligar automaticamente até",
+            "allow_entity": "Só quando isto estiver ligado"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -220,7 +229,10 @@
             "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento.",
             "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
             "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite.",
-            "off_delay": "Minutos sem presença antes de a luz apagar."
+            "off_delay": "Minutos sem presença antes de a luz apagar.",
+            "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
+            "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
+            "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã."
           }
         }
       },
@@ -253,7 +265,8 @@
             "lamp_kind": "Tipo de lâmpada",
             "primary": "Lâmpada principal da sua camada",
             "min_level": "Nível mínimo",
-            "gamma": "Curva de regulação"
+            "gamma": "Curva de regulação",
+            "prefer_red": "Vermelho em vez de branco quente à noite"
           },
           "data_description": {
             "layer": "Teto, Ambiente, Tarefa ou Noite: decide quando a lâmpada é usada.",
@@ -262,7 +275,8 @@
             "lamp_kind": "Serve, com a potência, para estimar o fluxo.",
             "primary": "A lâmpada principal é usada primeiro; as outras lâmpadas da camada completam.",
             "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
-            "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho."
+            "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
+            "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente."
           }
         },
         "reconfigure": {
@@ -276,7 +290,8 @@
             "lamp_kind": "Tipo de lâmpada",
             "primary": "Lâmpada principal da sua camada",
             "min_level": "Nível mínimo",
-            "gamma": "Curva de regulação"
+            "gamma": "Curva de regulação",
+            "prefer_red": "Vermelho em vez de branco quente à noite"
           },
           "data_description": {
             "layer": "Teto, Ambiente, Tarefa ou Noite: decide quando a lâmpada é usada.",
@@ -285,7 +300,8 @@
             "lamp_kind": "Serve, com a potência, para estimar o fluxo.",
             "primary": "A lâmpada principal é usada primeiro; as outras lâmpadas da camada completam.",
             "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
-            "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho."
+            "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
+            "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente."
           }
         }
       },
@@ -324,6 +340,16 @@
   "exceptions": {
     "not_loaded": {
       "message": "O Circadian Layers não está carregado."
+    }
+  },
+  "issues": {
+    "adaptive_lighting_conflict": {
+      "title": "{light} também é controlada pelo Adaptive Lighting",
+      "description": "{light} está na entrada do Adaptive Lighting «{adaptive_lighting}» e no Circadian Layers. Ambos enviam comandos, por isso a lâmpada muda de um lado para o outro. Retire-a do Adaptive Lighting ou retire a lâmpada do Circadian Layers."
+    },
+    "new_entities": {
+      "title": "Novas luzes ou sensores em {room}",
+      "description": "Estas entidades estão na área de {room} mas não no Circadian Layers: {entities}. Adicione as luzes como lâmpadas e os sensores nas definições da divisão a partir da página da integração, ou ignore esta mensagem."
     }
   }
 }

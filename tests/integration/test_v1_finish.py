@@ -1,0 +1,127 @@
+"""Authorisation window and entity, red at night, state kept across restarts."""
+
+from datetime import timedelta
+
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.const import STATE_OFF, STATE_ON
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.circadian_layers.const import (
+    CONF_ALLOW_ENTITY,
+    CONF_ALLOWED_FROM,
+    CONF_ALLOWED_UNTIL,
+    CONF_PREFER_RED,
+    DOMAIN,
+)
+from custom_components.circadian_layers.engine.apply import NIGHT_RED_XY
+from tests.integration.common import (
+    CEILING,
+    DECISION,
+    FLOOR,
+    LUX,
+    MOTION,
+    ROOM_ID,
+    SLEEP,
+    call,
+    set_state,
+)
+from tests.integration.test_controller import echo, targets, tick
+
+ALLOW = "input_boolean.morning_done"
+
+
+async def update_room(hass: HomeAssistant, entry: MockConfigEntry, **changes) -> None:
+    subentry = entry.subentries[ROOM_ID]
+    hass.config_entries.async_update_subentry(entry, subentry, data={**subentry.data, **changes})
+    await hass.async_block_till_done()
+
+
+async def update_lamp(hass: HomeAssistant, entry: MockConfigEntry, light: str, **changes) -> None:
+    subentry = next(s for s in entry.subentries.values() if s.data.get("light") == light)
+    hass.config_entries.async_update_subentry(entry, subentry, data={**subentry.data, **changes})
+    await hass.async_block_till_done()
+
+
+async def test_outside_the_window_presence_does_not_light(
+    hass: HomeAssistant, setup: MockConfigEntry, light_calls
+):
+    # It is noon in Paris.
+    await update_room(
+        hass, setup, **{CONF_ALLOWED_FROM: "18:00:00", CONF_ALLOWED_UNTIL: "08:00:00"}
+    )
+    await set_state(hass, MOTION, STATE_ON, device_class="motion")
+    assert hass.states.get(DECISION).state == "not_allowed"
+    assert light_calls["turn_on"] == []
+
+
+async def test_inside_the_window_presence_lights(
+    hass: HomeAssistant, setup: MockConfigEntry, light_calls
+):
+    await update_room(
+        hass, setup, **{CONF_ALLOWED_FROM: "11:00:00", CONF_ALLOWED_UNTIL: "13:00:00"}
+    )
+    await set_state(hass, MOTION, STATE_ON, device_class="motion")
+    assert hass.states.get(DECISION).state == "light_needed"
+
+
+async def test_entity_must_be_on(hass: HomeAssistant, setup: MockConfigEntry, light_calls):
+    hass.states.async_set(ALLOW, STATE_OFF)
+    await update_room(hass, setup, **{CONF_ALLOW_ENTITY: ALLOW})
+    await set_state(hass, MOTION, STATE_ON, device_class="motion")
+    assert hass.states.get(DECISION).state == "not_allowed"
+    await set_state(hass, ALLOW, STATE_ON)
+    assert hass.states.get(DECISION).state == "light_needed"
+    assert sorted(targets(light_calls["turn_on"])) == [CEILING, FLOOR]
+
+
+async def test_lit_room_stays_lit_when_the_window_ends(
+    hass: HomeAssistant, setup: MockConfigEntry, light_calls, freezer: FrozenDateTimeFactory
+):
+    await update_room(
+        hass, setup, **{CONF_ALLOWED_FROM: "11:00:00", CONF_ALLOWED_UNTIL: "12:05:00"}
+    )
+    freezer.tick(timedelta(seconds=10))
+    await set_state(hass, MOTION, STATE_ON, device_class="motion")
+    await echo(hass, light_calls["turn_on"])
+    await tick(hass, freezer, 10)
+    assert hass.states.get(DECISION).state == "not_allowed"
+    assert light_calls["turn_off"] == []
+
+
+async def test_red_at_night_on_colour_lamps(
+    hass: HomeAssistant, setup: MockConfigEntry, light_calls
+):
+    hass.states.async_set(
+        CEILING,
+        STATE_OFF,
+        {"supported_color_modes": ["color_temp", "xy"], "min_color_temp_kelvin": 2700},
+    )
+    await update_lamp(hass, setup, CEILING, **{CONF_PREFER_RED: True, "layer": "night"})
+    await call(hass, "switch", "turn_on", SLEEP)
+    await set_state(hass, LUX, "0", device_class="illuminance")  # dark night
+    await set_state(hass, MOTION, STATE_ON, device_class="motion")
+    calls = {c.data["entity_id"]: c.data for c in light_calls["turn_on"]}
+    assert calls[CEILING]["xy_color"] == NIGHT_RED_XY
+
+
+async def test_state_survives_a_restart(
+    hass: HomeAssistant, setup: MockConfigEntry, light_calls, freezer: FrozenDateTimeFactory
+):
+    freezer.tick(timedelta(seconds=10))
+    await set_state(hass, MOTION, STATE_ON, device_class="motion")
+    await echo(hass, light_calls["turn_on"])
+    await hass.services.async_call(
+        "light", "turn_on", {"entity_id": FLOOR, "brightness": 10}, blocking=True
+    )
+    await hass.services.async_call(DOMAIN, "bedtime", {"at": "23:00:00"}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(DECISION).attributes["manual_lamps"] == [FLOOR]
+
+    assert await hass.config_entries.async_reload(setup.entry_id)
+    await hass.async_block_till_done()
+    coordinator = setup.runtime_data
+    assert hass.states.get(DECISION).attributes["manual_lamps"] == [FLOOR]
+    assert ROOM_ID in coordinator.lit
+    assert coordinator._sleep_at is not None
+    assert hass.states.get(SLEEP).state == STATE_OFF

@@ -95,6 +95,13 @@ Alles geschieht in der Benutzeroberfläche, ohne YAML.
 Entweder eine Lichtgruppe oder ihre Mitglieder angeben, nie beides: Die
 Integration lehnt das Zweite ab, da jede Lampe sonst zwei Befehle erhielte.
 
+Optionale Raumeinstellungen: **Automatisches Licht ab / bis** (ein
+Tagesfenster, das über Mitternacht gehen darf) und **Nur wenn dies an ist** (ein
+Binärsensor, Helfer, Schalter oder Zeitplan, etwa „Morgenroutine erledigt“).
+Außerhalb davon schaltet Anwesenheit den Raum nicht ein; ein bereits
+beleuchteter Raum bleibt an, bis er leer ist. Lampenoption: **Nachts Rot statt
+Warmweiß**, für Farblampen.
+
 ## Entitäten
 
 Jeder Raum erhält ein Gerät **Circadian Layers** in seinem Bereich, daher
@@ -187,6 +194,16 @@ Mittlere horizontale Beleuchtungsstärke in Lux. Diese Werte sind vorläufig.
 Der Sensor **Entscheidung** nennt den Grund der letzten Entscheidung: Automatik aus, Licht bei Bewegung aus, derzeit nicht erlaubt, pausiert bei Abwesenheit, niemand anwesend, kein Licht
 vorgesehen, hell genug, Sonne hoch genug oder Licht benötigt. Der Sensor **fehlende
 Lumen** zeigt, wenn die Lampen eines Raums für sein Ziel nicht stark genug sind.
+
+Ein Neustart von Home Assistant behält alles: Schalter, Szenen, manuell
+gesteuerte oder übernommene Lampen, beleuchtete Räume, Schlafmodus und eine
+geplante Schlafenszeit.
+
+**Reparaturen** (Einstellungen > Reparaturen) warnt, wenn eine Lampe auch in
+Adaptive Lighting steht (beide würden sich um sie streiten), und schlägt Lichter
+oder Sensoren vor, die dem Bereich eines Raums hinzugefügt, aber noch nicht
+eingerichtet sind. Ein ignorierter Vorschlag kommt nur wieder, wenn sich die
+Liste ändert.
 
 ## Quellen
 

@@ -2,7 +2,7 @@
 
 # Circadian Layers
 
-> **Work in progress.** Rooms and lamps are configured from the UI; each room
+> **V1 in testing.** Rooms and lamps are configured from the UI; each room
 > exposes its target and decision as entities and its lamps are driven, with
 > manual control detection. Default values are provisional.
 

@@ -94,6 +94,13 @@ Tudo é feito na interface, sem YAML.
 Declare um grupo de luzes ou os seus membros, nunca ambos: a integração recusa o
 segundo, porque cada lâmpada receberia dois comandos.
 
+Definições opcionais da divisão: **Ligar automaticamente a partir de / até**
+(uma janela diária, que pode passar a meia-noite) e **Só quando isto estiver
+ligado** (um sensor binário, auxiliar, interruptor ou agenda, por exemplo
+«rotina da manhã feita»). Fora delas, a presença não liga a divisão; uma divisão
+já acesa fica acesa até ficar vazia. Opção da lâmpada: **Vermelho em vez de
+branco quente à noite**, para lâmpadas de cor.
+
 ## Entidades
 
 Cada divisão recebe um dispositivo **Circadian Layers** colocado na sua área,
@@ -186,6 +193,14 @@ permitido agora, em pausa por ausência, ninguém presente, sem luz prevista, lu
 suficiente, sol suficientemente alto ou luz necessária. O sensor **lúmens em
 falta** mostra quando as lâmpadas de uma divisão não são potentes o suficiente
 para o seu objetivo.
+
+Um reinício do Home Assistant mantém tudo: interruptores, cenas, lâmpadas em
+manual ou adotadas, divisões acesas, modo de sono e uma hora de deitar agendada.
+
+**Reparações** (Definições > Reparações) avisa quando uma lâmpada também está no
+Adaptive Lighting (os dois disputá-la-iam) e sugere luzes ou sensores
+adicionados à área de uma divisão que ainda não estão configurados. Uma sugestão
+ignorada só volta se a lista mudar.
 
 ## Referências
 
