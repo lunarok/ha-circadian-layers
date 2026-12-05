@@ -203,7 +203,7 @@ async def test_settings_keep_the_calibration_of_the_same_sensor(
     user_input = {
         k: v
         for k, v in setup.subentries[ROOM_ID].data.items()
-        if k not in ("area", CONF_LUX_OFFSET, CONF_LUX_FACTOR)
+        if k not in ("area", "lamps", CONF_LUX_OFFSET, CONF_LUX_FACTOR)
     }
     result = await _step(hass, result["flow_id"], user_input)
     assert result["reason"] == "reconfigure_successful"

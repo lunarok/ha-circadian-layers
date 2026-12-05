@@ -34,3 +34,17 @@ async def call(hass: HomeAssistant, domain: str, service: str, entity_id: str, *
 ADOPT = "switch.living_room_circadian_layers_adopt_external_switching"
 MOTION_LIGHTING = "switch.living_room_circadian_layers_motion_lighting"
 CIRCADIAN = "switch.living_room_circadian_layers_circadian_tracking"
+
+
+async def update_lamp(hass: HomeAssistant, entry, light: str, **changes) -> None:
+    """Change a lamp's settings in its room."""
+    for subentry in entry.subentries.values():
+        lamps = dict(subentry.data.get("lamps") or {})
+        if light in lamps:
+            lamps[light] = {**lamps[light], **changes}
+            hass.config_entries.async_update_subentry(
+                entry, subentry, data={**subentry.data, "lamps": lamps}
+            )
+            await hass.async_block_till_done()
+            return
+    raise KeyError(light)

@@ -58,10 +58,12 @@ from .const import (
     CONF_ALLOWED_UNTIL,
     CONF_AREA,
     CONF_BEDTIME,
+    CONF_ENABLED,
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_SENSOR,
     CONF_LAMP_KIND,
+    CONF_LAMPS,
     CONF_LAYER,
     CONF_LIGHT,
     CONF_LUMENS,
@@ -75,7 +77,6 @@ from .const import (
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
     CONF_PROFILE,
-    CONF_ROOM,
     CONF_SURFACE,
     CONF_USAGE,
     CONF_WAKE_TIME,
@@ -99,14 +100,21 @@ from .const import (
     PRESENCE_DEVICE_CLASSES,
     PROFILES,
     ROOM_USAGES,
-    SUBENTRY_LAMP,
     SUBENTRY_ROOM,
 )
-from .detection import guess_lamp
 from .engine.photometry import watts_to_lumens
+from .lamps import (
+    area_lights,
+    attach_area_lights,
+    attached_elsewhere,
+    guess_values,
+    room_lamps,
+)
+from .lamps import enabled as lamp_enabled
 
 TITLE = "Circadian Layers"
 CONF_METER_LUX = "meter_lux"
+CONF_OTHER_LIGHT = "other_light"
 RELEASE_DELAY = 5.0
 """Seconds the room stays out of the controller after a calibration."""
 
@@ -152,6 +160,8 @@ class CircadianLayersConfigFlow(ConfigFlow, domain=DOMAIN):
     """Create the single global entry."""
 
     VERSION = 1
+    MINOR_VERSION = 2
+    """1.2: lamps moved from their own subentries into their room."""
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for the household settings."""
@@ -170,8 +180,8 @@ class CircadianLayersConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_supported_subentry_types(
         cls, config_entry: ConfigEntry
     ) -> dict[str, type[ConfigSubentryFlow]]:
-        """Rooms and lamps are subentries."""
-        return {SUBENTRY_ROOM: RoomSubentryFlow, SUBENTRY_LAMP: LampSubentryFlow}
+        """Rooms are subentries; their lamps are settings of the room."""
+        return {SUBENTRY_ROOM: RoomSubentryFlow}
 
 
 class CircadianLayersOptionsFlow(OptionsFlow):
@@ -303,9 +313,12 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         area = ar.async_get(self.hass).async_get_area(self._area_id)
         area_name = area.name if area else self._area_id
         if user_input is not None:
+            lamps = attach_area_lights(
+                self.hass, self._area_id, {}, attached_elsewhere(self._get_entry(), None)
+            )
             return self.async_create_entry(
                 title=area_name,
-                data={CONF_AREA: self._area_id, **user_input},
+                data={CONF_AREA: self._area_id, **user_input, CONF_LAMPS: lamps},
                 unique_id=self._area_id,
             )
         return self.async_show_form(
@@ -320,7 +333,7 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         """Change the room's settings or calibrate its light sensor."""
         return self.async_show_menu(
             step_id="reconfigure",
-            menu_options=["settings", "calibrate"],
+            menu_options=["settings", "lamps", "calibrate"],
             description_placeholders={"area": self._get_reconfigure_subentry().title},
         )
 
@@ -330,7 +343,11 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         """Change the room's settings."""
         subentry = self._get_reconfigure_subentry()
         if user_input is not None:
-            data = {CONF_AREA: subentry.data[CONF_AREA], **user_input}
+            data = {
+                CONF_AREA: subentry.data[CONF_AREA],
+                **user_input,
+                CONF_LAMPS: room_lamps(subentry.data),
+            }
             # A calibration belongs to its sensor.
             if user_input.get(CONF_ILLUMINANCE_SENSOR) == subentry.data.get(
                 CONF_ILLUMINANCE_SENSOR
@@ -345,6 +362,102 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             description_placeholders={"area": subentry.title},
         )
 
+    # --- lamps ---------------------------------------------------------------
+
+    _light: str
+
+    def _lamp_options(self) -> list[SelectOptionDict]:
+        subentry = self._get_reconfigure_subentry()
+        lamps = room_lamps(subentry.data)
+        lights = sorted(
+            set(lamps)
+            | (
+                set(area_lights(self.hass, subentry.data.get(CONF_AREA)))
+                - attached_elsewhere(self._get_entry(), subentry.subentry_id)
+            )
+        )
+        return [
+            SelectOptionDict(
+                value=light,
+                label=f"{_state_name(self.hass, light)} "
+                f"({'✓' if light in lamps and lamp_enabled(lamps[light]) else '✗'})",
+            )
+            for light in lights
+        ]
+
+    async def async_step_lamps(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Pick a lamp of the room (or another light) to change."""
+        subentry = self._get_reconfigure_subentry()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            light = user_input.get(CONF_OTHER_LIGHT) or user_input.get(CONF_LIGHT)
+            elsewhere = attached_elsewhere(self._get_entry(), subentry.subentry_id)
+            if not light:
+                errors["base"] = "no_light"
+            elif light in elsewhere:
+                errors["base"] = "in_another_room"
+            else:
+                self._light = light
+                return await self.async_step_lamp()
+        options = self._lamp_options()
+        fields: dict[Any, Any] = {}
+        if options:
+            fields[vol.Optional(CONF_LIGHT)] = SelectSelector(
+                SelectSelectorConfig(options=options, mode=SelectSelectorMode.LIST)
+            )
+        fields[vol.Optional(CONF_OTHER_LIGHT)] = EntitySelector(
+            EntitySelectorConfig(domain="light")
+        )
+        return self.async_show_form(
+            step_id="lamps",
+            data_schema=vol.Schema(fields),
+            errors=errors,
+            description_placeholders={"area": subentry.title},
+        )
+
+    async def async_step_lamp(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        """Change one lamp: used by the automations or not, and its photometry."""
+        subentry = self._get_reconfigure_subentry()
+        lamps = room_lamps(subentry.data)
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            data, errors = _validate_lamp(user_input)
+            if not errors and data[CONF_ENABLED]:
+                others = {
+                    light
+                    for room in self._get_entry().subentries.values()
+                    if room.subentry_type == SUBENTRY_ROOM
+                    for light, values in room_lamps(room.data).items()
+                    if lamp_enabled(values) and light != self._light
+                }
+                if conflict := group_conflict(self.hass, self._light, others):
+                    errors["base"] = "group_conflict"
+                    self._conflict = conflict
+            if not errors:
+                if not data.get(CONF_WATTS):
+                    data.pop(CONF_WATTS, None)
+                lamps[self._light] = data
+                return self.async_update_and_abort(
+                    self._get_entry(), subentry, data={**subentry.data, CONF_LAMPS: lamps}
+                )
+        if user_input is not None:
+            values = user_input
+        elif self._light in lamps:
+            values = lamps[self._light]
+        else:
+            values = {**guess_values(self.hass, self._light), CONF_ENABLED: True}
+        return self.async_show_form(
+            step_id="lamp",
+            data_schema=_lamp_schema(values),
+            errors=errors,
+            description_placeholders={
+                "light": _state_name(self.hass, self._light),
+                "other": getattr(self, "_conflict", ""),
+            },
+        )
+
     # --- light sensor calibration -------------------------------------------
 
     _saved_lamps: dict[str, dict[str, Any] | None] | None = None
@@ -356,10 +469,7 @@ class RoomSubentryFlow(ConfigSubentryFlow):
     def _calibration_target(self) -> tuple[str, str | None, list[str]]:
         subentry = self._get_reconfigure_subentry()
         lamps = [
-            lamp.data[CONF_LIGHT]
-            for lamp in self._get_entry().subentries.values()
-            if lamp.subentry_type == SUBENTRY_LAMP
-            and lamp.data.get(CONF_ROOM) == subentry.subentry_id
+            light for light, values in room_lamps(subentry.data).items() if lamp_enabled(values)
         ]
         return subentry.subentry_id, subentry.data.get(CONF_ILLUMINANCE_SENSOR), sorted(lamps)
 
@@ -577,14 +687,12 @@ def group_conflict(hass: HomeAssistant, entity_id: str, configured: set[str]) ->
     return None
 
 
-def _lamp_schema(values: dict[str, Any], rooms: list[SelectOptionDict]) -> vol.Schema:
+def _lamp_schema(values: dict[str, Any]) -> vol.Schema:
     lumens = values.get(CONF_LUMENS)
     watts = values.get(CONF_WATTS)
     return vol.Schema(
         {
-            vol.Required(CONF_ROOM, default=values.get(CONF_ROOM, rooms[0]["value"])): (
-                SelectSelector(SelectSelectorConfig(options=rooms))
-            ),
+            vol.Required(CONF_ENABLED, default=values.get(CONF_ENABLED, True)): BooleanSelector(),
             vol.Required(CONF_LAYER, default=values.get(CONF_LAYER, DEFAULT_LAYER)): _select(
                 LAYERS, "layer"
             ),
@@ -614,139 +722,9 @@ def _lamp_schema(values: dict[str, Any], rooms: list[SelectOptionDict]) -> vol.S
 def _validate_lamp(user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
     """Fill lumens from watts when needed; return the data and form errors."""
     data = dict(user_input)
-    if data.get(CONF_LUMENS):
+    if not data.get(CONF_ENABLED, True) or data.get(CONF_LUMENS):
         return data, {}
     if data.get(CONF_WATTS):
         data[CONF_LUMENS] = round(watts_to_lumens(data[CONF_WATTS], data[CONF_LAMP_KIND]))
         return data, {}
     return data, {"base": "lumens_or_watts"}
-
-
-class LampSubentryFlow(ConfigSubentryFlow):
-    """Add or change a lamp."""
-
-    _light: str
-
-    def _rooms(self) -> list[SelectOptionDict]:
-        return [
-            SelectOptionDict(value=subentry_id, label=subentry.title)
-            for subentry_id, subentry in self._get_entry().subentries.items()
-            if subentry.subentry_type == SUBENTRY_ROOM
-        ]
-
-    def _configured_lights(self, exclude: str | None = None) -> set[str]:
-        return {
-            subentry.data[CONF_LIGHT]
-            for subentry in self._get_entry().subentries.values()
-            if subentry.subentry_type == SUBENTRY_LAMP and subentry.data[CONF_LIGHT] != exclude
-        }
-
-    def _room_for_area(self, area_id: str | None) -> str | None:
-        for subentry_id, subentry in self._get_entry().subentries.items():
-            if subentry.subentry_type == SUBENTRY_ROOM and subentry.data[CONF_AREA] == area_id:
-                return subentry_id
-        return None
-
-    def _guess(self, entity_id: str) -> dict[str, Any]:
-        """Pre-fill the lamp form from the registries."""
-        entity = er.async_get(self.hass).async_get(entity_id)
-        device = (
-            dr.async_get(self.hass).async_get(entity.device_id)
-            if entity and entity.device_id
-            else None
-        )
-        state = self.hass.states.get(entity_id)
-        texts = [
-            state.name if state else None,
-            entity.original_name if entity else None,
-            device.name if device else None,
-            device.model if device else None,
-            device.model_id if device else None,
-        ]
-        guess = guess_lamp(*texts)
-        area_id = (entity.area_id if entity else None) or (device.area_id if device else None)
-        values: dict[str, Any] = {}
-        if room := self._room_for_area(area_id):
-            values[CONF_ROOM] = room
-        if guess.lumens:
-            values[CONF_LUMENS] = guess.lumens
-        if guess.lamp_kind:
-            values[CONF_LAMP_KIND] = guess.lamp_kind
-        if guess.layer:
-            values[CONF_LAYER] = guess.layer.value
-        return values
-
-    def _title(self, entity_id: str) -> str:
-        state = self.hass.states.get(entity_id)
-        return state.name if state else entity_id
-
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        """Pick the light."""
-        if not self._rooms():
-            return self.async_abort(reason="no_rooms")
-        errors: dict[str, str] = {}
-        configured = self._configured_lights()
-        if user_input is not None:
-            light = user_input[CONF_LIGHT]
-            if light in configured:
-                return self.async_abort(reason="already_configured")
-            if conflict := group_conflict(self.hass, light, configured):
-                errors["base"] = "group_conflict"
-                self._conflict = conflict
-            else:
-                self._light = light
-                return await self.async_step_lamp()
-        return self.async_show_form(
-            step_id="user",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(CONF_LIGHT): EntitySelector(
-                        EntitySelectorConfig(domain="light", exclude_entities=sorted(configured))
-                    )
-                }
-            ),
-            errors=errors,
-            description_placeholders={"other": getattr(self, "_conflict", "")},
-        )
-
-    async def async_step_lamp(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        """Describe the lamp."""
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            data, errors = _validate_lamp(user_input)
-            if not errors:
-                return self.async_create_entry(
-                    title=self._title(self._light),
-                    data={CONF_LIGHT: self._light, **data},
-                    unique_id=self._light,
-                )
-        values = user_input if user_input is not None else self._guess(self._light)
-        return self.async_show_form(
-            step_id="lamp",
-            data_schema=_lamp_schema(values, self._rooms()),
-            errors=errors,
-            description_placeholders={"light": self._title(self._light)},
-        )
-
-    async def async_step_reconfigure(
-        self, user_input: dict[str, Any] | None = None
-    ) -> SubentryFlowResult:
-        """Change a lamp."""
-        subentry = self._get_reconfigure_subentry()
-        light = subentry.data[CONF_LIGHT]
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            data, errors = _validate_lamp(user_input)
-            if not errors:
-                if not data.get(CONF_WATTS):
-                    data.pop(CONF_WATTS, None)
-                return self.async_update_and_abort(
-                    self._get_entry(), subentry, data={CONF_LIGHT: light, **data}
-                )
-        values = user_input if user_input is not None else dict(subentry.data)
-        return self.async_show_form(
-            step_id="reconfigure",
-            data_schema=_lamp_schema(values, self._rooms()),
-            errors=errors,
-            description_placeholders={"light": subentry.title},
-        )

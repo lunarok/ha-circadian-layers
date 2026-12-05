@@ -212,6 +212,7 @@
           "description": "What do you want to change in {area}?",
           "menu_options": {
             "settings": "Room settings",
+            "lamps": "Lamps",
             "calibrate": "Calibrate the light sensor"
           }
         },
@@ -241,6 +242,43 @@
             "allowed_from": "Optional daily window: presence switches the room on only between these two times. A room already lit stays lit until it empties.",
             "allowed_until": "End of the window. It can be after midnight.",
             "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine."
+          }
+        },
+        "lamps": {
+          "title": "Lamps of the room",
+          "description": "Every light of {area} is attached to the room. ✓ = used by the automations, ✗ = left alone (status LEDs, wardrobe light…). Pick one to change it, or choose another light outside the area.",
+          "data": {
+            "light": "Light of the room",
+            "other_light": "Other light"
+          },
+          "data_description": {
+            "other_light": "A light outside the area, to attach to this room."
+          }
+        },
+        "lamp": {
+          "title": "Lamp settings",
+          "description": "Settings for {light}. Values guessed from the device are pre-filled: check them.",
+          "data": {
+            "enabled": "Used by the automations",
+            "layer": "Layer",
+            "lumens": "Light output",
+            "watts": "Power",
+            "lamp_kind": "Lamp type",
+            "primary": "Primary lamp of its layer",
+            "min_level": "Minimum level",
+            "gamma": "Dimming curve",
+            "prefer_red": "Use red instead of warm white at night"
+          },
+          "data_description": {
+            "enabled": "Off: the light stays attached to the room but is never switched, never checked against Adaptive Lighting and never suggested again.",
+            "layer": "Ceiling, Ambient, Task or Night: decides when the lamp is used.",
+            "lumens": "Found on the box or the product page. Leave empty to estimate it from the power.",
+            "watts": "Used to estimate the output when the lumens are unknown.",
+            "lamp_kind": "Used with the power to estimate the output.",
+            "primary": "The primary lamp is used first; the other lamps of the layer top it up.",
+            "min_level": "Lowest level at which the lamp stays stable (many lamps flicker below a few %).",
+            "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
+            "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white."
           }
         },
         "calibrate": {
@@ -293,80 +331,12 @@
       },
       "progress": {
         "measure": "Lamps at {level} %: waiting for the sensor to settle (up to 35 seconds)."
-      }
-    },
-    "lamp": {
-      "initiate_flow": {
-        "user": "Add a lamp",
-        "reconfigure": "Change the lamp"
-      },
-      "entry_type": "Lamp",
-      "step": {
-        "user": {
-          "title": "Add a lamp",
-          "description": "Choose a light. Declare either a light group or its members, never both.",
-          "data": {
-            "light": "Light"
-          }
-        },
-        "lamp": {
-          "title": "Lamp settings",
-          "description": "Settings for {light}. Values guessed from the device are pre-filled: check them.",
-          "data": {
-            "room": "Room",
-            "layer": "Layer",
-            "lumens": "Light output",
-            "watts": "Power",
-            "lamp_kind": "Lamp type",
-            "primary": "Primary lamp of its layer",
-            "min_level": "Minimum level",
-            "gamma": "Dimming curve",
-            "prefer_red": "Use red instead of warm white at night"
-          },
-          "data_description": {
-            "layer": "Ceiling, Ambient, Task or Night: decides when the lamp is used.",
-            "lumens": "Found on the box or the product page. Leave empty to estimate it from the power.",
-            "watts": "Used to estimate the output when the lumens are unknown.",
-            "lamp_kind": "Used with the power to estimate the output.",
-            "primary": "The primary lamp is used first; the other lamps of the layer top it up.",
-            "min_level": "Lowest level at which the lamp stays stable (many lamps flicker below a few %).",
-            "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
-            "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white."
-          }
-        },
-        "reconfigure": {
-          "title": "Lamp settings",
-          "description": "Settings for {light}. Values guessed from the device are pre-filled: check them.",
-          "data": {
-            "room": "Room",
-            "layer": "Layer",
-            "lumens": "Light output",
-            "watts": "Power",
-            "lamp_kind": "Lamp type",
-            "primary": "Primary lamp of its layer",
-            "min_level": "Minimum level",
-            "gamma": "Dimming curve",
-            "prefer_red": "Use red instead of warm white at night"
-          },
-          "data_description": {
-            "layer": "Ceiling, Ambient, Task or Night: decides when the lamp is used.",
-            "lumens": "Found on the box or the product page. Leave empty to estimate it from the power.",
-            "watts": "Used to estimate the output when the lumens are unknown.",
-            "lamp_kind": "Used with the power to estimate the output.",
-            "primary": "The primary lamp is used first; the other lamps of the layer top it up.",
-            "min_level": "Lowest level at which the lamp stays stable (many lamps flicker below a few %).",
-            "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
-            "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white."
-          }
-        }
       },
       "error": {
         "lumens_or_watts": "Enter the light output or the power.",
-        "group_conflict": "This light overlaps with {other}, already configured (group and member). Keep only one of them."
-      },
-      "abort": {
-        "already_configured": "This light is already configured.",
-        "no_rooms": "Add a room first."
+        "group_conflict": "This light overlaps with {other}, already configured (group and member). Keep only one of them.",
+        "no_light": "Choose a light.",
+        "in_another_room": "This light is already attached to another room."
       }
     }
   },

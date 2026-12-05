@@ -84,12 +84,17 @@ Everything is done in the user interface, without YAML.
    presence) and the light sensor found in the area are already selected. Two
    options: **occupant with higher light needs** and what to do **at night
    without a night light** (dim ambient light or no light).
-3. **Add a lamp** for each light. Pick the light, then its room, layer and light
-   output in lumens. If you only know the power, enter the watts and the lamp
-   type: the lumens are estimated. Values found in the device (for example
-   "806 lumen" in a Zigbee2MQTT model, or "ceiling" in the name) are pre-filled.
-   Also set whether it is the **primary lamp** of its layer, its **minimum
-   level** and its **dimming curve**.
+3. **Lamps** are attached automatically: every light of the area joins the
+   room. A light whose output is found in the device (for example "806 lumen"
+   in a Zigbee2MQTT model, or "ceiling" in the name) is used by the automations
+   right away; a hidden light (status LED) or one whose output is unknown is
+   attached but left off. Check them in **Change the room > Lamps**: ✓ = used
+   by the automations, ✗ = left alone. For each lamp: **Used by the
+   automations**, layer, light output in lumens (or the watts and lamp type, to
+   estimate it), **primary lamp** of its layer, **minimum level** and **dimming
+   curve**. A light outside the area can be attached there too. A lamp left off
+   is never switched, never checked against Adaptive Lighting and never
+   suggested again.
 
 Declare either a light group or its members, never both: the integration refuses
 the second one, because each lamp would receive two commands.
