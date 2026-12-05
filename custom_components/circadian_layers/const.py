@@ -54,7 +54,10 @@ DEFAULT_SURFACE: Final = 15.0
 DEFAULT_OFF_DELAY_MIN: Final = 5.0
 PRESENCE_DEVICE_CLASSES: Final = ("motion", "occupancy", "presence")
 
-# Lamp subentry
+# Lamps: settings of each light, kept in its room under CONF_LAMPS (keyed by
+# entity id). Versions before 0.8 kept one "lamp" subentry per light.
+CONF_LAMPS: Final = "lamps"
+CONF_ENABLED: Final = "enabled"
 CONF_ROOM: Final = "room"
 CONF_LIGHT: Final = "light"
 CONF_LAYER: Final = "layer"

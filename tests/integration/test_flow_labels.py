@@ -12,9 +12,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.circadian_layers import const
+from custom_components.circadian_layers.config_flow import CONF_OTHER_LIGHT
 from custom_components.circadian_layers.const import (
     CONF_AREA,
-    CONF_LIGHT,
     DOMAIN,
     SUBENTRY_LAMP,
     SUBENTRY_ROOM,
@@ -98,20 +98,24 @@ async def test_room_labels(hass: HomeAssistant, entry_with_room, living_area):
     )  # no light sensor yet
 
 
-async def test_lamp_labels(hass: HomeAssistant, entry, entry_with_room):
-    section = EN["config_subentries"][SUBENTRY_LAMP]
-    check_abort(await start_subentry(hass, entry, SUBENTRY_LAMP), section)
-
+async def test_lamp_labels(hass: HomeAssistant, entry_with_room):
+    section = EN["config_subentries"][SUBENTRY_ROOM]
+    assert SUBENTRY_LAMP not in EN["config_subentries"]
     hass.states.async_set("light.lamp", "off")
-    result = await start_subentry(hass, entry_with_room, SUBENTRY_LAMP)
-    check_form(result, section)
+    result = await start_subentry(
+        hass, entry_with_room, SUBENTRY_ROOM, "reconfigure", room_id(entry_with_room)
+    )
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {CONF_LIGHT: "light.lamp"}
+        result["flow_id"], {"next_step_id": "lamps"}
     )
     check_form(result, section)
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {})
+    check_form(result, section)  # no_light error
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], lamp_input(room_id(entry_with_room))
+        result["flow_id"], {CONF_OTHER_LIGHT: "light.lamp"}
     )
+    check_form(result, section)
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], lamp_input())
     check_form(result, section)  # lumens_or_watts error
 
 

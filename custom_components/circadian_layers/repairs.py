@@ -24,7 +24,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_time_interval
 
 from .config_flow import area_entities, entity_device_class, group_conflict
-from .const import DOMAIN, PRESENCE_DEVICE_CLASSES
+from .const import DOMAIN, PRESENCE_DEVICE_CLASSES, SUBENTRY_ROOM
+from .lamps import room_lamps
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -55,7 +56,13 @@ def adaptive_lighting_conflicts(hass: HomeAssistant, lamps: set[str]) -> dict[st
 
 def new_entities(hass: HomeAssistant, coordinator: CircadianCoordinator) -> dict[str, list[str]]:
     """Return, per room, lights and sensors of its area that are not configured yet."""
-    configured = set(coordinator.room_of_lamp)
+    # Lights attached to a room, used by the automations or not, are settled.
+    configured = {
+        light
+        for subentry in coordinator.config_entry.subentries.values()
+        if subentry.subentry_type == SUBENTRY_ROOM
+        for light in room_lamps(subentry.data)
+    }
     result: dict[str, list[str]] = {}
     for room_id, room in coordinator.rooms.items():
         if not room.area_id:

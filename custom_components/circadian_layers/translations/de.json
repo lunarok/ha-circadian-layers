@@ -212,6 +212,7 @@
           "description": "Was möchten Sie in {area} ändern?",
           "menu_options": {
             "settings": "Raumeinstellungen",
+            "lamps": "Lampen",
             "calibrate": "Lichtsensor kalibrieren"
           }
         },
@@ -241,6 +242,43 @@
             "allowed_from": "Optionales Tagesfenster: Anwesenheit schaltet den Raum nur zwischen diesen beiden Uhrzeiten ein. Ein bereits beleuchteter Raum bleibt an, bis er leer ist.",
             "allowed_until": "Ende des Fensters. Es kann nach Mitternacht liegen.",
             "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine."
+          }
+        },
+        "lamps": {
+          "title": "Lampen des Raums",
+          "description": "Alle Lichter von {area} gehören zum Raum. ✓ = von den Automatisierungen genutzt, ✗ = in Ruhe gelassen (Status-LEDs, Schranklicht…). Wählen Sie eines zum Ändern oder ein anderes Licht außerhalb des Bereichs.",
+          "data": {
+            "light": "Licht des Raums",
+            "other_light": "Anderes Licht"
+          },
+          "data_description": {
+            "other_light": "Ein Licht außerhalb des Bereichs, das diesem Raum zugeordnet werden soll."
+          }
+        },
+        "lamp": {
+          "title": "Lampeneinstellungen",
+          "description": "Einstellungen für {light}. Aus dem Gerät abgeleitete Werte sind vorausgefüllt: bitte prüfen.",
+          "data": {
+            "enabled": "Von den Automatisierungen genutzt",
+            "layer": "Ebene",
+            "lumens": "Lichtstrom",
+            "watts": "Leistung",
+            "lamp_kind": "Lampentyp",
+            "primary": "Hauptlampe ihrer Ebene",
+            "min_level": "Minimaler Dimmwert",
+            "gamma": "Dimmkurve",
+            "prefer_red": "Nachts Rot statt Warmweiß"
+          },
+          "data_description": {
+            "enabled": "Aus: Das Licht bleibt dem Raum zugeordnet, wird aber nie geschaltet, nie mit Adaptive Lighting verglichen und nie wieder vorgeschlagen.",
+            "layer": "Decke, Ambiente, Arbeitslicht oder Nacht: bestimmt, wann die Lampe genutzt wird.",
+            "lumens": "Steht auf der Verpackung oder dem Datenblatt. Leer lassen, um ihn aus der Leistung zu schätzen.",
+            "watts": "Dient zur Schätzung des Lichtstroms, wenn die Lumen unbekannt sind.",
+            "lamp_kind": "Dient zusammen mit der Leistung zur Schätzung des Lichtstroms.",
+            "primary": "Die Hauptlampe wird zuerst genutzt; die anderen Lampen der Ebene ergänzen.",
+            "min_level": "Niedrigster Wert, bei dem die Lampe stabil bleibt (viele flackern unter wenigen %).",
+            "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt.",
+            "prefer_red": "Für Farblampen: rotes Licht stört den Schlaf nachts noch weniger als sehr warmes Weiß."
           }
         },
         "calibrate": {
@@ -293,80 +331,12 @@
       },
       "progress": {
         "measure": "Lampen auf {level} %: Warten, bis sich der Sensor stabilisiert (bis zu 35 Sekunden)."
-      }
-    },
-    "lamp": {
-      "initiate_flow": {
-        "user": "Lampe hinzufügen",
-        "reconfigure": "Lampe ändern"
-      },
-      "entry_type": "Lampe",
-      "step": {
-        "user": {
-          "title": "Lampe hinzufügen",
-          "description": "Licht auswählen. Entweder eine Lichtgruppe oder ihre Mitglieder angeben, nie beides.",
-          "data": {
-            "light": "Licht"
-          }
-        },
-        "lamp": {
-          "title": "Lampeneinstellungen",
-          "description": "Einstellungen für {light}. Aus dem Gerät abgeleitete Werte sind vorausgefüllt: bitte prüfen.",
-          "data": {
-            "room": "Raum",
-            "layer": "Ebene",
-            "lumens": "Lichtstrom",
-            "watts": "Leistung",
-            "lamp_kind": "Lampentyp",
-            "primary": "Hauptlampe ihrer Ebene",
-            "min_level": "Minimaler Dimmwert",
-            "gamma": "Dimmkurve",
-            "prefer_red": "Nachts Rot statt Warmweiß"
-          },
-          "data_description": {
-            "layer": "Decke, Ambiente, Arbeitslicht oder Nacht: bestimmt, wann die Lampe genutzt wird.",
-            "lumens": "Steht auf der Verpackung oder dem Datenblatt. Leer lassen, um ihn aus der Leistung zu schätzen.",
-            "watts": "Dient zur Schätzung des Lichtstroms, wenn die Lumen unbekannt sind.",
-            "lamp_kind": "Dient zusammen mit der Leistung zur Schätzung des Lichtstroms.",
-            "primary": "Die Hauptlampe wird zuerst genutzt; die anderen Lampen der Ebene ergänzen.",
-            "min_level": "Niedrigster Wert, bei dem die Lampe stabil bleibt (viele flackern unter wenigen %).",
-            "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt.",
-            "prefer_red": "Für Farblampen: rotes Licht stört den Schlaf nachts noch weniger als sehr warmes Weiß."
-          }
-        },
-        "reconfigure": {
-          "title": "Lampeneinstellungen",
-          "description": "Einstellungen für {light}. Aus dem Gerät abgeleitete Werte sind vorausgefüllt: bitte prüfen.",
-          "data": {
-            "room": "Raum",
-            "layer": "Ebene",
-            "lumens": "Lichtstrom",
-            "watts": "Leistung",
-            "lamp_kind": "Lampentyp",
-            "primary": "Hauptlampe ihrer Ebene",
-            "min_level": "Minimaler Dimmwert",
-            "gamma": "Dimmkurve",
-            "prefer_red": "Nachts Rot statt Warmweiß"
-          },
-          "data_description": {
-            "layer": "Decke, Ambiente, Arbeitslicht oder Nacht: bestimmt, wann die Lampe genutzt wird.",
-            "lumens": "Steht auf der Verpackung oder dem Datenblatt. Leer lassen, um ihn aus der Leistung zu schätzen.",
-            "watts": "Dient zur Schätzung des Lichtstroms, wenn die Lumen unbekannt sind.",
-            "lamp_kind": "Dient zusammen mit der Leistung zur Schätzung des Lichtstroms.",
-            "primary": "Die Hauptlampe wird zuerst genutzt; die anderen Lampen der Ebene ergänzen.",
-            "min_level": "Niedrigster Wert, bei dem die Lampe stabil bleibt (viele flackern unter wenigen %).",
-            "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt.",
-            "prefer_red": "Für Farblampen: rotes Licht stört den Schlaf nachts noch weniger als sehr warmes Weiß."
-          }
-        }
       },
       "error": {
         "lumens_or_watts": "Lichtstrom oder Leistung angeben.",
-        "group_conflict": "Dieses Licht überschneidet sich mit {other}, das bereits eingerichtet ist (Gruppe und Mitglied). Nur eines behalten."
-      },
-      "abort": {
-        "already_configured": "Dieses Licht ist bereits eingerichtet.",
-        "no_rooms": "Zuerst einen Raum hinzufügen."
+        "group_conflict": "Dieses Licht überschneidet sich mit {other}, das bereits eingerichtet ist (Gruppe und Mitglied). Nur eines behalten.",
+        "no_light": "Wählen Sie ein Licht.",
+        "in_another_room": "Dieses Licht gehört bereits zu einem anderen Raum."
       }
     }
   },

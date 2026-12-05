@@ -212,6 +212,7 @@
           "description": "O que quer alterar em {area}?",
           "menu_options": {
             "settings": "Definições da divisão",
+            "lamps": "Luzes",
             "calibrate": "Calibrar o sensor de luz"
           }
         },
@@ -241,6 +242,43 @@
             "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
             "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã."
+          }
+        },
+        "lamps": {
+          "title": "Luzes da divisão",
+          "description": "Todas as luzes de {area} estão associadas à divisão. ✓ = usada pelas automatizações, ✗ = deixada em paz (LED de estado, luz do roupeiro…). Escolha uma para a alterar, ou outra luz fora da área.",
+          "data": {
+            "light": "Luz da divisão",
+            "other_light": "Outra luz"
+          },
+          "data_description": {
+            "other_light": "Uma luz fora da área, para associar a esta divisão."
+          }
+        },
+        "lamp": {
+          "title": "Definições da lâmpada",
+          "description": "Definições de {light}. Os valores deduzidos do dispositivo já estão preenchidos: verifique-os.",
+          "data": {
+            "enabled": "Usada pelas automatizações",
+            "layer": "Camada",
+            "lumens": "Fluxo luminoso",
+            "watts": "Potência",
+            "lamp_kind": "Tipo de lâmpada",
+            "primary": "Lâmpada principal da sua camada",
+            "min_level": "Nível mínimo",
+            "gamma": "Curva de regulação",
+            "prefer_red": "Vermelho em vez de branco quente à noite"
+          },
+          "data_description": {
+            "enabled": "Desativada: a luz continua associada à divisão mas nunca é ligada, nunca é comparada com o Adaptive Lighting e não volta a ser sugerida.",
+            "layer": "Teto, Ambiente, Tarefa ou Noite: decide quando a lâmpada é usada.",
+            "lumens": "Indicado na caixa ou na ficha do produto. Deixe vazio para o estimar a partir da potência.",
+            "watts": "Serve para estimar o fluxo quando os lúmens são desconhecidos.",
+            "lamp_kind": "Serve, com a potência, para estimar o fluxo.",
+            "primary": "A lâmpada principal é usada primeiro; as outras lâmpadas da camada completam.",
+            "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
+            "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
+            "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente."
           }
         },
         "calibrate": {
@@ -293,80 +331,12 @@
       },
       "progress": {
         "measure": "Luzes a {level} %: à espera que o sensor estabilize (até 35 segundos)."
-      }
-    },
-    "lamp": {
-      "initiate_flow": {
-        "user": "Adicionar uma lâmpada",
-        "reconfigure": "Alterar a lâmpada"
-      },
-      "entry_type": "Lâmpada",
-      "step": {
-        "user": {
-          "title": "Adicionar uma lâmpada",
-          "description": "Escolha uma luz. Declare um grupo ou os seus membros, nunca ambos.",
-          "data": {
-            "light": "Luz"
-          }
-        },
-        "lamp": {
-          "title": "Definições da lâmpada",
-          "description": "Definições de {light}. Os valores deduzidos do dispositivo já estão preenchidos: verifique-os.",
-          "data": {
-            "room": "Divisão",
-            "layer": "Camada",
-            "lumens": "Fluxo luminoso",
-            "watts": "Potência",
-            "lamp_kind": "Tipo de lâmpada",
-            "primary": "Lâmpada principal da sua camada",
-            "min_level": "Nível mínimo",
-            "gamma": "Curva de regulação",
-            "prefer_red": "Vermelho em vez de branco quente à noite"
-          },
-          "data_description": {
-            "layer": "Teto, Ambiente, Tarefa ou Noite: decide quando a lâmpada é usada.",
-            "lumens": "Indicado na caixa ou na ficha do produto. Deixe vazio para o estimar a partir da potência.",
-            "watts": "Serve para estimar o fluxo quando os lúmens são desconhecidos.",
-            "lamp_kind": "Serve, com a potência, para estimar o fluxo.",
-            "primary": "A lâmpada principal é usada primeiro; as outras lâmpadas da camada completam.",
-            "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
-            "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
-            "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente."
-          }
-        },
-        "reconfigure": {
-          "title": "Definições da lâmpada",
-          "description": "Definições de {light}. Os valores deduzidos do dispositivo já estão preenchidos: verifique-os.",
-          "data": {
-            "room": "Divisão",
-            "layer": "Camada",
-            "lumens": "Fluxo luminoso",
-            "watts": "Potência",
-            "lamp_kind": "Tipo de lâmpada",
-            "primary": "Lâmpada principal da sua camada",
-            "min_level": "Nível mínimo",
-            "gamma": "Curva de regulação",
-            "prefer_red": "Vermelho em vez de branco quente à noite"
-          },
-          "data_description": {
-            "layer": "Teto, Ambiente, Tarefa ou Noite: decide quando a lâmpada é usada.",
-            "lumens": "Indicado na caixa ou na ficha do produto. Deixe vazio para o estimar a partir da potência.",
-            "watts": "Serve para estimar o fluxo quando os lúmens são desconhecidos.",
-            "lamp_kind": "Serve, com a potência, para estimar o fluxo.",
-            "primary": "A lâmpada principal é usada primeiro; as outras lâmpadas da camada completam.",
-            "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
-            "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
-            "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente."
-          }
-        }
       },
       "error": {
         "lumens_or_watts": "Indique o fluxo luminoso ou a potência.",
-        "group_conflict": "Esta luz sobrepõe-se a {other}, já configurada (grupo e membro). Mantenha apenas uma."
-      },
-      "abort": {
-        "already_configured": "Esta luz já está configurada.",
-        "no_rooms": "Adicione primeiro uma divisão."
+        "group_conflict": "Esta luz sobrepõe-se a {other}, já configurada (grupo e membro). Mantenha apenas uma.",
+        "no_light": "Escolha uma luz.",
+        "in_another_room": "Esta luz já está associada a outra divisão."
       }
     }
   },

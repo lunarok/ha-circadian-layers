@@ -19,6 +19,7 @@ from .const import DOMAIN
 from .controller import LightController
 from .coordinator import CircadianCoordinator, runtime_store
 from .entity import household_device_fields, room_device_fields
+from .lamps import migrate_lamp_subentries
 from .repairs import async_delete_all_issues, async_setup_repairs
 from .services import async_setup_services
 
@@ -36,6 +37,16 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the services once, whatever the entries."""
     async_setup_services(hass)
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: CircadianConfigEntry) -> bool:
+    """Move lamp subentries into their rooms (1.1 -> 1.2)."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        migrate_lamp_subentries(hass, entry)
+        hass.config_entries.async_update_entry(entry, minor_version=2)
     return True
 
 

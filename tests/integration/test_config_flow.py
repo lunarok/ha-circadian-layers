@@ -1,18 +1,21 @@
-import pytest
 from homeassistant import config_entries
+from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType, InvalidData
+from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.circadian_layers.config_flow import CONF_OTHER_LIGHT
 from custom_components.circadian_layers.const import (
     CONF_AREA,
     CONF_BEDTIME,
+    CONF_ENABLED,
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_SENSOR,
     CONF_LAMP_KIND,
+    CONF_LAMPS,
     CONF_LAYER,
     CONF_LIGHT,
     CONF_LUMENS,
@@ -47,19 +50,6 @@ ROOM_INPUT = {
     CONF_HIGHER_NEEDS: False,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP: "dim_ambient",
 }
-
-
-def lamp_input(room_id: str, **overrides):
-    values = {
-        CONF_ROOM: room_id,
-        CONF_LAYER: "ambient",
-        CONF_LAMP_KIND: "led_bulb",
-        CONF_PRIMARY: False,
-        CONF_MIN_LEVEL: 2,
-        CONF_GAMMA: 1.0,
-    }
-    values.update(overrides)
-    return values
 
 
 def room_id(entry: MockConfigEntry) -> str:
@@ -173,93 +163,123 @@ async def test_room_reconfigure(hass: HomeAssistant, entry_with_room, living_are
 # --- Lamps ----------------------------------------------------------------------
 
 
-async def test_lamp_needs_a_room(hass: HomeAssistant, entry):
-    result = await start_subentry(hass, entry, SUBENTRY_LAMP)
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "no_rooms"
+def lamp_input(**overrides):
+    values = {
+        CONF_ENABLED: True,
+        CONF_LAYER: "ambient",
+        CONF_LAMP_KIND: "led_bulb",
+        CONF_PRIMARY: False,
+        CONF_MIN_LEVEL: 2,
+        CONF_GAMMA: 1.0,
+    }
+    values.update(overrides)
+    return values
 
 
-async def test_lamp_guess_from_device(hass: HomeAssistant, entry_with_room, living_area):
+def room_lamps(entry) -> dict:
+    return dict(entry.subentries[room_id(entry)].data.get(CONF_LAMPS) or {})
+
+
+async def open_lamp(hass, entry, entity_id, *, other=False):
+    """Open the form of one lamp from Change the room > Lamps."""
+    result = await start_subentry(hass, entry, SUBENTRY_ROOM, "reconfigure", room_id(entry))
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "lamps"}
+    )
+    assert result["step_id"] == "lamps"
+    key = CONF_OTHER_LIGHT if other else CONF_LIGHT
+    return await hass.config_entries.subentries.async_configure(result["flow_id"], {key: entity_id})
+
+
+async def add_lamp(hass, entry, entity_id, lumens=500):
+    result = await open_lamp(hass, entry, entity_id, other=True)
+    return await hass.config_entries.subentries.async_configure(
+        result["flow_id"], lamp_input(**{CONF_LUMENS: lumens})
+    )
+
+
+def _area_light(hass, living_area, unique_id, name, model, *, hidden=False):
     device = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry_with_room.entry_id,
-        identifiers={("test", "bulb")},
-        name="Ceiling bulb",
-        model="Hue White E27 806 lumen",
+        config_entry_id=hass.config_entries.async_entries(DOMAIN)[0].entry_id,
+        identifiers={("test", unique_id)},
+        name=name,
+        model=model,
     )
     dr.async_get(hass).async_update_device(device.id, area_id=living_area.id)
-    light = er.async_get(hass).async_get_or_create("light", "test", "bulb", device_id=device.id)
-    hass.states.async_set(light.entity_id, "off", {"friendly_name": "Ceiling bulb"})
+    light = er.async_get(hass).async_get_or_create("light", "test", unique_id, device_id=device.id)
+    if hidden:
+        er.async_get(hass).async_update_entity(
+            light.entity_id, hidden_by=er.RegistryEntryHider.USER
+        )
+    hass.states.async_set(light.entity_id, "off", {"friendly_name": name})
+    return light.entity_id
 
-    result = await start_subentry(hass, entry_with_room, SUBENTRY_LAMP)
+
+async def test_room_attaches_the_area_lights(hass: HomeAssistant, entry, living_area):
+    bulb = _area_light(hass, living_area, "bulb", "Ceiling bulb", "Hue White E27 806 lumen")
+    unknown = _area_light(hass, living_area, "spot", "Wardrobe", "TRADFRI driver")
+    led = _area_light(hass, living_area, "led", "Tag reader LED", "tag 100 lumen", hidden=True)
+    result = await start_subentry(hass, entry, SUBENTRY_ROOM)
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {CONF_LIGHT: light.entity_id}
+        result["flow_id"], {CONF_AREA: living_area.id}
     )
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], ROOM_INPUT)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    lamps = room_lamps(entry)
+    assert lamps[bulb][CONF_ENABLED] is True
+    assert lamps[bulb][CONF_LUMENS] == 806
+    assert lamps[bulb][CONF_LAYER] == "ceiling"
+    assert lamps[unknown][CONF_ENABLED] is False  # lumens unknown
+    assert lamps[led][CONF_ENABLED] is False  # hidden
+
+
+async def test_lamp_form_is_prefilled_from_the_device(
+    hass: HomeAssistant, entry_with_room, living_area
+):
+    bulb = _area_light(hass, living_area, "bulb", "Ceiling bulb", "Hue White E27 806 lumen")
+    result = await open_lamp(hass, entry_with_room, bulb)
     assert result["step_id"] == "lamp"
     schema = {str(key): key for key in result["data_schema"].schema}
     assert schema[CONF_LUMENS].description == {"suggested_value": 806.0}
     assert schema[CONF_LAYER].default() == "ceiling"
-    assert schema[CONF_ROOM].default() == room_id(entry_with_room)
-
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"],
-        lamp_input(room_id(entry_with_room), **{CONF_LAYER: "ceiling", CONF_LUMENS: 806}),
+        result["flow_id"], lamp_input(**{CONF_LAYER: "ceiling", CONF_LUMENS: 806})
     )
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    lamp = next(s for s in entry_with_room.subentries.values() if s.subentry_type == SUBENTRY_LAMP)
-    assert lamp.title == "Ceiling bulb"
-    assert lamp.unique_id == light.entity_id
-    assert lamp.data[CONF_LUMENS] == 806
+    assert result["type"] is FlowResultType.ABORT
+    assert room_lamps(entry_with_room)[bulb][CONF_LUMENS] == 806
 
 
 async def test_lamp_lumens_from_watts(hass: HomeAssistant, entry_with_room):
     hass.states.async_set("light.strip", "off", {"friendly_name": "Strip"})
-    result = await start_subentry(hass, entry_with_room, SUBENTRY_LAMP)
+    result = await open_lamp(hass, entry_with_room, "light.strip", other=True)
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {CONF_LIGHT: "light.strip"}
+        result["flow_id"], lamp_input(**{CONF_WATTS: 10, CONF_LAMP_KIND: "led_strip"})
     )
-    result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"],
-        lamp_input(room_id(entry_with_room), **{CONF_WATTS: 10, CONF_LAMP_KIND: "led_strip"}),
-    )
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    lamp = next(s for s in entry_with_room.subentries.values() if s.subentry_type == SUBENTRY_LAMP)
-    assert lamp.data[CONF_LUMENS] == 750
+    assert result["type"] is FlowResultType.ABORT
+    assert room_lamps(entry_with_room)["light.strip"][CONF_LUMENS] == 750
 
 
-async def test_lamp_requires_lumens_or_watts(hass: HomeAssistant, entry_with_room):
+async def test_lamp_requires_lumens_or_watts_only_when_enabled(
+    hass: HomeAssistant, entry_with_room
+):
     hass.states.async_set("light.lamp", "off")
-    result = await start_subentry(hass, entry_with_room, SUBENTRY_LAMP)
-    result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {CONF_LIGHT: "light.lamp"}
-    )
-    result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], lamp_input(room_id(entry_with_room))
-    )
+    result = await open_lamp(hass, entry_with_room, "light.lamp", other=True)
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], lamp_input())
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "lumens_or_watts"}
-
-
-async def add_lamp(hass, entry, entity_id, lumens=500):
-    result = await start_subentry(hass, entry, SUBENTRY_LAMP)
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {CONF_LIGHT: entity_id}
+        result["flow_id"], lamp_input(**{CONF_ENABLED: False})
     )
-    return await hass.config_entries.subentries.async_configure(
-        result["flow_id"], lamp_input(room_id(entry), **{CONF_LUMENS: lumens})
-    )
+    assert result["type"] is FlowResultType.ABORT
+    assert room_lamps(entry_with_room)["light.lamp"][CONF_ENABLED] is False
 
 
 async def test_group_and_member_never_both(hass: HomeAssistant, entry_with_room):
     hass.states.async_set("light.table_1", "off")
     hass.states.async_set("light.table_2", "off")
     hass.states.async_set("light.table", "off", {"entity_id": ["light.table_1", "light.table_2"]})
-    created = await add_lamp(hass, entry_with_room, "light.table_1")
-    assert created["type"] is FlowResultType.CREATE_ENTRY
-
-    result = await start_subentry(hass, entry_with_room, SUBENTRY_LAMP)
-    result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {CONF_LIGHT: "light.table"}
-    )
+    assert (await add_lamp(hass, entry_with_room, "light.table_1"))["type"] is FlowResultType.ABORT
+    result = await add_lamp(hass, entry_with_room, "light.table")
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "group_conflict"}
     assert result["description_placeholders"]["other"] == "light.table_1"
@@ -269,41 +289,68 @@ async def test_member_of_configured_group_refused(hass: HomeAssistant, entry_wit
     hass.states.async_set("light.table_1", "off")
     hass.states.async_set("light.table", "off", {"entity_id": ["light.table_1"]})
     await add_lamp(hass, entry_with_room, "light.table")
-    result = await start_subentry(hass, entry_with_room, SUBENTRY_LAMP)
-    result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {CONF_LIGHT: "light.table_1"}
-    )
+    result = await add_lamp(hass, entry_with_room, "light.table_1")
     assert result["errors"] == {"base": "group_conflict"}
-
-
-async def test_lamp_only_once(hass: HomeAssistant, entry_with_room):
-    hass.states.async_set("light.lamp", "off")
-    await add_lamp(hass, entry_with_room, "light.lamp")
-    result = await start_subentry(hass, entry_with_room, SUBENTRY_LAMP)
-    # Configured lights are excluded from the picker.
-    with pytest.raises(InvalidData):
-        await hass.config_entries.subentries.async_configure(
-            result["flow_id"], {CONF_LIGHT: "light.lamp"}
-        )
 
 
 async def test_lamp_reconfigure(hass: HomeAssistant, entry_with_room):
     hass.states.async_set("light.lamp", "off")
     await add_lamp(hass, entry_with_room, "light.lamp")
-    sid = next(
-        s for s, sub in entry_with_room.subentries.items() if sub.subentry_type == SUBENTRY_LAMP
-    )
-    result = await start_subentry(hass, entry_with_room, SUBENTRY_LAMP, "reconfigure", sid)
-    assert result["step_id"] == "reconfigure"
+    result = await open_lamp(hass, entry_with_room, "light.lamp")
+    schema = {str(key): key for key in result["data_schema"].schema}
+    assert schema[CONF_LUMENS].description == {"suggested_value": 500}
     result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"],
-        lamp_input(room_id(entry_with_room), **{CONF_LUMENS: 1055, CONF_PRIMARY: True}),
+        result["flow_id"], lamp_input(**{CONF_LUMENS: 1055, CONF_PRIMARY: True})
     )
     assert result["type"] is FlowResultType.ABORT
-    data = entry_with_room.subentries[sid].data
+    data = room_lamps(entry_with_room)["light.lamp"]
     assert data[CONF_LUMENS] == 1055
     assert data[CONF_PRIMARY] is True
-    assert data[CONF_LIGHT] == "light.lamp"
+
+
+async def test_lamps_needs_a_choice(hass: HomeAssistant, entry_with_room):
+    result = await start_subentry(
+        hass, entry_with_room, SUBENTRY_ROOM, "reconfigure", room_id(entry_with_room)
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "lamps"}
+    )
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {})
+    assert result["errors"] == {"base": "no_light"}
+
+
+async def test_lamp_subentries_are_migrated(hass: HomeAssistant, living_area):
+    """Before 0.8 every lamp was a subentry: it moves into its room, area lights join off."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Circadian Layers",
+        options=SETTINGS,
+        minor_version=1,
+        subentries_data=[
+            ConfigSubentryData(
+                data={CONF_AREA: living_area.id, CONF_USAGE: "living"},
+                subentry_id="room",
+                subentry_type=SUBENTRY_ROOM,
+                title="Living room",
+                unique_id=living_area.id,
+            ),
+            ConfigSubentryData(
+                data={CONF_LIGHT: "light.lamp", CONF_ROOM: "room", CONF_LUMENS: 400},
+                subentry_type=SUBENTRY_LAMP,
+                title="Lamp",
+                unique_id="light.lamp",
+            ),
+        ],
+    )
+    entry.add_to_hass(hass)
+    extra = _area_light(hass, living_area, "bulb", "Ceiling bulb", "Hue White E27 806 lumen")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.minor_version == 2
+    assert [s.subentry_type for s in entry.subentries.values()] == [SUBENTRY_ROOM]
+    lamps = entry.subentries["room"].data[CONF_LAMPS]
+    assert lamps["light.lamp"] == {CONF_LUMENS: 400, CONF_ENABLED: True}
+    assert lamps[extra][CONF_ENABLED] is False  # not chosen before: left off
 
 
 async def test_setup_and_unload(hass: HomeAssistant, entry):

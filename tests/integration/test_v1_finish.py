@@ -25,6 +25,7 @@ from tests.integration.common import (
     SLEEP,
     call,
     set_state,
+    update_lamp,
 )
 from tests.integration.test_controller import echo, targets, tick
 
@@ -33,12 +34,6 @@ ALLOW = "input_boolean.morning_done"
 
 async def update_room(hass: HomeAssistant, entry: MockConfigEntry, **changes) -> None:
     subentry = entry.subentries[ROOM_ID]
-    hass.config_entries.async_update_subentry(entry, subentry, data={**subentry.data, **changes})
-    await hass.async_block_till_done()
-
-
-async def update_lamp(hass: HomeAssistant, entry: MockConfigEntry, light: str, **changes) -> None:
-    subentry = next(s for s in entry.subentries.values() if s.data.get("light") == light)
     hass.config_entries.async_update_subentry(entry, subentry, data={**subentry.data, **changes})
     await hass.async_block_till_done()
 

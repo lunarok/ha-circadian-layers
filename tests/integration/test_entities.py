@@ -1,11 +1,9 @@
 """Entities exposed by the coordinator, driven by fake sensors."""
 
 from datetime import timedelta
-from types import MappingProxyType
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.config_entries import ConfigSubentry
 from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import area_registry as ar
@@ -18,17 +16,15 @@ from pytest_homeassistant_custom_component.common import (
 
 from custom_components.circadian_layers.const import (
     CONF_LAYER,
-    CONF_LIGHT,
     CONF_LUMENS,
-    CONF_ROOM,
     DOMAIN,
-    SUBENTRY_LAMP,
 )
 from tests.integration.common import (
     AUTOMATION,
     AWAY,
     DECISION,
     DETECTOR,
+    FLOOR,
     LUX,
     MISSING,
     MOTION,
@@ -41,6 +37,7 @@ from tests.integration.common import (
     TARGET,
     call,
     set_state,
+    update_lamp,
 )
 
 
@@ -129,21 +126,22 @@ async def test_cleaning_scene_asks_for_every_lumen(hass: HomeAssistant, setup: M
 
 async def test_new_lamp_reloads_the_entry(hass: HomeAssistant, setup: MockConfigEntry):
     before = float(hass.states.get(MISSING).state)
-    hass.config_entries.async_add_subentry(
-        setup,
-        ConfigSubentry(
-            data=MappingProxyType(
-                {CONF_LIGHT: "light.desk", CONF_ROOM: ROOM_ID, CONF_LAYER: "task", CONF_LUMENS: 100}
-            ),
-            subentry_type=SUBENTRY_LAMP,
-            title="Desk",
-            unique_id="light.desk",
-        ),
-    )
+    room = setup.subentries[ROOM_ID]
+    lamps = {
+        **room.data["lamps"],
+        "light.desk": {CONF_LAYER: "task", CONF_LUMENS: 100, "enabled": True},
+    }
+    hass.config_entries.async_update_subentry(setup, room, data={**room.data, "lamps": lamps})
     await hass.async_block_till_done()
     lamps = hass.states.get(DECISION).attributes["lamps"]
     assert "light.desk" in lamps
     assert float(hass.states.get(MISSING).state) == pytest.approx(before - 100)
+
+
+async def test_disabled_lamp_is_left_alone(hass: HomeAssistant, setup: MockConfigEntry):
+    await update_lamp(hass, setup, FLOOR, enabled=False)
+    assert FLOOR not in hass.states.get(DECISION).attributes["lamps"]
+    assert FLOOR not in setup.runtime_data.room_of_lamp
 
 
 @pytest.fixture

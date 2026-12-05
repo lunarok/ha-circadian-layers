@@ -212,6 +212,7 @@
           "description": "Apa yang ingin Anda ubah di {area}?",
           "menu_options": {
             "settings": "Pengaturan ruangan",
+            "lamps": "Lampu",
             "calibrate": "Kalibrasi sensor cahaya"
           }
         },
@@ -241,6 +242,43 @@
             "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
             "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi."
+          }
+        },
+        "lamps": {
+          "title": "Lampu ruangan",
+          "description": "Semua lampu di {area} terpasang ke ruangan. ✓ = dipakai otomatisasi, ✗ = dibiarkan (LED status, lampu lemari…). Pilih satu untuk mengubahnya, atau lampu lain di luar area.",
+          "data": {
+            "light": "Lampu ruangan",
+            "other_light": "Lampu lain"
+          },
+          "data_description": {
+            "other_light": "Lampu di luar area, untuk dipasang ke ruangan ini."
+          }
+        },
+        "lamp": {
+          "title": "Pengaturan lampu",
+          "description": "Pengaturan untuk {light}. Nilai yang ditebak dari perangkat sudah diisi: periksa kembali.",
+          "data": {
+            "enabled": "Dipakai otomatisasi",
+            "layer": "Lapisan",
+            "lumens": "Fluks cahaya",
+            "watts": "Daya",
+            "lamp_kind": "Jenis lampu",
+            "primary": "Lampu utama di lapisannya",
+            "min_level": "Tingkat minimum",
+            "gamma": "Kurva peredupan",
+            "prefer_red": "Merah, bukan putih hangat, di malam hari"
+          },
+          "data_description": {
+            "enabled": "Mati: lampu tetap terpasang ke ruangan tetapi tidak pernah dinyalakan, tidak dibandingkan dengan Adaptive Lighting, dan tidak disarankan lagi.",
+            "layer": "Plafon, Suasana, Tugas, atau Malam: menentukan kapan lampu dipakai.",
+            "lumens": "Tertera di kemasan atau lembar produk. Kosongkan untuk memperkirakannya dari daya.",
+            "watts": "Dipakai untuk memperkirakan fluks jika lumen tidak diketahui.",
+            "lamp_kind": "Dipakai bersama daya untuk memperkirakan fluks.",
+            "primary": "Lampu utama dipakai lebih dulu; lampu lain di lapisan yang sama melengkapi.",
+            "min_level": "Tingkat terendah saat lampu tetap stabil (banyak lampu berkedip di bawah beberapa %).",
+            "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
+            "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat."
           }
         },
         "calibrate": {
@@ -293,80 +331,12 @@
       },
       "progress": {
         "measure": "Lampu {level} %: menunggu sensor stabil (hingga 35 detik)."
-      }
-    },
-    "lamp": {
-      "initiate_flow": {
-        "user": "Tambah lampu",
-        "reconfigure": "Ubah lampu"
-      },
-      "entry_type": "Lampu",
-      "step": {
-        "user": {
-          "title": "Tambah lampu",
-          "description": "Pilih lampu. Daftarkan grup lampu atau anggotanya, jangan keduanya.",
-          "data": {
-            "light": "Lampu"
-          }
-        },
-        "lamp": {
-          "title": "Pengaturan lampu",
-          "description": "Pengaturan untuk {light}. Nilai yang ditebak dari perangkat sudah diisi: periksa kembali.",
-          "data": {
-            "room": "Ruangan",
-            "layer": "Lapisan",
-            "lumens": "Fluks cahaya",
-            "watts": "Daya",
-            "lamp_kind": "Jenis lampu",
-            "primary": "Lampu utama di lapisannya",
-            "min_level": "Tingkat minimum",
-            "gamma": "Kurva peredupan",
-            "prefer_red": "Merah, bukan putih hangat, di malam hari"
-          },
-          "data_description": {
-            "layer": "Plafon, Suasana, Tugas, atau Malam: menentukan kapan lampu dipakai.",
-            "lumens": "Tertera di kemasan atau lembar produk. Kosongkan untuk memperkirakannya dari daya.",
-            "watts": "Dipakai untuk memperkirakan fluks jika lumen tidak diketahui.",
-            "lamp_kind": "Dipakai bersama daya untuk memperkirakan fluks.",
-            "primary": "Lampu utama dipakai lebih dulu; lampu lain di lapisan yang sama melengkapi.",
-            "min_level": "Tingkat terendah saat lampu tetap stabil (banyak lampu berkedip di bawah beberapa %).",
-            "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
-            "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat."
-          }
-        },
-        "reconfigure": {
-          "title": "Pengaturan lampu",
-          "description": "Pengaturan untuk {light}. Nilai yang ditebak dari perangkat sudah diisi: periksa kembali.",
-          "data": {
-            "room": "Ruangan",
-            "layer": "Lapisan",
-            "lumens": "Fluks cahaya",
-            "watts": "Daya",
-            "lamp_kind": "Jenis lampu",
-            "primary": "Lampu utama di lapisannya",
-            "min_level": "Tingkat minimum",
-            "gamma": "Kurva peredupan",
-            "prefer_red": "Merah, bukan putih hangat, di malam hari"
-          },
-          "data_description": {
-            "layer": "Plafon, Suasana, Tugas, atau Malam: menentukan kapan lampu dipakai.",
-            "lumens": "Tertera di kemasan atau lembar produk. Kosongkan untuk memperkirakannya dari daya.",
-            "watts": "Dipakai untuk memperkirakan fluks jika lumen tidak diketahui.",
-            "lamp_kind": "Dipakai bersama daya untuk memperkirakan fluks.",
-            "primary": "Lampu utama dipakai lebih dulu; lampu lain di lapisan yang sama melengkapi.",
-            "min_level": "Tingkat terendah saat lampu tetap stabil (banyak lampu berkedip di bawah beberapa %).",
-            "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
-            "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat."
-          }
-        }
       },
       "error": {
         "lumens_or_watts": "Masukkan fluks cahaya atau daya.",
-        "group_conflict": "Lampu ini tumpang tindih dengan {other} yang sudah dikonfigurasi (grup dan anggota). Pertahankan salah satu saja."
-      },
-      "abort": {
-        "already_configured": "Lampu ini sudah dikonfigurasi.",
-        "no_rooms": "Tambahkan ruangan terlebih dahulu."
+        "group_conflict": "Lampu ini tumpang tindih dengan {other} yang sudah dikonfigurasi (grup dan anggota). Pertahankan salah satu saja.",
+        "no_light": "Pilih lampu.",
+        "in_another_room": "Lampu ini sudah terpasang ke ruangan lain."
       }
     }
   },

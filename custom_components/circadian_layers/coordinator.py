@@ -35,7 +35,6 @@ from .const import (
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_SENSOR,
     CONF_LAYER,
-    CONF_LIGHT,
     CONF_LUMENS,
     CONF_LUX_FACTOR,
     CONF_LUX_OFFSET,
@@ -47,12 +46,12 @@ from .const import (
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
     CONF_PROFILE,
-    CONF_ROOM,
     CONF_SURFACE,
     CONF_USAGE,
     CONF_WAKE_TIME,
     DEFAULT_BEDTIME,
     DEFAULT_GAMMA,
+    DEFAULT_LAYER,
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
@@ -63,7 +62,6 @@ from .const import (
     DOMAIN,
     NIGHT_OFF,
     PROFILE_STRICT,
-    SUBENTRY_LAMP,
     SUBENTRY_ROOM,
 )
 from .engine import curves
@@ -80,6 +78,8 @@ from .engine.distribution import Lamp
 from .engine.plan import Room, RoomPlan, plan_room
 from .engine.scenes import Scene
 from .engine.schedule import CircadianClock, circadian_clock
+from .lamps import enabled as lamp_enabled
+from .lamps import room_lamps
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry, ConfigSubentry
@@ -171,28 +171,28 @@ def _parse_time(value: str) -> time:
 
 
 def build_rooms(entry: ConfigEntry) -> dict[str, RoomConfig]:
-    """Turn the room and lamp subentries into engine rooms."""
+    """Turn the room subentries and their enabled lamps into engine rooms."""
     lamps: dict[str, list[Lamp]] = {}
     gammas: dict[str, dict[str, float]] = {}
     red: dict[str, set[str]] = {}
-    for subentry in entry.subentries.values():
-        if subentry.subentry_type != SUBENTRY_LAMP:
+    for room_id, subentry in entry.subentries.items():
+        if subentry.subentry_type != SUBENTRY_ROOM:
             continue
-        data = subentry.data
-        lamps.setdefault(data[CONF_ROOM], []).append(
-            Lamp(
-                lamp_id=data[CONF_LIGHT],
-                layer=Layer(data[CONF_LAYER]),
-                max_lumens=float(data[CONF_LUMENS]),
-                min_level=float(data.get(CONF_MIN_LEVEL, DEFAULT_MIN_LEVEL_PCT)) / 100,
-                primary=bool(data.get(CONF_PRIMARY, False)),
+        for light, data in room_lamps(subentry.data).items():
+            if not lamp_enabled(data):
+                continue
+            lamps.setdefault(room_id, []).append(
+                Lamp(
+                    lamp_id=light,
+                    layer=Layer(data.get(CONF_LAYER, DEFAULT_LAYER)),
+                    max_lumens=float(data[CONF_LUMENS]),
+                    min_level=float(data.get(CONF_MIN_LEVEL, DEFAULT_MIN_LEVEL_PCT)) / 100,
+                    primary=bool(data.get(CONF_PRIMARY, False)),
+                )
             )
-        )
-        gammas.setdefault(data[CONF_ROOM], {})[data[CONF_LIGHT]] = float(
-            data.get(CONF_GAMMA, DEFAULT_GAMMA)
-        )
-        if data.get(CONF_PREFER_RED):
-            red.setdefault(data[CONF_ROOM], set()).add(data[CONF_LIGHT])
+            gammas.setdefault(room_id, {})[light] = float(data.get(CONF_GAMMA, DEFAULT_GAMMA))
+            if data.get(CONF_PREFER_RED):
+                red.setdefault(room_id, set()).add(light)
     return {
         subentry_id: _room_config(
             subentry,

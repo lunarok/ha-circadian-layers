@@ -212,6 +212,7 @@
           "description": "¿Qué quieres cambiar en {area}?",
           "menu_options": {
             "settings": "Ajustes de la estancia",
+            "lamps": "Luces",
             "calibrate": "Calibrar el sensor de luz"
           }
         },
@@ -241,6 +242,43 @@
             "allowed_from": "Franja diaria opcional: la presencia solo enciende la estancia entre estas dos horas. Una estancia ya encendida sigue así hasta que se vacía.",
             "allowed_until": "Fin de la franja. Puede ser después de medianoche.",
             "allow_entity": "Opcional: un sensor binario, ayudante, interruptor o programa que debe estar activo, por ejemplo tras la rutina de la mañana."
+          }
+        },
+        "lamps": {
+          "title": "Luces de la estancia",
+          "description": "Todas las luces de {area} están asociadas a la estancia. ✓ = usada por las automatizaciones, ✗ = se deja en paz (LED de estado, luz del armario…). Elige una para cambiarla, u otra luz fuera del área.",
+          "data": {
+            "light": "Luz de la estancia",
+            "other_light": "Otra luz"
+          },
+          "data_description": {
+            "other_light": "Una luz fuera del área, para asociarla a esta estancia."
+          }
+        },
+        "lamp": {
+          "title": "Ajustes de la lámpara",
+          "description": "Ajustes de {light}. Los valores deducidos del dispositivo ya están rellenados: compruébalos.",
+          "data": {
+            "enabled": "Usada por las automatizaciones",
+            "layer": "Capa",
+            "lumens": "Flujo luminoso",
+            "watts": "Potencia",
+            "lamp_kind": "Tipo de lámpara",
+            "primary": "Lámpara principal de su capa",
+            "min_level": "Nivel mínimo",
+            "gamma": "Curva de regulación",
+            "prefer_red": "Rojo en lugar de blanco cálido por la noche"
+          },
+          "data_description": {
+            "enabled": "Desactivada: la luz sigue asociada a la estancia pero nunca se enciende, nunca se compara con Adaptive Lighting y no se vuelve a sugerir.",
+            "layer": "Techo, Ambiente, Tarea o Noche: decide cuándo se usa la lámpara.",
+            "lumens": "Indicado en la caja o la ficha del producto. Déjalo vacío para estimarlo a partir de la potencia.",
+            "watts": "Sirve para estimar el flujo cuando no se conocen los lúmenes.",
+            "lamp_kind": "Sirve, junto con la potencia, para estimar el flujo.",
+            "primary": "La lámpara principal se usa primero; las demás lámparas de la capa completan.",
+            "min_level": "Nivel más bajo en el que la lámpara se mantiene estable (muchas parpadean por debajo de unos pocos %).",
+            "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo.",
+            "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido."
           }
         },
         "calibrate": {
@@ -293,80 +331,12 @@
       },
       "progress": {
         "measure": "Luces al {level} %: esperando a que el sensor se estabilice (hasta 35 segundos)."
-      }
-    },
-    "lamp": {
-      "initiate_flow": {
-        "user": "Añadir una lámpara",
-        "reconfigure": "Modificar la lámpara"
-      },
-      "entry_type": "Lámpara",
-      "step": {
-        "user": {
-          "title": "Añadir una lámpara",
-          "description": "Elige una luz. Declara un grupo o sus miembros, nunca ambos.",
-          "data": {
-            "light": "Luz"
-          }
-        },
-        "lamp": {
-          "title": "Ajustes de la lámpara",
-          "description": "Ajustes de {light}. Los valores deducidos del dispositivo ya están rellenados: compruébalos.",
-          "data": {
-            "room": "Estancia",
-            "layer": "Capa",
-            "lumens": "Flujo luminoso",
-            "watts": "Potencia",
-            "lamp_kind": "Tipo de lámpara",
-            "primary": "Lámpara principal de su capa",
-            "min_level": "Nivel mínimo",
-            "gamma": "Curva de regulación",
-            "prefer_red": "Rojo en lugar de blanco cálido por la noche"
-          },
-          "data_description": {
-            "layer": "Techo, Ambiente, Tarea o Noche: decide cuándo se usa la lámpara.",
-            "lumens": "Indicado en la caja o la ficha del producto. Déjalo vacío para estimarlo a partir de la potencia.",
-            "watts": "Sirve para estimar el flujo cuando no se conocen los lúmenes.",
-            "lamp_kind": "Sirve, junto con la potencia, para estimar el flujo.",
-            "primary": "La lámpara principal se usa primero; las demás lámparas de la capa completan.",
-            "min_level": "Nivel más bajo en el que la lámpara se mantiene estable (muchas parpadean por debajo de unos pocos %).",
-            "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo.",
-            "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido."
-          }
-        },
-        "reconfigure": {
-          "title": "Ajustes de la lámpara",
-          "description": "Ajustes de {light}. Los valores deducidos del dispositivo ya están rellenados: compruébalos.",
-          "data": {
-            "room": "Estancia",
-            "layer": "Capa",
-            "lumens": "Flujo luminoso",
-            "watts": "Potencia",
-            "lamp_kind": "Tipo de lámpara",
-            "primary": "Lámpara principal de su capa",
-            "min_level": "Nivel mínimo",
-            "gamma": "Curva de regulación",
-            "prefer_red": "Rojo en lugar de blanco cálido por la noche"
-          },
-          "data_description": {
-            "layer": "Techo, Ambiente, Tarea o Noche: decide cuándo se usa la lámpara.",
-            "lumens": "Indicado en la caja o la ficha del producto. Déjalo vacío para estimarlo a partir de la potencia.",
-            "watts": "Sirve para estimar el flujo cuando no se conocen los lúmenes.",
-            "lamp_kind": "Sirve, junto con la potencia, para estimar el flujo.",
-            "primary": "La lámpara principal se usa primero; las demás lámparas de la capa completan.",
-            "min_level": "Nivel más bajo en el que la lámpara se mantiene estable (muchas parpadean por debajo de unos pocos %).",
-            "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo.",
-            "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido."
-          }
-        }
       },
       "error": {
         "lumens_or_watts": "Indica el flujo luminoso o la potencia.",
-        "group_conflict": "Esta luz se solapa con {other}, ya configurada (grupo y miembro). Conserva solo una."
-      },
-      "abort": {
-        "already_configured": "Esta luz ya está configurada.",
-        "no_rooms": "Añade primero una estancia."
+        "group_conflict": "Esta luz se solapa con {other}, ya configurada (grupo y miembro). Conserva solo una.",
+        "no_light": "Elige una luz.",
+        "in_another_room": "Esta luz ya está asociada a otra estancia."
       }
     }
   },

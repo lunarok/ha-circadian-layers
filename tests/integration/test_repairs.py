@@ -81,3 +81,21 @@ async def test_hidden_entities_are_not_suggested(
     )
     async_check_issues(hass, setup.runtime_data)
     assert not [i for i in our_issues(hass).values() if i.translation_key == "new_entities"]
+
+
+async def test_disabled_lamps_raise_nothing(
+    hass: HomeAssistant, setup: MockConfigEntry, living_area: ar.AreaEntry
+):
+    """A light attached to the room but left off the automations is settled."""
+    entities = er.async_get(hass)
+    led = entities.async_get_or_create("light", "test", "rfid_led")
+    entities.async_update_entity(led.entity_id, area_id=living_area.id)
+    room = setup.subentries["room_living"]
+    lamps = {**room.data["lamps"], led.entity_id: {"enabled": False}}
+    hass.config_entries.async_update_subentry(setup, room, data={**room.data, "lamps": lamps})
+    await hass.async_block_till_done()
+    MockConfigEntry(
+        domain="adaptive_lighting", title="Living", options={"lights": [led.entity_id]}
+    ).add_to_hass(hass)
+    async_check_issues(hass, setup.runtime_data)
+    assert our_issues(hass) == {}

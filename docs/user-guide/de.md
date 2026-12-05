@@ -85,12 +85,18 @@ Alles geschieht in der Benutzeroberfläche, ohne YAML.
    Lichtsensor sind bereits ausgewählt. Zwei Optionen: **Bewohner mit höherem
    Lichtbedarf** und das Verhalten **nachts ohne Nachtlicht** (gedimmtes
    Ambientelicht oder kein Licht).
-3. **Lampe hinzufügen** für jedes Licht. Das Licht wählen, dann Raum, Ebene und
-   Lichtstrom in Lumen. Ist nur die Leistung bekannt, Watt und Lampentyp
-   eingeben: Die Lumen werden geschätzt. Im Gerät gefundene Werte (zum Beispiel
-   „806 lumen“ in einem Zigbee2MQTT-Modell oder „Decke“ im Namen) sind
-   vorausgefüllt. Außerdem festlegen, ob es die **Hauptlampe** ihrer Ebene ist,
-   den **minimalen Dimmwert** und die **Dimmkurve**.
+3. **Lampen** werden automatisch zugeordnet: Alle Lichter des Bereichs gehören
+   zum Raum. Ein Licht, dessen Lichtstrom im Gerät gefunden wird (zum Beispiel
+   „806 lumen“ in einem Zigbee2MQTT-Modell oder „ceiling“ im Namen), wird
+   sofort von den Automatisierungen genutzt; ein ausgeblendetes Licht
+   (Status-LED) oder eines mit unbekanntem Lichtstrom wird zugeordnet, aber
+   ausgeschaltet gelassen. Prüfen Sie sie unter **Raum ändern > Lampen**: ✓ =
+   von den Automatisierungen genutzt, ✗ = in Ruhe gelassen. Für jede Lampe:
+   **Von den Automatisierungen genutzt**, Ebene, Lichtstrom in Lumen (oder Watt
+   und Lampentyp zur Schätzung), **Hauptlampe** ihrer Ebene, **Mindeststufe**
+   und **Dimmkurve**. Auch ein Licht außerhalb des Bereichs kann zugeordnet
+   werden. Eine ausgeschaltete Lampe wird nie geschaltet, nie mit Adaptive
+   Lighting verglichen und nie wieder vorgeschlagen.
 
 Entweder eine Lichtgruppe oder ihre Mitglieder angeben, nie beides: Die
 Integration lehnt das Zweite ab, da jede Lampe sonst zwei Befehle erhielte.

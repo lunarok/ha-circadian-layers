@@ -84,13 +84,19 @@ Tout se fait dans l'interface, sans YAML.
    luminosité trouvés dans la zone sont déjà sélectionnés. Deux options :
    **occupant avec un besoin de lumière plus important** et le comportement **la
    nuit sans veilleuse** (ambiance au minimum ou pas de lumière).
-3. **Ajoutez une lampe** pour chaque lumière. Choisissez la lumière, puis sa
-   pièce, sa couche et son flux en lumens. Si vous ne connaissez que la
-   puissance, saisissez les watts et le type de lampe : les lumens sont estimés.
-   Les valeurs trouvées dans l'appareil (par exemple « 806 lumen » dans un modèle
-   Zigbee2MQTT, ou « plafonnier » dans le nom) sont pré-remplies. Indiquez aussi
-   si c'est la **lampe principale** de sa couche, son **niveau minimum** et sa
-   **courbe de variation**.
+3. **Les lampes** sont rattachées automatiquement : toutes les lumières de la
+   zone rejoignent la pièce. Une lumière dont le flux est trouvé dans
+   l'appareil (par exemple « 806 lumen » dans un modèle Zigbee2MQTT, ou
+   « plafonnier » dans le nom) est tout de suite utilisée par les
+   automatisations ; une lumière masquée (LED d'état) ou dont le flux est
+   inconnu est rattachée mais désactivée. Vérifiez-les dans **Modifier la
+   pièce > Lampes** : ✓ = utilisée par les automatisations, ✗ = laissée tranquille.
+   Pour chaque lampe : **Utilisée par les automatisations**, couche, flux en
+   lumens (ou les watts et le type de lampe, pour l'estimer), **lampe
+   principale** de sa couche, **niveau minimum** et **courbe de gradation**.
+   Une lumière hors de la zone peut aussi y être rattachée. Une lampe
+   désactivée n'est jamais pilotée, jamais comparée à Adaptive Lighting et plus
+   jamais suggérée.
 
 Déclarez soit un groupe de lumières, soit ses membres, jamais les deux :
 l'intégration refuse le second, car chaque lampe recevrait deux commandes.

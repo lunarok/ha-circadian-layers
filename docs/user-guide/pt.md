@@ -84,12 +84,17 @@ Tudo é feito na interface, sem YAML.
    de luz encontrados na área já estão selecionados. Duas opções: **ocupante com
    maior necessidade de luz** e o que fazer **à noite sem luz de presença** (luz
    ambiente fraca ou sem luz).
-3. **Adicione uma lâmpada** para cada luz. Escolha a luz e depois a divisão, a
-   camada e o fluxo em lúmens. Se só souber a potência, introduza os watts e o
-   tipo de lâmpada: os lúmens são estimados. Os valores encontrados no
-   dispositivo (por exemplo «806 lumen» num modelo Zigbee2MQTT, ou «teto» no
-   nome) já estão preenchidos. Indique também se é a **lâmpada principal** da sua
-   camada, o seu **nível mínimo** e a sua **curva de regulação**.
+3. **As luzes** são associadas automaticamente: todas as luzes da área juntam-se
+   à divisão. Uma luz cujo fluxo é encontrado no dispositivo (por exemplo
+   «806 lumen» num modelo Zigbee2MQTT, ou «ceiling» no nome) é usada pelas
+   automatizações de imediato; uma luz oculta (LED de estado) ou com fluxo
+   desconhecido é associada mas fica desativada. Verifique-as em **Alterar a
+   divisão > Luzes**: ✓ = usada pelas automatizações, ✗ = deixada em paz. Para
+   cada luz: **Usada pelas automatizações**, camada, fluxo em lúmens (ou os
+   watts e o tipo de lâmpada, para o estimar), **lâmpada principal** da sua
+   camada, **nível mínimo** e **curva de regulação**. Também é possível associar
+   uma luz fora da área. Uma luz desativada nunca é ligada, nunca é comparada
+   com o Adaptive Lighting e não volta a ser sugerida.
 
 Declare um grupo de luzes ou os seus membros, nunca ambos: a integração recusa o
 segundo, porque cada lâmpada receberia dois comandos.

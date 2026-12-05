@@ -86,12 +86,17 @@ Semua dilakukan di antarmuka, tanpa YAML.
    Dua opsi: **penghuni dengan kebutuhan cahaya lebih tinggi** dan apa yang
    dilakukan **pada malam hari tanpa lampu tidur** (cahaya suasana redup atau
    tanpa cahaya).
-3. **Tambah lampu** untuk setiap lampu. Pilih lampunya, lalu ruangan, lapisan,
-   dan fluks cahaya dalam lumen. Jika hanya tahu dayanya, masukkan watt dan
-   jenis lampu: lumen akan diperkirakan. Nilai yang ditemukan di perangkat
-   (misalnya "806 lumen" pada model Zigbee2MQTT, atau "plafon" pada nama) sudah
-   diisi. Tentukan juga apakah ini **lampu utama** lapisannya, **tingkat
-   minimum**, dan **kurva peredupan**.
+3. **Lampu** dipasang otomatis: semua lampu di area bergabung ke ruangan. Lampu
+   yang fluksnya ditemukan di perangkat (misalnya "806 lumen" pada model
+   Zigbee2MQTT, atau "ceiling" di namanya) langsung dipakai otomatisasi; lampu
+   tersembunyi (LED status) atau yang fluksnya tidak diketahui dipasang tetapi
+   dibiarkan mati. Periksa di **Ubah ruangan > Lampu**: ✓ = dipakai
+   otomatisasi, ✗ = dibiarkan. Untuk setiap lampu: **Dipakai otomatisasi**,
+   lapisan, fluks dalam lumen (atau watt dan jenis lampu untuk
+   memperkirakannya), **lampu utama** lapisannya, **tingkat minimum**, dan
+   **kurva peredupan**. Lampu di luar area juga dapat dipasang. Lampu yang
+   dimatikan tidak pernah dinyalakan, tidak dibandingkan dengan Adaptive
+   Lighting, dan tidak disarankan lagi.
 
 Daftarkan grup lampu atau anggotanya, jangan keduanya: integrasi menolak yang
 kedua, karena setiap lampu akan menerima dua perintah.
