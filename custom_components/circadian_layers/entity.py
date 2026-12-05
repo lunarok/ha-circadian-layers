@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -18,27 +18,41 @@ if TYPE_CHECKING:
 type CircadianConfigEntry = ConfigEntry[CircadianCoordinator]
 
 
-def household_device(entry: ConfigEntry) -> DeviceInfo:
-    """Return the device that holds the household entities."""
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        name=entry.title,
-        entry_type=DeviceEntryType.SERVICE,
-    )
+def household_device_fields(entry: ConfigEntry) -> dict[str, Any]:
+    """Return the fields of the household device, as plain keyword arguments.
+
+    The device registry takes them as keywords; unpacking a ``DeviceInfo`` is
+    deprecated now that it is a dataclass, so both build from these fields.
+    """
+    return {
+        "identifiers": {(DOMAIN, entry.entry_id)},
+        "name": entry.title,
+        "entry_type": DeviceEntryType.SERVICE,
+    }
 
 
-def room_device(config: RoomConfig) -> DeviceInfo:
+def room_device_fields(config: RoomConfig) -> dict[str, Any]:
     """Return the device that holds a room's entities.
 
     The device sits in the room's area, and Home Assistant puts the area name in
     front of entity names, so the device is named after the integration rather
     than the room (``switch.living_room_circadian_layers_automation``).
     """
-    return DeviceInfo(
-        identifiers={(DOMAIN, config.subentry_id)},
-        name=DEVICE_NAME if config.area_id else config.title,
-        entry_type=DeviceEntryType.SERVICE,
-    )
+    return {
+        "identifiers": {(DOMAIN, config.subentry_id)},
+        "name": DEVICE_NAME if config.area_id else config.title,
+        "entry_type": DeviceEntryType.SERVICE,
+    }
+
+
+def household_device(entry: ConfigEntry) -> DeviceInfo:
+    """Return the device that holds the household entities."""
+    return DeviceInfo(**household_device_fields(entry))
+
+
+def room_device(config: RoomConfig) -> DeviceInfo:
+    """Return the device that holds a room's entities."""
+    return DeviceInfo(**room_device_fields(config))
 
 
 class CircadianEntity(CoordinatorEntity[CircadianCoordinator]):

@@ -204,7 +204,9 @@ dijadwalkan.
 **Perbaikan** (Pengaturan > Perbaikan) memperingatkan saat sebuah lampu juga
 ada di Adaptive Lighting (keduanya akan berebut), dan menyarankan lampu atau
 sensor yang ditambahkan ke area ruangan tetapi belum dikonfigurasi. Saran yang
-diabaikan hanya muncul lagi jika daftarnya berubah.
+diabaikan hanya muncul lagi jika daftarnya berubah. Konflik hilang begitu lampu
+dikeluarkan dari Adaptive Lighting, dan entitas tersembunyi (misalnya LED
+status) tidak pernah disarankan.
 
 ## Referensi
 

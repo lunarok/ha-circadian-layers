@@ -204,7 +204,9 @@ en manuel ou adoptées, pièces allumées, mode sommeil et coucher programmé.
 Les **Réparations** (Paramètres > Réparations) préviennent quand une lampe est
 aussi dans Adaptive Lighting (les deux se la disputeraient), et suggèrent les
 lumières ou capteurs ajoutés à la zone d'une pièce mais pas encore configurés.
-Une suggestion ignorée ne revient que si la liste change.
+Une suggestion ignorée ne revient que si la liste change. Un conflit disparaît
+dès que la lampe est retirée d'Adaptive Lighting, et les entités masquées (LED
+d'état, par exemple) ne sont jamais suggérées.
 
 ## Références
 

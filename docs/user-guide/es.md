@@ -202,7 +202,9 @@ dormir programada.
 **Reparaciones** (Ajustes > Reparaciones) avisa cuando una lámpara también está
 en Adaptive Lighting (ambos se la disputarían) y sugiere luces o sensores
 añadidos al área de una estancia que aún no están configurados. Una sugerencia
-ignorada solo vuelve si la lista cambia.
+ignorada solo vuelve si la lista cambia. Un conflicto desaparece en cuanto
+quitas la luz de Adaptive Lighting, y las entidades ocultas (LED de estado,
+por ejemplo) nunca se sugieren.
 
 ## Referencias
 

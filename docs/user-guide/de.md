@@ -203,7 +203,9 @@ geplante Schlafenszeit.
 Adaptive Lighting steht (beide würden sich um sie streiten), und schlägt Lichter
 oder Sensoren vor, die dem Bereich eines Raums hinzugefügt, aber noch nicht
 eingerichtet sind. Ein ignorierter Vorschlag kommt nur wieder, wenn sich die
-Liste ändert.
+Liste ändert. Ein Konflikt verschwindet, sobald die Lampe aus Adaptive Lighting
+entfernt wird, und ausgeblendete Entitäten (etwa Status-LEDs) werden nie
+vorgeschlagen.
 
 ## Quellen
 

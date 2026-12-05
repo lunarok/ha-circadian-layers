@@ -1,8 +1,10 @@
 """Repairs: warn about lamps also driven by Adaptive Lighting, suggest new devices.
 
 Both are informational issues (the user acts from the integration page or from
-Adaptive Lighting), refreshed at start-up and every few minutes. An ignored
-suggestion comes back only when the list of new entities changes.
+Adaptive Lighting), refreshed at start-up, every few minutes and as soon as an
+Adaptive Lighting entry changes (so a lamp removed from it clears its issue at
+once). Hidden entities (status LEDs and the like) are never suggested. An
+ignored suggestion comes back only when the list of new entities changes.
 """
 
 from __future__ import annotations
@@ -11,8 +13,14 @@ import hashlib
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+from homeassistant.config_entries import (
+    SIGNAL_CONFIG_ENTRY_CHANGED,
+    ConfigEntry,
+    ConfigEntryChange,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_time_interval
 
 from .config_flow import area_entities, entity_device_class, group_conflict
@@ -54,7 +62,11 @@ def new_entities(hass: HomeAssistant, coordinator: CircadianCoordinator) -> dict
             continue
         found: list[str] = []
         for entry in area_entities(hass, room.area_id):
-            if entry.platform == DOMAIN or entry.entity_id in configured:
+            if (
+                entry.platform == DOMAIN
+                or entry.entity_id in configured
+                or entry.hidden_by is not None
+            ):
                 continue
             device_class = entity_device_class(hass, entry)
             if entry.domain == "light":
@@ -130,8 +142,16 @@ def async_setup_repairs(hass: HomeAssistant, coordinator: CircadianCoordinator) 
     def _check(_now: datetime) -> None:
         async_check_issues(hass, coordinator)
 
+    @callback
+    def _entry_changed(_change: ConfigEntryChange, entry: ConfigEntry) -> None:
+        if entry.domain == ADAPTIVE_LIGHTING:
+            async_check_issues(hass, coordinator)
+
     coordinator.config_entry.async_on_unload(
         async_track_time_interval(hass, _check, CHECK_INTERVAL)
+    )
+    coordinator.config_entry.async_on_unload(
+        async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _entry_changed)
     )
 
 

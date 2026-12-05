@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import STATE_OFF, STATE_ON
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from tests.integration.common import (
@@ -119,3 +119,22 @@ async def test_circadian_off_is_plain_on_off(
     for c in light_calls["turn_on"]:
         assert "brightness" not in c.data
         assert "color_temp_kelvin" not in c.data
+
+
+async def test_manual_turn_on_stays_manual_when_the_lamp_reports_on(
+    hass: HomeAssistant, setup: MockConfigEntry, freezer: FrozenDateTimeFactory
+):
+    """The state change that follows a brightness command is not a wall switch."""
+    context = Context()
+    freezer.tick(timedelta(seconds=30))
+    await hass.services.async_call(
+        "light",
+        "turn_on",
+        {"entity_id": CEILING, "brightness_pct": 100},
+        blocking=True,
+        context=context,
+    )
+    hass.states.async_set(CEILING, STATE_ON, hass.states.get(CEILING).attributes, context=context)
+    await hass.async_block_till_done()
+    assert attrs(hass)["manual_lamps"] == [CEILING]
+    assert attrs(hass)["adopted_lamps"] == []

@@ -200,7 +200,9 @@ manual ou adotadas, divisões acesas, modo de sono e uma hora de deitar agendada
 **Reparações** (Definições > Reparações) avisa quando uma lâmpada também está no
 Adaptive Lighting (os dois disputá-la-iam) e sugere luzes ou sensores
 adicionados à área de uma divisão que ainda não estão configurados. Uma sugestão
-ignorada só volta se a lista mudar.
+ignorada só volta se a lista mudar. Um conflito desaparece assim que a luz é
+retirada do Adaptive Lighting, e as entidades ocultas (LED de estado, por
+exemplo) nunca são sugeridas.
 
 ## Referências
 
