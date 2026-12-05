@@ -17,8 +17,9 @@ from homeassistant.helpers import device_registry as dr
 
 from .const import DOMAIN
 from .controller import LightController
-from .coordinator import CircadianCoordinator
+from .coordinator import CircadianCoordinator, runtime_store
 from .entity import household_device, room_device
+from .repairs import async_delete_all_issues, async_setup_repairs
 from .services import async_setup_services
 
 if TYPE_CHECKING:
@@ -41,19 +42,28 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: CircadianConfigEntry) -> bool:
     """Set up Circadian Layers from a config entry."""
     coordinator = CircadianCoordinator(hass, entry)
+    await coordinator.async_load()
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     _register_devices(hass, entry, coordinator)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     coordinator.async_start()
     LightController(hass, coordinator).async_start()
+    async_setup_repairs(hass, coordinator)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: CircadianConfigEntry) -> bool:
-    """Unload a config entry."""
+    """Unload a config entry, saving the runtime state first."""
+    await entry.runtime_data.async_flush()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: CircadianConfigEntry) -> None:
+    """Delete the state saved for the entry."""
+    await runtime_store(hass, entry.entry_id).async_remove()
+    async_delete_all_issues(hass)
 
 
 async def _async_reload(hass: HomeAssistant, entry: CircadianConfigEntry) -> None:

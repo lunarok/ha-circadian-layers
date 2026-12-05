@@ -189,7 +189,10 @@
             "illuminance_sensor": "Light sensor",
             "higher_light_needs": "Occupant with higher light needs",
             "night_without_night_lamp": "At night without a night light",
-            "off_delay": "Switch-off delay"
+            "off_delay": "Switch-off delay",
+            "allowed_from": "Automatic lighting from",
+            "allowed_until": "Automatic lighting until",
+            "allow_entity": "Only when this is on"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -198,7 +201,10 @@
             "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment.",
             "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
             "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer.",
-            "off_delay": "Minutes without presence before the light goes off."
+            "off_delay": "Minutes without presence before the light goes off.",
+            "allowed_from": "Optional daily window: presence switches the room on only between these two times. A room already lit stays lit until it empties.",
+            "allowed_until": "End of the window. It can be after midnight.",
+            "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine."
           }
         },
         "reconfigure": {
@@ -211,7 +217,10 @@
             "illuminance_sensor": "Light sensor",
             "higher_light_needs": "Occupant with higher light needs",
             "night_without_night_lamp": "At night without a night light",
-            "off_delay": "Switch-off delay"
+            "off_delay": "Switch-off delay",
+            "allowed_from": "Automatic lighting from",
+            "allowed_until": "Automatic lighting until",
+            "allow_entity": "Only when this is on"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -220,7 +229,10 @@
             "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment.",
             "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
             "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer.",
-            "off_delay": "Minutes without presence before the light goes off."
+            "off_delay": "Minutes without presence before the light goes off.",
+            "allowed_from": "Optional daily window: presence switches the room on only between these two times. A room already lit stays lit until it empties.",
+            "allowed_until": "End of the window. It can be after midnight.",
+            "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine."
           }
         }
       },
@@ -253,7 +265,8 @@
             "lamp_kind": "Lamp type",
             "primary": "Primary lamp of its layer",
             "min_level": "Minimum level",
-            "gamma": "Dimming curve"
+            "gamma": "Dimming curve",
+            "prefer_red": "Use red instead of warm white at night"
           },
           "data_description": {
             "layer": "Ceiling, Ambient, Task or Night: decides when the lamp is used.",
@@ -262,7 +275,8 @@
             "lamp_kind": "Used with the power to estimate the output.",
             "primary": "The primary lamp is used first; the other lamps of the layer top it up.",
             "min_level": "Lowest level at which the lamp stays stable (many lamps flicker below a few %).",
-            "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness."
+            "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
+            "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white."
           }
         },
         "reconfigure": {
@@ -276,7 +290,8 @@
             "lamp_kind": "Lamp type",
             "primary": "Primary lamp of its layer",
             "min_level": "Minimum level",
-            "gamma": "Dimming curve"
+            "gamma": "Dimming curve",
+            "prefer_red": "Use red instead of warm white at night"
           },
           "data_description": {
             "layer": "Ceiling, Ambient, Task or Night: decides when the lamp is used.",
@@ -285,7 +300,8 @@
             "lamp_kind": "Used with the power to estimate the output.",
             "primary": "The primary lamp is used first; the other lamps of the layer top it up.",
             "min_level": "Lowest level at which the lamp stays stable (many lamps flicker below a few %).",
-            "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness."
+            "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
+            "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white."
           }
         }
       },
@@ -324,6 +340,16 @@
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers is not loaded."
+    }
+  },
+  "issues": {
+    "adaptive_lighting_conflict": {
+      "title": "{light} is also driven by Adaptive Lighting",
+      "description": "{light} is in the Adaptive Lighting entry \"{adaptive_lighting}\" and in Circadian Layers. Both send commands, so the lamp changes back and forth. Remove it from Adaptive Lighting, or remove the lamp from Circadian Layers."
+    },
+    "new_entities": {
+      "title": "New lights or sensors in {room}",
+      "description": "These entities are in the area of {room} but not in Circadian Layers: {entities}. Add the lights as lamps and the sensors in the room settings from the integration page, or ignore this message."
     }
   }
 }

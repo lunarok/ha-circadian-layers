@@ -62,6 +62,7 @@ from homeassistant.util import dt as dt_util
 
 from .engine.apply import OFF, LampCapabilities, LampCommand, lamp_command, visible_change
 from .engine.decision import Reason
+from .engine.defaults import Phase
 
 if TYPE_CHECKING:
     from homeassistant.core import State
@@ -78,7 +79,8 @@ OFF_TRANSITION = 2.0
 # State changes this soon after one of our commands are its echo, not a user.
 ECHO_WINDOW = timedelta(seconds=10)
 # Reasons that keep a lit room lit (the sensor sees our own lamps).
-KEEP_LIT = (Reason.BRIGHT_ENOUGH, Reason.SUN_HIGH)
+# Not allowed only prevents switching on: a room lit before the window ends stays lit.
+KEEP_LIT = (Reason.BRIGHT_ENOUGH, Reason.SUN_HIGH, Reason.NOT_ALLOWED)
 UNREACHABLE = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 LIGHT_SERVICES = (SERVICE_TURN_ON, SERVICE_TURN_OFF, SERVICE_TOGGLE)
 # Keys of a plain on/off command: anything else (brightness, colour, effect) is manual.
@@ -243,6 +245,7 @@ class LightController:
                     self.coordinator.lit.discard(room_id)
                     continue
                 await self._apply_room(config, state)
+            self.coordinator.async_save()
 
     async def _apply_room(self, config: RoomConfig, state: RoomState) -> None:
         room_id = config.subentry_id
@@ -256,6 +259,7 @@ class LightController:
             lit.discard(room_id)
             self.coordinator.adopted -= {lamp.lamp_id for lamp in config.room.lamps}
             await self._switch_off(free)
+            self.coordinator.async_recompute()  # show the room as released
             return
         if reason is Reason.MOTION_OFF and room_id in lit:
             # Motion lighting turned off while lit: the lamps stay on, adopted.
@@ -309,6 +313,7 @@ class LightController:
             level,
             state.plan.target.cct_kelvin,
             capabilities(lamp_state, config.gammas.get(lamp.lamp_id, 1.0)),
+            red=lamp.lamp_id in config.red_lamps and state.plan.target.phase is Phase.NIGHT,
         )
 
     async def _switch_off(self, lamps: list[Lamp]) -> None:

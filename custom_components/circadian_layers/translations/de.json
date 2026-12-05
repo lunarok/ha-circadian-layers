@@ -189,7 +189,10 @@
             "illuminance_sensor": "Lichtsensor",
             "higher_light_needs": "Bewohner mit höherem Lichtbedarf",
             "night_without_night_lamp": "Nachts ohne Nachtlicht",
-            "off_delay": "Ausschaltverzögerung"
+            "off_delay": "Ausschaltverzögerung",
+            "allowed_from": "Automatisches Licht ab",
+            "allowed_until": "Automatisches Licht bis",
+            "allow_entity": "Nur wenn dies an ist"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -198,7 +201,10 @@
             "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt.",
             "higher_light_needs": "Erhöht die Ziele um 50 %, zum Beispiel für eine sehbehinderte Person.",
             "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat.",
-            "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht."
+            "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht.",
+            "allowed_from": "Optionales Tagesfenster: Anwesenheit schaltet den Raum nur zwischen diesen beiden Uhrzeiten ein. Ein bereits beleuchteter Raum bleibt an, bis er leer ist.",
+            "allowed_until": "Ende des Fensters. Es kann nach Mitternacht liegen.",
+            "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine."
           }
         },
         "reconfigure": {
@@ -211,7 +217,10 @@
             "illuminance_sensor": "Lichtsensor",
             "higher_light_needs": "Bewohner mit höherem Lichtbedarf",
             "night_without_night_lamp": "Nachts ohne Nachtlicht",
-            "off_delay": "Ausschaltverzögerung"
+            "off_delay": "Ausschaltverzögerung",
+            "allowed_from": "Automatisches Licht ab",
+            "allowed_until": "Automatisches Licht bis",
+            "allow_entity": "Nur wenn dies an ist"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -220,7 +229,10 @@
             "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt.",
             "higher_light_needs": "Erhöht die Ziele um 50 %, zum Beispiel für eine sehbehinderte Person.",
             "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat.",
-            "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht."
+            "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht.",
+            "allowed_from": "Optionales Tagesfenster: Anwesenheit schaltet den Raum nur zwischen diesen beiden Uhrzeiten ein. Ein bereits beleuchteter Raum bleibt an, bis er leer ist.",
+            "allowed_until": "Ende des Fensters. Es kann nach Mitternacht liegen.",
+            "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine."
           }
         }
       },
@@ -253,7 +265,8 @@
             "lamp_kind": "Lampentyp",
             "primary": "Hauptlampe ihrer Ebene",
             "min_level": "Minimaler Dimmwert",
-            "gamma": "Dimmkurve"
+            "gamma": "Dimmkurve",
+            "prefer_red": "Nachts Rot statt Warmweiß"
           },
           "data_description": {
             "layer": "Decke, Ambiente, Arbeitslicht oder Nacht: bestimmt, wann die Lampe genutzt wird.",
@@ -262,7 +275,8 @@
             "lamp_kind": "Dient zusammen mit der Leistung zur Schätzung des Lichtstroms.",
             "primary": "Die Hauptlampe wird zuerst genutzt; die anderen Lampen der Ebene ergänzen.",
             "min_level": "Niedrigster Wert, bei dem die Lampe stabil bleibt (viele flackern unter wenigen %).",
-            "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt."
+            "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt.",
+            "prefer_red": "Für Farblampen: rotes Licht stört den Schlaf nachts noch weniger als sehr warmes Weiß."
           }
         },
         "reconfigure": {
@@ -276,7 +290,8 @@
             "lamp_kind": "Lampentyp",
             "primary": "Hauptlampe ihrer Ebene",
             "min_level": "Minimaler Dimmwert",
-            "gamma": "Dimmkurve"
+            "gamma": "Dimmkurve",
+            "prefer_red": "Nachts Rot statt Warmweiß"
           },
           "data_description": {
             "layer": "Decke, Ambiente, Arbeitslicht oder Nacht: bestimmt, wann die Lampe genutzt wird.",
@@ -285,7 +300,8 @@
             "lamp_kind": "Dient zusammen mit der Leistung zur Schätzung des Lichtstroms.",
             "primary": "Die Hauptlampe wird zuerst genutzt; die anderen Lampen der Ebene ergänzen.",
             "min_level": "Niedrigster Wert, bei dem die Lampe stabil bleibt (viele flackern unter wenigen %).",
-            "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt."
+            "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt.",
+            "prefer_red": "Für Farblampen: rotes Licht stört den Schlaf nachts noch weniger als sehr warmes Weiß."
           }
         }
       },
@@ -324,6 +340,16 @@
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers ist nicht geladen."
+    }
+  },
+  "issues": {
+    "adaptive_lighting_conflict": {
+      "title": "{light} wird auch von Adaptive Lighting gesteuert",
+      "description": "{light} steht im Adaptive-Lighting-Eintrag „{adaptive_lighting}“ und in Circadian Layers. Beide senden Befehle, daher wechselt die Lampe hin und her. Entfernen Sie sie aus Adaptive Lighting oder entfernen Sie die Lampe aus Circadian Layers."
+    },
+    "new_entities": {
+      "title": "Neue Lampen oder Sensoren in {room}",
+      "description": "Diese Entitäten sind im Bereich von {room}, aber nicht in Circadian Layers: {entities}. Fügen Sie die Lichter als Lampen und die Sensoren in den Raumeinstellungen auf der Integrationsseite hinzu oder ignorieren Sie diese Meldung."
     }
   }
 }

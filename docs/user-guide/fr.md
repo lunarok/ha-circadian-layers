@@ -95,6 +95,14 @@ Tout se fait dans l'interface, sans YAML.
 Déclarez soit un groupe de lumières, soit ses membres, jamais les deux :
 l'intégration refuse le second, car chaque lampe recevrait deux commandes.
 
+Réglages facultatifs de la pièce : **Allumage automatique à partir de / jusqu'à**
+(un créneau journalier, qui peut passer minuit) et **Seulement quand ceci est
+actif** (un capteur binaire, une entrée booléenne, un interrupteur ou un
+planning, par exemple « scénario du matin terminé »). En dehors, la présence
+n'allume pas la pièce ; une pièce déjà allumée le reste jusqu'à ce qu'elle se
+vide. Option de lampe : **Rouge plutôt que blanc chaud la nuit**, pour les
+lampes couleur.
+
 ## Entités
 
 Chaque pièce reçoit un appareil **Circadian Layers** placé dans sa zone : le
@@ -189,6 +197,14 @@ Le capteur **Décision** donne la raison de la dernière décision : automatisat
 aucune lumière prévue, assez clair, soleil assez haut, ou lumière nécessaire. Le
 capteur **lumens manquants** indique quand les lampes d'une pièce ne sont pas
 assez puissantes pour sa cible.
+
+Un redémarrage de Home Assistant conserve tout : interrupteurs, scènes, lampes
+en manuel ou adoptées, pièces allumées, mode sommeil et coucher programmé.
+
+Les **Réparations** (Paramètres > Réparations) préviennent quand une lampe est
+aussi dans Adaptive Lighting (les deux se la disputeraient), et suggèrent les
+lumières ou capteurs ajoutés à la zone d'une pièce mais pas encore configurés.
+Une suggestion ignorée ne revient que si la liste change.
 
 ## Références
 

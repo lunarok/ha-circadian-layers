@@ -1,6 +1,7 @@
 import pytest
 
 from custom_components.circadian_layers.engine.apply import (
+    NIGHT_RED_XY,
     OFF,
     LampCapabilities,
     LampCommand,
@@ -62,3 +63,9 @@ def test_visible_change_ignores_tiny_steps():
     assert visible_change(current, OFF)
     assert not visible_change(OFF, OFF)
     assert visible_change(current, LampCommand(True, 100, xy=(0.5, 0.41)))
+
+
+def test_red_at_night_only_on_colour_lamps():
+    assert lamp_command(0.1, 2200, COLOR_2700, red=True).xy == NIGHT_RED_XY
+    assert lamp_command(0.1, 2200, RGB, red=True).xy == NIGHT_RED_XY
+    assert lamp_command(0.1, 2200, WHITE, red=True) == lamp_command(0.1, 2200, WHITE)

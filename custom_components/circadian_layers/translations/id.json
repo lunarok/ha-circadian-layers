@@ -189,7 +189,10 @@
             "illuminance_sensor": "Sensor cahaya",
             "higher_light_needs": "Penghuni dengan kebutuhan cahaya lebih tinggi",
             "night_without_night_lamp": "Malam hari tanpa lampu tidur",
-            "off_delay": "Jeda pemadaman"
+            "off_delay": "Jeda pemadaman",
+            "allowed_from": "Nyala otomatis mulai",
+            "allowed_until": "Nyala otomatis sampai",
+            "allow_entity": "Hanya saat ini menyala"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -198,7 +201,10 @@
             "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
             "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam.",
-            "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan."
+            "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
+            "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
+            "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
+            "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi."
           }
         },
         "reconfigure": {
@@ -211,7 +217,10 @@
             "illuminance_sensor": "Sensor cahaya",
             "higher_light_needs": "Penghuni dengan kebutuhan cahaya lebih tinggi",
             "night_without_night_lamp": "Malam hari tanpa lampu tidur",
-            "off_delay": "Jeda pemadaman"
+            "off_delay": "Jeda pemadaman",
+            "allowed_from": "Nyala otomatis mulai",
+            "allowed_until": "Nyala otomatis sampai",
+            "allow_entity": "Hanya saat ini menyala"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -220,7 +229,10 @@
             "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
             "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam.",
-            "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan."
+            "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
+            "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
+            "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
+            "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi."
           }
         }
       },
@@ -253,7 +265,8 @@
             "lamp_kind": "Jenis lampu",
             "primary": "Lampu utama di lapisannya",
             "min_level": "Tingkat minimum",
-            "gamma": "Kurva peredupan"
+            "gamma": "Kurva peredupan",
+            "prefer_red": "Merah, bukan putih hangat, di malam hari"
           },
           "data_description": {
             "layer": "Plafon, Suasana, Tugas, atau Malam: menentukan kapan lampu dipakai.",
@@ -262,7 +275,8 @@
             "lamp_kind": "Dipakai bersama daya untuk memperkirakan fluks.",
             "primary": "Lampu utama dipakai lebih dulu; lampu lain di lapisan yang sama melengkapi.",
             "min_level": "Tingkat terendah saat lampu tetap stabil (banyak lampu berkedip di bawah beberapa %).",
-            "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan."
+            "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
+            "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat."
           }
         },
         "reconfigure": {
@@ -276,7 +290,8 @@
             "lamp_kind": "Jenis lampu",
             "primary": "Lampu utama di lapisannya",
             "min_level": "Tingkat minimum",
-            "gamma": "Kurva peredupan"
+            "gamma": "Kurva peredupan",
+            "prefer_red": "Merah, bukan putih hangat, di malam hari"
           },
           "data_description": {
             "layer": "Plafon, Suasana, Tugas, atau Malam: menentukan kapan lampu dipakai.",
@@ -285,7 +300,8 @@
             "lamp_kind": "Dipakai bersama daya untuk memperkirakan fluks.",
             "primary": "Lampu utama dipakai lebih dulu; lampu lain di lapisan yang sama melengkapi.",
             "min_level": "Tingkat terendah saat lampu tetap stabil (banyak lampu berkedip di bawah beberapa %).",
-            "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan."
+            "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
+            "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat."
           }
         }
       },
@@ -324,6 +340,16 @@
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers belum dimuat."
+    }
+  },
+  "issues": {
+    "adaptive_lighting_conflict": {
+      "title": "{light} juga dikendalikan oleh Adaptive Lighting",
+      "description": "{light} ada di entri Adaptive Lighting \"{adaptive_lighting}\" dan di Circadian Layers. Keduanya mengirim perintah, sehingga lampu berubah bolak-balik. Hapus dari Adaptive Lighting, atau hapus lampu dari Circadian Layers."
+    },
+    "new_entities": {
+      "title": "Lampu atau sensor baru di {room}",
+      "description": "Entitas ini ada di area {room} tetapi belum ada di Circadian Layers: {entities}. Tambahkan lampu sebagai lampu dan sensor di pengaturan ruangan dari halaman integrasi, atau abaikan pesan ini."
     }
   }
 }

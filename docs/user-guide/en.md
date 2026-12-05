@@ -94,6 +94,12 @@ Everything is done in the user interface, without YAML.
 Declare either a light group or its members, never both: the integration refuses
 the second one, because each lamp would receive two commands.
 
+Optional room settings: **Automatic lighting from / until** (a daily window,
+which may cross midnight) and **Only when this is on** (a binary sensor, helper,
+switch or schedule, for example "morning routine done"). Outside them, presence
+does not switch the room on; a room already lit stays lit until it empties.
+Lamp option: **Use red instead of warm white at night**, for colour lamps.
+
 ## Entities
 
 Each room gets a **Circadian Layers** device placed in its area, so the
@@ -182,6 +188,14 @@ The **Decision** sensor gives the reason for the last decision: automation off, 
 not allowed now, paused while away, nobody present, no light planned, bright
 enough, sun high enough, or light needed. The **missing lumens** sensor shows
 when a room's lamps are not powerful enough for its target.
+
+Home Assistant restarts keep everything: switches, scenes, lamps under manual
+control or adopted, lit rooms, sleep mode and a scheduled bedtime.
+
+**Repairs** (Settings > Repairs) warns when a lamp is also listed in Adaptive
+Lighting (both would fight over it), and suggests lights or sensors added to a
+room's area that are not configured yet. A suggestion you ignore comes back
+only if the list changes.
 
 ## References
 

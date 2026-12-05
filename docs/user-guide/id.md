@@ -96,6 +96,13 @@ Semua dilakukan di antarmuka, tanpa YAML.
 Daftarkan grup lampu atau anggotanya, jangan keduanya: integrasi menolak yang
 kedua, karena setiap lampu akan menerima dua perintah.
 
+Pengaturan ruangan opsional: **Nyala otomatis mulai / sampai** (rentang harian,
+boleh lewat tengah malam) dan **Hanya saat ini menyala** (sensor biner,
+pembantu, sakelar, atau jadwal, misalnya "rutinitas pagi selesai"). Di luar itu,
+kehadiran tidak menyalakan ruangan; ruangan yang sudah menyala tetap menyala
+sampai kosong. Opsi lampu: **Merah, bukan putih hangat, di malam hari**, untuk
+lampu berwarna.
+
 ## Entitas
 
 Setiap ruangan mendapat perangkat **Circadian Layers** yang ditempatkan di
@@ -189,6 +196,15 @@ diizinkan, dijeda saat tidak di rumah, tidak ada orang, tidak ada cahaya yang
 direncanakan, sudah cukup terang, matahari cukup tinggi, atau cahaya diperlukan.
 Sensor **lumen yang kurang** menunjukkan saat lampu di sebuah ruangan tidak cukup
 kuat untuk targetnya.
+
+Mulai ulang Home Assistant menyimpan semuanya: sakelar, adegan, lampu manual
+atau yang diadopsi, ruangan yang menyala, mode tidur, dan waktu tidur yang
+dijadwalkan.
+
+**Perbaikan** (Pengaturan > Perbaikan) memperingatkan saat sebuah lampu juga
+ada di Adaptive Lighting (keduanya akan berebut), dan menyarankan lampu atau
+sensor yang ditambahkan ke area ruangan tetapi belum dikonfigurasi. Saran yang
+diabaikan hanya muncul lagi jika daftarnya berubah.
 
 ## Referensi
 

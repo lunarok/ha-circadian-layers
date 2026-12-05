@@ -25,6 +25,11 @@ BRIGHTNESS_STEP = 3
 KELVIN_STEP = 50
 XY_STEP = 0.005
 
+# PROVISIONAL: deep red for the night (CIE 1931 xy), about 620-630 nm. Its melanopic
+# effect is far below warm white (see MELANOPIC_DER_AMBER); the EDI estimate
+# keeps the white value, so it stays on the safe side.
+NIGHT_RED_XY = (0.68, 0.31)
+
 KIM_MIN_KELVIN = 1667
 KIM_MAX_KELVIN = 25000
 
@@ -89,13 +94,21 @@ def kelvin_to_xy(kelvin: float) -> tuple[float, float]:
     return round(x, 4), round(y, 4)
 
 
-def lamp_command(level: float, cct_kelvin: float, caps: LampCapabilities) -> LampCommand:
-    """Return the command for a lamp at ``level`` (0-1 of its lumens) and ``cct_kelvin``."""
+def lamp_command(  # noqa: PLR0911 - one exit per lamp kind reads best
+    level: float, cct_kelvin: float, caps: LampCapabilities, *, red: bool = False
+) -> LampCommand:
+    """Return the command for a lamp at ``level`` (0-1 of its lumens) and ``cct_kelvin``.
+
+    ``red`` asks for red light instead of white, used at night on lamps whose
+    owner chose it; it only applies to lamps that have colour.
+    """
     if level <= 0:
         return OFF
     if not caps.dimmable:
         return LampCommand(on=True)
     brightness = level_to_brightness(level, caps.gamma)
+    if red and caps.has_color:
+        return LampCommand(on=True, brightness=brightness, xy=NIGHT_RED_XY)
     kelvin = round(cct_kelvin)
     if MODE_COLOR_TEMP in caps.color_modes:
         low = caps.min_kelvin or kelvin

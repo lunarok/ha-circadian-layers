@@ -37,6 +37,10 @@ CONF_ILLUMINANCE_SENSOR: Final = "illuminance_sensor"
 CONF_OFF_DELAY: Final = "off_delay"
 CONF_HIGHER_NEEDS: Final = "higher_light_needs"
 CONF_NIGHT_WITHOUT_NIGHT_LAMP: Final = "night_without_night_lamp"
+CONF_ALLOWED_FROM: Final = "allowed_from"
+CONF_ALLOWED_UNTIL: Final = "allowed_until"
+CONF_ALLOW_ENTITY: Final = "allow_entity"
+ALLOW_ENTITY_DOMAINS: Final = ("binary_sensor", "input_boolean", "switch", "schedule")
 
 NIGHT_DIM_AMBIENT: Final = "dim_ambient"
 NIGHT_OFF: Final = "off"
@@ -58,6 +62,7 @@ CONF_LAMP_KIND: Final = "lamp_kind"
 CONF_PRIMARY: Final = "primary"
 CONF_MIN_LEVEL: Final = "min_level"
 CONF_GAMMA: Final = "gamma"
+CONF_PREFER_RED: Final = "prefer_red"
 
 LAYERS: Final = tuple(layer.value for layer in Layer)
 DEFAULT_LAYER: Final = Layer.AMBIENT.value

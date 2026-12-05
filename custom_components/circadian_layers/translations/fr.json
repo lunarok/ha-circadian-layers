@@ -189,7 +189,10 @@
             "illuminance_sensor": "Capteur de luminosité",
             "higher_light_needs": "Occupant avec un besoin de lumière plus important",
             "night_without_night_lamp": "La nuit, sans veilleuse",
-            "off_delay": "Délai d'extinction"
+            "off_delay": "Délai d'extinction",
+            "allowed_from": "Allumage automatique à partir de",
+            "allowed_until": "Allumage automatique jusqu'à",
+            "allow_entity": "Seulement quand ceci est actif"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -198,7 +201,10 @@
             "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment.",
             "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
             "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit.",
-            "off_delay": "Minutes sans présence avant que la lumière s'éteigne."
+            "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
+            "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
+            "allowed_until": "Fin du créneau. Elle peut être après minuit.",
+            "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin."
           }
         },
         "reconfigure": {
@@ -211,7 +217,10 @@
             "illuminance_sensor": "Capteur de luminosité",
             "higher_light_needs": "Occupant avec un besoin de lumière plus important",
             "night_without_night_lamp": "La nuit, sans veilleuse",
-            "off_delay": "Délai d'extinction"
+            "off_delay": "Délai d'extinction",
+            "allowed_from": "Allumage automatique à partir de",
+            "allowed_until": "Allumage automatique jusqu'à",
+            "allow_entity": "Seulement quand ceci est actif"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -220,7 +229,10 @@
             "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment.",
             "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
             "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit.",
-            "off_delay": "Minutes sans présence avant que la lumière s'éteigne."
+            "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
+            "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
+            "allowed_until": "Fin du créneau. Elle peut être après minuit.",
+            "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin."
           }
         }
       },
@@ -253,7 +265,8 @@
             "lamp_kind": "Type de lampe",
             "primary": "Lampe principale de sa couche",
             "min_level": "Niveau minimum",
-            "gamma": "Courbe de variation"
+            "gamma": "Courbe de variation",
+            "prefer_red": "Rouge plutôt que blanc chaud la nuit"
           },
           "data_description": {
             "layer": "Plafond, Ambiance, Tâche ou Nuit : décide quand la lampe sert.",
@@ -262,7 +275,8 @@
             "lamp_kind": "Sert, avec la puissance, à estimer le flux.",
             "primary": "La lampe principale sert en premier ; les autres lampes de la couche complètent.",
             "min_level": "Niveau le plus bas où la lampe reste stable (beaucoup scintillent sous quelques %).",
-            "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité."
+            "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité.",
+            "prefer_red": "Pour les lampes couleur : la lumière rouge la nuit gêne encore moins le sommeil qu'un blanc très chaud."
           }
         },
         "reconfigure": {
@@ -276,7 +290,8 @@
             "lamp_kind": "Type de lampe",
             "primary": "Lampe principale de sa couche",
             "min_level": "Niveau minimum",
-            "gamma": "Courbe de variation"
+            "gamma": "Courbe de variation",
+            "prefer_red": "Rouge plutôt que blanc chaud la nuit"
           },
           "data_description": {
             "layer": "Plafond, Ambiance, Tâche ou Nuit : décide quand la lampe sert.",
@@ -285,7 +300,8 @@
             "lamp_kind": "Sert, avec la puissance, à estimer le flux.",
             "primary": "La lampe principale sert en premier ; les autres lampes de la couche complètent.",
             "min_level": "Niveau le plus bas où la lampe reste stable (beaucoup scintillent sous quelques %).",
-            "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité."
+            "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité.",
+            "prefer_red": "Pour les lampes couleur : la lumière rouge la nuit gêne encore moins le sommeil qu'un blanc très chaud."
           }
         }
       },
@@ -324,6 +340,16 @@
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers n'est pas chargé."
+    }
+  },
+  "issues": {
+    "adaptive_lighting_conflict": {
+      "title": "{light} est aussi piloté par Adaptive Lighting",
+      "description": "{light} figure dans l'entrée Adaptive Lighting « {adaptive_lighting} » et dans Circadian Layers. Les deux envoient des commandes, la lampe change donc sans cesse. Retirez-la d'Adaptive Lighting, ou retirez la lampe de Circadian Layers."
+    },
+    "new_entities": {
+      "title": "Nouvelles lampes ou nouveaux capteurs dans {room}",
+      "description": "Ces entités sont dans la zone de {room} mais pas dans Circadian Layers : {entities}. Ajoutez les lumières comme lampes et les capteurs dans les réglages de la pièce depuis la page de l'intégration, ou ignorez ce message."
     }
   }
 }
