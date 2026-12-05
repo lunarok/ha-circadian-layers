@@ -195,7 +195,9 @@ control or adopted, lit rooms, sleep mode and a scheduled bedtime.
 **Repairs** (Settings > Repairs) warns when a lamp is also listed in Adaptive
 Lighting (both would fight over it), and suggests lights or sensors added to a
 room's area that are not configured yet. A suggestion you ignore comes back
-only if the list changes.
+only if the list changes. A conflict disappears as soon as you take the lamp
+out of Adaptive Lighting, and hidden entities (status LEDs, for example) are
+never suggested.
 
 ## References
 

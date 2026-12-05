@@ -18,7 +18,7 @@ from homeassistant.helpers import device_registry as dr
 from .const import DOMAIN
 from .controller import LightController
 from .coordinator import CircadianCoordinator, runtime_store
-from .entity import household_device, room_device
+from .entity import household_device_fields, room_device_fields
 from .repairs import async_delete_all_issues, async_setup_repairs
 from .services import async_setup_services
 
@@ -76,13 +76,13 @@ def _register_devices(
 ) -> None:
     """One device for the household and one per room, placed in the room's area."""
     registry = dr.async_get(hass)
-    registry.async_get_or_create(config_entry_id=entry.entry_id, **household_device(entry))
+    registry.async_get_or_create(config_entry_id=entry.entry_id, **household_device_fields(entry))
     areas = ar.async_get(hass)
     for room_id, room in coordinator.rooms.items():
         device = registry.async_get_or_create(
             config_entry_id=entry.entry_id,
             config_subentry_id=room_id,
-            **room_device(room),
+            **room_device_fields(room),
         )
         if device.area_id is None and room.area_id and areas.async_get_area(room.area_id):
             registry.async_update_device(device.id, area_id=room.area_id)
