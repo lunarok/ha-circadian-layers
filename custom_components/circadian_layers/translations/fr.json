@@ -198,7 +198,7 @@
             "usage": "Fixe les cibles de lumière par défaut.",
             "surface": "Sert à convertir la cible en lux en lumens.",
             "presence_sensors": "Détecteurs de mouvement, d'occupation ou de présence. La lumière s'éteint quand ils sont tous inactifs pendant le délai.",
-            "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment.",
+            "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment. Un capteur qui ne donne pas des lux (certains détecteurs de présence) peut être étalonné depuis Modifier la pièce.",
             "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
             "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit.",
             "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
@@ -208,6 +208,14 @@
           }
         },
         "reconfigure": {
+          "title": "Modifier la pièce",
+          "description": "Que voulez-vous modifier dans {area} ?",
+          "menu_options": {
+            "settings": "Réglages de la pièce",
+            "calibrate": "Étalonner le capteur de luminosité"
+          }
+        },
+        "settings": {
           "title": "Réglages de la pièce",
           "description": "Réglages de {area}. Les capteurs trouvés dans la zone sont déjà sélectionnés.",
           "data": {
@@ -226,7 +234,7 @@
             "usage": "Fixe les cibles de lumière par défaut.",
             "surface": "Sert à convertir la cible en lux en lumens.",
             "presence_sensors": "Détecteurs de mouvement, d'occupation ou de présence. La lumière s'éteint quand ils sont tous inactifs pendant le délai.",
-            "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment.",
+            "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment. Un capteur qui ne donne pas des lux (certains détecteurs de présence) peut être étalonné depuis Modifier la pièce.",
             "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
             "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit.",
             "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
@@ -234,10 +242,57 @@
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
             "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin."
           }
+        },
+        "calibrate": {
+          "title": "Étalonner le capteur de luminosité",
+          "description": "L'assistant prend la main sur les lampes de la pièce ({lamps}) et mesure {sensor} trois fois : toutes les lampes éteintes, puis toutes à 40 %, puis toutes à 100 %. À chaque point, saisissez la valeur d'un luxmètre (une appli de téléphone suffit) posé à côté du capteur. Laissez le champ vide si vous n'avez pas de luxmètre : seul le fond mesuré dans le noir est alors retiré. Faites-le le soir ou volets fermés. Les lampes reviennent ensuite à leur état d'avant."
+        },
+        "measure": {
+          "title": "Mesure en cours"
+        },
+        "point": {
+          "title": "Point {number} sur {total}",
+          "description": "Lampes à {level} %. Le capteur indique **{value}**. Saisissez la valeur du luxmètre à côté du capteur, ou laissez vide.",
+          "data": {
+            "meter_lux": "Luxmètre (lux)"
+          }
+        },
+        "calibration_result": {
+          "title": "Résultat de l'étalonnage",
+          "description": "Mesures (niveau des lampes : capteur → luxmètre, valeur corrigée) :\n{table}\n\nCorrection : lux = (valeur − {offset}) × {factor}. Linéarité R² = {r2}.",
+          "menu_options": {
+            "calibration_save": "Enregistrer",
+            "calibrate": "Recommencer",
+            "calibration_cancel": "Annuler"
+          }
+        },
+        "calibration_result_not_linear": {
+          "title": "Résultat de l'étalonnage : non linéaire",
+          "description": "Mesures (niveau des lampes : capteur → luxmètre, valeur corrigée) :\n{table}\n\nCorrection : lux = (valeur − {offset}) × {factor}. Linéarité R² = {r2} : les points ne sont pas alignés, la correction sera approximative. Vérifiez la position du luxmètre et recommencez, ou enregistrez quand même.",
+          "menu_options": {
+            "calibration_save": "Enregistrer",
+            "calibrate": "Recommencer",
+            "calibration_cancel": "Annuler"
+          }
+        },
+        "calibration_failed": {
+          "title": "Étalonnage impossible",
+          "description": "Le capteur n'a pas donné de valeur, ou sa valeur n'augmente pas avec la lumière. Vérifiez que le capteur voit la pièce, puis recommencez.",
+          "menu_options": {
+            "calibrate": "Recommencer",
+            "calibration_cancel": "Annuler"
+          }
         }
       },
       "abort": {
-        "already_configured": "Cette zone est déjà configurée."
+        "already_configured": "Cette zone est déjà configurée.",
+        "calibrated": "Étalonnage enregistré. Les lampes sont revenues à leur état d'avant.",
+        "calibration_cancelled": "Étalonnage annulé. Les lampes sont revenues à leur état d'avant.",
+        "no_illuminance_sensor": "Choisissez d'abord un capteur de luminosité dans les réglages de la pièce.",
+        "no_lamps": "Ajoutez d'abord des lampes à cette pièce."
+      },
+      "progress": {
+        "measure": "Lampes à {level} % : attente de la stabilisation du capteur (jusqu'à 35 secondes)."
       }
     },
     "lamp": {

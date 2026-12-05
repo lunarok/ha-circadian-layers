@@ -132,6 +132,20 @@ e a parte de cada camada.
 
 Sem sensor de luz, a divisão é considerada escura sempre que há alguém.
 
+**Sensor de luz que não dá lux.** Pode escolher qualquer sensor numérico,
+incluindo a «luminância» de sensores de presença como o Tuya TS0601, que usam
+unidades próprias e indicam bem mais do que zero às escuras. Calibre-o em
+**Alterar a divisão > Calibrar o sensor de luz**: o assistente apaga as luzes da
+divisão, depois acende-as a 40 % e a 100 %, espera que o sensor estabilize e
+mostra o seu valor de cada vez. Introduza o valor de um luxímetro junto ao
+sensor (basta uma app do telemóvel), ou deixe o campo vazio: sem nenhum valor de
+luxímetro, só é retirado o fundo medido às escuras. O ecrã de resultado mostra a
+correção `lux = (valor − desvio) × fator` e a sua linearidade (R²; abaixo de
+0,95 o sensor não é linear e a correção é aproximada) antes de guardar. Faça-o
+à noite ou com as persianas fechadas; as luzes voltam ao estado anterior. O
+sensor **Decisão** mostra o valor bruto `sensor_value` e o valor corrigido
+`measured_lux`. Mudar de sensor nas definições da divisão apaga a calibração.
+
 ## Controlo das luzes
 
 - **Ligar**: quando há alguém e a divisão está mais escura do que o objetivo, as

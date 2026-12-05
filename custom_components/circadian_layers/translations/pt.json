@@ -198,7 +198,7 @@
             "usage": "Define os objetivos de luz predefinidos.",
             "surface": "Serve para converter o objetivo em lux em lúmens.",
             "presence_sensors": "Sensores de movimento, ocupação ou presença. A luz apaga quando todos estão inativos durante o atraso.",
-            "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento.",
+            "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento. Um sensor que não dá lux (alguns sensores de presença) pode ser calibrado em Alterar a divisão.",
             "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
             "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite.",
             "off_delay": "Minutos sem presença antes de a luz apagar.",
@@ -208,6 +208,14 @@
           }
         },
         "reconfigure": {
+          "title": "Alterar a divisão",
+          "description": "O que quer alterar em {area}?",
+          "menu_options": {
+            "settings": "Definições da divisão",
+            "calibrate": "Calibrar o sensor de luz"
+          }
+        },
+        "settings": {
           "title": "Definições da divisão",
           "description": "Definições de {area}. Os sensores encontrados na área já estão selecionados.",
           "data": {
@@ -226,7 +234,7 @@
             "usage": "Define os objetivos de luz predefinidos.",
             "surface": "Serve para converter o objetivo em lux em lúmens.",
             "presence_sensors": "Sensores de movimento, ocupação ou presença. A luz apaga quando todos estão inativos durante o atraso.",
-            "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento.",
+            "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento. Um sensor que não dá lux (alguns sensores de presença) pode ser calibrado em Alterar a divisão.",
             "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
             "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite.",
             "off_delay": "Minutos sem presença antes de a luz apagar.",
@@ -234,10 +242,57 @@
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
             "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã."
           }
+        },
+        "calibrate": {
+          "title": "Calibrar o sensor de luz",
+          "description": "O assistente assume o controlo das luzes da divisão ({lamps}) e mede {sensor} três vezes: todas apagadas, depois todas a 40 % e depois todas a 100 %. Em cada ponto, introduza o valor de um luxímetro (basta uma app do telemóvel) junto ao sensor. Deixe o campo vazio se não tiver luxímetro: nesse caso só é retirada a leitura de fundo da divisão às escuras. Faça-o à noite ou com as persianas fechadas. No fim, as luzes voltam ao estado anterior."
+        },
+        "measure": {
+          "title": "A medir"
+        },
+        "point": {
+          "title": "Ponto {number} de {total}",
+          "description": "Luzes a {level} %. O sensor indica **{value}**. Introduza o valor do luxímetro junto ao sensor, ou deixe vazio.",
+          "data": {
+            "meter_lux": "Luxímetro (lux)"
+          }
+        },
+        "calibration_result": {
+          "title": "Resultado da calibração",
+          "description": "Leituras (nível das luzes: sensor → luxímetro, valor corrigido):\n{table}\n\nCorreção: lux = (valor − {offset}) × {factor}. Linearidade R² = {r2}.",
+          "menu_options": {
+            "calibration_save": "Guardar",
+            "calibrate": "Recomeçar",
+            "calibration_cancel": "Cancelar"
+          }
+        },
+        "calibration_result_not_linear": {
+          "title": "Resultado da calibração: não linear",
+          "description": "Leituras (nível das luzes: sensor → luxímetro, valor corrigido):\n{table}\n\nCorreção: lux = (valor − {offset}) × {factor}. Linearidade R² = {r2}: os pontos não estão alinhados, por isso a correção será aproximada. Verifique a posição do luxímetro e recomece, ou guarde mesmo assim.",
+          "menu_options": {
+            "calibration_save": "Guardar",
+            "calibrate": "Recomeçar",
+            "calibration_cancel": "Cancelar"
+          }
+        },
+        "calibration_failed": {
+          "title": "A calibração falhou",
+          "description": "O sensor não deu nenhum valor, ou o seu valor não sobe com a luz. Verifique se o sensor vê a divisão e recomece.",
+          "menu_options": {
+            "calibrate": "Recomeçar",
+            "calibration_cancel": "Cancelar"
+          }
         }
       },
       "abort": {
-        "already_configured": "Esta área já está configurada."
+        "already_configured": "Esta área já está configurada.",
+        "calibrated": "Calibração guardada. As luzes voltaram ao estado anterior.",
+        "calibration_cancelled": "Calibração cancelada. As luzes voltaram ao estado anterior.",
+        "no_illuminance_sensor": "Escolha primeiro um sensor de luz nas definições da divisão.",
+        "no_lamps": "Adicione primeiro luzes a esta divisão."
+      },
+      "progress": {
+        "measure": "Luzes a {level} %: à espera que o sensor estabilize (até 35 segundos)."
       }
     },
     "lamp": {

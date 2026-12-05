@@ -198,7 +198,7 @@
             "usage": "Legt die Standard-Lichtziele fest.",
             "surface": "Dient zur Umrechnung des Lux-Ziels in Lumen.",
             "presence_sensors": "Bewegungs-, Belegungs- oder Anwesenheitssensoren. Das Licht geht aus, wenn alle für die Verzögerung inaktiv waren.",
-            "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt.",
+            "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt. Ein Sensor, der keine Lux liefert (manche Präsenzsensoren), kann unter Raum ändern kalibriert werden.",
             "higher_light_needs": "Erhöht die Ziele um 50 %, zum Beispiel für eine sehbehinderte Person.",
             "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat.",
             "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht.",
@@ -208,6 +208,14 @@
           }
         },
         "reconfigure": {
+          "title": "Raum ändern",
+          "description": "Was möchten Sie in {area} ändern?",
+          "menu_options": {
+            "settings": "Raumeinstellungen",
+            "calibrate": "Lichtsensor kalibrieren"
+          }
+        },
+        "settings": {
           "title": "Raumeinstellungen",
           "description": "Einstellungen für {area}. Im Bereich gefundene Sensoren sind bereits ausgewählt.",
           "data": {
@@ -226,7 +234,7 @@
             "usage": "Legt die Standard-Lichtziele fest.",
             "surface": "Dient zur Umrechnung des Lux-Ziels in Lumen.",
             "presence_sensors": "Bewegungs-, Belegungs- oder Anwesenheitssensoren. Das Licht geht aus, wenn alle für die Verzögerung inaktiv waren.",
-            "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt.",
+            "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt. Ein Sensor, der keine Lux liefert (manche Präsenzsensoren), kann unter Raum ändern kalibriert werden.",
             "higher_light_needs": "Erhöht die Ziele um 50 %, zum Beispiel für eine sehbehinderte Person.",
             "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat.",
             "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht.",
@@ -234,10 +242,57 @@
             "allowed_until": "Ende des Fensters. Es kann nach Mitternacht liegen.",
             "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine."
           }
+        },
+        "calibrate": {
+          "title": "Lichtsensor kalibrieren",
+          "description": "Der Assistent übernimmt die Lampen des Raums ({lamps}) und misst {sensor} dreimal: alle Lampen aus, dann alle auf 40 %, dann alle auf 100 %. Geben Sie bei jedem Punkt den Wert eines Luxmeters (eine Handy-App genügt) neben dem Sensor ein. Lassen Sie das Feld leer, wenn Sie kein Luxmeter haben: Dann wird nur der Grundwert im dunklen Raum abgezogen. Am besten abends oder bei geschlossenen Rollläden. Danach kehren die Lampen in ihren vorherigen Zustand zurück."
+        },
+        "measure": {
+          "title": "Messung läuft"
+        },
+        "point": {
+          "title": "Punkt {number} von {total}",
+          "description": "Lampen auf {level} %. Der Sensor zeigt **{value}**. Geben Sie den Luxmeter-Wert neben dem Sensor ein oder lassen Sie das Feld leer.",
+          "data": {
+            "meter_lux": "Luxmeter (Lux)"
+          }
+        },
+        "calibration_result": {
+          "title": "Ergebnis der Kalibrierung",
+          "description": "Messungen (Lampenstufe: Sensor → Luxmeter, korrigierter Wert):\n{table}\n\nKorrektur: Lux = (Wert − {offset}) × {factor}. Linearität R² = {r2}.",
+          "menu_options": {
+            "calibration_save": "Speichern",
+            "calibrate": "Neu beginnen",
+            "calibration_cancel": "Abbrechen"
+          }
+        },
+        "calibration_result_not_linear": {
+          "title": "Ergebnis der Kalibrierung: nicht linear",
+          "description": "Messungen (Lampenstufe: Sensor → Luxmeter, korrigierter Wert):\n{table}\n\nKorrektur: Lux = (Wert − {offset}) × {factor}. Linearität R² = {r2}: Die Punkte liegen nicht auf einer Geraden, die Korrektur ist nur ungefähr. Prüfen Sie die Position des Luxmeters und beginnen Sie neu, oder speichern Sie trotzdem.",
+          "menu_options": {
+            "calibration_save": "Speichern",
+            "calibrate": "Neu beginnen",
+            "calibration_cancel": "Abbrechen"
+          }
+        },
+        "calibration_failed": {
+          "title": "Kalibrierung fehlgeschlagen",
+          "description": "Der Sensor hat keinen Wert geliefert, oder sein Wert steigt nicht mit dem Licht. Prüfen Sie, ob der Sensor den Raum sieht, und beginnen Sie neu.",
+          "menu_options": {
+            "calibrate": "Neu beginnen",
+            "calibration_cancel": "Abbrechen"
+          }
         }
       },
       "abort": {
-        "already_configured": "Dieser Bereich ist bereits eingerichtet."
+        "already_configured": "Dieser Bereich ist bereits eingerichtet.",
+        "calibrated": "Kalibrierung gespeichert. Die Lampen sind wieder im vorherigen Zustand.",
+        "calibration_cancelled": "Kalibrierung abgebrochen. Die Lampen sind wieder im vorherigen Zustand.",
+        "no_illuminance_sensor": "Wählen Sie zuerst einen Lichtsensor in den Raumeinstellungen.",
+        "no_lamps": "Fügen Sie diesem Raum zuerst Lampen hinzu."
+      },
+      "progress": {
+        "measure": "Lampen auf {level} %: Warten, bis sich der Sensor stabilisiert (bis zu 35 Sekunden)."
       }
     },
     "lamp": {

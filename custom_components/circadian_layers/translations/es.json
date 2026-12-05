@@ -198,7 +198,7 @@
             "usage": "Define los objetivos de luz por defecto.",
             "surface": "Sirve para convertir el objetivo en lux en lúmenes.",
             "presence_sensors": "Sensores de movimiento, ocupación o presencia. La luz se apaga cuando todos llevan inactivos el tiempo de espera.",
-            "illuminance_sensor": "La luz solo se enciende si el nivel medido está por debajo del objetivo del momento.",
+            "illuminance_sensor": "La luz solo se enciende si el nivel medido está por debajo del objetivo del momento. Un sensor que no da lux (algunos sensores de presencia) se puede calibrar desde Cambiar la estancia.",
             "higher_light_needs": "Aumenta los objetivos un 50 %, por ejemplo para una persona con baja visión.",
             "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche.",
             "off_delay": "Minutos sin presencia antes de que se apague la luz.",
@@ -208,6 +208,14 @@
           }
         },
         "reconfigure": {
+          "title": "Cambiar la estancia",
+          "description": "¿Qué quieres cambiar en {area}?",
+          "menu_options": {
+            "settings": "Ajustes de la estancia",
+            "calibrate": "Calibrar el sensor de luz"
+          }
+        },
+        "settings": {
           "title": "Ajustes de la estancia",
           "description": "Ajustes de {area}. Los sensores encontrados en el área ya están seleccionados.",
           "data": {
@@ -226,7 +234,7 @@
             "usage": "Define los objetivos de luz por defecto.",
             "surface": "Sirve para convertir el objetivo en lux en lúmenes.",
             "presence_sensors": "Sensores de movimiento, ocupación o presencia. La luz se apaga cuando todos llevan inactivos el tiempo de espera.",
-            "illuminance_sensor": "La luz solo se enciende si el nivel medido está por debajo del objetivo del momento.",
+            "illuminance_sensor": "La luz solo se enciende si el nivel medido está por debajo del objetivo del momento. Un sensor que no da lux (algunos sensores de presencia) se puede calibrar desde Cambiar la estancia.",
             "higher_light_needs": "Aumenta los objetivos un 50 %, por ejemplo para una persona con baja visión.",
             "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche.",
             "off_delay": "Minutos sin presencia antes de que se apague la luz.",
@@ -234,10 +242,57 @@
             "allowed_until": "Fin de la franja. Puede ser después de medianoche.",
             "allow_entity": "Opcional: un sensor binario, ayudante, interruptor o programa que debe estar activo, por ejemplo tras la rutina de la mañana."
           }
+        },
+        "calibrate": {
+          "title": "Calibrar el sensor de luz",
+          "description": "El asistente toma el control de las luces de la estancia ({lamps}) y mide {sensor} tres veces: todas apagadas, luego todas al 40 % y luego todas al 100 %. En cada punto, introduce el valor de un luxómetro (basta una app del móvil) junto al sensor. Deja el campo vacío si no tienes luxómetro: entonces solo se resta la lectura de fondo con la estancia a oscuras. Hazlo por la noche o con las persianas cerradas. Al final, las luces vuelven a su estado anterior."
+        },
+        "measure": {
+          "title": "Midiendo"
+        },
+        "point": {
+          "title": "Punto {number} de {total}",
+          "description": "Luces al {level} %. El sensor indica **{value}**. Introduce el valor del luxómetro junto al sensor o déjalo vacío.",
+          "data": {
+            "meter_lux": "Luxómetro (lux)"
+          }
+        },
+        "calibration_result": {
+          "title": "Resultado de la calibración",
+          "description": "Lecturas (nivel de las luces: sensor → luxómetro, valor corregido):\n{table}\n\nCorrección: lux = (valor − {offset}) × {factor}. Linealidad R² = {r2}.",
+          "menu_options": {
+            "calibration_save": "Guardar",
+            "calibrate": "Volver a empezar",
+            "calibration_cancel": "Cancelar"
+          }
+        },
+        "calibration_result_not_linear": {
+          "title": "Resultado de la calibración: no lineal",
+          "description": "Lecturas (nivel de las luces: sensor → luxómetro, valor corregido):\n{table}\n\nCorrección: lux = (valor − {offset}) × {factor}. Linealidad R² = {r2}: los puntos no están alineados, así que la corrección será aproximada. Comprueba la posición del luxómetro y vuelve a empezar, o guarda de todos modos.",
+          "menu_options": {
+            "calibration_save": "Guardar",
+            "calibrate": "Volver a empezar",
+            "calibration_cancel": "Cancelar"
+          }
+        },
+        "calibration_failed": {
+          "title": "La calibración ha fallado",
+          "description": "El sensor no ha dado ningún valor, o su valor no sube con la luz. Comprueba que el sensor ve la estancia y vuelve a empezar.",
+          "menu_options": {
+            "calibrate": "Volver a empezar",
+            "calibration_cancel": "Cancelar"
+          }
         }
       },
       "abort": {
-        "already_configured": "Esta área ya está configurada."
+        "already_configured": "Esta área ya está configurada.",
+        "calibrated": "Calibración guardada. Las luces han vuelto a su estado anterior.",
+        "calibration_cancelled": "Calibración cancelada. Las luces han vuelto a su estado anterior.",
+        "no_illuminance_sensor": "Elige primero un sensor de luz en los ajustes de la estancia.",
+        "no_lamps": "Añade primero luces a esta estancia."
+      },
+      "progress": {
+        "measure": "Luces al {level} %: esperando a que el sensor se estabilice (hasta 35 segundos)."
       }
     },
     "lamp": {

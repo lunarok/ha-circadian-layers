@@ -135,6 +135,22 @@ l'élévation du soleil et la part de chaque couche.
 Sans capteur de luminosité, la pièce est considérée sombre dès que quelqu'un
 est présent.
 
+**Capteur de luminosité qui ne donne pas des lux.** N'importe quel capteur
+numérique peut être choisi, y compris la « luminance » de détecteurs de présence
+comme le Tuya TS0601, qui ont leur propre unité et indiquent bien plus que zéro
+dans le noir. Étalonnez-le depuis **Modifier la pièce > Étalonner le capteur de
+luminosité** : l'assistant éteint les lampes de la pièce, puis les allume à 40 %
+et à 100 %, attend que le capteur se stabilise et affiche sa valeur à chaque
+fois. Saisissez la valeur d'un luxmètre posé à côté du capteur (une appli de
+téléphone suffit), ou laissez le champ vide : sans aucune valeur de luxmètre,
+seul le fond mesuré dans le noir est retiré. L'écran de résultat montre la
+correction `lux = (valeur − décalage) × facteur` et sa linéarité (R² ; sous 0,95
+le capteur n'est pas linéaire et la correction est approximative) avant
+l'enregistrement. Faites-le le soir ou volets fermés ; les lampes reviennent à
+leur état d'avant. Le capteur **Décision** montre la valeur brute `sensor_value`
+et la valeur corrigée `measured_lux`. Changer de capteur dans les réglages de la
+pièce supprime son étalonnage.
+
 ## Pilotage des lumières
 
 - **Allumage** : quand quelqu'un est présent et que la pièce est plus sombre que

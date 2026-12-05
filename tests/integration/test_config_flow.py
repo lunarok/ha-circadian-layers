@@ -154,7 +154,11 @@ async def test_room_area_only_once(hass: HomeAssistant, entry_with_room, living_
 async def test_room_reconfigure(hass: HomeAssistant, entry_with_room, living_area):
     sid = room_id(entry_with_room)
     result = await start_subentry(hass, entry_with_room, SUBENTRY_ROOM, "reconfigure", sid)
-    assert result["step_id"] == "reconfigure"
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"next_step_id": "settings"}
+    )
+    assert result["step_id"] == "settings"
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {**ROOM_INPUT, CONF_SURFACE: 30, CONF_HIGHER_NEEDS: True}
     )

@@ -134,6 +134,22 @@ Sonnenhöhe und die Anteile der Ebenen zeigen.
 
 Ohne Lichtsensor gilt der Raum als dunkel, sobald jemand da ist.
 
+**Lichtsensor, der keine Lux liefert.** Jeder numerische Sensor kann gewählt
+werden, auch die „Luminanz“ von Präsenzsensoren wie dem Tuya TS0601, die eigene
+Einheiten nutzen und im Dunkeln deutlich über null liegen. Kalibrieren Sie ihn
+unter **Raum ändern > Lichtsensor kalibrieren**: Der Assistent schaltet die
+Lampen des Raums aus, dann auf 40 % und 100 %, wartet, bis sich der Sensor
+stabilisiert, und zeigt jedes Mal seinen Wert. Geben Sie den Wert eines
+Luxmeters neben dem Sensor ein (eine Handy-App genügt) oder lassen Sie das Feld
+leer: Ohne Luxmeter-Wert wird nur der Grundwert im Dunkeln abgezogen. Die
+Ergebnisseite zeigt vor dem Speichern die Korrektur
+`Lux = (Wert − Versatz) × Faktor` und ihre Linearität (R²; unter 0,95 ist der
+Sensor nicht linear und die Korrektur nur ungefähr). Am besten abends oder bei
+geschlossenen Rollläden; die Lampen kehren in ihren vorherigen Zustand zurück.
+Der Sensor **Entscheidung** zeigt den Rohwert `sensor_value` und den
+korrigierten Wert `measured_lux`. Ein anderer Sensor in den Raumeinstellungen
+verwirft die Kalibrierung.
+
 ## Lichtsteuerung
 
 - **Einschalten**: Wenn jemand da ist und der Raum dunkler als sein Ziel ist,
