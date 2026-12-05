@@ -132,6 +132,21 @@ la elevación del sol y el reparto entre capas.
 
 Sin sensor de luz, la estancia se considera oscura en cuanto hay alguien.
 
+**Sensor de luz que no da lux.** Se puede elegir cualquier sensor numérico,
+incluida la «luminancia» de sensores de presencia como el Tuya TS0601, que usan
+sus propias unidades y marcan bastante más de cero a oscuras. Calíbralo desde
+**Cambiar la estancia > Calibrar el sensor de luz**: el asistente apaga las luces
+de la estancia, luego las enciende al 40 % y al 100 %, espera a que el sensor se
+estabilice y muestra su valor cada vez. Introduce el valor de un luxómetro junto
+al sensor (basta una app del móvil) o deja el campo vacío: sin ningún valor de
+luxómetro, solo se resta el fondo medido a oscuras. La pantalla de resultado
+muestra la corrección `lux = (valor − desplazamiento) × factor` y su linealidad
+(R²; por debajo de 0,95 el sensor no es lineal y la corrección es aproximada)
+antes de guardar. Hazlo por la noche o con las persianas cerradas; las luces
+vuelven a su estado anterior. El sensor **Decisión** muestra el valor bruto
+`sensor_value` y el valor corregido `measured_lux`. Cambiar de sensor en los
+ajustes de la estancia borra su calibración.
+
 ## Control de las luces
 
 - **Encendido**: cuando hay alguien y la estancia está más oscura que su

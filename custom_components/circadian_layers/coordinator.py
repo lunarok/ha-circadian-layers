@@ -24,6 +24,7 @@ from homeassistant.helpers.sun import get_astral_observer
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
+from .calibration import corrected_lux
 from .const import (
     CONF_ALLOW_ENTITY,
     CONF_ALLOWED_FROM,
@@ -36,6 +37,8 @@ from .const import (
     CONF_LAYER,
     CONF_LIGHT,
     CONF_LUMENS,
+    CONF_LUX_FACTOR,
+    CONF_LUX_OFFSET,
     CONF_MANUAL_TIMEOUT,
     CONF_MIN_LEVEL,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
@@ -101,6 +104,9 @@ class RoomConfig:
     presence_sensors: tuple[str, ...]
     illuminance_sensor: str | None
     off_delay: timedelta
+    lux_offset: float = 0.0
+    lux_factor: float = 1.0
+    """Correction of a sensor that does not report lux: (value - offset) * factor."""
     gammas: dict[str, float] = field(default_factory=dict)
     """Dimming curve of each lamp, by light entity id."""
     red_lamps: frozenset[str] = frozenset()
@@ -228,6 +234,8 @@ def _room_config(
         room=room,
         presence_sensors=tuple(data.get(CONF_PRESENCE_SENSORS, ())),
         illuminance_sensor=data.get(CONF_ILLUMINANCE_SENSOR),
+        lux_offset=float(data.get(CONF_LUX_OFFSET, 0.0)),
+        lux_factor=float(data.get(CONF_LUX_FACTOR, 1.0)),
         off_delay=timedelta(minutes=float(data.get(CONF_OFF_DELAY, DEFAULT_OFF_DELAY_MIN))),
         gammas=gammas,
         red_lamps=red_lamps,
@@ -267,6 +275,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         }
         self.controls = {room_id: RoomControls() for room_id in self.rooms}
         self.lit: set[str] = set()
+        self.calibrating: set[str] = set()
+        """Rooms whose lamps the calibration assistant drives: the controller keeps off."""
         """Rooms lit by presence (the light controller keeps this up to date)."""
         self.adopted: set[str] = set()
         """Lamps switched on from outside and adopted (see ``RoomControls.adopt_external``)."""
@@ -586,9 +596,12 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             return None
         state = self.hass.states.get(config.illuminance_sensor)
         try:
-            return float(state.state) if state else None
+            value = float(state.state) if state else None
         except ValueError:
             return None
+        if value is None:
+            return None
+        return corrected_lux(value, config.lux_offset, config.lux_factor)
 
     # --- computation -------------------------------------------------------
 

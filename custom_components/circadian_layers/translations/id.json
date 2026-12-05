@@ -198,7 +198,7 @@
             "usage": "Menentukan target cahaya bawaan.",
             "surface": "Dipakai untuk mengubah target lux menjadi lumen.",
             "presence_sensors": "Sensor gerak, okupansi, atau kehadiran. Lampu mati setelah semuanya tidak aktif selama jeda waktu.",
-            "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu.",
+            "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu. Sensor yang tidak memberi nilai lux (beberapa sensor kehadiran) dapat dikalibrasi dari Ubah ruangan.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
             "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam.",
             "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
@@ -208,6 +208,14 @@
           }
         },
         "reconfigure": {
+          "title": "Ubah ruangan",
+          "description": "Apa yang ingin Anda ubah di {area}?",
+          "menu_options": {
+            "settings": "Pengaturan ruangan",
+            "calibrate": "Kalibrasi sensor cahaya"
+          }
+        },
+        "settings": {
           "title": "Pengaturan ruangan",
           "description": "Pengaturan untuk {area}. Sensor yang ditemukan di area sudah dipilih.",
           "data": {
@@ -226,7 +234,7 @@
             "usage": "Menentukan target cahaya bawaan.",
             "surface": "Dipakai untuk mengubah target lux menjadi lumen.",
             "presence_sensors": "Sensor gerak, okupansi, atau kehadiran. Lampu mati setelah semuanya tidak aktif selama jeda waktu.",
-            "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu.",
+            "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu. Sensor yang tidak memberi nilai lux (beberapa sensor kehadiran) dapat dikalibrasi dari Ubah ruangan.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
             "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam.",
             "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
@@ -234,10 +242,57 @@
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
             "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi."
           }
+        },
+        "calibrate": {
+          "title": "Kalibrasi sensor cahaya",
+          "description": "Asisten mengambil alih lampu ruangan ({lamps}) dan mengukur {sensor} tiga kali: semua lampu mati, lalu semua 40 %, lalu semua 100 %. Di setiap titik, masukkan nilai luxmeter (aplikasi ponsel sudah cukup) di samping sensor. Biarkan kosong jika Anda tidak punya luxmeter: hanya bacaan latar ruangan gelap yang dikurangi. Lakukan di malam hari atau dengan tirai tertutup. Setelah selesai, lampu kembali seperti semula."
+        },
+        "measure": {
+          "title": "Sedang mengukur"
+        },
+        "point": {
+          "title": "Titik {number} dari {total}",
+          "description": "Lampu {level} %. Sensor menunjukkan **{value}**. Masukkan nilai luxmeter di samping sensor, atau biarkan kosong.",
+          "data": {
+            "meter_lux": "Luxmeter (lux)"
+          }
+        },
+        "calibration_result": {
+          "title": "Hasil kalibrasi",
+          "description": "Bacaan (tingkat lampu: sensor → luxmeter, nilai terkoreksi):\n{table}\n\nKoreksi: lux = (nilai − {offset}) × {factor}. Linearitas R² = {r2}.",
+          "menu_options": {
+            "calibration_save": "Simpan",
+            "calibrate": "Ulangi",
+            "calibration_cancel": "Batal"
+          }
+        },
+        "calibration_result_not_linear": {
+          "title": "Hasil kalibrasi: tidak linear",
+          "description": "Bacaan (tingkat lampu: sensor → luxmeter, nilai terkoreksi):\n{table}\n\nKoreksi: lux = (nilai − {offset}) × {factor}. Linearitas R² = {r2}: titik-titiknya tidak segaris, jadi koreksinya hanya perkiraan. Periksa posisi luxmeter dan ulangi, atau simpan saja.",
+          "menu_options": {
+            "calibration_save": "Simpan",
+            "calibrate": "Ulangi",
+            "calibration_cancel": "Batal"
+          }
+        },
+        "calibration_failed": {
+          "title": "Kalibrasi gagal",
+          "description": "Sensor tidak memberi nilai, atau nilainya tidak naik bersama cahaya. Pastikan sensor dapat melihat ruangan, lalu ulangi.",
+          "menu_options": {
+            "calibrate": "Ulangi",
+            "calibration_cancel": "Batal"
+          }
         }
       },
       "abort": {
-        "already_configured": "Area ini sudah dikonfigurasi."
+        "already_configured": "Area ini sudah dikonfigurasi.",
+        "calibrated": "Kalibrasi disimpan. Lampu kembali seperti semula.",
+        "calibration_cancelled": "Kalibrasi dibatalkan. Lampu kembali seperti semula.",
+        "no_illuminance_sensor": "Pilih dulu sensor cahaya di pengaturan ruangan.",
+        "no_lamps": "Tambahkan dulu lampu ke ruangan ini."
+      },
+      "progress": {
+        "measure": "Lampu {level} %: menunggu sensor stabil (hingga 35 detik)."
       }
     },
     "lamp": {

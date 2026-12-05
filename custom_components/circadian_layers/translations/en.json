@@ -198,7 +198,7 @@
             "usage": "Sets the default light targets.",
             "surface": "Used to turn the lux target into lumens.",
             "presence_sensors": "Motion, occupancy or presence sensors. The light goes off when they have all been off for the delay.",
-            "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment.",
+            "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment. A sensor that does not report lux (some presence sensors) can be calibrated from Change the room.",
             "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
             "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer.",
             "off_delay": "Minutes without presence before the light goes off.",
@@ -208,6 +208,14 @@
           }
         },
         "reconfigure": {
+          "title": "Change the room",
+          "description": "What do you want to change in {area}?",
+          "menu_options": {
+            "settings": "Room settings",
+            "calibrate": "Calibrate the light sensor"
+          }
+        },
+        "settings": {
           "title": "Room settings",
           "description": "Settings for {area}. Sensors found in the area are already selected.",
           "data": {
@@ -226,7 +234,7 @@
             "usage": "Sets the default light targets.",
             "surface": "Used to turn the lux target into lumens.",
             "presence_sensors": "Motion, occupancy or presence sensors. The light goes off when they have all been off for the delay.",
-            "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment.",
+            "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment. A sensor that does not report lux (some presence sensors) can be calibrated from Change the room.",
             "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
             "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer.",
             "off_delay": "Minutes without presence before the light goes off.",
@@ -234,10 +242,57 @@
             "allowed_until": "End of the window. It can be after midnight.",
             "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine."
           }
+        },
+        "calibrate": {
+          "title": "Calibrate the light sensor",
+          "description": "The assistant takes over the lamps of the room ({lamps}) and measures {sensor} three times: all lamps off, then all at 40 %, then all at 100 %. For each point, enter what a light meter (a phone app is enough) reads next to the sensor. Leave the field empty if you have no light meter: only the background reading of the dark room is then removed. Do it in the evening or with the shutters closed. The lamps go back as they were at the end."
+        },
+        "measure": {
+          "title": "Measuring"
+        },
+        "point": {
+          "title": "Point {number} of {total}",
+          "description": "Lamps at {level} %. The sensor reads **{value}**. Enter the light meter value next to the sensor, or leave it empty.",
+          "data": {
+            "meter_lux": "Light meter (lux)"
+          }
+        },
+        "calibration_result": {
+          "title": "Calibration result",
+          "description": "Readings (lamp level: sensor → light meter, corrected value):\n{table}\n\nCorrection: lux = (value − {offset}) × {factor}. Linearity R² = {r2}.",
+          "menu_options": {
+            "calibration_save": "Save",
+            "calibrate": "Start again",
+            "calibration_cancel": "Cancel"
+          }
+        },
+        "calibration_result_not_linear": {
+          "title": "Calibration result: not linear",
+          "description": "Readings (lamp level: sensor → light meter, corrected value):\n{table}\n\nCorrection: lux = (value − {offset}) × {factor}. Linearity R² = {r2}: the points are not on a straight line, so the correction will be approximate. Check the light meter position and start again, or save anyway.",
+          "menu_options": {
+            "calibration_save": "Save",
+            "calibrate": "Start again",
+            "calibration_cancel": "Cancel"
+          }
+        },
+        "calibration_failed": {
+          "title": "Calibration failed",
+          "description": "The sensor did not give a value, or its value does not rise with the light. Check that the sensor sees the room, then start again.",
+          "menu_options": {
+            "calibrate": "Start again",
+            "calibration_cancel": "Cancel"
+          }
         }
       },
       "abort": {
-        "already_configured": "This area is already configured."
+        "already_configured": "This area is already configured.",
+        "calibrated": "Calibration saved. The lamps are back as they were.",
+        "calibration_cancelled": "Calibration cancelled. The lamps are back as they were.",
+        "no_illuminance_sensor": "Choose a light sensor in the room settings first.",
+        "no_lamps": "Add lamps to this room first."
+      },
+      "progress": {
+        "measure": "Lamps at {level} %: waiting for the sensor to settle (up to 35 seconds)."
       }
     },
     "lamp": {

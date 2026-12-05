@@ -42,6 +42,14 @@ def check_form(result, section: dict) -> None:
         assert error in section["error"], f"no label for error {error}"
 
 
+def check_menu(result, section: dict) -> None:
+    assert result["type"] is FlowResultType.MENU
+    step = section["step"][result["step_id"]]
+    assert step.get("title"), f"no title for step {result['step_id']}"
+    for option in result["menu_options"]:
+        assert option in step["menu_options"], f"no label for {option} in {result['step_id']}"
+
+
 def check_abort(result, section: dict) -> None:
     assert result["type"] is FlowResultType.ABORT
     if result["reason"] != "reconfigure_successful":  # translated by Home Assistant
@@ -73,7 +81,21 @@ async def test_room_labels(hass: HomeAssistant, entry_with_room, living_area):
     result = await start_subentry(
         hass, entry_with_room, SUBENTRY_ROOM, "reconfigure", room_id(entry_with_room)
     )
-    check_form(result, section)
+    check_menu(result, section)
+    flow_id = result["flow_id"]
+    check_form(
+        await hass.config_entries.subentries.async_configure(flow_id, {"next_step_id": "settings"}),
+        section,
+    )
+    result = await start_subentry(
+        hass, entry_with_room, SUBENTRY_ROOM, "reconfigure", room_id(entry_with_room)
+    )
+    check_abort(
+        await hass.config_entries.subentries.async_configure(
+            result["flow_id"], {"next_step_id": "calibrate"}
+        ),
+        section,
+    )  # no light sensor yet
 
 
 async def test_lamp_labels(hass: HomeAssistant, entry, entry_with_room):

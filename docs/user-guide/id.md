@@ -134,6 +134,20 @@ matahari, dan porsi tiap lapisan.
 
 Tanpa sensor cahaya, ruangan dianggap gelap setiap kali ada orang.
 
+**Sensor cahaya yang tidak memberi nilai lux.** Sensor numerik apa pun dapat
+dipilih, termasuk "luminance" sensor kehadiran seperti Tuya TS0601, yang memakai
+satuannya sendiri dan menunjukkan nilai jauh di atas nol saat gelap. Kalibrasi
+dari **Ubah ruangan > Kalibrasi sensor cahaya**: asisten mematikan lampu
+ruangan, lalu menyalakannya 40 % dan 100 %, menunggu sensor stabil, dan
+menampilkan nilainya setiap kali. Masukkan nilai luxmeter di samping sensor
+(aplikasi ponsel sudah cukup), atau biarkan kosong: tanpa nilai luxmeter, hanya
+latar ruangan gelap yang dikurangi. Layar hasil menampilkan koreksi
+`lux = (nilai − offset) × faktor` dan linearitasnya (R²; di bawah 0,95 sensor
+tidak linear dan koreksinya hanya perkiraan) sebelum disimpan. Lakukan di malam
+hari atau dengan tirai tertutup; lampu kembali seperti semula. Sensor
+**Keputusan** menampilkan nilai mentah `sensor_value` dan nilai terkoreksi
+`measured_lux`. Mengganti sensor di pengaturan ruangan menghapus kalibrasinya.
+
 ## Kendali lampu
 
 - **Menyalakan**: saat ada orang dan ruangan lebih gelap dari targetnya, lampu

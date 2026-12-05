@@ -166,6 +166,17 @@ class DecisionSensor(RoomEntity, SensorEntity):
         """Room sensor."""
         super().__init__(coordinator, room_id, "decision")
 
+    def _sensor_value(self) -> float | str | None:
+        """Raw reading of the light sensor, before any calibration."""
+        sensor = self.room.illuminance_sensor
+        state = self.hass.states.get(sensor) if sensor else None
+        if state is None:
+            return None
+        try:
+            return float(state.state)
+        except ValueError:
+            return state.state
+
     @property
     def native_value(self) -> str | None:
         """Return the reason of the last decision."""
@@ -192,7 +203,8 @@ class DecisionSensor(RoomEntity, SensorEntity):
         }
         return {
             "light_needed": decision.light_needed,
-            "measured_lux": decision.measured_lux,
+            "measured_lux": None if state.measured_lux is None else round(state.measured_lux, 1),
+            "sensor_value": self._sensor_value(),
             "threshold_lux": round(decision.threshold_lux, 1)
             if decision.threshold_lux is not None
             else None,

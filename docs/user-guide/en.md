@@ -130,6 +130,20 @@ elevation and the layer shares.
 
 Without a light sensor, the room is treated as dark whenever someone is there.
 
+**Light sensor that does not report lux.** Any numeric sensor can be chosen,
+including the "luminance" of presence sensors such as the Tuya TS0601, which use
+their own units and read well above zero in the dark. Calibrate it from the
+room's **Change the room > Calibrate the light sensor**: the assistant switches
+the room's lamps off, then on at 40 % and 100 %, waits for the sensor to settle
+and shows its value each time. Enter what a light meter next to the sensor
+reads (a phone app is enough), or leave the field empty: without any light meter
+value, only the dark background is removed. The result screen shows the
+correction `lux = (value − offset) × factor` and its linearity (R²; below 0.95
+the sensor is not linear and the correction is approximate) before you save. Do
+it in the evening or with the shutters closed; the lamps go back as they were.
+The **Decision** sensor shows the raw `sensor_value` and the corrected
+`measured_lux`. Changing the sensor in the room settings drops its calibration.
+
 ## Light control
 
 - **Switching on**: when someone is present and the room is darker than its

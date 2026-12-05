@@ -166,9 +166,12 @@ class LightController:
             return
         service_data = data.get("service_data") or {}
         selected = async_extract_referenced_entity_ids(self.hass, TargetSelection(service_data))
-        lamps = (selected.referenced | selected.indirectly_referenced) & set(
-            self.coordinator.room_of_lamp
-        )
+        lamps = {
+            lamp
+            for lamp in (selected.referenced | selected.indirectly_referenced)
+            & set(self.coordinator.room_of_lamp)
+            if self.coordinator.room_of_lamp[lamp] not in self.coordinator.calibrating
+        }
         plain = not (set(service_data) - PLAIN_KEYS)
         if lamps:
             self._sorted.append(event.context.id)
@@ -191,6 +194,8 @@ class LightController:
         if new is not None and new.state != STATE_ON:
             self.coordinator.adopted.discard(lamp)
         if old is None or new is None or self._ours(new.context):
+            return
+        if self.coordinator.room_of_lamp.get(lamp) in self.coordinator.calibrating:
             return
         if new.context.id in self._sorted:
             return
@@ -248,6 +253,8 @@ class LightController:
         async with self._lock:
             for room_id, state in data.rooms.items():
                 config = self.coordinator.rooms[room_id]
+                if room_id in self.coordinator.calibrating:
+                    continue
                 if not self.coordinator.controls[room_id].automation:
                     self.coordinator.lit.discard(room_id)
                     continue

@@ -7,6 +7,8 @@ let an integration add settings to an existing light or area, so they live here.
 
 from __future__ import annotations
 
+import asyncio
+import time
 from typing import Any
 
 import voluptuous as vol
@@ -38,6 +40,17 @@ from homeassistant.helpers.selector import (
     TimeSelector,
 )
 
+from .calibration import (
+    LINEARITY_WARNING_R2,
+    POINT_LEVELS,
+    CalibrationError,
+    Fit,
+    async_restore_lamps,
+    async_set_lamps,
+    async_stable_reading,
+    fit,
+    snapshot,
+)
 from .const import (
     ALLOW_ENTITY_DOMAINS,
     CONF_ALLOW_ENTITY,
@@ -52,6 +65,8 @@ from .const import (
     CONF_LAYER,
     CONF_LIGHT,
     CONF_LUMENS,
+    CONF_LUX_FACTOR,
+    CONF_LUX_OFFSET,
     CONF_MANUAL_TIMEOUT,
     CONF_MIN_LEVEL,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
@@ -91,6 +106,9 @@ from .detection import guess_lamp
 from .engine.photometry import watts_to_lumens
 
 TITLE = "Circadian Layers"
+CONF_METER_LUX = "meter_lux"
+RELEASE_DELAY = 5.0
+"""Seconds the room stays out of the controller after a calibration."""
 
 
 def _select(options: tuple[str, ...], translation_key: str) -> SelectSelector:
@@ -226,7 +244,7 @@ def _room_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
             vol.Optional(
                 CONF_ILLUMINANCE_SENSOR,
                 description={"suggested_value": illuminance} if illuminance else None,
-            ): EntitySelector(EntitySelectorConfig(domain="sensor", device_class="illuminance")),
+            ): EntitySelector(EntitySelectorConfig(domain="sensor")),
             vol.Required(
                 CONF_HIGHER_NEEDS, default=values.get(CONF_HIGHER_NEEDS, False)
             ): BooleanSelector(),
@@ -299,19 +317,237 @@ class RoomSubentryFlow(ConfigSubentryFlow):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
-        """Change a room."""
+        """Change the room's settings or calibrate its light sensor."""
+        return self.async_show_menu(
+            step_id="reconfigure",
+            menu_options=["settings", "calibrate"],
+            description_placeholders={"area": self._get_reconfigure_subentry().title},
+        )
+
+    async def async_step_settings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Change the room's settings."""
         subentry = self._get_reconfigure_subentry()
         if user_input is not None:
-            return self.async_update_and_abort(
-                self._get_entry(),
-                subentry,
-                data={CONF_AREA: subentry.data[CONF_AREA], **user_input},
-            )
+            data = {CONF_AREA: subentry.data[CONF_AREA], **user_input}
+            # A calibration belongs to its sensor.
+            if user_input.get(CONF_ILLUMINANCE_SENSOR) == subentry.data.get(
+                CONF_ILLUMINANCE_SENSOR
+            ):
+                for key in (CONF_LUX_OFFSET, CONF_LUX_FACTOR):
+                    if key in subentry.data:
+                        data[key] = subentry.data[key]
+            return self.async_update_and_abort(self._get_entry(), subentry, data=data)
         return self.async_show_form(
-            step_id="reconfigure",
+            step_id="settings",
             data_schema=_room_schema(self.hass, dict(subentry.data)),
             description_placeholders={"area": subentry.title},
         )
+
+    # --- light sensor calibration -------------------------------------------
+
+    _saved_lamps: dict[str, dict[str, Any] | None] | None = None
+    _points: list[tuple[float, float | None]]
+    _reading: float | None = None
+    _measure_task: asyncio.Task[float | None] | None = None
+    _fit: Fit | None = None
+
+    def _calibration_target(self) -> tuple[str, str | None, list[str]]:
+        subentry = self._get_reconfigure_subentry()
+        lamps = [
+            lamp.data[CONF_LIGHT]
+            for lamp in self._get_entry().subentries.values()
+            if lamp.subentry_type == SUBENTRY_LAMP
+            and lamp.data.get(CONF_ROOM) == subentry.subentry_id
+        ]
+        return subentry.subentry_id, subentry.data.get(CONF_ILLUMINANCE_SENSOR), sorted(lamps)
+
+    def _coordinator(self) -> Any:
+        return getattr(self._get_entry(), "runtime_data", None)
+
+    async def async_step_calibrate(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Explain the calibration, then take the lamps over."""
+        room_id, sensor, lamps = self._calibration_target()
+        if not sensor:
+            return self.async_abort(reason="no_illuminance_sensor")
+        if not lamps:
+            return self.async_abort(reason="no_lamps")
+        if user_input is None:
+            return self.async_show_form(
+                step_id="calibrate",
+                data_schema=vol.Schema({}),
+                description_placeholders={
+                    "sensor": _state_name(self.hass, sensor),
+                    "lamps": ", ".join(_state_name(self.hass, lamp) for lamp in lamps),
+                },
+            )
+        if self._saved_lamps is None:
+            self._saved_lamps = {lamp: snapshot(self.hass.states.get(lamp)) for lamp in lamps}
+        coordinator = self._coordinator()
+        if coordinator is not None:
+            coordinator.calibrating.add(room_id)
+        self._points = []
+        self._fit = None
+        return await self.async_step_measure()
+
+    async def _async_measure(self, sensor: str, lamps: list[str], level: int) -> float | None:
+        since = time.time()
+        await async_set_lamps(self.hass, lamps, level)
+        return await async_stable_reading(self.hass, sensor, since)
+
+    async def async_step_measure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Set the lamps for the next point and wait for the sensor to settle."""
+        _room_id, sensor, lamps = self._calibration_target()
+        level = POINT_LEVELS[len(self._points)]
+        started = self._measure_task is None
+        if self._measure_task is None:
+            self._measure_task = self.hass.async_create_task(
+                self._async_measure(str(sensor), lamps, level)
+            )
+        # Always show the progress once: going straight on would hand this
+        # step's input to the next form.
+        if started or not self._measure_task.done():
+            return self.async_show_progress(
+                step_id="measure",
+                progress_action="measure",
+                progress_task=self._measure_task,
+                description_placeholders={"level": str(level)},
+            )
+        try:
+            self._reading = self._measure_task.result()
+        except Exception:
+            self._reading = None
+        self._measure_task = None
+        if self._reading is None:
+            return self.async_show_progress_done(next_step_id="calibration_failed")
+        return self.async_show_progress_done(next_step_id="point")
+
+    async def async_step_point(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Show the sensor reading and ask for the light meter value."""
+        index = len(self._points)
+        if user_input is not None:
+            lux = user_input.get(CONF_METER_LUX)
+            self._points.append((float(self._reading or 0.0), None if lux is None else float(lux)))
+            if len(self._points) < len(POINT_LEVELS):
+                return await self.async_step_measure()
+            return await self.async_step_calibration_result()
+        key = (
+            vol.Optional(CONF_METER_LUX, default=0) if index == 0 else vol.Optional(CONF_METER_LUX)
+        )
+        return self.async_show_form(
+            step_id="point",
+            data_schema=vol.Schema({key: _number(min=0, max=100000, step=0.1, unit="lx")}),
+            description_placeholders={
+                "number": str(index + 1),
+                "total": str(len(POINT_LEVELS)),
+                "level": str(POINT_LEVELS[index]),
+                "value": _format(self._reading),
+            },
+        )
+
+    async def async_step_calibration_result(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Show the fitted correction before saving it."""
+        try:
+            self._fit = fit(self._points)
+        except CalibrationError:
+            return await self.async_step_calibration_failed()
+        result = self._fit
+        table = "\n".join(
+            f"- {POINT_LEVELS[i]} %: {_format(raw)} → "
+            f"{_format(lux) if lux is not None else '-'} lx "
+            f"(≈ {_format(max(0.0, (raw - result.offset) * result.factor))} lx)"
+            for i, (raw, lux) in enumerate(self._points)
+        )
+        linear = result.r2 is None or result.r2 >= LINEARITY_WARNING_R2
+        return self.async_show_menu(
+            step_id="calibration_result" if linear else "calibration_result_not_linear",
+            menu_options=["calibration_save", "calibrate", "calibration_cancel"],
+            description_placeholders={
+                "table": table,
+                "offset": _format(result.offset),
+                "factor": f"{result.factor:.3g}",
+                "r2": "-" if result.r2 is None else f"{result.r2:.3f}",
+            },
+        )
+
+    async def async_step_calibration_result_not_linear(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Menu step only (the result, with a warning)."""
+        return await self.async_step_calibration_result()
+
+    async def async_step_calibration_failed(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Offer to start again: the sensor did not answer or does not rise with light."""
+        return self.async_show_menu(
+            step_id="calibration_failed", menu_options=["calibrate", "calibration_cancel"]
+        )
+
+    async def _async_end_calibration(self) -> None:
+        room_id, _sensor, _lamps = self._calibration_target()
+        if self._saved_lamps is not None:
+            saved, self._saved_lamps = self._saved_lamps, None
+            await async_restore_lamps(self.hass, saved)
+        coordinator = self._coordinator()
+        if coordinator is not None:
+            # Give the lamps time to report the restored state before the
+            # controller watches them again (it would take it for a wall switch).
+            if RELEASE_DELAY > 0:
+                self.hass.loop.call_later(RELEASE_DELAY, coordinator.calibrating.discard, room_id)
+            else:
+                coordinator.calibrating.discard(room_id)
+
+    async def async_step_calibration_save(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Save the correction and give the lamps back."""
+        await self._async_end_calibration()
+        subentry = self._get_reconfigure_subentry()
+        assert self._fit is not None
+        data = {
+            **subentry.data,
+            CONF_LUX_OFFSET: round(self._fit.offset, 2),
+            CONF_LUX_FACTOR: round(self._fit.factor, 4),
+        }
+        return self.async_update_and_abort(
+            self._get_entry(), subentry, data=data, reason="calibrated"
+        )
+
+    async def async_step_calibration_cancel(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Give the lamps back without saving."""
+        await self._async_end_calibration()
+        return self.async_abort(reason="calibration_cancelled")
+
+    @callback
+    def async_remove(self) -> None:
+        """Give the lamps back when the dialog is closed during a calibration."""
+        if self._measure_task is not None and not self._measure_task.done():
+            self._measure_task.cancel()
+        if self._saved_lamps is not None:
+            self.hass.async_create_task(self._async_end_calibration())
+
+
+def _state_name(hass: HomeAssistant, entity_id: str) -> str:
+    state = hass.states.get(entity_id)
+    return state.name if state else entity_id
+
+
+def _format(value: float | None) -> str:
+    if value is None:
+        return "-"
+    return f"{value:.0f}" if abs(value) >= 10 else f"{value:.1f}"
 
 
 # --- Lamps ----------------------------------------------------------------------
