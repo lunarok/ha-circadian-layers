@@ -130,6 +130,9 @@ class LightController:
         self.hass = hass
         self.coordinator = coordinator
         self._contexts: deque[str] = deque(maxlen=200)
+        # Contexts of outside commands already sorted from the service call: the
+        # lamp's state change that follows is not a wall switch.
+        self._sorted: deque[str] = deque(maxlen=200)
         self._last_command: dict[str, datetime] = {}
         self._lock = asyncio.Lock()
 
@@ -167,6 +170,8 @@ class LightController:
             self.coordinator.room_of_lamp
         )
         plain = not (set(service_data) - PLAIN_KEYS)
+        if lamps:
+            self._sorted.append(event.context.id)
         for lamp in sorted(lamps):
             if not plain:
                 self._take_over(lamp)
@@ -186,6 +191,8 @@ class LightController:
         if new is not None and new.state != STATE_ON:
             self.coordinator.adopted.discard(lamp)
         if old is None or new is None or self._ours(new.context):
+            return
+        if new.context.id in self._sorted:
             return
         if old.state in UNREACHABLE or new.state in UNREACHABLE:
             return
