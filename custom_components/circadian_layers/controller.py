@@ -202,15 +202,7 @@ class LightController:
         lamp = event.data["entity_id"]
         if new is not None and new.state != STATE_ON:
             self.coordinator.adopted.discard(lamp)
-        if old is None or new is None or self._ours(new.context):
-            return
-        if self.coordinator.room_of_lamp.get(lamp) in self.coordinator.calibrating:
-            return
-        if new.context.id in self._sorted:
-            return
-        if old.state in UNREACHABLE or new.state in UNREACHABLE:
-            return
-        if (old.state == STATE_ON) == (new.state == STATE_ON):
+        if old is None or new is None or not self._outside_switch(lamp, old, new):
             return
         if new.state == STATE_ON and self._rebounding(lamp):
             _LOGGER.debug("%s came back on by itself after being switched off", lamp)
@@ -223,6 +215,16 @@ class LightController:
             return
         self._switched(lamp, on=new.state == STATE_ON)
         self.coordinator.async_recompute()
+
+    def _outside_switch(self, lamp: str, old: State, new: State) -> bool:
+        """Return True when the change is an on/off nobody commanded through HA."""
+        if self._ours(new.context) or new.context.id in self._sorted:
+            return False
+        if self.coordinator.room_of_lamp.get(lamp) in self.coordinator.calibrating:
+            return False
+        if old.state in UNREACHABLE or new.state in UNREACHABLE:
+            return False
+        return (old.state == STATE_ON) != (new.state == STATE_ON)
 
     def _rebounding(self, lamp: str) -> bool:
         """Return True when we switched the lamp off a moment ago."""
