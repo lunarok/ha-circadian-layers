@@ -5,10 +5,12 @@ from datetime import timedelta
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import Context, HomeAssistant
+from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from tests.integration.common import (
     ADOPT,
+    AUTOMATION,
     CEILING,
     CIRCADIAN,
     DECISION,
@@ -138,3 +140,16 @@ async def test_manual_turn_on_stays_manual_when_the_lamp_reports_on(
     await hass.async_block_till_done()
     assert attrs(hass)["manual_lamps"] == [CEILING]
     assert attrs(hass)["adopted_lamps"] == []
+
+
+async def test_switching_the_area_off_keeps_the_room_switches(
+    hass: HomeAssistant, setup: MockConfigEntry, living_area
+):
+    """'Turn off the bedroom' (voice, app) must not turn the room's automation off."""
+    await async_setup_component(hass, "homeassistant", {})
+    await hass.services.async_call(
+        "homeassistant", "turn_off", {"area_id": living_area.id}, blocking=True
+    )
+    await hass.async_block_till_done()
+    for switch in (AUTOMATION, ADOPT, MOTION_LIGHTING, CIRCADIAN):
+        assert hass.states.get(switch).state == STATE_ON, switch
