@@ -114,6 +114,10 @@ lampes couleur.
 Chaque pièce reçoit un appareil **Circadian Layers** placé dans sa zone : le
 nom des entités commence donc par celui de la pièce.
 
+Les interrupteurs de la pièce sont des entités de configuration : éteindre
+toute la zone (« éteins la chambre » depuis un assistant vocal, l'appli ou un
+bouton) éteint ses lumières mais laisse ces interrupteurs tels quels.
+
 - **Automatisation** : la pièce est-elle gérée par l'intégration.
 - **Adopter les allumages externes**, **Allumage sur mouvement** et **Suivi
   circadien** : trois interrupteurs, activés par défaut, que des scénarios

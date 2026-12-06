@@ -110,6 +110,10 @@ Lamp option: **Use red instead of warm white at night**, for colour lamps.
 Each room gets a **Circadian Layers** device placed in its area, so the
 entity names start with the room name.
 
+The room switches are configuration entities: switching the whole area off
+("turn off the bedroom" from a voice assistant, the app or a button) turns its
+lights off but leaves these switches as they are.
+
 - **Automation**: whether the integration manages the room.
 - **Adopt external switching**, **Motion lighting** and **Circadian tracking**:
   three switches, on by default, that scenarios can change. See Light control.

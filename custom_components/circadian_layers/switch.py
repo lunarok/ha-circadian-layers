@@ -117,6 +117,10 @@ class AutomationSwitch(RoomEntity, _RestoredSwitch):
     """Whether Circadian Layers manages the room."""
 
     _attr_icon = "mdi:home-lightbulb-outline"
+    # Configuration switches are left out when a whole area or device is
+    # switched off ("turn off the bedroom" from a voice assistant or a button):
+    # otherwise that would also switch the room's automation off.
+    _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(self, coordinator: CircadianCoordinator, room_id: str) -> None:
         """Room switch."""
@@ -139,6 +143,8 @@ ROOM_OPTIONS = (
 
 class RoomOptionSwitch(RoomEntity, _RestoredSwitch):
     """A room behaviour that scenarios can turn on and off (all on by default)."""
+
+    _attr_entity_category = EntityCategory.CONFIG  # see AutomationSwitch
 
     def __init__(
         self, coordinator: CircadianCoordinator, room_id: str, key: str, icon: str

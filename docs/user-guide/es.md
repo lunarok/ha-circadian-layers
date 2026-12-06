@@ -111,6 +111,10 @@ lugar de blanco cálido por la noche**, para lámparas de color.
 Cada estancia recibe un dispositivo **Circadian Layers** colocado en su área,
 así que el nombre de las entidades empieza por el de la estancia.
 
+Los interruptores de la estancia son entidades de configuración: apagar toda
+el área («apaga el dormitorio» desde un asistente de voz, la app o un botón)
+apaga sus luces pero deja estos interruptores como están.
+
 - **Automatización**: si la integración gestiona la estancia.
 - **Adoptar encendidos externos**, **Encendido por movimiento** y
   **Seguimiento circadiano**: tres interruptores, activados por defecto, que los
