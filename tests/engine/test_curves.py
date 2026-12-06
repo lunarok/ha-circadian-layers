@@ -26,7 +26,8 @@ def target(phase, hours, elevation=-10.0, profile=PROFILE_MODERATE, **kwargs):
 
 
 def test_day_cct_follows_sun():
-    assert day_cct(-10) == pytest.approx(2700)
+    assert day_cct(-20) == pytest.approx(2400)
+    assert day_cct(-6) == pytest.approx(2600)
     assert day_cct(15) == pytest.approx(4000)
     assert day_cct(60) == pytest.approx(5000)
     assert day_cct(5) < day_cct(10) < day_cct(20)
@@ -75,8 +76,13 @@ def test_evening_cct_never_rises_and_reaches_2200():
 
 
 def test_evening_cct_keeps_low_sun_value_when_warmer():
-    # Sun below -6 deg already gives 2700 K: the cap does not raise it.
-    assert target(Phase.EVENING, 2.5, elevation=-20).cct_kelvin == pytest.approx(2700)
+    # A dark sky already gives 2400 K: the cap does not raise it.
+    assert target(Phase.EVENING, 2.5, elevation=-20).cct_kelvin == pytest.approx(2400)
+
+
+def test_moderate_evening_cct_is_warm_an_hour_before_bedtime():
+    assert target(Phase.EVENING, 1.0, elevation=5).cct_kelvin == pytest.approx(2400)
+    assert target(Phase.EVENING, 0.5, elevation=-40).cct_kelvin == pytest.approx(2300)
 
 
 def test_night_targets():

@@ -22,7 +22,7 @@ Chaque lampe appartient à une couche :
 |---|---|---|
 | Plafond | plafonniers, spots encastrés | soleil haut |
 | Ambiance | lampadaires, lampes à poser, appliques | soleil bas et soirée |
-| Tâche | lampe de bureau, éclairage sous meuble | selon la pièce |
+| Tâche | lampe de bureau, éclairage sous meuble | quand on l'allume, ou en scène Travail |
 | Nuit | veilleuses, rubans ambre bas | nuit |
 
 La lumière vient d'en haut le jour et descend le soir, sans à-coup. Une pièce
@@ -51,8 +51,13 @@ Le soir, l'intégration limite la lumière qui atteint les yeux, mesurée en
 | Modéré (par défaut) | 30 lx | 10 lx | 3 lx dans les chambres, 10 lx ailleurs |
 
 Avec le profil modéré, la couche Tâche n'est pas limitée : on voit toujours son
-plan de travail. La température de couleur baisse aussi : 2700 K le soir,
-2200 K pendant la dernière heure.
+plan de travail. La température de couleur baisse aussi : au plus 2700 K
+3 h avant le coucher, 2400 K 1 h avant et 2200 K au coucher. Une fois la nuit
+tombée, elle suit déjà le soleil jusqu'à 2400 K.
+
+La présence n'allume jamais les lampes Tâche : une lampe de bureau s'allume
+seulement quand quelqu'un l'allume (elle suit alors la luminosité et la couleur
+de la pièce et s'éteint avec elle), ou en scènes Travail et Ménage.
 
 ### Phases de la journée
 
@@ -213,7 +218,7 @@ Services :
 | Escalier | 100 | 75 | 5 |
 | Séjour | 150 | 75 | 3 |
 | Cuisine | 300 | 150 | 5 |
-| Chambre | 100 | 50 | 1 |
+| Chambre | 100 | 30 | 1 |
 | Bureau | 300 | 150 | éteint |
 | Salle d'eau | 200 | 100 | 3 |
 

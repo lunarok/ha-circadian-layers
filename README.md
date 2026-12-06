@@ -16,7 +16,7 @@ output in lumens** and their **layer**:
 |---|---|---|
 | `ceiling` | ceiling lights, downlights | sun high |
 | `ambient` | floor and table lamps, wall lights | low sun and evening |
-| `task` | desk lamp, under-cabinet light | depends on the room |
+| `task` | desk lamp, under-cabinet light | when switched on, or in the Work scene |
 | `night` | night lights, low amber strips | night |
 
 Light comes from above during the day and moves down in the evening, with

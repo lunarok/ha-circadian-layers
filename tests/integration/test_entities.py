@@ -129,7 +129,7 @@ async def test_new_lamp_reloads_the_entry(hass: HomeAssistant, setup: MockConfig
     room = setup.subentries[ROOM_ID]
     lamps = {
         **room.data["lamps"],
-        "light.desk": {CONF_LAYER: "task", CONF_LUMENS: 100, "enabled": True},
+        "light.desk": {CONF_LAYER: "ambient", CONF_LUMENS: 100, "enabled": True},
     }
     hass.config_entries.async_update_subentry(setup, room, data={**room.data, "lamps": lamps})
     await hass.async_block_till_done()

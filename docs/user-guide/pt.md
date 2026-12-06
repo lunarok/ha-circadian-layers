@@ -22,7 +22,7 @@ Cada lâmpada pertence a uma camada:
 |---|---|---|
 | Teto | candeeiros de teto, focos embutidos | sol alto |
 | Ambiente | candeeiros de pé e de mesa, apliques | sol baixo e fim do dia |
-| Tarefa | candeeiro de secretária, luz sob armário | conforme a divisão |
+| Tarefa | candeeiro de secretária, luz sob armário | quando é ligada, ou na cena Trabalho |
 | Noite | luzes de presença, fitas âmbar baixas | à noite |
 
 De dia a luz vem de cima e ao fim do dia desce, com transições suaves. Se uma
@@ -51,8 +51,13 @@ melanópica* (a parte da luz que influencia o sono):
 | Moderado (predefinido) | 30 lx | 10 lx | 3 lx nos quartos, 10 lx no resto |
 
 Com o perfil moderado, a camada Tarefa não é limitada, para continuar a ver a
-superfície de trabalho. A temperatura de cor também desce: 2700 K ao fim do dia,
-2200 K na última hora.
+superfície de trabalho. A temperatura de cor também desce: no máximo 2700 K
+3 horas antes de deitar, 2400 K uma hora antes e 2200 K à hora de deitar. Com o
+céu já escuro, segue o sol até 2400 K.
+
+A presença nunca liga os candeeiros de Tarefa: um candeeiro de secretária só
+acende quando alguém o liga (segue então o brilho e a cor da divisão e apaga-se
+com ela), ou nas cenas Trabalho e Limpeza.
 
 ### Fases do dia
 
@@ -205,7 +210,7 @@ Iluminância horizontal média, em lux. Estes valores são provisórios.
 | Escada | 100 | 75 | 5 |
 | Sala de estar | 150 | 75 | 3 |
 | Cozinha | 300 | 150 | 5 |
-| Quarto | 100 | 50 | 1 |
+| Quarto | 100 | 30 | 1 |
 | Escritório | 300 | 150 | desligado |
 | Casa de banho | 200 | 100 | 3 |
 

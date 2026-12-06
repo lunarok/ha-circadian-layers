@@ -76,7 +76,7 @@ from .engine.defaults import (
 )
 from .engine.distribution import Lamp
 from .engine.plan import Room, RoomPlan, plan_room
-from .engine.scenes import Scene
+from .engine.scenes import TASK_SCENES, Scene
 from .engine.schedule import CircadianClock, circadian_clock
 from .lamps import enabled as lamp_enabled
 from .lamps import room_lamps
@@ -672,7 +672,17 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 scene=controls.scene,
             )
 
-        plan = plan_for([lamp for lamp in config.room.lamps if lamp.lamp_id not in manual])
+        # Presence never switches task lamps on: they join the plan once someone
+        # switches them on (adopted), or in the scenes that need them.
+        task_scene = controls.scene in TASK_SCENES
+        plan = plan_for(
+            [
+                lamp
+                for lamp in config.room.lamps
+                if lamp.lamp_id not in manual
+                and (lamp.layer is not Layer.TASK or task_scene or lamp.lamp_id in adopted)
+            ]
+        )
         adopted_plan = (
             plan_for([lamp for lamp in config.room.lamps if lamp.lamp_id in adopted])
             if adopted

@@ -22,7 +22,7 @@ Jede Lampe gehört zu einer Ebene:
 |---|---|---|
 | Decke | Deckenleuchten, Einbaustrahler | Sonne hoch |
 | Ambiente | Steh- und Tischlampen, Wandleuchten | Sonne tief und abends |
-| Arbeitslicht | Schreibtischlampe, Unterbauleuchte | je nach Raum |
+| Arbeitslicht | Schreibtischlampe, Unterbauleuchte | wenn eingeschaltet, oder in der Szene Arbeiten |
 | Nacht | Nachtlichter, niedrige bernsteinfarbene Streifen | nachts |
 
 Tagsüber kommt das Licht von oben, abends wandert es nach unten, mit fließenden
@@ -52,8 +52,13 @@ Am Abend begrenzt die Integration das Licht, das die Augen erreicht, gemessen al
 | Moderat (Standard) | 30 lx | 10 lx | 3 lx in Schlafzimmern, sonst 10 lx |
 
 Im moderaten Profil ist das Arbeitslicht nicht begrenzt, damit die Arbeitsfläche
-sichtbar bleibt. Auch die Farbtemperatur sinkt: 2700 K am Abend, 2200 K in der
-letzten Stunde.
+sichtbar bleibt. Auch die Farbtemperatur sinkt: höchstens 2700 K 3 Stunden vor
+dem Schlafengehen, 2400 K eine Stunde davor und 2200 K zur Schlafenszeit. Sobald
+der Himmel dunkel ist, folgt sie bereits der Sonne bis auf 2400 K.
+
+Anwesenheit schaltet Arbeitslicht-Lampen nie ein: Eine Schreibtischlampe
+leuchtet nur, wenn jemand sie einschaltet (sie folgt dann Helligkeit und Farbe
+des Raums und geht mit ihm aus), oder in den Szenen Arbeiten und Putzen.
 
 ### Tagesphasen
 
@@ -211,7 +216,7 @@ Mittlere horizontale Beleuchtungsstärke in Lux. Diese Werte sind vorläufig.
 | Treppe | 100 | 75 | 5 |
 | Wohnzimmer | 150 | 75 | 3 |
 | Küche | 300 | 150 | 5 |
-| Schlafzimmer | 100 | 50 | 1 |
+| Schlafzimmer | 100 | 30 | 1 |
 | Büro | 300 | 150 | aus |
 | Badezimmer | 200 | 100 | 3 |
 

@@ -22,7 +22,7 @@ Setiap lampu termasuk dalam satu lapisan:
 |---|---|---|
 | Plafon | lampu plafon, downlight | matahari tinggi |
 | Suasana | lampu lantai dan meja, lampu dinding | matahari rendah dan petang |
-| Tugas | lampu meja kerja, lampu bawah kabinet | sesuai ruangan |
+| Tugas | lampu meja kerja, lampu bawah kabinet | saat dinyalakan, atau di adegan Bekerja |
 | Malam | lampu tidur, strip amber rendah | malam |
 
 Siang hari cahaya datang dari atas, dan pada petang hari turun ke bawah, dengan
@@ -53,8 +53,13 @@ Pada petang hari, integrasi membatasi cahaya yang mencapai mata, diukur sebagai
 | Sedang (bawaan) | 30 lx | 10 lx | 3 lx di kamar tidur, 10 lx di tempat lain |
 
 Dengan profil sedang, lapisan Tugas tidak dibatasi, sehingga permukaan kerja tetap
-terlihat. Suhu warna juga turun: 2700 K pada petang hari, 2200 K pada jam
-terakhir.
+terlihat. Suhu warna juga turun: paling tinggi 2700 K 3 jam sebelum tidur,
+2400 K satu jam sebelumnya, dan 2200 K saat waktu tidur. Begitu langit gelap,
+suhu warna sudah mengikuti matahari hingga 2400 K.
+
+Kehadiran tidak pernah menyalakan lampu Tugas: lampu meja kerja hanya menyala
+saat seseorang menyalakannya (lampu lalu mengikuti kecerahan dan warna ruangan
+dan padam bersamanya), atau di adegan Bekerja dan Bersih-bersih.
 
 ### Fase hari
 
@@ -208,7 +213,7 @@ Iluminansi horizontal rata-rata, dalam lux. Nilai-nilai ini masih sementara.
 | Tangga | 100 | 75 | 5 |
 | Ruang keluarga | 150 | 75 | 3 |
 | Dapur | 300 | 150 | 5 |
-| Kamar tidur | 100 | 50 | 1 |
+| Kamar tidur | 100 | 30 | 1 |
 | Ruang kerja | 300 | 150 | mati |
 | Kamar mandi | 200 | 100 | 3 |
 

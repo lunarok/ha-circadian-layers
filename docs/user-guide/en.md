@@ -22,7 +22,7 @@ Each lamp belongs to one layer:
 |---|---|---|
 | Ceiling | ceiling lights, downlights | sun high |
 | Ambient | floor and table lamps, wall lights | low sun and evening |
-| Task | desk lamp, under-cabinet light | according to the room |
+| Task | desk lamp, under-cabinet light | when switched on, or in the Work scene |
 | Night | night lights, low amber strips | night |
 
 Light comes from above during the day and moves down in the evening, with
@@ -52,8 +52,13 @@ as *melanopic EDI* (the part of light that affects sleep):
 | Moderate (default) | 30 lx | 10 lx | 3 lx in bedrooms, 10 lx elsewhere |
 
 With the moderate profile, the Task layer is not limited, so you can still see
-your work surface. The colour temperature also goes down: 2700 K in the
-evening, 2200 K in the last hour.
+your work surface. The colour temperature also goes down: at most 2700 K
+3 hours before bedtime, 2400 K one hour before and 2200 K at bedtime. Once the
+sky is dark it already follows the sun down to 2400 K.
+
+Presence never switches task lamps on: a desk lamp lights only when someone
+switches it on (it then follows the room's brightness and colour and goes off
+with the room), or in the Work and Cleaning scenes.
 
 ### Day phases
 
@@ -201,7 +206,7 @@ Average horizontal illuminance, in lux. These values are provisional.
 | Stairs | 100 | 75 | 5 |
 | Living room | 150 | 75 | 3 |
 | Kitchen | 300 | 150 | 5 |
-| Bedroom | 100 | 50 | 1 |
+| Bedroom | 100 | 30 | 1 |
 | Office | 300 | 150 | off |
 | Bathroom | 200 | 100 | 3 |
 
