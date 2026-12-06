@@ -84,7 +84,7 @@ Todo se hace en la interfaz, sin YAML.
    (la noche termina con la primera presencia detectada después) y perfil
    circadiano. Se pueden cambiar después con **Configurar**.
 2. **Añade una estancia** desde la página de la integración. Elige un área de
-   Home Assistant y después su uso, su superficie y el retardo de apagado. Los
+   Home Assistant y después su uso, su superficie y el retardo de apagado (2 min por defecto). Los
    sensores de presencia (movimiento, ocupación, presencia) y el sensor de luz
    encontrados en el área ya están seleccionados. Dos opciones: **ocupante con
    mayor necesidad de luz** y qué hacer **de noche sin luz de noche** (luz

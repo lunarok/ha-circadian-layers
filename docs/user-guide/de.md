@@ -85,7 +85,7 @@ Alles geschieht in der Benutzeroberfläche, ohne YAML.
    endet mit der ersten erkannten Anwesenheit danach) und zirkadianes Profil.
    Später über **Konfigurieren** änderbar.
 2. **Raum hinzufügen** auf der Seite der Integration. Einen Home-Assistant-Bereich
-   wählen, dann Nutzung, Fläche und Ausschaltverzögerung. Die im Bereich
+   wählen, dann Nutzung, Fläche und Ausschaltverzögerung (standardmäßig 2 Min.). Die im Bereich
    gefundenen Anwesenheitssensoren (Bewegung, Belegung, Anwesenheit) und der
    Lichtsensor sind bereits ausgewählt. Zwei Optionen: **Bewohner mit höherem
    Lichtbedarf** und das Verhalten **nachts ohne Nachtlicht** (gedimmtes

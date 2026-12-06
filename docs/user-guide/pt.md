@@ -85,7 +85,7 @@ Tudo é feito na interface, sem YAML.
    circadiano. Pode alterá-las depois em **Configurar**.
 2. **Adicione uma divisão** a partir da página da integração. Escolha uma área do
    Home Assistant e depois o seu uso, a área do pavimento e o atraso para
-   desligar. Os sensores de presença (movimento, ocupação, presença) e o sensor
+   desligar (2 min por omissão). Os sensores de presença (movimento, ocupação, presença) e o sensor
    de luz encontrados na área já estão selecionados. Duas opções: **ocupante com
    maior necessidade de luz** e o que fazer **à noite sem luz de presença** (luz
    ambiente fraca ou sem luz).

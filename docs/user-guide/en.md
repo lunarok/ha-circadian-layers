@@ -85,7 +85,7 @@ Everything is done in the user interface, without YAML.
    presence detected after it) and circadian profile. You can change them later
    with **Configure**.
 2. **Add a room** from the integration page. Pick a Home Assistant area, then
-   its use, floor area and switch-off delay. Presence sensors (motion, occupancy,
+   its use, floor area and switch-off delay (2 min by default). Presence sensors (motion, occupancy,
    presence) and the light sensor found in the area are already selected. Two
    options: **occupant with higher light needs** and what to do **at night
    without a night light** (dim ambient light or no light).

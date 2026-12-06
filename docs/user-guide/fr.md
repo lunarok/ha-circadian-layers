@@ -84,7 +84,7 @@ Tout se fait dans l'interface, sans YAML.
    (la nuit se termine à la première présence détectée après elle) et profil
    circadien. Vous pourrez les modifier avec **Configurer**.
 2. **Ajoutez une pièce** depuis la page de l'intégration. Choisissez une zone
-   Home Assistant, puis son usage, sa surface et le délai d'extinction. Les
+   Home Assistant, puis son usage, sa surface et le délai d'extinction (2 min par défaut). Les
    détecteurs de présence (mouvement, occupation, présence) et le capteur de
    luminosité trouvés dans la zone sont déjà sélectionnés. Deux options :
    **occupant avec un besoin de lumière plus important** et le comportement **la

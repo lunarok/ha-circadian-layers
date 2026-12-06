@@ -86,7 +86,7 @@ Semua dilakukan di antarmuka, tanpa YAML.
    kehadiran pertama yang terdeteksi setelahnya), dan profil sirkadian. Dapat
    diubah nanti melalui **Konfigurasi**.
 2. **Tambah ruangan** dari halaman integrasi. Pilih area Home Assistant, lalu
-   fungsinya, luas lantai, dan jeda pemadaman. Sensor kehadiran (gerak,
+   fungsinya, luas lantai, dan jeda pemadaman (bawaan 2 menit). Sensor kehadiran (gerak,
    okupansi, kehadiran) dan sensor cahaya yang ditemukan di area sudah dipilih.
    Dua opsi: **penghuni dengan kebutuhan cahaya lebih tinggi** dan apa yang
    dilakukan **pada malam hari tanpa lampu tidur** (cahaya suasana redup atau
