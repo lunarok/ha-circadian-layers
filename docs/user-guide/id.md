@@ -113,6 +113,10 @@ lampu berwarna.
 Setiap ruangan mendapat perangkat **Circadian Layers** yang ditempatkan di
 areanya, sehingga nama entitas diawali nama ruangan.
 
+Sakelar ruangan adalah entitas konfigurasi: mematikan seluruh area ("matikan
+kamar tidur" lewat asisten suara, aplikasi, atau tombol) mematikan lampunya
+tetapi membiarkan sakelar-sakelar ini seperti semula.
+
 - **Otomasi**: apakah integrasi mengelola ruangan ini.
 - **Adopsi penyalaan eksternal**, **Nyala saat ada gerakan**, dan **Pelacakan
   sirkadian**: tiga sakelar, menyala secara bawaan, yang dapat diubah oleh

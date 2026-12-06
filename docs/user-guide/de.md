@@ -113,6 +113,10 @@ Warmweiß**, für Farblampen.
 Jeder Raum erhält ein Gerät **Circadian Layers** in seinem Bereich, daher
 beginnen die Entitätsnamen mit dem Raumnamen.
 
+Die Raumschalter sind Konfigurationsentitäten: Wird der ganze Bereich
+ausgeschaltet („Schlafzimmer aus“ per Sprachassistent, App oder Taster), gehen
+seine Lichter aus, diese Schalter bleiben aber, wie sie sind.
+
 - **Automatik**: ob die Integration den Raum steuert.
 - **Externes Schalten übernehmen**, **Licht bei Bewegung** und **Zirkadiane
   Steuerung**: drei Schalter, standardmäßig an, die Szenarien ändern können.

@@ -111,6 +111,10 @@ branco quente à noite**, para lâmpadas de cor.
 Cada divisão recebe um dispositivo **Circadian Layers** colocado na sua área,
 por isso o nome das entidades começa pelo da divisão.
 
+Os interruptores da divisão são entidades de configuração: desligar toda a
+área («desliga o quarto» num assistente de voz, na app ou num botão) desliga as
+luzes mas deixa estes interruptores como estão.
+
 - **Automação**: se a integração gere a divisão.
 - **Adotar ligações externas**, **Ligar por movimento** e **Acompanhamento
   circadiano**: três interruptores, ligados por predefinição, que os cenários
