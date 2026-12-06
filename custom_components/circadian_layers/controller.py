@@ -3,6 +3,8 @@
 * Presence (Motion lighting switch): a room is lit when its decision says light
   is needed. Once lit, it stays lit while someone is there, even if the light
   sensor now sees enough light: the sensor sees our own lamps (closed loop is V2).
+  Task lamps are not switched on by presence: they follow the room once someone
+  switches them on, and in the work and cleaning scenes.
 * While lit, lamps follow the plan every minute, with a slow transition, and a
   command is only sent when the change is visible.
 * The room is switched off when it empties (the moment its presence ends), when
@@ -62,7 +64,8 @@ from homeassistant.util import dt as dt_util
 
 from .engine.apply import OFF, LampCapabilities, LampCommand, lamp_command, visible_change
 from .engine.decision import Reason
-from .engine.defaults import Phase
+from .engine.defaults import Layer, Phase
+from .engine.scenes import TASK_SCENES
 
 if TYPE_CHECKING:
     from homeassistant.core import State
@@ -78,6 +81,10 @@ ADAPT_TRANSITION = 5.0
 OFF_TRANSITION = 2.0
 # State changes this soon after one of our commands are its echo, not a user.
 ECHO_WINDOW = timedelta(seconds=10)
+# A lamp that reports itself on this soon after we switched it off, with no
+# command behind it, is rebounding (seen on a Zigbee ceiling lamp that sent
+# "off" then "on" 14 s after our off): it is switched off again, not adopted.
+REBOUND_WINDOW = timedelta(seconds=30)
 # Reasons that keep a lit room lit (the sensor sees our own lamps).
 # Not allowed only prevents switching on: a room lit before the window ends stays lit.
 KEEP_LIT = (Reason.BRIGHT_ENOUGH, Reason.SUN_HIGH, Reason.NOT_ALLOWED)
@@ -134,6 +141,8 @@ class LightController:
         # lamp's state change that follows is not a wall switch.
         self._sorted: deque[str] = deque(maxlen=200)
         self._last_command: dict[str, datetime] = {}
+        self._last_off: dict[str, datetime] = {}
+        self._rebounded: set[str] = set()
         self._lock = asyncio.Lock()
 
     @callback
@@ -193,21 +202,39 @@ class LightController:
         lamp = event.data["entity_id"]
         if new is not None and new.state != STATE_ON:
             self.coordinator.adopted.discard(lamp)
-        if old is None or new is None or self._ours(new.context):
+        if old is None or new is None or not self._outside_switch(lamp, old, new):
             return
-        if self.coordinator.room_of_lamp.get(lamp) in self.coordinator.calibrating:
-            return
-        if new.context.id in self._sorted:
-            return
-        if old.state in UNREACHABLE or new.state in UNREACHABLE:
-            return
-        if (old.state == STATE_ON) == (new.state == STATE_ON):
+        if new.state == STATE_ON and self._rebounding(lamp):
+            _LOGGER.debug("%s came back on by itself after being switched off", lamp)
+            self.coordinator.config_entry.async_create_task(
+                self.hass, self._send(lamp, OFF, new, OFF_TRANSITION), eager_start=False
+            )
             return
         sent = self._last_command.get(lamp)
         if sent is not None and dt_util.utcnow() - sent < ECHO_WINDOW:
             return
         self._switched(lamp, on=new.state == STATE_ON)
         self.coordinator.async_recompute()
+
+    def _outside_switch(self, lamp: str, old: State, new: State) -> bool:
+        """Return True when the change is an on/off nobody commanded through HA."""
+        if self._ours(new.context) or new.context.id in self._sorted:
+            return False
+        if self.coordinator.room_of_lamp.get(lamp) in self.coordinator.calibrating:
+            return False
+        if old.state in UNREACHABLE or new.state in UNREACHABLE:
+            return False
+        return (old.state == STATE_ON) != (new.state == STATE_ON)
+
+    def _rebounding(self, lamp: str) -> bool:
+        """Return True when we switched the lamp off a moment ago."""
+        off = self._last_off.pop(lamp, None)
+        if off is None or dt_util.utcnow() - off >= REBOUND_WINDOW or lamp in self._rebounded:
+            # Once only: a lamp that comes back again is somebody's doing.
+            self._rebounded.discard(lamp)
+            return False
+        self._rebounded.add(lamp)
+        return True
 
     @callback
     def _switched(self, lamp: str, *, on: bool) -> None:
@@ -292,7 +319,16 @@ class LightController:
             lit.discard(room_id)
             await self._switch_off([lamp for lamp in free if lamp.lamp_id not in adopted])
 
-        driven = free if by_presence else [lamp for lamp in free if lamp.lamp_id in adopted]
+        if by_presence:
+            # Presence never switches task lamps on (see the coordinator's plan).
+            task_scene = controls.scene in TASK_SCENES
+            driven = [
+                lamp
+                for lamp in free
+                if lamp.layer is not Layer.TASK or task_scene or lamp.lamp_id in adopted
+            ]
+        else:
+            driven = [lamp for lamp in free if lamp.lamp_id in adopted]
         for lamp in driven:
             lamp_state = self.hass.states.get(lamp.lamp_id)
             if lamp_state is None or lamp_state.state in UNREACHABLE:
@@ -342,6 +378,11 @@ class LightController:
         context = Context()
         self._contexts.append(context.id)
         self._last_command[lamp] = dt_util.utcnow()
+        if command.on:
+            self._last_off.pop(lamp, None)
+            self._rebounded.discard(lamp)
+        else:
+            self._last_off[lamp] = self._last_command[lamp]
         data: dict[str, Any] = {ATTR_ENTITY_ID: lamp}
         if _supports_transition(state):
             data[ATTR_TRANSITION] = transition

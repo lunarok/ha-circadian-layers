@@ -97,6 +97,43 @@ async def test_room_switches_off_when_it_empties(
     assert sorted(targets(lit["turn_off"])) == [CEILING, FLOOR]
 
 
+async def test_lamp_rebounding_after_off_is_switched_off_again(
+    hass: HomeAssistant, lit, freezer: FrozenDateTimeFactory
+):
+    await set_state(hass, MOTION, STATE_OFF, device_class="motion")
+    await tick(hass, freezer, 6)
+    attrs = dict(hass.states.get(CEILING).attributes)
+    lit["turn_off"].clear()
+    # 14 s later the lamp reports "off" then "on" by itself, with no command.
+    freezer.tick(timedelta(seconds=14))
+    hass.states.async_set(CEILING, STATE_OFF, attrs)
+    hass.states.async_set(CEILING, STATE_ON, attrs)
+    await hass.async_block_till_done()
+    assert targets(lit["turn_off"]) == [CEILING]
+    assert hass.states.get(DECISION).attributes["adopted_lamps"] == []
+    # It comes back again: this time it is somebody's doing, adopted.
+    hass.states.async_set(CEILING, STATE_OFF, attrs)
+    freezer.tick(timedelta(seconds=15))
+    hass.states.async_set(CEILING, STATE_ON, attrs)
+    await hass.async_block_till_done()
+    assert hass.states.get(DECISION).attributes["adopted_lamps"] == [CEILING]
+
+
+async def test_wall_switch_long_after_off_is_adopted(
+    hass: HomeAssistant, lit, freezer: FrozenDateTimeFactory
+):
+    await set_state(hass, MOTION, STATE_OFF, device_class="motion")
+    await tick(hass, freezer, 6)
+    attrs = dict(hass.states.get(CEILING).attributes)
+    hass.states.async_set(CEILING, STATE_OFF, attrs)
+    await tick(hass, freezer, 1)
+    lit["turn_off"].clear()
+    hass.states.async_set(CEILING, STATE_ON, attrs)
+    await hass.async_block_till_done()
+    assert lit["turn_off"] == []
+    assert hass.states.get(DECISION).attributes["adopted_lamps"] == [CEILING]
+
+
 async def test_automation_off_leaves_the_lamps_alone(
     hass: HomeAssistant, lit, freezer: FrozenDateTimeFactory
 ):

@@ -30,3 +30,8 @@ class Scene(StrEnum):
     CINEMA = "cinema"
     SLEEP = "sleep"
     WORK = "work"
+
+
+# Scenes in which presence switches task lamps on too (otherwise they light
+# only once someone switches them on).
+TASK_SCENES = frozenset({Scene.WORK, Scene.CLEANING})

@@ -51,7 +51,8 @@ NIGHT_OPTIONS: Final = (NIGHT_DIM_AMBIENT, NIGHT_OFF)
 ROOM_USAGES: Final = tuple(usage.value for usage in RoomUsage)
 DEFAULT_USAGE: Final = RoomUsage.LIVING.value
 DEFAULT_SURFACE: Final = 15.0
-DEFAULT_OFF_DELAY_MIN: Final = 5.0
+# 2 min after the last detection (Cédric, 2026-12-06: 5-10 min felt far too long).
+DEFAULT_OFF_DELAY_MIN: Final = 2.0
 PRESENCE_DEVICE_CLASSES: Final = ("motion", "occupancy", "presence")
 
 # Lamps: settings of each light, kept in its room under CONF_LAMPS (keyed by

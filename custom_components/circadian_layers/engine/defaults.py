@@ -75,14 +75,16 @@ ROOM_USAGE_TARGETS_LUX: dict[RoomUsage, tuple[float, float, float | None]] = {
     RoomUsage.STAIRS: (100, 75, 5),
     RoomUsage.LIVING: (150, 75, 3),
     RoomUsage.KITCHEN: (300, 150, 5),
-    RoomUsage.BEDROOM: (100, 50, 1),
+    RoomUsage.BEDROOM: (100, 30, 1),
     RoomUsage.OFFICE: (300, 150, None),
     RoomUsage.BATHROOM: (200, 100, 3),
 }
 
 # PROVISIONAL. Share of the room target given to the Task layer by usage, when
-# the room has task lamps. Open question: a separate task target in lux
-# (300-500 lx on the work plane) may be a better model.
+# a task lamp is in use. Presence never switches task lamps on: they join the
+# plan only once someone switches them on, or in the work and cleaning scenes.
+# Open question: a separate task target in lux (300-500 lx on the work plane)
+# may be a better model.
 TASK_LAYER_SHARE: dict[RoomUsage, float] = {
     RoomUsage.PASSAGE: 0.0,
     RoomUsage.STAIRS: 0.0,
@@ -128,18 +130,21 @@ STRICT_EVENING_CCT_CAP: tuple[tuple[float, float], ...] = (
     (3.0, 2200.0),
     (0.0, 2200.0),
 )
+# Warmer from 2026-12-06 (Cédric found 2600-2700 K too white in the bedroom).
 MODERATE_EVENING_CCT_CAP: tuple[tuple[float, float], ...] = (
     (3.5, 6500.0),
     (3.0, 2700.0),
-    (1.0, 2700.0),
+    (1.0, 2400.0),
     (0.0, 2200.0),
 )
 NIGHT_CCT = 2200.0
 
 # Daytime colour temperature follows the sun: (elevation_deg, kelvin).
 # PROVISIONAL: 4000-5000 K at day, 6500 K only if lamps allow and without glare.
+# After dusk it keeps going down, to 2400 K once the sky is dark (-12 deg).
 DAY_CCT_BY_ELEVATION: tuple[tuple[float, float], ...] = (
-    (-6.0, 2700.0),
+    (-12.0, 2400.0),
+    (-6.0, 2600.0),
     (0.0, 3000.0),
     (15.0, 4000.0),
     (35.0, 5000.0),

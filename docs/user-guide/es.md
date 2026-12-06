@@ -22,7 +22,7 @@ Cada lámpara pertenece a una capa:
 |---|---|---|
 | Techo | plafones, focos empotrados | sol alto |
 | Ambiente | lámparas de pie y de mesa, apliques | sol bajo y por la tarde-noche |
-| Tarea | lámpara de escritorio, luz bajo mueble | según la estancia |
+| Tarea | lámpara de escritorio, luz bajo mueble | al encenderla, o en la escena Trabajo |
 | Noche | lucecitas de noche, tiras ámbar bajas | de noche |
 
 De día la luz viene de arriba y por la tarde-noche baja, con transiciones
@@ -51,8 +51,13 @@ Por la tarde-noche, la integración limita la luz que llega a los ojos, medida c
 | Moderado (por defecto) | 30 lx | 10 lx | 3 lx en dormitorios, 10 lx en el resto |
 
 Con el perfil moderado, la capa Tarea no se limita, así que se sigue viendo la
-superficie de trabajo. La temperatura de color también baja: 2700 K por la
-tarde-noche y 2200 K en la última hora.
+superficie de trabajo. La temperatura de color también baja: como máximo
+2700 K 3 horas antes de acostarse, 2400 K una hora antes y 2200 K a la hora de
+acostarse. Cuando el cielo ya está oscuro, sigue al sol hasta 2400 K.
+
+La presencia nunca enciende las lámparas de Tarea: una lámpara de escritorio
+solo se enciende cuando alguien la enciende (entonces sigue el brillo y el color
+de la estancia y se apaga con ella), o en las escenas Trabajo y Limpieza.
 
 ### Fases del día
 
@@ -79,7 +84,7 @@ Todo se hace en la interfaz, sin YAML.
    (la noche termina con la primera presencia detectada después) y perfil
    circadiano. Se pueden cambiar después con **Configurar**.
 2. **Añade una estancia** desde la página de la integración. Elige un área de
-   Home Assistant y después su uso, su superficie y el retardo de apagado. Los
+   Home Assistant y después su uso, su superficie y el retardo de apagado (2 min por defecto). Los
    sensores de presencia (movimiento, ocupación, presencia) y el sensor de luz
    encontrados en el área ya están seleccionados. Dos opciones: **ocupante con
    mayor necesidad de luz** y qué hacer **de noche sin luz de noche** (luz
@@ -208,7 +213,7 @@ Iluminancia horizontal media, en lux. Estos valores son provisionales.
 | Escalera | 100 | 75 | 5 |
 | Salón | 150 | 75 | 3 |
 | Cocina | 300 | 150 | 5 |
-| Dormitorio | 100 | 50 | 1 |
+| Dormitorio | 100 | 30 | 1 |
 | Despacho | 300 | 150 | apagado |
 | Baño | 200 | 100 | 3 |
 
