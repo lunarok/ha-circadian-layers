@@ -163,3 +163,17 @@ async def test_values_survive_a_restart(hass: HomeAssistant, restored, setup: Mo
     assert hass.states.get(SLEEP).state == STATE_ON
     assert hass.states.get(PHASE).state == "night"
     assert hass.states.get(DECISION).state == "automation_off"
+
+
+async def test_sensor_back_as_off_is_not_a_presence(
+    hass: HomeAssistant, setup: MockConfigEntry, freezer: FrozenDateTimeFactory
+):
+    """After a restart or a dropout, unknown -> off must not light the room for the delay."""
+    freezer.tick(timedelta(seconds=30))
+    await set_state(hass, MOTION, "unavailable", device_class="motion")
+    await set_state(hass, MOTION, STATE_OFF, device_class="motion")
+    assert hass.states.get(PRESENCE).state == STATE_OFF
+
+    await set_state(hass, MOTION, STATE_ON, device_class="motion")
+    await set_state(hass, MOTION, STATE_OFF, device_class="motion")
+    assert hass.states.get(PRESENCE).state == STATE_ON  # real departure: off delay

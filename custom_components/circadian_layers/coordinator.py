@@ -296,6 +296,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         # started or the entry reloaded): an "off" then says nothing about when
         # someone was last there.
         self._started = dt_util.utcnow()
+        self._went_off: dict[str, datetime] = {}
+        """When each presence sensor last went from on to off (seen while running)."""
         self._was_bright: dict[str, bool] = {}
         self._presence_timers: dict[str, Any] = {}
         self._observer = get_astral_observer(hass)
@@ -331,7 +333,12 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             self._sleep_timer = None  # keep _sleep_at: it is saved and re-armed on load
 
     @callback
-    def _on_sensor(self, _event: Event[EventStateChangedData]) -> None:
+    def _on_sensor(self, event: Event[EventStateChangedData]) -> None:
+        old, new = event.data["old_state"], event.data["new_state"]
+        # Only a real departure starts the switch-off delay: a sensor coming back
+        # as off after a restart or a dropout (unknown -> off) is not a presence.
+        if old is not None and new is not None and old.state == STATE_ON and new.state != STATE_ON:
+            self._went_off[event.data["entity_id"]] = new.last_changed
         self.async_recompute()
 
     @callback
@@ -529,10 +536,11 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             if state.state == STATE_ON:
                 self._seen(now)
                 return True
-            if state.last_changed <= self._started:
+            went_off = self._went_off.get(entity_id)
+            if went_off is None or went_off <= self._started:
                 continue
-            if last_off is None or state.last_changed > last_off:
-                last_off = state.last_changed
+            if last_off is None or went_off > last_off:
+                last_off = went_off
         if last_off is None:
             return False
         self._seen(last_off)
