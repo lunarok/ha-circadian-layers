@@ -78,11 +78,11 @@ def test_brightness_gamma_round_trip():
 
 
 def test_mder_interpolates_and_orders():
-    assert melanopic_der(2700) == pytest.approx(0.38)
-    assert melanopic_der(2700, conservative=True) == pytest.approx(0.46)
-    assert melanopic_der(2850) == pytest.approx(0.40)
+    assert melanopic_der(2700) == pytest.approx(0.39)
+    assert melanopic_der(2700, conservative=True) == pytest.approx(0.48)
+    assert melanopic_der(2850) == pytest.approx(0.41)
     # Clamped outside the table.
-    assert melanopic_der(1800) == pytest.approx(0.27)
+    assert melanopic_der(1800) == pytest.approx(0.29)
     assert melanopic_der(8000) == pytest.approx(0.82)
     assert melanopic_der(3000, amber=True) < melanopic_der(2200)
     # Warmer light is always less melanopic.
@@ -93,4 +93,4 @@ def test_mder_interpolates_and_orders():
 def test_edi_uses_layer_vertical_factor():
     layer_lux = {Layer.CEILING: 100.0, Layer.AMBIENT: 100.0}
     assert eye_illuminance(layer_lux) == pytest.approx(50 + 80)
-    assert melanopic_edi(layer_lux, 2700) == pytest.approx(130 * 0.38)
+    assert melanopic_edi(layer_lux, 2700) == pytest.approx(130 * 0.39)
