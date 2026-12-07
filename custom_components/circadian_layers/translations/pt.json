@@ -14,6 +14,7 @@
           "bright_enough": "Luz suficiente",
           "sun_high": "Sol suficientemente alto",
           "light_needed": "Luz necessária",
+          "linked_room": "Divisão ligada acesa",
           "daylight": "Dia lá fora",
           "outside_schedule": "Fora do horário"
         }
@@ -268,7 +269,9 @@
             "off_delay": "Atraso para desligar",
             "allowed_from": "Ligar automaticamente a partir de",
             "allowed_until": "Ligar automaticamente até",
-            "allow_entity": "Só quando isto estiver ligado"
+            "allow_entity": "Só quando isto estiver ligado",
+            "linked_rooms": "Mesmo espaço aberto que",
+            "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -283,7 +286,9 @@
             "off_delay": "Minutos sem presença antes de a luz apagar.",
             "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
-            "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã."
+            "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã.",
+            "linked_rooms": "Divisões que formam um só espaço com esta (sala, mesa, varanda). As suas lâmpadas não contam como luz do dia no sensor desta divisão: enquanto estão acesas, mantém-se o valor anterior.",
+            "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado."
           }
         },
         "reconfigure": {
@@ -311,7 +316,9 @@
             "off_delay": "Atraso para desligar",
             "allowed_from": "Ligar automaticamente a partir de",
             "allowed_until": "Ligar automaticamente até",
-            "allow_entity": "Só quando isto estiver ligado"
+            "allow_entity": "Só quando isto estiver ligado",
+            "linked_rooms": "Mesmo espaço aberto que",
+            "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -326,7 +333,9 @@
             "off_delay": "Minutos sem presença antes de a luz apagar.",
             "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
-            "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã."
+            "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã.",
+            "linked_rooms": "Divisões que formam um só espaço com esta (sala, mesa, varanda). As suas lâmpadas não contam como luz do dia no sensor desta divisão: enquanto estão acesas, mantém-se o valor anterior.",
+            "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado."
           }
         },
         "outdoor": {

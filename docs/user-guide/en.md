@@ -154,6 +154,15 @@ rank 0 for the room's sensor, 1 for its fallback, 2 and more for the chain, and
 whether the value is held), `measured_lux_raw`, `measured_lux` and
 `fallback_since`. With an empty chain, nothing changes for existing rooms.
 
+**Open spaces.** Rooms that form one space (living room, dining table,
+veranda) are linked with **Same open space as** in either room's settings. The
+lamps of a linked room do not count as daylight on this room's sensor: while
+they are on, the value read before is kept, as for a shared sensor. And while a
+linked room is occupied and lit, an empty room of the space that is dark gets
+**Light next to an occupied linked room** (20 % of its target by default, on its
+ambient lamps; 0 turns it off), and goes off with that room. The **Decision**
+sensor then shows "Linked room lit".
+
 ## Entities
 
 Each room gets a **Circadian Layers** device placed in its area, so the

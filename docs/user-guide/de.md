@@ -159,6 +159,16 @@ die genutzte Quelle (`measured_lux_source`: Entität, Rang 0 für den Raumsensor
 `measured_lux_raw`, `measured_lux` und `fallback_since`. Mit leerer Kette
 ändert sich für bestehende Räume nichts.
 
+**Offene Räume.** Räume, die einen Raum bilden (Wohnzimmer, Esstisch, Veranda),
+werden mit **Gleicher offener Raum wie** in den Einstellungen eines der beiden
+verbunden. Die Lampen eines verbundenen Raums zählen am Sensor dieses Raums
+nicht als Tageslicht: Solange sie an sind, bleibt der vorher gelesene Wert, wie
+bei einem geteilten Sensor. Und solange ein verbundener Raum belegt und
+beleuchtet ist, erhält ein leerer, dunkler Raum desselben Bereichs das **Licht
+neben einem belegten verbundenen Raum** (standardmäßig 20 % seines Ziels über
+seine Umgebungslampen; 0 schaltet es ab) und geht mit diesem Raum aus. Der
+Sensor **Entscheidung** zeigt dann „Verbundener Raum beleuchtet“.
+
 ## Entitäten
 
 Jeder Raum erhält ein Gerät **Circadian Layers** in seinem Bereich, daher

@@ -74,6 +74,8 @@ from .const import (
     CONF_LAMPS,
     CONF_LAYER,
     CONF_LIGHT,
+    CONF_LINKED_AMBIENT,
+    CONF_LINKED_ROOMS,
     CONF_LUMENS,
     CONF_LUX_FACTOR,
     CONF_LUX_OFFSET,
@@ -106,6 +108,7 @@ from .const import (
     DEFAULT_GAMMA,
     DEFAULT_LAMP_KIND,
     DEFAULT_LAYER,
+    DEFAULT_LINKED_AMBIENT_PCT,
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
@@ -398,8 +401,33 @@ def _suggested(values: dict[str, Any], key: str) -> dict[str, Any] | None:
     return {"suggested_value": value} if value else None
 
 
-def _room_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
+def _other_rooms(entry: ConfigEntry, room_id: str | None) -> list[SelectOptionDict]:
+    return [
+        SelectOptionDict(value=subentry_id, label=subentry.title)
+        for subentry_id, subentry in sorted(entry.subentries.items(), key=lambda i: i[1].title)
+        if subentry.subentry_type == SUBENTRY_ROOM and subentry_id != room_id
+    ]
+
+
+def _room_schema(
+    hass: HomeAssistant, values: dict[str, Any], rooms: list[SelectOptionDict] | None = None
+) -> vol.Schema:
     illuminance = values.get(CONF_ILLUMINANCE_SENSOR)
+    linked: dict[Any, Any] = {}
+    if rooms:
+        known = {option["value"] for option in rooms}
+        linked = {
+            vol.Optional(
+                CONF_LINKED_ROOMS,
+                default=[r for r in values.get(CONF_LINKED_ROOMS, ()) if r in known],
+            ): SelectSelector(
+                SelectSelectorConfig(options=rooms, multiple=True, mode=SelectSelectorMode.DROPDOWN)
+            ),
+            vol.Required(
+                CONF_LINKED_AMBIENT,
+                default=values.get(CONF_LINKED_AMBIENT, DEFAULT_LINKED_AMBIENT_PCT),
+            ): _number(min=0, max=100, step=1, unit="%"),
+        }
     return vol.Schema(
         {
             vol.Required(CONF_USAGE, default=values.get(CONF_USAGE, DEFAULT_USAGE)): _select(
@@ -450,6 +478,7 @@ def _room_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
             vol.Optional(
                 CONF_ALLOW_ENTITY, description=_suggested(values, CONF_ALLOW_ENTITY)
             ): EntitySelector(EntitySelectorConfig(domain=list(ALLOW_ENTITY_DOMAINS))),
+            **linked,
         }
     )
 
@@ -550,7 +579,11 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             return self._create_room()
         return self.async_show_form(
             step_id="room",
-            data_schema=_room_schema(self.hass, _room_defaults(self.hass, self._area_id)),
+            data_schema=_room_schema(
+                self.hass,
+                _room_defaults(self.hass, self._area_id),
+                _other_rooms(self._get_entry(), None),
+            ),
             description_placeholders={"area": area_name},
         )
 
@@ -617,7 +650,11 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             return self._save_settings()
         return self.async_show_form(
             step_id="settings",
-            data_schema=_room_schema(self.hass, dict(subentry.data)),
+            data_schema=_room_schema(
+                self.hass,
+                dict(subentry.data),
+                _other_rooms(self._get_entry(), subentry.subentry_id),
+            ),
             description_placeholders={"area": subentry.title},
         )
 

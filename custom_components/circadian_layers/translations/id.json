@@ -14,6 +14,7 @@
           "bright_enough": "Sudah cukup terang",
           "sun_high": "Matahari cukup tinggi",
           "light_needed": "Cahaya diperlukan",
+          "linked_room": "Ruangan tertaut menyala",
           "daylight": "Terang di luar",
           "outside_schedule": "Di luar jadwal"
         }
@@ -268,7 +269,9 @@
             "off_delay": "Jeda pemadaman",
             "allowed_from": "Nyala otomatis mulai",
             "allowed_until": "Nyala otomatis sampai",
-            "allow_entity": "Hanya saat ini menyala"
+            "allow_entity": "Hanya saat ini menyala",
+            "linked_rooms": "Ruang terbuka yang sama dengan",
+            "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -283,7 +286,9 @@
             "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
             "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
-            "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi."
+            "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi.",
+            "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
+            "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati."
           }
         },
         "reconfigure": {
@@ -311,7 +316,9 @@
             "off_delay": "Jeda pemadaman",
             "allowed_from": "Nyala otomatis mulai",
             "allowed_until": "Nyala otomatis sampai",
-            "allow_entity": "Hanya saat ini menyala"
+            "allow_entity": "Hanya saat ini menyala",
+            "linked_rooms": "Ruang terbuka yang sama dengan",
+            "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -326,7 +333,9 @@
             "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
             "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
-            "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi."
+            "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi.",
+            "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
+            "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati."
           }
         },
         "outdoor": {

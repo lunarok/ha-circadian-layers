@@ -157,6 +157,16 @@ seu recurso, 2 e mais para a cadeia, e se o valor está mantido),
 `measured_lux_raw`, `measured_lux` e `fallback_since`. Com a cadeia vazia, nada
 muda para as divisões existentes.
 
+**Espaços abertos.** As divisões que formam um só espaço (sala, mesa, varanda)
+ligam-se com **Mesmo espaço aberto que** nas definições de qualquer uma delas.
+As lâmpadas de uma divisão ligada não contam como luz do dia no sensor desta
+divisão: enquanto estão acesas, mantém-se o valor lido antes, como num sensor
+partilhado. E enquanto uma divisão ligada está ocupada e iluminada, uma divisão
+vazia e escura do mesmo espaço recebe a **Luz ao lado de uma divisão ligada
+ocupada** (20 % do seu objetivo por omissão, nas lâmpadas de ambiente; 0
+desliga), e apaga-se com essa divisão. O sensor **Decisão** mostra então
+«Divisão ligada acesa».
+
 ## Entidades
 
 Cada divisão recebe um dispositivo **Circadian Layers** colocado na sua área,

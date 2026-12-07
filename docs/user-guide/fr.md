@@ -163,6 +163,16 @@ repli, 2 et plus pour la chaîne, et si la valeur est gardée),
 `measured_lux_raw`, `measured_lux` et `fallback_since`. Avec une chaîne vide,
 rien ne change pour les pièces existantes.
 
+**Espaces ouverts.** Les pièces qui forment un seul espace (salon, table,
+véranda) se lient avec **Même espace ouvert que** dans les réglages de l'une ou
+l'autre. Les lampes d'une pièce liée ne comptent pas comme lumière du jour sur
+le capteur de cette pièce : tant qu'elles sont allumées, la valeur lue avant est
+gardée, comme pour un capteur partagé. Et tant qu'une pièce liée est occupée et
+allumée, une pièce vide et sombre du même espace reçoit la **Lumière à côté
+d'une pièce liée occupée** (20 % de sa cible par défaut, sur ses lampes
+d'ambiance ; 0 la désactive), et s'éteint avec cette pièce. Le capteur
+**Décision** affiche alors « Pièce liée allumée ».
+
 ## Entités
 
 Chaque pièce reçoit un appareil **Circadian Layers** placé dans sa zone : le

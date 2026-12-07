@@ -24,6 +24,8 @@ class Reason(StrEnum):
     BRIGHT_ENOUGH = "bright_enough"
     SUN_HIGH = "sun_high"
     LIGHT_NEEDED = "light_needed"
+    LINKED_ROOM = "linked_room"
+    """Nobody here, but a room of the same open space is occupied and lit: dim ambient light."""
     DAYLIGHT = "daylight"
     """Outdoor room: it is not dark outside."""
     OUTSIDE_SCHEDULE = "outside_schedule"

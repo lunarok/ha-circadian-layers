@@ -14,6 +14,7 @@
           "bright_enough": "Assez clair",
           "sun_high": "Soleil assez haut",
           "light_needed": "Lumière nécessaire",
+          "linked_room": "Pièce liée allumée",
           "daylight": "Il fait jour dehors",
           "outside_schedule": "Hors du créneau"
         }
@@ -268,7 +269,9 @@
             "off_delay": "Délai d'extinction",
             "allowed_from": "Allumage automatique à partir de",
             "allowed_until": "Allumage automatique jusqu'à",
-            "allow_entity": "Seulement quand ceci est actif"
+            "allow_entity": "Seulement quand ceci est actif",
+            "linked_rooms": "Même espace ouvert que",
+            "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -283,7 +286,9 @@
             "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
             "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
-            "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin."
+            "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
+            "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
+            "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé."
           }
         },
         "reconfigure": {
@@ -311,7 +316,9 @@
             "off_delay": "Délai d'extinction",
             "allowed_from": "Allumage automatique à partir de",
             "allowed_until": "Allumage automatique jusqu'à",
-            "allow_entity": "Seulement quand ceci est actif"
+            "allow_entity": "Seulement quand ceci est actif",
+            "linked_rooms": "Même espace ouvert que",
+            "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -326,7 +333,9 @@
             "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
             "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
-            "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin."
+            "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
+            "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
+            "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé."
           }
         },
         "outdoor": {

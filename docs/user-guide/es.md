@@ -158,6 +158,17 @@ para su respaldo, 2 y más para la cadena, y si el valor se conserva),
 `measured_lux_raw`, `measured_lux` y `fallback_since`. Con la cadena vacía, nada
 cambia para las estancias existentes.
 
+**Espacios abiertos.** Las estancias que forman un solo espacio (salón, mesa,
+porche) se vinculan con **Mismo espacio abierto que** en los ajustes de
+cualquiera de ellas. Las lámparas de una estancia vinculada no cuentan como luz
+del día en el sensor de esta estancia: mientras están encendidas, se conserva el
+valor leído antes, como con un sensor compartido. Y mientras una estancia
+vinculada está ocupada e iluminada, una estancia vacía y oscura del mismo
+espacio recibe la **Luz junto a una estancia vinculada ocupada** (20 % de su
+objetivo por defecto, en sus lámparas de ambiente; 0 la desactiva), y se apaga
+con esa estancia. El sensor **Decisión** muestra entonces «Estancia vinculada
+encendida».
+
 ## Entidades
 
 Cada estancia recibe un dispositivo **Circadian Layers** colocado en su área,

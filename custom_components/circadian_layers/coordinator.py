@@ -41,6 +41,8 @@ from .const import (
     CONF_ILLUMINANCE_SENSOR,
     CONF_LAMP_COUNT,
     CONF_LAYER,
+    CONF_LINKED_AMBIENT,
+    CONF_LINKED_ROOMS,
     CONF_LUMENS,
     CONF_LUX_FACTOR,
     CONF_LUX_OFFSET,
@@ -71,6 +73,7 @@ from .const import (
     DEFAULT_BEDTIME,
     DEFAULT_GAMMA,
     DEFAULT_LAYER,
+    DEFAULT_LINKED_AMBIENT_PCT,
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
@@ -150,6 +153,9 @@ class RoomConfig:
     use_global_fallback: bool = True
     transmission: float = DEFAULT_TRANSMISSION_PCT / 100
     """Share of the outdoor light (household chain) that reaches the room."""
+    linked_rooms: frozenset[str] = frozenset()
+    """Rooms of the same open space (subentry ids), as configured in this room."""
+    linked_ambient: float = DEFAULT_LINKED_AMBIENT_PCT / 100
 
 
 @dataclass
@@ -321,6 +327,8 @@ def _room_config(
         illuminance_fallback=data.get(CONF_ILLUMINANCE_FALLBACK) or None,
         use_global_fallback=bool(data.get(CONF_USE_GLOBAL_FALLBACK, True)),
         transmission=float(data.get(CONF_TRANSMISSION, DEFAULT_TRANSMISSION_PCT)) / 100,
+        linked_rooms=frozenset(data.get(CONF_LINKED_ROOMS) or ()),
+        linked_ambient=float(data.get(CONF_LINKED_AMBIENT, DEFAULT_LINKED_AMBIENT_PCT)) / 100,
     )
 
 
@@ -810,10 +818,27 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             )
         return sources
 
-    def _lit_by_others(self, config: RoomConfig, entity: str) -> bool:
-        """Return True when a lamp of another room that shares this sensor is on."""
+    def linked(self, room_id: str) -> set[str]:
+        """Return the rooms of the same open space (a link set on either side counts)."""
+        config = self.rooms[room_id]
+        return {
+            other_id
+            for other_id, other in self.rooms.items()
+            if other_id != room_id
+            and (other_id in config.linked_rooms or room_id in other.linked_rooms)
+        }
+
+    def _lit_by_others(self, config: RoomConfig, entity: str, *, linked: bool = False) -> bool:
+        """Return True when a lamp of another room that lights this sensor is on.
+
+        Those are the rooms whose own sensor it is and, with ``linked``, the
+        rooms of the same open space.
+        """
+        neighbours = self.linked(config.subentry_id) if linked else set()
         for room_id, other in self.rooms.items():
-            if room_id == config.subentry_id or other.illuminance_sensor != entity:
+            if room_id == config.subentry_id or (
+                other.illuminance_sensor != entity and room_id not in neighbours
+            ):
                 continue
             for lamp in other.room.lamps:
                 state = self.hass.states.get(lamp.lamp_id)
@@ -853,7 +878,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             if not usable:
                 continue
             held = False
-            if conversion.needs_value and self._lit_by_others(config, entity):
+            if conversion.needs_value and self._lit_by_others(config, entity, linked=rank < 2):
                 clean = self._clean.get((room_id, entity))
                 if clean is None or now - clean[1] > hold:
                     continue
@@ -888,9 +913,17 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             for room_id, config in self.rooms.items()
             if config.outdoor is not None
         }
-        # Outdoor rooms "empty" when neither detection nor the schedule asks for light.
+        glow = {
+            room_id: self._linked_glow(room_id, presences)
+            for room_id, config in self.rooms.items()
+            if config.outdoor is None
+        }
+        # Outdoor rooms "empty" when neither detection nor the schedule asks for light,
+        # linked rooms when no linked room is occupied and lit any more.
         demand = {
-            room_id: outdoors[room_id][2] if room_id in outdoors else present
+            room_id: outdoors[room_id][2]
+            if room_id in outdoors
+            else present or glow.get(room_id, False)
             for room_id, present in presences.items()
         }
         ended = self._presence_ended(demand)
@@ -915,6 +948,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 not_allowed_by=self._not_allowed_by(config, now),
                 outdoor_inputs=outdoors.get(room_id),
                 local_time=local,
+                glow=glow.get(room_id, False),
             )
             for room_id, config in self.rooms.items()
         }
@@ -1009,6 +1043,42 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             fallback_since=self._fallback_since.get(config.subentry_id),
         )
 
+    def _linked_glow(self, room_id: str, presences: dict[str, bool]) -> bool:
+        """Return True when nobody is here but a linked room is occupied and lit."""
+        if self.rooms[room_id].linked_ambient <= 0 or presences.get(room_id):
+            return False
+        return any(presences.get(other) and other in self.lit for other in self.linked(room_id))
+
+    def _glow_plan(
+        self,
+        config: RoomConfig,
+        clock: CircadianClock,
+        elevation: float,
+        live: tuple[Lamp, ...],
+        manual: tuple[str, ...],
+    ) -> tuple[RoomPlan, Decision] | None:
+        """Plan dim ambient light next to an occupied room of the same open space."""
+        free = [lamp for lamp in live if lamp.lamp_id not in manual]
+        lamps = [lamp for lamp in free if lamp.layer is Layer.AMBIENT] or [
+            lamp for lamp in free if lamp.layer in (Layer.CEILING, Layer.AMBIENT)
+        ]
+        room = replace(config.room, need_factor=config.room.need_factor * config.linked_ambient)
+        plan = plan_room(room, clock, sun_elevation=elevation, profile=self.profile, lamps=lamps)
+        measured = self._illuminance(config)
+        dark = decide(
+            automation_enabled=True,
+            motion_enabled=True,
+            allowed=True,
+            absence_pause=False,
+            presence=True,
+            target_lux=plan.target.visual_lux,
+            measured_lux=measured,
+            was_bright_enough=self._was_bright.get(config.subentry_id, False),
+        )
+        if not dark.light_needed or not plan.distribution.settings:
+            return None
+        return plan, Decision(True, Reason.LINKED_ROOM, dark.measured_lux, dark.threshold_lux)
+
     def _room_state(
         self,
         config: RoomConfig,
@@ -1020,6 +1090,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         not_allowed_by: str | None = None,
         outdoor_inputs: tuple[bool, bool, bool] | None = None,
         local_time: time | None = None,
+        glow: bool = False,
     ) -> RoomState:
         controls = self.controls[config.subentry_id]
         if config.outdoor is not None and outdoor_inputs is not None:
@@ -1076,6 +1147,11 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             measured_lux=None if controls.scene is Scene.CLEANING else measured,
             was_bright_enough=self._was_bright.get(config.subentry_id, False),
         )
+        if glow and decision.reason is Reason.NO_PRESENCE:
+            plan, decision = self._glow_plan(config, clock, elevation, live, manual) or (
+                plan,
+                decision,
+            )
         self._was_bright[config.subentry_id] = decision.reason is Reason.BRIGHT_ENOUGH
         return RoomState(
             presence=presence,

@@ -314,6 +314,9 @@ class LightController:
 
         by_presence = state.decision.light_needed or (room_id in lit and reason in KEEP_LIT)
         if by_presence:
+            if room_id not in lit and self.coordinator.linked(room_id):
+                # Rooms of the same open space may now get dim light.
+                self.hass.loop.call_soon(self.coordinator.async_recompute)
             lit.add(room_id)
         elif room_id in lit:
             lit.discard(room_id)

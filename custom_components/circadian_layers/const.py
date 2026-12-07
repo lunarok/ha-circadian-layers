@@ -51,6 +51,10 @@ CONF_ILLUMINANCE_FALLBACK: Final = "illuminance_fallback"
 CONF_USE_GLOBAL_FALLBACK: Final = "use_global_fallback"
 CONF_TRANSMISSION: Final = "outdoor_transmission_pct"
 DEFAULT_TRANSMISSION_PCT: Final = 2.0
+CONF_LINKED_ROOMS: Final = "linked_rooms"
+CONF_LINKED_AMBIENT: Final = "linked_ambient_pct"
+DEFAULT_LINKED_AMBIENT_PCT: Final = 20.0
+"""Share of the room target lit, on ambient lamps, while a linked room is occupied and lit."""
 CONF_LUX_OFFSET: Final = "lux_offset"
 CONF_LUX_FACTOR: Final = "lux_factor"
 CONF_OFF_DELAY: Final = "off_delay"

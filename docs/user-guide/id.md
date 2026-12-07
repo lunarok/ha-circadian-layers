@@ -158,6 +158,16 @@ seterusnya untuk rantai, serta apakah nilainya ditahan), `measured_lux_raw`,
 `measured_lux`, dan `fallback_since`. Dengan rantai kosong, tidak ada yang
 berubah untuk ruangan yang sudah ada.
 
+**Ruang terbuka.** Ruangan yang membentuk satu ruang (ruang keluarga, meja makan,
+beranda) ditautkan dengan **Ruang terbuka yang sama dengan** di pengaturan
+salah satunya. Lampu ruangan tertaut tidak dihitung sebagai cahaya siang di
+sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan, seperti
+sensor bersama. Dan selama ruangan tertaut berpenghuni dan menyala, ruangan
+kosong dan gelap di ruang yang sama mendapat **Cahaya di samping ruangan
+tertaut yang berpenghuni** (20 % dari targetnya secara bawaan, pada lampu
+ambien; 0 mematikannya), dan mati bersama ruangan itu. Sensor **Keputusan**
+lalu menampilkan "Ruangan tertaut menyala".
+
 ## Entitas
 
 Setiap ruangan mendapat perangkat **Circadian Layers** yang ditempatkan di
