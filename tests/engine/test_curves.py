@@ -102,11 +102,11 @@ def test_need_factor_scales_visual_target_only():
 
 
 def test_apply_edi_cap_scales_down():
-    # 100 lx ceiling at 2700 K: 100 * 0.5 * 0.46 = 23 EDI > 10.
+    # 100 lx ceiling at 2700 K: 100 * 0.5 * 0.48 = 24 EDI > 10.
     result = apply_edi_cap({Layer.CEILING: 100.0}, 2700, 10, task_exempt=False)
     assert result.capped
     assert result.edi == pytest.approx(10)
-    assert result.layer_lux[Layer.CEILING] == pytest.approx(100 * 10 / 23)
+    assert result.layer_lux[Layer.CEILING] == pytest.approx(100 * 10 / 24)
 
 
 def test_apply_edi_cap_leaves_low_levels_alone():
@@ -125,7 +125,7 @@ def test_task_layer_exempt_from_cap():
     lux = {Layer.AMBIENT: 100.0, Layer.TASK: 300.0}
     exempt = apply_edi_cap(lux, 2700, 10, task_exempt=True)
     assert exempt.layer_lux[Layer.TASK] == 300
-    assert exempt.layer_lux[Layer.AMBIENT] * 0.8 * 0.46 == pytest.approx(10)
+    assert exempt.layer_lux[Layer.AMBIENT] * 0.8 * 0.48 == pytest.approx(10)
     strict = apply_edi_cap(lux, 2700, 10, task_exempt=False)
     assert strict.layer_lux[Layer.TASK] < 300
     assert strict.edi == pytest.approx(10)

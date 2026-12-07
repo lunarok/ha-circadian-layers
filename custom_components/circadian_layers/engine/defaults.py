@@ -45,21 +45,28 @@ class RoomUsage(StrEnum):
 
 
 # --- Melanopic DER (CIE S 026, D65 = 1) -----------------------------------
-# PROVISIONAL. (cct_kelvin, typical, conservative) for white LEDs, interpolated
-# linearly in CCT. "conservative" is the top of the measured range and is used
-# whenever we must not exceed a cap (evening, night).
-# 2200 K is LOW CONFIDENCE (extrapolated).
+# (cct_kelvin, typical, conservative) for white LEDs, interpolated linearly in CCT.
+# "conservative" is used whenever we must not exceed a cap (evening, night).
+# Computed on 2026-12-07 with the CIE S 026 toolbox action spectra (v1.049a)
+# over the 128 commercial phosphor LEDs of the IES TM-30 spectral library
+# (|Duv| < 0.012): typical = median, conservative = 90th percentile, per CCT bin.
+# The library has no LED below 2500 K: 2200 K applies the LED/blackbody ratio seen
+# at 2700-3000 K to the blackbody value (0.343), conservative = blackbody value.
+# 5000 K and 6500 K keep the earlier, slightly higher values (few samples there;
+# they agree with Brown et al. 2022).
 MELANOPIC_DER_WHITE_LED: tuple[tuple[int, float, float], ...] = (
-    (2200, 0.27, 0.33),
-    (2700, 0.38, 0.46),
-    (3000, 0.42, 0.50),
-    (3500, 0.46, 0.53),
-    (4000, 0.50, 0.60),
+    (2200, 0.29, 0.35),
+    (2700, 0.39, 0.48),
+    (3000, 0.43, 0.50),
+    (3500, 0.50, 0.55),
+    (4000, 0.59, 0.65),
     (5000, 0.65, 0.77),
     (6500, 0.82, 0.96),
 )
-# PROVISIONAL, LOW CONFIDENCE: amber/red light on RGB lamps (typical, conservative).
-MELANOPIC_DER_AMBER: tuple[float, float] = (0.05, 0.10)
+# Amber/red light on RGB lamps (typical, conservative). Same method: a red LED at
+# 620-630 nm gives 0.002-0.003, a direct amber LED at 590 nm 0.02, a
+# phosphor-converted amber LED 0.08 (the conservative value).
+MELANOPIC_DER_AMBER: tuple[float, float] = (0.01, 0.08)
 
 # --- Vertical (eye) / horizontal illuminance ratio per layer -----------------
 # PROVISIONAL engineering estimates, to be calibrated in V2.
