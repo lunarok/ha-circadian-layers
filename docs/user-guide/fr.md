@@ -40,6 +40,13 @@ jamais sous leur minimum de variation, là où beaucoup scintillent.
 L'option **occupant avec un besoin de lumière plus important** augmente les cibles
 de la pièce de 50 %, par exemple pour une personne malvoyante.
 
+La cible suit la journée. Elle commence à baisser au coucher du soleil (à
+mi-chemin de la valeur du soir à la fin du crépuscule) et atteint la valeur du
+soir 1 heure avant le coucher. Le soir, la lumière descend : quand les lampes
+d'ambiance sont à pleine puissance, le plafonnier compense de moins en moins, et
+plus du tout dans la dernière heure avant le coucher ; la pièce est alors moins
+éclairée plutôt qu'éclairée par le haut.
+
 ### Profils circadiens
 
 Le soir, l'intégration limite la lumière qui atteint les yeux, mesurée en
@@ -172,6 +179,11 @@ allumée, une pièce vide et sombre du même espace reçoit la **Lumière à cô
 d'une pièce liée occupée** (20 % de sa cible par défaut, sur ses lampes
 d'ambiance ; 0 la désactive), et s'éteint avec cette pièce. Le capteur
 **Décision** affiche alors « Pièce liée allumée ».
+
+**Groupes de lampes** (groupes Zigbee2MQTT, deCONZ ou Home Assistant) qui
+clignotent à l'allumage : l'option de lampe **Envoyer luminosité et couleur
+séparément** envoie deux commandes, comme l'option équivalente d'Adaptive
+Lighting. Elle est activée par défaut pour les groupes.
 
 Les modifications des réglages, des pièces ou des lampes s'appliquent
 2 secondes après la dernière enregistrée : l'intégration redémarre alors une

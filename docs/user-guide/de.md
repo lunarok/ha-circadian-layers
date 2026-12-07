@@ -41,6 +41,13 @@ ihren minimalen Dimmwert gesetzt, bei dem viele flackern.
 Die Option **Bewohner mit höherem Lichtbedarf** erhöht die Ziele eines Raums um
 50 %, zum Beispiel für eine sehbehinderte Person.
 
+Das Ziel folgt dem Tag. Es sinkt ab Sonnenuntergang (am Ende der Dämmerung
+auf halbem Weg zum Abendwert) und erreicht den Abendwert 1 Stunde vor der
+Schlafenszeit. Abends wandert das Licht nach unten: Laufen die Umgebungslampen
+mit voller Leistung, gleicht die Deckenleuchte immer weniger aus, in der letzten
+Stunde vor der Schlafenszeit gar nicht mehr; der Raum wird dann dunkler statt
+von oben beleuchtet.
+
 ### Zirkadiane Profile
 
 Am Abend begrenzt die Integration das Licht, das die Augen erreicht, gemessen als
@@ -168,6 +175,11 @@ beleuchtet ist, erhält ein leerer, dunkler Raum desselben Bereichs das **Licht
 neben einem belegten verbundenen Raum** (standardmäßig 20 % seines Ziels über
 seine Umgebungslampen; 0 schaltet es ab) und geht mit diesem Raum aus. Der
 Sensor **Entscheidung** zeigt dann „Verbundener Raum beleuchtet“.
+
+**Lampengruppen** (Zigbee2MQTT-, deCONZ- oder Home-Assistant-Gruppen), deren
+Lampen beim Schalten flackern: Die Lampenoption **Helligkeit und Farbe getrennt
+senden** sendet zwei Befehle, wie die entsprechende Option von Adaptive
+Lighting. Für Gruppen ist sie standardmäßig aktiv.
 
 Änderungen an Einstellungen, Räumen oder Lampen gelten 2 Sekunden nach der
 letzten gespeicherten: Die Integration startet dann einmal neu, und ihre

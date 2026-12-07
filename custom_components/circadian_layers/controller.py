@@ -66,6 +66,7 @@ from .engine.apply import OFF, LampCapabilities, LampCommand, lamp_command, visi
 from .engine.decision import Reason
 from .engine.defaults import Layer, Phase
 from .engine.scenes import TASK_SCENES
+from .lamps import separate_commands
 
 if TYPE_CHECKING:
     from homeassistant.core import State
@@ -143,6 +144,7 @@ class LightController:
         self._last_command: dict[str, datetime] = {}
         self._last_off: dict[str, datetime] = {}
         self._rebounded: set[str] = set()
+        self._separate = separate_commands(hass, coordinator.config_entry)
         self._lock = asyncio.Lock()
 
     @callback
@@ -390,15 +392,25 @@ class LightController:
         if _supports_transition(state):
             data[ATTR_TRANSITION] = transition
         service = SERVICE_TURN_ON if command.on else SERVICE_TURN_OFF
+        colour: dict[str, Any] = {}
+        if command.kelvin is not None:
+            colour[ATTR_COLOR_TEMP_KELVIN] = command.kelvin
+        elif command.xy is not None:
+            colour[ATTR_XY_COLOR] = command.xy
         if command.brightness is not None:
             data[ATTR_BRIGHTNESS] = command.brightness
-        if command.kelvin is not None:
-            data[ATTR_COLOR_TEMP_KELVIN] = command.kelvin
-        elif command.xy is not None:
-            data[ATTR_XY_COLOR] = command.xy
+        calls = [{**data, **colour}]
+        if lamp in self._separate and colour and command.brightness is not None:
+            # Brightness first, then colour, sharing the transition (as Adaptive
+            # Lighting's "separate turn on commands"): groups flash otherwise.
+            calls = [data, {ATTR_ENTITY_ID: lamp, **colour}]
+            if ATTR_TRANSITION in data:
+                data[ATTR_TRANSITION] = calls[1][ATTR_TRANSITION] = transition / 2
         try:
-            await self.hass.services.async_call(
-                LIGHT_DOMAIN, service, data, blocking=False, context=context
-            )
+            for index, call in enumerate(calls):
+                # Wait for the brightness command before sending the colour.
+                await self.hass.services.async_call(
+                    LIGHT_DOMAIN, service, call, blocking=index < len(calls) - 1, context=context
+                )
         except HomeAssistantError as err:
             _LOGGER.warning("Could not command %s: %s", lamp, err)

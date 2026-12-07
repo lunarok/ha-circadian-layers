@@ -40,6 +40,12 @@ seu nível mínimo de regulação, onde muitas cintilam.
 A opção **ocupante com maior necessidade de luz** aumenta os objetivos da divisão
 em 50 %, por exemplo para uma pessoa com baixa visão.
 
+O objetivo segue o dia. Começa a descer ao pôr do sol (a meio caminho do valor
+da noite no fim do crepúsculo) e atinge o valor da noite 1 hora antes de deitar.
+À noite a luz desce: quando as lâmpadas de ambiente estão na potência máxima, o
+teto compensa cada vez menos, e nada na última hora antes de deitar; a divisão
+fica então menos iluminada em vez de iluminada de cima.
+
 ### Perfis circadianos
 
 Ao fim do dia, a integração limita a luz que chega aos olhos, medida como *EDI
@@ -166,6 +172,11 @@ vazia e escura do mesmo espaço recebe a **Luz ao lado de uma divisão ligada
 ocupada** (20 % do seu objetivo por omissão, nas lâmpadas de ambiente; 0
 desliga), e apaga-se com essa divisão. O sensor **Decisão** mostra então
 «Divisão ligada acesa».
+
+**Grupos de lâmpadas** (grupos Zigbee2MQTT, deCONZ ou Home Assistant) que
+piscam ao ligar: a opção de lâmpada **Enviar brilho e cor em separado** envia
+dois comandos, como a opção equivalente do Adaptive Lighting. Está ativada por
+omissão para os grupos.
 
 As alterações às definições, divisões ou lâmpadas aplicam-se 2 segundos após a
 última gravada: a integração reinicia então uma vez e as suas entidades ficam

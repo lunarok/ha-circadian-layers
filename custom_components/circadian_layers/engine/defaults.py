@@ -166,6 +166,19 @@ DAY_EDI_GOAL = 250.0  # displayed, never enforced
 EVENING_WINDOW_HOURS = 3.0
 # The visual target moves from day to evening value between -3 h and this point.
 EVENING_VISUAL_RAMP_END_HOURS = 1.0
+# The visual target also follows the setting sun (Cédric, 2026-12-07: brightness
+# should drop along the afternoon like the colour temperature, not only from
+# bedtime -3 h). Between these elevations, on the setting side only, the target
+# moves this share of the way from the day value to the evening value; the
+# bedtime ramp above finishes the way. PROVISIONAL.
+DUSK_VISUAL_START_ELEVATION = 10.0
+DUSK_VISUAL_END_ELEVATION = -6.0
+DUSK_VISUAL_SHARE = 0.5
+# In the evening the light moves down: once the circadian evening starts, the
+# Ceiling layer takes a shrinking part of what saturated Ambient lamps cannot
+# produce (none from bedtime -1 h), so a weak Ambient layer leaves the room
+# dimmer rather than pushing the ceiling up. PROVISIONAL.
+CEILING_SPILL_END_HOURS = 1.0
 # The Night layer fades in during the last part of the evening.
 NIGHT_LAYER_FADE_IN_HOURS = 0.5
 # Night ends at the first presence after the wake time (a floor). If nobody is

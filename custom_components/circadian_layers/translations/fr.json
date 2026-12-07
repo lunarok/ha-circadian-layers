@@ -387,7 +387,8 @@
             "min_level": "Niveau minimum",
             "onoff_threshold": "Seuil d'allumage (lampes tout ou rien)",
             "gamma": "Courbe de variation",
-            "prefer_red": "Rouge plutôt que blanc chaud la nuit"
+            "prefer_red": "Rouge plutôt que blanc chaud la nuit",
+            "separate_commands": "Envoyer luminosité et couleur séparément"
           },
           "data_description": {
             "enabled": "Désactivée : la lumière reste rattachée à la pièce mais n'est jamais pilotée, jamais comparée à Adaptive Lighting et plus jamais suggérée.",
@@ -400,7 +401,8 @@
             "min_level": "Niveau le plus bas où la lampe reste stable (beaucoup scintillent sous quelques %).",
             "onoff_threshold": "Seulement pour les lampes sans variation (relais, module d'interrupteur) : la lampe s'allume, à pleine puissance, dès que sa couche a encore besoin de cette part de son flux après les lampes variables, toujours utilisées en premier.",
             "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité.",
-            "prefer_red": "Pour les lampes couleur : la lumière rouge la nuit gêne encore moins le sommeil qu'un blanc très chaud."
+            "prefer_red": "Pour les lampes couleur : la lumière rouge la nuit gêne encore moins le sommeil qu'un blanc très chaud.",
+            "separate_commands": "Pour les groupes de lampes (Zigbee2MQTT, deCONZ, groupes Home Assistant) qui clignotent quand luminosité et couleur arrivent dans une seule commande : deux commandes sont envoyées, comme avec l'option d'Adaptive Lighting. Activé par défaut pour les groupes."
           }
         },
         "calibrate": {

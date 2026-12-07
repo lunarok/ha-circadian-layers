@@ -387,7 +387,8 @@
             "min_level": "Minimaler Dimmwert",
             "onoff_threshold": "Einschaltschwelle (Ein/Aus-Lampen)",
             "gamma": "Dimmkurve",
-            "prefer_red": "Nachts Rot statt Warmweiß"
+            "prefer_red": "Nachts Rot statt Warmweiß",
+            "separate_commands": "Helligkeit und Farbe getrennt senden"
           },
           "data_description": {
             "enabled": "Aus: Das Licht bleibt dem Raum zugeordnet, wird aber nie geschaltet, nie mit Adaptive Lighting verglichen und nie wieder vorgeschlagen.",
@@ -400,7 +401,8 @@
             "min_level": "Niedrigster Wert, bei dem die Lampe stabil bleibt (viele flackern unter wenigen %).",
             "onoff_threshold": "Nur für nicht dimmbare Lampen (Relais, Schaltermodul): Die Lampe geht mit voller Leistung an, sobald ihre Ebene nach den dimmbaren Lampen noch diesen Anteil ihres Lichtstroms braucht. Dimmbare Lampen werden immer zuerst genutzt.",
             "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt.",
-            "prefer_red": "Für Farblampen: rotes Licht stört den Schlaf nachts noch weniger als sehr warmes Weiß."
+            "prefer_red": "Für Farblampen: rotes Licht stört den Schlaf nachts noch weniger als sehr warmes Weiß.",
+            "separate_commands": "Für Lampengruppen (Zigbee2MQTT, deCONZ, Home-Assistant-Gruppen), deren Lampen flackern, wenn Helligkeit und Farbe in einem Befehl kommen: Es werden zwei Befehle gesendet, wie mit der Option von Adaptive Lighting. Für Gruppen standardmäßig aktiv."
           }
         },
         "calibrate": {

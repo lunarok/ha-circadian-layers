@@ -8,6 +8,9 @@ from dataclasses import dataclass, field
 from ._math import countdown_curve, interpolate, smoothstep
 from .defaults import (
     DAY_CCT_BY_ELEVATION,
+    DUSK_VISUAL_END_ELEVATION,
+    DUSK_VISUAL_SHARE,
+    DUSK_VISUAL_START_ELEVATION,
     EVENING_VISUAL_RAMP_END_HOURS,
     EVENING_WINDOW_HOURS,
     LAYER_VERTICAL_FACTOR,
@@ -83,13 +86,28 @@ def day_cct(sun_elevation: float) -> float:
     return interpolate(DAY_CCT_BY_ELEVATION, sun_elevation)
 
 
-def visual_lux(phase: Phase, hours_to_bedtime: float, targets: VisualTargets) -> float:
-    """Comfort target in horizontal lux, moving smoothly from day to evening."""
+def visual_lux(
+    phase: Phase,
+    hours_to_bedtime: float,
+    targets: VisualTargets,
+    *,
+    sun_elevation: float | None = None,
+    sun_rising: bool = True,
+) -> float:
+    """Comfort target in horizontal lux, moving smoothly from day to evening.
+
+    Two curves lower it: the setting sun (part of the way, see
+    ``DUSK_VISUAL_SHARE``) and the approach of bedtime (all the way); the lower
+    one wins. The morning is never dimmed by the sun.
+    """
     if phase is Phase.NIGHT:
         return targets.night or 0.0
-    if hours_to_bedtime > EVENING_WINDOW_HOURS:
-        return targets.day
-    progress = smoothstep(EVENING_WINDOW_HOURS, EVENING_VISUAL_RAMP_END_HOURS, hours_to_bedtime)
+    progress = 0.0
+    if hours_to_bedtime <= EVENING_WINDOW_HOURS:
+        progress = smoothstep(EVENING_WINDOW_HOURS, EVENING_VISUAL_RAMP_END_HOURS, hours_to_bedtime)
+    if sun_elevation is not None and not sun_rising and phase is not Phase.MORNING:
+        dusk = smoothstep(DUSK_VISUAL_START_ELEVATION, DUSK_VISUAL_END_ELEVATION, sun_elevation)
+        progress = max(progress, DUSK_VISUAL_SHARE * dusk)
     return targets.day + (targets.evening - targets.day) * progress
 
 
@@ -102,6 +120,7 @@ def room_target(
     profile: CircadianProfile,
     sleeping_room: bool = False,
     need_factor: float = 1.0,
+    sun_rising: bool = True,
 ) -> RoomTarget:
     """Compute the target of the moment for a room.
 
@@ -127,7 +146,14 @@ def room_target(
         cct = min(cct, cct_cap)
     return RoomTarget(
         phase=phase,
-        visual_lux=visual_lux(phase, hours_to_bedtime, targets) * need_factor,
+        visual_lux=visual_lux(
+            phase,
+            hours_to_bedtime,
+            targets,
+            sun_elevation=sun_elevation,
+            sun_rising=sun_rising,
+        )
+        * need_factor,
         cct_kelvin=cct,
         edi_cap=countdown_curve(profile.evening_edi_cap, hours_to_bedtime),
     )

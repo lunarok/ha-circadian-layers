@@ -24,6 +24,7 @@ from .const import (
     CONF_LIGHT,
     CONF_LUMENS,
     CONF_ROOM,
+    CONF_SEPARATE_COMMANDS,
     DEFAULT_LAMP_KIND,
     DEFAULT_LAYER,
     SUBENTRY_LAMP,
@@ -33,7 +34,11 @@ from .detection import guess_lamp
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
-    from homeassistant.core import HomeAssistant
+    from homeassistant.core import HomeAssistant, State
+
+# Attributes listing the members of a group: Home Assistant light groups use
+# ``entity_id``; Zigbee2MQTT and deCONZ groups expose ``group_entities``.
+GROUP_MEMBER_ATTRIBUTES = (ATTR_ENTITY_ID, "group_entities")
 
 
 def room_lamps(data: Any) -> dict[str, dict[str, Any]]:
@@ -44,6 +49,34 @@ def room_lamps(data: Any) -> dict[str, dict[str, Any]]:
 def enabled(values: dict[str, Any]) -> bool:
     """Return whether a lamp takes part in the automations."""
     return bool(values.get(CONF_ENABLED, True)) and bool(values.get(CONF_LUMENS))
+
+
+def is_light_group(state: State | None) -> bool:
+    """Return whether a light drives several lamps at once (a group)."""
+    if state is None:
+        return False
+    return any(
+        isinstance(state.attributes.get(attr), list | tuple) for attr in GROUP_MEMBER_ATTRIBUTES
+    )
+
+
+def separate_commands(hass: HomeAssistant, entry: ConfigEntry) -> frozenset[str]:
+    """Return the lamps that get brightness and colour in two commands.
+
+    Groups do by default (their lamps tend to flash when both come at once, as
+    with the same option of Adaptive Lighting); the lamp settings can say otherwise.
+    """
+    lamps: set[str] = set()
+    for subentry in entry.subentries.values():
+        if subentry.subentry_type != SUBENTRY_ROOM:
+            continue
+        for light, values in room_lamps(subentry.data).items():
+            choice = values.get(CONF_SEPARATE_COMMANDS)
+            if choice is None:
+                choice = is_light_group(hass.states.get(light))
+            if choice:
+                lamps.add(light)
+    return frozenset(lamps)
 
 
 def guess_values(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
@@ -64,10 +97,12 @@ def guess_values(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
     }
     if guess.lumens:
         values[CONF_LUMENS] = guess.lumens
-    # A Home Assistant light group lists its members: its output is theirs added up.
-    members = state.attributes.get(ATTR_ENTITY_ID) if state else None
-    if isinstance(members, list | tuple) and len(members) > 1:
-        values[CONF_LAMP_COUNT] = len(members)
+    # A light group lists its members: its output is theirs added up.
+    for attribute in GROUP_MEMBER_ATTRIBUTES:
+        members = state.attributes.get(attribute) if state else None
+        if isinstance(members, list | tuple) and len(members) > 1:
+            values[CONF_LAMP_COUNT] = len(members)
+            break
     return values
 
 
