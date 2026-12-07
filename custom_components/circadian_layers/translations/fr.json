@@ -13,7 +13,9 @@
           "no_target": "Aucune lumière prévue",
           "bright_enough": "Assez clair",
           "sun_high": "Soleil assez haut",
-          "light_needed": "Lumière nécessaire"
+          "light_needed": "Lumière nécessaire",
+          "daylight": "Il fait jour dehors",
+          "outside_schedule": "Hors du créneau"
         }
       },
       "phase": {
@@ -99,7 +101,8 @@
         "kitchen": "Cuisine",
         "bedroom": "Chambre",
         "office": "Bureau",
-        "bathroom": "Salle d'eau"
+        "bathroom": "Salle d'eau",
+        "outdoor": "Extérieur"
       }
     },
     "profile": {
@@ -131,6 +134,13 @@
         "cinema": "Cinéma",
         "sleep": "Sommeil",
         "work": "Travail"
+      }
+    },
+    "outdoor_mode": {
+      "options": {
+        "presence": "Détection",
+        "schedule": "Créneau",
+        "presence_or_schedule": "Créneau et détection"
       }
     }
   },
@@ -209,11 +219,11 @@
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
-            "surface": "Sert à convertir la cible en lux en lumens.",
+            "surface": "Sert à convertir la cible en lux en lumens. Ignoré dehors.",
             "presence_sensors": "Détecteurs de mouvement, d'occupation ou de présence. La lumière s'éteint quand ils sont tous inactifs pendant le délai.",
             "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment. Un capteur qui ne donne pas des lux (certains détecteurs de présence) peut être étalonné depuis Modifier la pièce.",
             "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
-            "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit.",
+            "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit. Ignoré dehors.",
             "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
             "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
@@ -246,15 +256,39 @@
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
-            "surface": "Sert à convertir la cible en lux en lumens.",
+            "surface": "Sert à convertir la cible en lux en lumens. Ignoré dehors.",
             "presence_sensors": "Détecteurs de mouvement, d'occupation ou de présence. La lumière s'éteint quand ils sont tous inactifs pendant le délai.",
             "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment. Un capteur qui ne donne pas des lux (certains détecteurs de présence) peut être étalonné depuis Modifier la pièce.",
             "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
-            "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit.",
+            "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit. Ignoré dehors.",
             "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
             "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
             "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin."
+          }
+        },
+        "outdoor": {
+          "title": "Réglages extérieur",
+          "description": "Dehors, pas de courbe circadienne : un niveau et une couleur fixes, seulement quand il fait sombre.",
+          "data": {
+            "outdoor_mode": "Allumage",
+            "outdoor_level_pct": "Niveau",
+            "outdoor_late_level_pct": "Niveau réduit",
+            "outdoor_late_from": "Niveau réduit à partir de",
+            "outdoor_kelvin": "Température de couleur",
+            "outdoor_dark_lux": "Sombre sous",
+            "schedule_from": "Créneau à partir de",
+            "schedule_until": "Créneau jusqu'à"
+          },
+          "data_description": {
+            "outdoor_mode": "Détection : allumé quand quelqu'un est détecté, éteint après le délai. Créneau : allumé pendant le créneau. Les deux : niveau réduit pendant le créneau, plein niveau sur détection. Toujours seulement quand il fait sombre.",
+            "outdoor_level_pct": "Part du flux de chaque lampe, constante toute la nuit.",
+            "outdoor_late_level_pct": "Utilisé après l'heure ci-dessous, et pendant le créneau sans détection.",
+            "outdoor_late_from": "Facultatif : de cette heure jusqu'au matin, le niveau réduit s'applique (par exemple 23:00).",
+            "outdoor_kelvin": "Fixe, de 2200 à 3000 K. Une lumière chaude dérange moins la faune et les voisins.",
+            "outdoor_dark_lux": "Avec un capteur de luminosité : sombre sous ce niveau, de nouveau jour au-dessus de 2,5 fois ce niveau (20 → 50 lx). Sans capteur : soleil sous −2°.",
+            "schedule_from": "Vide : dès qu'il fait sombre.",
+            "schedule_until": "Vide : jusqu'au jour. Peut être après minuit."
           }
         },
         "lamps": {

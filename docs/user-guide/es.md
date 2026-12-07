@@ -122,6 +122,20 @@ lámpara y el número de lámparas (se cuenta solo para un grupo de luces de Hom
 Assistant). Una lámpara que no responde (no disponible) queda fuera del plan
 hasta que vuelve: las demás compensan.
 
+**Estancias exteriores** (uso **Exterior**: jardín, terraza, fachada,
+aparcamiento): no siguen la curva circadiana. Un segundo formulario pide: qué
+las enciende (**Detección**, **Franja horaria**, o **Franja y detección**: nivel
+reducido durante la franja, nivel completo al detectar), el **nivel** (60 % del
+flujo de cada lámpara por defecto, constante toda la noche), un **nivel
+reducido** aplicado después de una hora opcional (por ejemplo 23:00) y en la
+franja sin detección, una **temperatura de color** fija (2700 K por defecto, de
+2200 a 3000 K) y el umbral de oscuridad. Solo se encienden cuando está oscuro:
+sensor de luz por debajo de 20 lx (de nuevo de día por encima de 50 lx) o, sin
+sensor, sol por debajo de −2°. La franja va de **Franja desde** (vacío: en
+cuanto oscurece) a **Franja hasta** (vacío: hasta que se hace de día), sea cual
+sea la presencia o la pausa en ausencia; al terminar apaga las lámparas. La
+superficie y el ajuste nocturno se ignoran fuera, y no hay EDI melanópica.
+
 ## Entidades
 
 Cada estancia recibe un dispositivo **Circadian Layers** colocado en su área,
@@ -255,6 +269,8 @@ El sensor **Decisión** indica el motivo de la última decisión: automatizació
 prevista, suficiente luz, sol suficientemente alto o se necesita luz. El sensor
 **lúmenes que faltan** indica cuándo las lámparas de una estancia no son lo
 bastante potentes para su objetivo.
+
+Las estancias exteriores añaden dos motivos: de día fuera y fuera de la franja.
 
 Un reinicio de Home Assistant lo conserva todo: interruptores, escenas,
 lámparas en manual o adoptadas, estancias encendidas, modo sueño y una hora de

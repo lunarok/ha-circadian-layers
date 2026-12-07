@@ -122,6 +122,20 @@ de lâmpadas idênticas, indique o fluxo de uma lâmpada e o número de lâmpada
 que não responde (indisponível) fica fora do plano até voltar: as outras
 compensam.
 
+**Divisões exteriores** (uso **Exterior**: jardim, terraço, fachada,
+estacionamento): não seguem a curva circadiana. Um segundo formulário pede: o
+que as liga (**Deteção**, **Horário**, ou **Horário e deteção**: nível reduzido
+durante o horário, nível total na deteção), o **nível** (60 % do fluxo de cada
+lâmpada por omissão, constante toda a noite), um **nível reduzido** aplicado
+depois de uma hora opcional (por exemplo 23:00) e no horário sem deteção, uma
+**temperatura de cor** fixa (2700 K por omissão, de 2200 a 3000 K) e o limiar de
+escuridão. Só acendem quando está escuro: sensor de luz abaixo de 20 lx (de novo
+dia acima de 50 lx) ou, sem sensor, sol abaixo de −2°. O horário vai de
+**Horário a partir de** (vazio: assim que escurece) a **Horário até** (vazio:
+até ser dia), seja qual for a presença ou a pausa na ausência; no fim desliga as
+lâmpadas. A área e a definição noturna são ignoradas no exterior, e não há EDI
+melanópica.
+
 ## Entidades
 
 Cada divisão recebe um dispositivo **Circadian Layers** colocado na sua área,
@@ -253,6 +267,8 @@ permitido agora, em pausa por ausência, ninguém presente, sem luz prevista, lu
 suficiente, sol suficientemente alto ou luz necessária. O sensor **lúmens em
 falta** mostra quando as lâmpadas de uma divisão não são potentes o suficiente
 para o seu objetivo.
+
+As divisões exteriores acrescentam dois motivos: dia lá fora e fora do horário.
 
 Um reinício do Home Assistant mantém tudo: interruptores, cenas, lâmpadas em
 manual ou adotadas, divisões acesas, modo de sono e uma hora de deitar agendada.

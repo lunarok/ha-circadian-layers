@@ -13,7 +13,9 @@
           "no_target": "Sem luz prevista",
           "bright_enough": "Luz suficiente",
           "sun_high": "Sol suficientemente alto",
-          "light_needed": "Luz necessária"
+          "light_needed": "Luz necessária",
+          "daylight": "Dia lá fora",
+          "outside_schedule": "Fora do horário"
         }
       },
       "phase": {
@@ -99,7 +101,8 @@
         "kitchen": "Cozinha",
         "bedroom": "Quarto",
         "office": "Escritório",
-        "bathroom": "Casa de banho"
+        "bathroom": "Casa de banho",
+        "outdoor": "Exterior"
       }
     },
     "profile": {
@@ -131,6 +134,13 @@
         "cinema": "Cinema",
         "sleep": "Sono",
         "work": "Trabalho"
+      }
+    },
+    "outdoor_mode": {
+      "options": {
+        "presence": "Deteção",
+        "schedule": "Horário",
+        "presence_or_schedule": "Horário e deteção"
       }
     }
   },
@@ -209,11 +219,11 @@
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
-            "surface": "Serve para converter o objetivo em lux em lúmens.",
+            "surface": "Serve para converter o objetivo em lux em lúmens. Ignorado no exterior.",
             "presence_sensors": "Sensores de movimento, ocupação ou presença. A luz apaga quando todos estão inativos durante o atraso.",
             "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento. Um sensor que não dá lux (alguns sensores de presença) pode ser calibrado em Alterar a divisão.",
             "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
-            "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite.",
+            "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite. Ignorado no exterior.",
             "off_delay": "Minutos sem presença antes de a luz apagar.",
             "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
@@ -246,15 +256,39 @@
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
-            "surface": "Serve para converter o objetivo em lux em lúmens.",
+            "surface": "Serve para converter o objetivo em lux em lúmens. Ignorado no exterior.",
             "presence_sensors": "Sensores de movimento, ocupação ou presença. A luz apaga quando todos estão inativos durante o atraso.",
             "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento. Um sensor que não dá lux (alguns sensores de presença) pode ser calibrado em Alterar a divisão.",
             "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
-            "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite.",
+            "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite. Ignorado no exterior.",
             "off_delay": "Minutos sem presença antes de a luz apagar.",
             "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
             "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã."
+          }
+        },
+        "outdoor": {
+          "title": "Definições de exterior",
+          "description": "Lá fora não há curva circadiana: nível e cor fixos, só quando está escuro.",
+          "data": {
+            "outdoor_mode": "Ligado por",
+            "outdoor_level_pct": "Nível",
+            "outdoor_late_level_pct": "Nível reduzido",
+            "outdoor_late_from": "Nível reduzido a partir de",
+            "outdoor_kelvin": "Temperatura de cor",
+            "outdoor_dark_lux": "Escuro abaixo de",
+            "schedule_from": "Horário a partir de",
+            "schedule_until": "Horário até"
+          },
+          "data_description": {
+            "outdoor_mode": "Deteção: liga quando alguém é detetado, desliga após o atraso. Horário: ligado durante a janela. Ambos: nível reduzido durante a janela, nível total na deteção. Sempre só quando está escuro.",
+            "outdoor_level_pct": "Parte do fluxo de cada lâmpada, constante toda a noite.",
+            "outdoor_late_level_pct": "Usado depois da hora abaixo e no horário sem deteção.",
+            "outdoor_late_from": "Opcional: desta hora até de manhã aplica-se o nível reduzido (por exemplo 23:00).",
+            "outdoor_kelvin": "Fixa, de 2200 a 3000 K. Luz quente perturba menos a fauna e os vizinhos.",
+            "outdoor_dark_lux": "Com sensor de luz: escuro abaixo deste nível, de novo dia acima de 2,5 vezes (20 → 50 lx). Sem sensor: sol abaixo de −2°.",
+            "schedule_from": "Vazio: assim que escurece.",
+            "schedule_until": "Vazio: até ser dia. Pode ser depois da meia-noite."
           }
         },
         "lamps": {

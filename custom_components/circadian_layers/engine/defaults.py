@@ -40,6 +40,8 @@ class RoomUsage(StrEnum):
     BEDROOM = "bedroom"
     OFFICE = "office"
     BATHROOM = "bathroom"
+    OUTDOOR = "outdoor"
+    """Garden, terrace, front: a fixed level and colour when it is dark (see ``outdoor``)."""
 
 
 # --- Melanopic DER (CIE S 026, D65 = 1) -----------------------------------
@@ -79,6 +81,7 @@ ROOM_USAGE_TARGETS_LUX: dict[RoomUsage, tuple[float, float, float | None]] = {
     RoomUsage.OFFICE: (300, 150, None),
     RoomUsage.BATHROOM: (200, 100, 3),
 }
+"""Indoor usages only: outdoor rooms use a fixed level (see ``outdoor``)."""
 
 # PROVISIONAL. Share of the room target given to the Task layer by usage, when
 # a task lamp is in use. Presence never switches task lamps on: they join the

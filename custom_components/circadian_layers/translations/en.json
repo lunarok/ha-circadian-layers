@@ -13,7 +13,9 @@
           "no_target": "No light planned",
           "bright_enough": "Bright enough",
           "sun_high": "Sun high enough",
-          "light_needed": "Light needed"
+          "light_needed": "Light needed",
+          "daylight": "Daylight outside",
+          "outside_schedule": "Outside the schedule"
         }
       },
       "phase": {
@@ -99,7 +101,8 @@
         "kitchen": "Kitchen",
         "bedroom": "Bedroom",
         "office": "Office",
-        "bathroom": "Bathroom"
+        "bathroom": "Bathroom",
+        "outdoor": "Outdoor"
       }
     },
     "profile": {
@@ -131,6 +134,13 @@
         "cinema": "Cinema",
         "sleep": "Sleep",
         "work": "Work"
+      }
+    },
+    "outdoor_mode": {
+      "options": {
+        "presence": "Detection",
+        "schedule": "Schedule",
+        "presence_or_schedule": "Schedule and detection"
       }
     }
   },
@@ -209,11 +219,11 @@
           },
           "data_description": {
             "usage": "Sets the default light targets.",
-            "surface": "Used to turn the lux target into lumens.",
+            "surface": "Used to turn the lux target into lumens. Ignored outdoors.",
             "presence_sensors": "Motion, occupancy or presence sensors. The light goes off when they have all been off for the delay.",
             "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment. A sensor that does not report lux (some presence sensors) can be calibrated from Change the room.",
             "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
-            "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer.",
+            "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer. Ignored outdoors.",
             "off_delay": "Minutes without presence before the light goes off.",
             "allowed_from": "Optional daily window: presence switches the room on only between these two times. A room already lit stays lit until it empties.",
             "allowed_until": "End of the window. It can be after midnight.",
@@ -246,15 +256,39 @@
           },
           "data_description": {
             "usage": "Sets the default light targets.",
-            "surface": "Used to turn the lux target into lumens.",
+            "surface": "Used to turn the lux target into lumens. Ignored outdoors.",
             "presence_sensors": "Motion, occupancy or presence sensors. The light goes off when they have all been off for the delay.",
             "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment. A sensor that does not report lux (some presence sensors) can be calibrated from Change the room.",
             "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
-            "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer.",
+            "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer. Ignored outdoors.",
             "off_delay": "Minutes without presence before the light goes off.",
             "allowed_from": "Optional daily window: presence switches the room on only between these two times. A room already lit stays lit until it empties.",
             "allowed_until": "End of the window. It can be after midnight.",
             "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine."
+          }
+        },
+        "outdoor": {
+          "title": "Outdoor settings",
+          "description": "Outside, no circadian curve: a fixed level and colour, only when it is dark.",
+          "data": {
+            "outdoor_mode": "Switched on by",
+            "outdoor_level_pct": "Level",
+            "outdoor_late_level_pct": "Reduced level",
+            "outdoor_late_from": "Reduced level from",
+            "outdoor_kelvin": "Colour temperature",
+            "outdoor_dark_lux": "Dark below",
+            "schedule_from": "Schedule from",
+            "schedule_until": "Schedule until"
+          },
+          "data_description": {
+            "outdoor_mode": "Detection: on when someone is detected, off after the delay. Schedule: on during the window. Both: reduced level during the window, full level on detection. Always only when it is dark.",
+            "outdoor_level_pct": "Share of each lamp's output, constant all night.",
+            "outdoor_late_level_pct": "Used after the time below, and in the schedule without detection.",
+            "outdoor_late_from": "Optional: from this time until the morning, the reduced level applies (for example 23:00).",
+            "outdoor_kelvin": "Fixed, 2200 to 3000 K. Warm light disturbs wildlife and neighbours less.",
+            "outdoor_dark_lux": "With a light sensor: dark below this level, daylight again above 2.5 times it (20 → 50 lx). Without a sensor: sun below −2°.",
+            "schedule_from": "Empty: as soon as it is dark.",
+            "schedule_until": "Empty: until daylight. Can be after midnight."
           }
         },
         "lamps": {

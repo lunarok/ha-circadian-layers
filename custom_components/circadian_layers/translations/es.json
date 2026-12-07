@@ -13,7 +13,9 @@
           "no_target": "Sin luz prevista",
           "bright_enough": "Suficiente luz",
           "sun_high": "Sol suficientemente alto",
-          "light_needed": "Se necesita luz"
+          "light_needed": "Se necesita luz",
+          "daylight": "De día fuera",
+          "outside_schedule": "Fuera de la franja"
         }
       },
       "phase": {
@@ -99,7 +101,8 @@
         "kitchen": "Cocina",
         "bedroom": "Dormitorio",
         "office": "Despacho",
-        "bathroom": "Baño"
+        "bathroom": "Baño",
+        "outdoor": "Exterior"
       }
     },
     "profile": {
@@ -131,6 +134,13 @@
         "cinema": "Cine",
         "sleep": "Sueño",
         "work": "Trabajo"
+      }
+    },
+    "outdoor_mode": {
+      "options": {
+        "presence": "Detección",
+        "schedule": "Franja horaria",
+        "presence_or_schedule": "Franja y detección"
       }
     }
   },
@@ -209,11 +219,11 @@
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
-            "surface": "Sirve para convertir el objetivo en lux en lúmenes.",
+            "surface": "Sirve para convertir el objetivo en lux en lúmenes. Se ignora en exterior.",
             "presence_sensors": "Sensores de movimiento, ocupación o presencia. La luz se apaga cuando todos llevan inactivos el tiempo de espera.",
             "illuminance_sensor": "La luz solo se enciende si el nivel medido está por debajo del objetivo del momento. Un sensor que no da lux (algunos sensores de presencia) se puede calibrar desde Cambiar la estancia.",
             "higher_light_needs": "Aumenta los objetivos un 50 %, por ejemplo para una persona con baja visión.",
-            "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche.",
+            "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche. Se ignora en exterior.",
             "off_delay": "Minutos sin presencia antes de que se apague la luz.",
             "allowed_from": "Franja diaria opcional: la presencia solo enciende la estancia entre estas dos horas. Una estancia ya encendida sigue así hasta que se vacía.",
             "allowed_until": "Fin de la franja. Puede ser después de medianoche.",
@@ -246,15 +256,39 @@
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
-            "surface": "Sirve para convertir el objetivo en lux en lúmenes.",
+            "surface": "Sirve para convertir el objetivo en lux en lúmenes. Se ignora en exterior.",
             "presence_sensors": "Sensores de movimiento, ocupación o presencia. La luz se apaga cuando todos llevan inactivos el tiempo de espera.",
             "illuminance_sensor": "La luz solo se enciende si el nivel medido está por debajo del objetivo del momento. Un sensor que no da lux (algunos sensores de presencia) se puede calibrar desde Cambiar la estancia.",
             "higher_light_needs": "Aumenta los objetivos un 50 %, por ejemplo para una persona con baja visión.",
-            "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche.",
+            "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche. Se ignora en exterior.",
             "off_delay": "Minutos sin presencia antes de que se apague la luz.",
             "allowed_from": "Franja diaria opcional: la presencia solo enciende la estancia entre estas dos horas. Una estancia ya encendida sigue así hasta que se vacía.",
             "allowed_until": "Fin de la franja. Puede ser después de medianoche.",
             "allow_entity": "Opcional: un sensor binario, ayudante, interruptor o programa que debe estar activo, por ejemplo tras la rutina de la mañana."
+          }
+        },
+        "outdoor": {
+          "title": "Ajustes de exterior",
+          "description": "Fuera no hay curva circadiana: nivel y color fijos, solo cuando está oscuro.",
+          "data": {
+            "outdoor_mode": "Encendido por",
+            "outdoor_level_pct": "Nivel",
+            "outdoor_late_level_pct": "Nivel reducido",
+            "outdoor_late_from": "Nivel reducido desde",
+            "outdoor_kelvin": "Temperatura de color",
+            "outdoor_dark_lux": "Oscuro por debajo de",
+            "schedule_from": "Franja desde",
+            "schedule_until": "Franja hasta"
+          },
+          "data_description": {
+            "outdoor_mode": "Detección: encendido al detectar a alguien, apagado tras el retardo. Franja: encendido durante la franja. Ambos: nivel reducido durante la franja, nivel completo al detectar. Siempre solo cuando está oscuro.",
+            "outdoor_level_pct": "Parte del flujo de cada lámpara, constante toda la noche.",
+            "outdoor_late_level_pct": "Se usa después de la hora de abajo y en la franja sin detección.",
+            "outdoor_late_from": "Opcional: desde esta hora hasta la mañana se aplica el nivel reducido (por ejemplo 23:00).",
+            "outdoor_kelvin": "Fija, de 2200 a 3000 K. La luz cálida molesta menos a la fauna y a los vecinos.",
+            "outdoor_dark_lux": "Con sensor de luz: oscuro por debajo de este nivel, de nuevo de día por encima de 2,5 veces (20 → 50 lx). Sin sensor: sol por debajo de −2°.",
+            "schedule_from": "Vacío: en cuanto oscurece.",
+            "schedule_until": "Vacío: hasta que se hace de día. Puede ser después de medianoche."
           }
         },
         "lamps": {

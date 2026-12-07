@@ -124,6 +124,20 @@ Home-Assistant-Lichtgruppe automatisch gezählt). Eine Lampe, die nicht
 antwortet (nicht verfügbar), bleibt bis zu ihrer Rückkehr außerhalb der
 Planung: die anderen Lampen gleichen aus.
 
+**Außenbereiche** (Nutzung **Außen**: Garten, Terrasse, Fassade, Parkplatz)
+folgen nicht der zirkadianen Kurve. Ein zweites Formular fragt: wodurch sie
+angehen (**Erkennung**, **Zeitplan** oder **Zeitplan und Erkennung**: reduziert
+im Zeitfenster, volle Helligkeit bei Erkennung), die **Helligkeit** (standardmäßig
+60 % des Lichtstroms jeder Lampe, die ganze Nacht gleich), eine **reduzierte
+Helligkeit** nach einer optionalen Uhrzeit (etwa 23:00) und im Zeitfenster ohne
+Erkennung, eine feste **Farbtemperatur** (standardmäßig 2700 K, 2200 bis 3000 K)
+und die Dunkelheitsschwelle. Sie gehen nur an, wenn es dunkel ist: Lichtsensor
+unter 20 lx (wieder hell über 50 lx) oder, ohne Sensor, Sonne unter −2°. Der
+Zeitplan läuft von **Zeitplan ab** (leer: sobald es dunkel ist) bis **Zeitplan
+bis** (leer: bis es hell wird), unabhängig von Anwesenheit oder Pause bei
+Abwesenheit; an seinem Ende gehen die Lampen aus. Fläche und
+Nachteinstellung gelten draußen nicht, und es gibt keine melanopische EDI.
+
 ## Entitäten
 
 Jeder Raum erhält ein Gerät **Circadian Layers** in seinem Bereich, daher
@@ -258,6 +272,8 @@ Mittlere horizontale Beleuchtungsstärke in Lux. Diese Werte sind vorläufig.
 Der Sensor **Entscheidung** nennt den Grund der letzten Entscheidung: Automatik aus, Licht bei Bewegung aus, derzeit nicht erlaubt, pausiert bei Abwesenheit, niemand anwesend, kein Licht
 vorgesehen, hell genug, Sonne hoch genug oder Licht benötigt. Der Sensor **fehlende
 Lumen** zeigt, wenn die Lampen eines Raums für sein Ziel nicht stark genug sind.
+
+Außenbereiche kennen zwei weitere Gründe: draußen hell und außerhalb des Zeitplans.
 
 Ein Neustart von Home Assistant behält alles: Schalter, Szenen, manuell
 gesteuerte oder übernommene Lampen, beleuchtete Räume, Schlafmodus und eine

@@ -120,6 +120,20 @@ lamp and the number of lamps (counted for you for a Home Assistant light
 group). A lamp that does not answer (unavailable) is left out of the plan until
 it comes back: the other lamps make up for it.
 
+**Outdoor rooms** (use **Outdoor**: garden, terrace, front, parking) do not
+follow the circadian curve. A second form asks for: what switches them on
+(**Detection**, **Schedule**, or **Schedule and detection**: reduced level
+during the schedule, full level on detection), the **level** (60 % of each
+lamp's output by default, constant all night), a **reduced level** used after
+an optional time (for example 23:00) and in the schedule without detection, a
+fixed **colour temperature** (2700 K by default, 2200 to 3000 K) and the
+darkness threshold. They are only lit when it is dark: light sensor below 20 lx
+(daylight again above 50 lx), or, without a sensor, sun below −2°. The schedule
+runs from **Schedule from** (empty: as soon as it is dark) to **Schedule until**
+(empty: until daylight), whatever the presence or the pause while away; it
+switches the lamps off when it ends. Floor area and night light settings are
+ignored outdoors, and there is no melanopic EDI.
+
 ## Entities
 
 Each room gets a **Circadian Layers** device placed in its area, so the
@@ -246,6 +260,8 @@ The **Decision** sensor gives the reason for the last decision: automation off, 
 not allowed now, paused while away, nobody present, no light planned, bright
 enough, sun high enough, or light needed. The **missing lumens** sensor shows
 when a room's lamps are not powerful enough for its target.
+
+Outdoor rooms add two reasons: daylight outside, and outside the schedule.
 
 Home Assistant restarts keep everything: switches, scenes, lamps under manual
 control or adopted, lit rooms, sleep mode and a scheduled bedtime.

@@ -77,10 +77,18 @@ from .const import (
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
     CONF_ONOFF_THRESHOLD,
+    CONF_OUTDOOR_DARK_LUX,
+    CONF_OUTDOOR_KELVIN,
+    CONF_OUTDOOR_LATE_FROM,
+    CONF_OUTDOOR_LATE_LEVEL,
+    CONF_OUTDOOR_LEVEL,
+    CONF_OUTDOOR_MODE,
     CONF_PREFER_RED,
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
     CONF_PROFILE,
+    CONF_SCHEDULE_FROM,
+    CONF_SCHEDULE_UNTIL,
     CONF_SURFACE,
     CONF_USAGE,
     CONF_WAKE_TIME,
@@ -107,6 +115,8 @@ from .const import (
     ROOM_USAGES,
     SUBENTRY_ROOM,
 )
+from .engine import outdoor
+from .engine.defaults import RoomUsage
 from .engine.photometry import watts_to_lumens
 from .lamps import (
     area_lights,
@@ -283,6 +293,58 @@ def _room_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
     )
 
 
+OUTDOOR_KEYS = (
+    CONF_OUTDOOR_MODE,
+    CONF_OUTDOOR_LEVEL,
+    CONF_OUTDOOR_LATE_LEVEL,
+    CONF_OUTDOOR_LATE_FROM,
+    CONF_OUTDOOR_KELVIN,
+    CONF_OUTDOOR_DARK_LUX,
+    CONF_SCHEDULE_FROM,
+    CONF_SCHEDULE_UNTIL,
+)
+
+
+def _outdoor_schema(values: dict[str, Any]) -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_OUTDOOR_MODE,
+                default=values.get(CONF_OUTDOOR_MODE, outdoor.OutdoorMode.PRESENCE.value),
+            ): _select(tuple(mode.value for mode in outdoor.OutdoorMode), "outdoor_mode"),
+            vol.Required(
+                CONF_OUTDOOR_LEVEL,
+                default=values.get(CONF_OUTDOOR_LEVEL, outdoor.DEFAULT_LEVEL * 100),
+            ): _number(min=1, max=100, step=1, unit="%"),
+            vol.Required(
+                CONF_OUTDOOR_LATE_LEVEL,
+                default=values.get(CONF_OUTDOOR_LATE_LEVEL, outdoor.DEFAULT_REDUCED_LEVEL * 100),
+            ): _number(min=1, max=100, step=1, unit="%"),
+            vol.Optional(
+                CONF_OUTDOOR_LATE_FROM, description=_suggested(values, CONF_OUTDOOR_LATE_FROM)
+            ): TimeSelector(),
+            vol.Required(
+                CONF_OUTDOOR_KELVIN,
+                default=values.get(CONF_OUTDOOR_KELVIN, outdoor.DEFAULT_KELVIN),
+            ): _number(min=outdoor.MIN_KELVIN, max=outdoor.MAX_KELVIN, step=50, unit="K"),
+            vol.Required(
+                CONF_OUTDOOR_DARK_LUX,
+                default=values.get(CONF_OUTDOOR_DARK_LUX, outdoor.DEFAULT_DARK_LUX),
+            ): _number(min=1, max=1000, step=1, unit="lx"),
+            vol.Optional(
+                CONF_SCHEDULE_FROM, description=_suggested(values, CONF_SCHEDULE_FROM)
+            ): TimeSelector(),
+            vol.Optional(
+                CONF_SCHEDULE_UNTIL, description=_suggested(values, CONF_SCHEDULE_UNTIL)
+            ): TimeSelector(),
+        }
+    )
+
+
+def _is_outdoor(values: dict[str, Any]) -> bool:
+    return values.get(CONF_USAGE) == RoomUsage.OUTDOOR.value
+
+
 def _room_defaults(hass: HomeAssistant, area_id: str) -> dict[str, Any]:
     """Pre-fill presence and illuminance sensors found in the area."""
     presence: list[str] = []
@@ -321,19 +383,56 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         area = ar.async_get(self.hass).async_get_area(self._area_id)
         area_name = area.name if area else self._area_id
         if user_input is not None:
-            lamps = attach_area_lights(
-                self.hass, self._area_id, {}, attached_elsewhere(self._get_entry(), None)
-            )
-            return self.async_create_entry(
-                title=area_name,
-                data={CONF_AREA: self._area_id, **user_input, CONF_LAMPS: lamps},
-                unique_id=self._area_id,
-            )
+            self._room_input = user_input
+            if _is_outdoor(user_input):
+                return await self.async_step_outdoor()
+            return self._create_room()
         return self.async_show_form(
             step_id="room",
             data_schema=_room_schema(self.hass, _room_defaults(self.hass, self._area_id)),
             description_placeholders={"area": area_name},
         )
+
+    _room_input: dict[str, Any]
+
+    def _create_room(self, extra: dict[str, Any] | None = None) -> SubentryFlowResult:
+        area = ar.async_get(self.hass).async_get_area(self._area_id)
+        lamps = attach_area_lights(
+            self.hass, self._area_id, {}, attached_elsewhere(self._get_entry(), None)
+        )
+        return self.async_create_entry(
+            title=area.name if area else self._area_id,
+            data={CONF_AREA: self._area_id, **self._room_input, **(extra or {}), CONF_LAMPS: lamps},
+            unique_id=self._area_id,
+        )
+
+    async def async_step_outdoor(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Ask for the outdoor settings: trigger, level, colour, darkness."""
+        reconfiguring = self.source == "reconfigure"
+        if user_input is not None:
+            if reconfiguring:
+                return self._save_settings(user_input)
+            return self._create_room(user_input)
+        values = dict(self._get_reconfigure_subentry().data) if reconfiguring else {}
+        return self.async_show_form(step_id="outdoor", data_schema=_outdoor_schema(values))
+
+    def _save_settings(self, extra: dict[str, Any] | None = None) -> SubentryFlowResult:
+        subentry = self._get_reconfigure_subentry()
+        user_input = self._room_input
+        data = {
+            CONF_AREA: subentry.data[CONF_AREA],
+            **user_input,
+            **(extra or {}),
+            CONF_LAMPS: room_lamps(subentry.data),
+        }
+        # A calibration belongs to its sensor.
+        if user_input.get(CONF_ILLUMINANCE_SENSOR) == subentry.data.get(CONF_ILLUMINANCE_SENSOR):
+            for key in (CONF_LUX_OFFSET, CONF_LUX_FACTOR):
+                if key in subentry.data:
+                    data[key] = subentry.data[key]
+        return self.async_update_and_abort(self._get_entry(), subentry, data=data)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
@@ -351,19 +450,10 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         """Change the room's settings."""
         subentry = self._get_reconfigure_subentry()
         if user_input is not None:
-            data = {
-                CONF_AREA: subentry.data[CONF_AREA],
-                **user_input,
-                CONF_LAMPS: room_lamps(subentry.data),
-            }
-            # A calibration belongs to its sensor.
-            if user_input.get(CONF_ILLUMINANCE_SENSOR) == subentry.data.get(
-                CONF_ILLUMINANCE_SENSOR
-            ):
-                for key in (CONF_LUX_OFFSET, CONF_LUX_FACTOR):
-                    if key in subentry.data:
-                        data[key] = subentry.data[key]
-            return self.async_update_and_abort(self._get_entry(), subentry, data=data)
+            self._room_input = user_input
+            if _is_outdoor(user_input):
+                return await self.async_step_outdoor()
+            return self._save_settings()
         return self.async_show_form(
             step_id="settings",
             data_schema=_room_schema(self.hass, dict(subentry.data)),

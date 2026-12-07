@@ -123,6 +123,20 @@ masukkan keluaran satu lampu dan jumlah lampunya (dihitung otomatis untuk grup
 lampu Home Assistant). Lampu yang tidak merespons (tidak tersedia) dikeluarkan
 dari rencana sampai kembali: lampu lain menggantikannya.
 
+**Ruangan luar** (penggunaan **Luar ruangan**: taman, teras, fasad, parkir)
+tidak mengikuti kurva sirkadian. Formulir kedua menanyakan: apa yang
+menyalakannya (**Deteksi**, **Jadwal**, atau **Jadwal dan deteksi**: tingkat
+dikurangi selama jadwal, penuh saat deteksi), **tingkat** (60 % keluaran tiap
+lampu secara bawaan, tetap sepanjang malam), **tingkat dikurangi** yang dipakai
+setelah jam opsional (misalnya 23:00) dan selama jadwal tanpa deteksi, **suhu
+warna** tetap (2700 K secara bawaan, 2200 sampai 3000 K), dan ambang gelap.
+Ruangan ini hanya menyala saat gelap: sensor cahaya di bawah 20 lx (terang lagi
+di atas 50 lx) atau, tanpa sensor, matahari di bawah −2°. Jadwal berjalan dari
+**Jadwal mulai** (kosong: begitu gelap) sampai **Jadwal sampai** (kosong: sampai
+terang), apa pun kehadiran atau jeda saat tidak di rumah; di akhir jadwal lampu
+dimatikan. Luas dan pengaturan malam diabaikan di luar, dan tidak ada EDI
+melanopik.
+
 ## Entitas
 
 Setiap ruangan mendapat perangkat **Circadian Layers** yang ditempatkan di
@@ -256,6 +270,8 @@ diizinkan, dijeda saat tidak di rumah, tidak ada orang, tidak ada cahaya yang
 direncanakan, sudah cukup terang, matahari cukup tinggi, atau cahaya diperlukan.
 Sensor **lumen yang kurang** menunjukkan saat lampu di sebuah ruangan tidak cukup
 kuat untuk targetnya.
+
+Ruangan luar menambah dua alasan: terang di luar, dan di luar jadwal.
 
 Mulai ulang Home Assistant menyimpan semuanya: sakelar, adegan, lampu manual
 atau yang diadopsi, ruangan yang menyala, mode tidur, dan waktu tidur yang

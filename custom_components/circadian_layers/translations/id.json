@@ -13,7 +13,9 @@
           "no_target": "Tidak ada cahaya yang direncanakan",
           "bright_enough": "Sudah cukup terang",
           "sun_high": "Matahari cukup tinggi",
-          "light_needed": "Cahaya diperlukan"
+          "light_needed": "Cahaya diperlukan",
+          "daylight": "Terang di luar",
+          "outside_schedule": "Di luar jadwal"
         }
       },
       "phase": {
@@ -99,7 +101,8 @@
         "kitchen": "Dapur",
         "bedroom": "Kamar tidur",
         "office": "Ruang kerja",
-        "bathroom": "Kamar mandi"
+        "bathroom": "Kamar mandi",
+        "outdoor": "Luar ruangan"
       }
     },
     "profile": {
@@ -131,6 +134,13 @@
         "cinema": "Bioskop",
         "sleep": "Tidur",
         "work": "Kerja"
+      }
+    },
+    "outdoor_mode": {
+      "options": {
+        "presence": "Deteksi",
+        "schedule": "Jadwal",
+        "presence_or_schedule": "Jadwal dan deteksi"
       }
     }
   },
@@ -209,11 +219,11 @@
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
-            "surface": "Dipakai untuk mengubah target lux menjadi lumen.",
+            "surface": "Dipakai untuk mengubah target lux menjadi lumen. Diabaikan di luar ruangan.",
             "presence_sensors": "Sensor gerak, okupansi, atau kehadiran. Lampu mati setelah semuanya tidak aktif selama jeda waktu.",
             "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu. Sensor yang tidak memberi nilai lux (beberapa sensor kehadiran) dapat dikalibrasi dari Ubah ruangan.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
-            "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam.",
+            "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam. Diabaikan di luar ruangan.",
             "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
             "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
@@ -246,15 +256,39 @@
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
-            "surface": "Dipakai untuk mengubah target lux menjadi lumen.",
+            "surface": "Dipakai untuk mengubah target lux menjadi lumen. Diabaikan di luar ruangan.",
             "presence_sensors": "Sensor gerak, okupansi, atau kehadiran. Lampu mati setelah semuanya tidak aktif selama jeda waktu.",
             "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu. Sensor yang tidak memberi nilai lux (beberapa sensor kehadiran) dapat dikalibrasi dari Ubah ruangan.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
-            "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam.",
+            "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam. Diabaikan di luar ruangan.",
             "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
             "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
             "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi."
+          }
+        },
+        "outdoor": {
+          "title": "Pengaturan luar ruangan",
+          "description": "Di luar tidak ada kurva sirkadian: tingkat dan warna tetap, hanya saat gelap.",
+          "data": {
+            "outdoor_mode": "Dinyalakan oleh",
+            "outdoor_level_pct": "Tingkat",
+            "outdoor_late_level_pct": "Tingkat dikurangi",
+            "outdoor_late_from": "Tingkat dikurangi mulai",
+            "outdoor_kelvin": "Suhu warna",
+            "outdoor_dark_lux": "Gelap di bawah",
+            "schedule_from": "Jadwal mulai",
+            "schedule_until": "Jadwal sampai"
+          },
+          "data_description": {
+            "outdoor_mode": "Deteksi: menyala saat ada orang terdeteksi, mati setelah jeda. Jadwal: menyala selama rentang waktu. Keduanya: tingkat dikurangi selama jadwal, penuh saat deteksi. Selalu hanya saat gelap.",
+            "outdoor_level_pct": "Bagian keluaran tiap lampu, tetap sepanjang malam.",
+            "outdoor_late_level_pct": "Dipakai setelah jam di bawah, dan selama jadwal tanpa deteksi.",
+            "outdoor_late_from": "Opsional: dari jam ini sampai pagi, tingkat dikurangi berlaku (misalnya 23:00).",
+            "outdoor_kelvin": "Tetap, 2200 sampai 3000 K. Cahaya hangat lebih sedikit mengganggu satwa dan tetangga.",
+            "outdoor_dark_lux": "Dengan sensor cahaya: gelap di bawah nilai ini, terang lagi di atas 2,5 kalinya (20 → 50 lx). Tanpa sensor: matahari di bawah −2°.",
+            "schedule_from": "Kosong: begitu gelap.",
+            "schedule_until": "Kosong: sampai terang. Boleh lewat tengah malam."
           }
         },
         "lamps": {

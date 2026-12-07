@@ -47,6 +47,16 @@ CONF_ALLOWED_UNTIL: Final = "allowed_until"
 CONF_ALLOW_ENTITY: Final = "allow_entity"
 ALLOW_ENTITY_DOMAINS: Final = ("binary_sensor", "input_boolean", "switch", "schedule")
 
+# Outdoor rooms (usage "outdoor")
+CONF_OUTDOOR_MODE: Final = "outdoor_mode"
+CONF_OUTDOOR_LEVEL: Final = "outdoor_level_pct"
+CONF_OUTDOOR_LATE_LEVEL: Final = "outdoor_late_level_pct"
+CONF_OUTDOOR_LATE_FROM: Final = "outdoor_late_from"
+CONF_OUTDOOR_KELVIN: Final = "outdoor_kelvin"
+CONF_OUTDOOR_DARK_LUX: Final = "outdoor_dark_lux"
+CONF_SCHEDULE_FROM: Final = "schedule_from"
+CONF_SCHEDULE_UNTIL: Final = "schedule_until"
+
 NIGHT_DIM_AMBIENT: Final = "dim_ambient"
 NIGHT_OFF: Final = "off"
 NIGHT_OPTIONS: Final = (NIGHT_DIM_AMBIENT, NIGHT_OFF)

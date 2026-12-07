@@ -125,6 +125,21 @@ le nombre de lampes (compté automatiquement pour un groupe de lumières Home
 Assistant). Une lampe qui ne répond pas (indisponible) sort du calcul jusqu'à
 son retour : les autres lampes compensent.
 
+**Pièces extérieures** (usage **Extérieur** : jardin, terrasse, façade,
+parking) : elles ne suivent pas la courbe circadienne. Un second formulaire
+demande : ce qui les allume (**Détection**, **Créneau**, ou **Créneau et
+détection** : niveau réduit pendant le créneau, plein niveau sur détection), le
+**niveau** (60 % du flux de chaque lampe par défaut, constant toute la nuit), un
+**niveau réduit** appliqué après une heure facultative (par exemple 23:00) et
+pendant le créneau sans détection, une **température de couleur** fixe (2700 K
+par défaut, de 2200 à 3000 K) et le seuil d'obscurité. Elles ne s'allument que
+quand il fait sombre : capteur de luminosité sous 20 lx (de nouveau jour
+au-dessus de 50 lx) ou, sans capteur, soleil sous −2°. Le créneau va de
+**Créneau à partir de** (vide : dès qu'il fait sombre) à **Créneau jusqu'à**
+(vide : jusqu'au jour), quelle que soit la présence ou la pause en absence ; il
+éteint les lampes à sa fin. La surface et le réglage de nuit sont ignorés
+dehors, et il n'y a pas d'EDI mélanopique.
+
 ## Entités
 
 Chaque pièce reçoit un appareil **Circadian Layers** placé dans sa zone : le
@@ -263,6 +278,8 @@ Le capteur **Décision** donne la raison de la dernière décision : automatisat
 aucune lumière prévue, assez clair, soleil assez haut, ou lumière nécessaire. Le
 capteur **lumens manquants** indique quand les lampes d'une pièce ne sont pas
 assez puissantes pour sa cible.
+
+Les pièces extérieures ajoutent deux raisons : il fait jour dehors, et hors du créneau.
 
 Un redémarrage de Home Assistant conserve tout : interrupteurs, scènes, lampes
 en manuel ou adoptées, pièces allumées, mode sommeil et coucher programmé.
