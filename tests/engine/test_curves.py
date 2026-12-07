@@ -135,9 +135,9 @@ def test_visual_target_follows_the_setting_sun():
     # Afternoon, sun still high: day value.
     assert visual_lux(Phase.DAY, 8, LIVING, sun_elevation=20, sun_rising=False) == 150
     # After dusk, well before bedtime: halfway to the evening value.
-    assert visual_lux(
-        Phase.DAY, 5, LIVING, sun_elevation=-10, sun_rising=False
-    ) == pytest.approx(112.5)
+    assert visual_lux(Phase.DAY, 5, LIVING, sun_elevation=-10, sun_rising=False) == pytest.approx(
+        112.5
+    )
     # The bedtime ramp still finishes the way.
     assert visual_lux(
         Phase.EVENING, 1, LIVING, sun_elevation=-30, sun_rising=False
