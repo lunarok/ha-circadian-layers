@@ -42,6 +42,13 @@ berkedip.
 Opsi **penghuni dengan kebutuhan cahaya lebih tinggi** menaikkan target ruangan
 sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.
 
+Target mengikuti hari. Target mulai turun saat matahari terbenam (setengah jalan
+menuju nilai malam di akhir senja) dan mencapai nilai malam 1 jam sebelum
+waktu tidur. Di malam hari cahaya turun: saat lampu ambien menyala penuh, lampu
+langit-langit semakin sedikit menutupi kekurangannya, dan tidak sama sekali
+pada jam terakhir sebelum tidur; ruangan menjadi lebih redup alih-alih diterangi
+dari atas.
+
 ### Profil sirkadian
 
 Pada petang hari, integrasi membatasi cahaya yang mencapai mata, diukur sebagai
@@ -167,6 +174,11 @@ kosong dan gelap di ruang yang sama mendapat **Cahaya di samping ruangan
 tertaut yang berpenghuni** (20 % dari targetnya secara bawaan, pada lampu
 ambien; 0 mematikannya), dan mati bersama ruangan itu. Sensor **Keputusan**
 lalu menampilkan "Ruangan tertaut menyala".
+
+**Grup lampu** (grup Zigbee2MQTT, deCONZ, atau Home Assistant) yang berkedip
+saat dinyalakan: opsi lampu **Kirim kecerahan dan warna terpisah** mengirim dua
+perintah, seperti opsi serupa di Adaptive Lighting. Opsi ini aktif secara
+bawaan untuk grup.
 
 Perubahan pada pengaturan, ruangan, atau lampu berlaku 2 detik setelah
 perubahan terakhir disimpan: integrasi lalu dimulai ulang sekali, dan

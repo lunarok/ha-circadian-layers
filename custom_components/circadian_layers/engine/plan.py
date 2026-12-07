@@ -5,14 +5,31 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from ._math import smoothstep
 from .curves import CircadianProfile, RoomTarget, VisualTargets, apply_edi_cap, room_target
-from .defaults import DEFAULT_UTILISATION_FACTOR, Layer, Phase
+from .defaults import (
+    CEILING_SPILL_END_HOURS,
+    DEFAULT_UTILISATION_FACTOR,
+    EVENING_WINDOW_HOURS,
+    Layer,
+    Phase,
+)
 from .distribution import Distribution, Lamp, distribute, distribute_level, resolve_weights
 from .layers import layer_weights
 from .melanopic import melanopic_edi
 from .photometry import lumens_for_lux, lux_for_lumens
 from .scenes import CINEMA_LUX, CLEANING_CCT, WORK_TASK_SHARE, Scene
 from .schedule import CircadianClock
+
+
+def ceiling_spill(hours_to_bedtime: float) -> float:
+    """Share of its spare output the Ceiling layer lends to saturated layers.
+
+    All of it during the day, fading through the circadian evening to none from
+    ``CEILING_SPILL_END_HOURS`` before bedtime.
+    """
+    return 1.0 - smoothstep(EVENING_WINDOW_HOURS, CEILING_SPILL_END_HOURS, hours_to_bedtime)
+
 
 NIGHT_CLOCK = CircadianClock(phase=Phase.NIGHT, hours_to_bedtime=0.0, hours_since_bedtime=0.0)
 
@@ -72,6 +89,7 @@ def plan_room(
     profile: CircadianProfile,
     lamps: Sequence[Lamp] | None = None,
     scene: Scene = Scene.NORMAL,
+    sun_rising: bool = True,
 ) -> RoomPlan:
     """Compute target, layer shares, circadian cap and lamp settings.
 
@@ -106,6 +124,7 @@ def plan_room(
         profile=profile,
         sleeping_room=room.sleeping_room,
         need_factor=room.need_factor,
+        sun_rising=sun_rising,
     )
     raw = layer_weights(
         phase=clock.phase,
@@ -136,7 +155,9 @@ def plan_room(
         layer_lux=capped.layer_lux,
         edi=capped.edi,
         capped=capped.capped,
-        distribution=distribute(budgets, lamps),
+        distribution=distribute(
+            budgets, lamps, spill_into_ceiling=ceiling_spill(clock.hours_to_bedtime)
+        ),
         area_m2=room.area_m2,
         utilisation=room.utilisation,
     )

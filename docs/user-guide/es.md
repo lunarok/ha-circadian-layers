@@ -40,6 +40,13 @@ de regulación, en el que muchas parpadean.
 La opción **ocupante con mayor necesidad de luz** aumenta los objetivos de la
 estancia un 50 %, por ejemplo para una persona con baja visión.
 
+El objetivo sigue el día. Empieza a bajar con la puesta de sol (a medio
+camino del valor de la noche al final del crepúsculo) y alcanza el valor de la
+noche 1 hora antes de acostarse. Por la noche la luz baja: cuando las lámparas
+de ambiente están a plena potencia, el techo compensa cada vez menos, y nada en
+la última hora antes de acostarse; la estancia queda entonces menos iluminada en
+lugar de iluminada desde arriba.
+
 ### Perfiles circadianos
 
 Por la tarde-noche, la integración limita la luz que llega a los ojos, medida como
@@ -168,6 +175,11 @@ espacio recibe la **Luz junto a una estancia vinculada ocupada** (20 % de su
 objetivo por defecto, en sus lámparas de ambiente; 0 la desactiva), y se apaga
 con esa estancia. El sensor **Decisión** muestra entonces «Estancia vinculada
 encendida».
+
+**Grupos de lámparas** (grupos de Zigbee2MQTT, deCONZ o Home Assistant) que
+parpadean al encenderse: la opción de lámpara **Enviar brillo y color por
+separado** envía dos comandos, como la opción equivalente de Adaptive Lighting.
+Está activada por defecto para los grupos.
 
 Los cambios en los ajustes, las estancias o las lámparas se aplican 2 segundos
 después del último guardado: la integración se reinicia entonces una vez y sus

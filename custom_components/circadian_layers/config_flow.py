@@ -20,7 +20,6 @@ from homeassistant.config_entries import (
     OptionsFlow,
     SubentryFlowResult,
 )
-from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
@@ -97,6 +96,7 @@ from .const import (
     CONF_PROFILE,
     CONF_SCHEDULE_FROM,
     CONF_SCHEDULE_UNTIL,
+    CONF_SEPARATE_COMMANDS,
     CONF_STALE_MIN,
     CONF_SURFACE,
     CONF_TRANSMISSION,
@@ -140,10 +140,12 @@ from .engine.illuminance import (
 )
 from .engine.photometry import watts_to_lumens
 from .lamps import (
+    GROUP_MEMBER_ATTRIBUTES,
     area_lights,
     attach_area_lights,
     attached_elsewhere,
     guess_values,
+    is_light_group,
     room_lamps,
 )
 from .lamps import enabled as lamp_enabled
@@ -746,7 +748,9 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             values = {**guess_values(self.hass, self._light), CONF_ENABLED: True}
         return self.async_show_form(
             step_id="lamp",
-            data_schema=_lamp_schema(values),
+            data_schema=_lamp_schema(
+                values, group=is_light_group(self.hass.states.get(self._light))
+            ),
             errors=errors,
             description_placeholders={
                 "light": _state_name(self.hass, self._light),
@@ -964,8 +968,11 @@ def _group_members(hass: HomeAssistant, entity_id: str) -> set[str]:
     state = hass.states.get(entity_id)
     if state is None:
         return set()
-    members = state.attributes.get(ATTR_ENTITY_ID)
-    return set(members) if isinstance(members, list | tuple) else set()
+    for attribute in GROUP_MEMBER_ATTRIBUTES:
+        members = state.attributes.get(attribute)
+        if isinstance(members, list | tuple):
+            return set(members)
+    return set()
 
 
 def group_conflict(hass: HomeAssistant, entity_id: str, configured: set[str]) -> str | None:
@@ -983,7 +990,7 @@ def group_conflict(hass: HomeAssistant, entity_id: str, configured: set[str]) ->
     return None
 
 
-def _lamp_schema(values: dict[str, Any]) -> vol.Schema:
+def _lamp_schema(values: dict[str, Any], *, group: bool = False) -> vol.Schema:
     lumens = values.get(CONF_LUMENS)
     watts = values.get(CONF_WATTS)
     return vol.Schema(
@@ -1017,6 +1024,10 @@ def _lamp_schema(values: dict[str, Any]) -> vol.Schema:
             ),
             vol.Required(
                 CONF_PREFER_RED, default=values.get(CONF_PREFER_RED, False)
+            ): BooleanSelector(),
+            vol.Required(
+                CONF_SEPARATE_COMMANDS,
+                default=values.get(CONF_SEPARATE_COMMANDS, group),
             ): BooleanSelector(),
         }
     )

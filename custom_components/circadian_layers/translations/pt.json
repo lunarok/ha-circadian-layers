@@ -387,7 +387,8 @@
             "min_level": "Nível mínimo",
             "onoff_threshold": "Limiar de acendimento (lâmpadas liga/desliga)",
             "gamma": "Curva de regulação",
-            "prefer_red": "Vermelho em vez de branco quente à noite"
+            "prefer_red": "Vermelho em vez de branco quente à noite",
+            "separate_commands": "Enviar brilho e cor em separado"
           },
           "data_description": {
             "enabled": "Desativada: a luz continua associada à divisão mas nunca é ligada, nunca é comparada com o Adaptive Lighting e não volta a ser sugerida.",
@@ -400,7 +401,8 @@
             "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
             "onoff_threshold": "Apenas para lâmpadas sem regulação (relé, módulo de interruptor): a lâmpada acende, a plena potência, quando a sua camada ainda precisa desta parte do seu fluxo depois das lâmpadas reguláveis, sempre usadas primeiro.",
             "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
-            "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente."
+            "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente.",
+            "separate_commands": "Para grupos de lâmpadas (Zigbee2MQTT, deCONZ, grupos do Home Assistant) que piscam quando brilho e cor chegam num só comando: são enviados dois comandos, como com a opção do Adaptive Lighting. Ativado por omissão para os grupos."
           }
         },
         "calibrate": {

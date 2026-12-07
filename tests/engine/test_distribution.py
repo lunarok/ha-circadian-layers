@@ -170,3 +170,14 @@ def test_switch_only_lamp_stays_off_for_a_small_shortfall():
     assert result.settings["mirror"].level == 0
     assert result.settings["ceiling"].level == 1
     assert result.unmet_lumens == pytest.approx(100)
+
+
+def test_ceiling_takes_no_spill_late_in_the_evening():
+    lamps = [Lamp("ceiling", C, 3000), Lamp("lamp", A, 500)]
+    day = distribute({C: 200, A: 1000}, lamps)
+    assert day.settings["ceiling"].lumens == pytest.approx(700)
+    evening = distribute({C: 200, A: 1000}, lamps, spill_into_ceiling=0.0)
+    assert evening.settings["ceiling"].lumens == pytest.approx(200)
+    assert evening.settings["lamp"].level == pytest.approx(1.0)
+    half = distribute({C: 200, A: 1000}, lamps, spill_into_ceiling=0.5)
+    assert half.settings["ceiling"].lumens == pytest.approx(700)

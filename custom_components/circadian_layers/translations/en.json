@@ -387,7 +387,8 @@
             "min_level": "Minimum level",
             "onoff_threshold": "Switch-on threshold (on/off lamps)",
             "gamma": "Dimming curve",
-            "prefer_red": "Use red instead of warm white at night"
+            "prefer_red": "Use red instead of warm white at night",
+            "separate_commands": "Send brightness and colour separately"
           },
           "data_description": {
             "enabled": "Off: the light stays attached to the room but is never switched, never checked against Adaptive Lighting and never suggested again.",
@@ -400,7 +401,8 @@
             "min_level": "Lowest level at which the lamp stays stable (many lamps flicker below a few %).",
             "onoff_threshold": "Only for lamps that cannot dim (a relay or wall switch module): the lamp goes on, at full output, once its layer still needs this share of its output after the dimmable lamps. They are always used first.",
             "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
-            "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white."
+            "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white.",
+            "separate_commands": "For lamp groups (Zigbee2MQTT, deCONZ, Home Assistant groups) whose lamps flash when brightness and colour come in one command: two commands are sent, as with Adaptive Lighting's option. On by default for groups."
           }
         },
         "calibrate": {

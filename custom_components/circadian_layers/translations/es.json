@@ -387,7 +387,8 @@
             "min_level": "Nivel mínimo",
             "onoff_threshold": "Umbral de encendido (lámparas de encendido/apagado)",
             "gamma": "Curva de regulación",
-            "prefer_red": "Rojo en lugar de blanco cálido por la noche"
+            "prefer_red": "Rojo en lugar de blanco cálido por la noche",
+            "separate_commands": "Enviar brillo y color por separado"
           },
           "data_description": {
             "enabled": "Desactivada: la luz sigue asociada a la estancia pero nunca se enciende, nunca se compara con Adaptive Lighting y no se vuelve a sugerir.",
@@ -400,7 +401,8 @@
             "min_level": "Nivel más bajo en el que la lámpara se mantiene estable (muchas parpadean por debajo de unos pocos %).",
             "onoff_threshold": "Solo para lámparas sin regulación (relé, módulo de interruptor): la lámpara se enciende, a plena potencia, cuando su capa aún necesita esta parte de su flujo después de las lámparas regulables, que siempre se usan primero.",
             "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo.",
-            "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido."
+            "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido.",
+            "separate_commands": "Para grupos de lámparas (Zigbee2MQTT, deCONZ, grupos de Home Assistant) que parpadean cuando brillo y color llegan en un solo comando: se envían dos comandos, como con la opción de Adaptive Lighting. Activado por defecto para los grupos."
           }
         },
         "calibrate": {

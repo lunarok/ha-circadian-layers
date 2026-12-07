@@ -100,6 +100,7 @@ CONF_PRIMARY: Final = "primary"
 CONF_MIN_LEVEL: Final = "min_level"
 CONF_GAMMA: Final = "gamma"
 CONF_PREFER_RED: Final = "prefer_red"
+CONF_SEPARATE_COMMANDS: Final = "separate_commands"
 CONF_ONOFF_THRESHOLD: Final = "onoff_threshold"
 CONF_LAMP_COUNT: Final = "lamp_count"
 

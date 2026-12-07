@@ -387,7 +387,8 @@
             "min_level": "Tingkat minimum",
             "onoff_threshold": "Ambang nyala (lampu nyala/mati)",
             "gamma": "Kurva peredupan",
-            "prefer_red": "Merah, bukan putih hangat, di malam hari"
+            "prefer_red": "Merah, bukan putih hangat, di malam hari",
+            "separate_commands": "Kirim kecerahan dan warna terpisah"
           },
           "data_description": {
             "enabled": "Mati: lampu tetap terpasang ke ruangan tetapi tidak pernah dinyalakan, tidak dibandingkan dengan Adaptive Lighting, dan tidak disarankan lagi.",
@@ -400,7 +401,8 @@
             "min_level": "Tingkat terendah saat lampu tetap stabil (banyak lampu berkedip di bawah beberapa %).",
             "onoff_threshold": "Hanya untuk lampu yang tidak bisa diredupkan (relai, modul sakelar): lampu menyala penuh saat lapisannya masih membutuhkan bagian ini dari keluarannya setelah lampu yang bisa diredupkan, yang selalu dipakai lebih dulu.",
             "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
-            "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat."
+            "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat.",
+            "separate_commands": "Untuk grup lampu (Zigbee2MQTT, deCONZ, grup Home Assistant) yang berkedip saat kecerahan dan warna datang dalam satu perintah: dua perintah dikirim, seperti opsi Adaptive Lighting. Aktif secara bawaan untuk grup."
           }
         },
         "calibrate": {

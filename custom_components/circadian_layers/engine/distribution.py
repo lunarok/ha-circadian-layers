@@ -207,12 +207,19 @@ def _with_switch_only(budget: float, lamps: Sequence[Lamp]) -> dict[str, float]:
     return levels
 
 
-def distribute(layer_budgets: Mapping[Layer, float], lamps: Sequence[Lamp]) -> Distribution:
+def distribute(
+    layer_budgets: Mapping[Layer, float],
+    lamps: Sequence[Lamp],
+    *,
+    spill_into_ceiling: float = 1.0,
+) -> Distribution:
     """Split lumen budgets per layer between the lamps of the room.
 
     ``layer_budgets`` should already be resolved with :func:`resolve_weights`
     (budgets for layers without lamps are dropped). Returns a setting for every
-    lamp, including lamps that stay off.
+    lamp, including lamps that stay off. ``spill_into_ceiling`` (0-1) is how much
+    of its spare output the Ceiling layer may lend to saturated layers: in the
+    evening the light should come from lower down, not from the ceiling.
     """
     by_layer: dict[Layer, list[Lamp]] = {}
     for lamp in lamps:
@@ -221,6 +228,10 @@ def distribute(layer_budgets: Mapping[Layer, float], lamps: Sequence[Lamp]) -> D
         layer: sum(lamp.max_lumens for lamp in members) for layer, members in by_layer.items()
     }
     requested = sum(max(0.0, b) for b in layer_budgets.values())
+    if Layer.CEILING in capacities and spill_into_ceiling < 1.0:
+        own = min(max(0.0, layer_budgets.get(Layer.CEILING, 0.0)), capacities[Layer.CEILING])
+        spare = capacities[Layer.CEILING] - own
+        capacities[Layer.CEILING] = own + spare * max(0.0, spill_into_ceiling)
     budgets = _spill_saturated(
         {layer: b for layer, b in layer_budgets.items() if layer in by_layer}, capacities
     )

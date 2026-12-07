@@ -41,6 +41,13 @@ where many of them flicker.
 The option **occupant with higher light needs** raises a room's targets by 50 %,
 for example for someone with low vision.
 
+The target follows the day. It starts going down as the sun sets (halfway to
+the evening value at the end of dusk) and reaches the evening value 1 hour
+before bedtime. In the evening the light moves down: when the ambient lamps are
+at full power, the ceiling makes up less and less for them, and not at all in
+the last hour before bedtime, so the room gets dimmer rather than lit from
+above.
+
 ### Circadian profiles
 
 In the evening, the integration limits the light that reaches the eyes, measured
@@ -162,6 +169,11 @@ linked room is occupied and lit, an empty room of the space that is dark gets
 **Light next to an occupied linked room** (20 % of its target by default, on its
 ambient lamps; 0 turns it off), and goes off with that room. The **Decision**
 sensor then shows "Linked room lit".
+
+**Lamp groups** (Zigbee2MQTT, deCONZ or Home Assistant groups) whose lamps
+flash when switched: the lamp option **Send brightness and colour separately**
+sends two commands, as Adaptive Lighting's option of the same kind. It is on by
+default for groups.
 
 Changes to the settings, rooms or lamps apply 2 seconds after the last one is
 saved: the integration then restarts once, and its entities are briefly

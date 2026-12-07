@@ -434,6 +434,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         """When each presence sensor last went from on to off (seen while running)."""
         self._was_bright: dict[str, bool] = {}
         self._dark: dict[str, bool] = {}
+        self._sun_rising = True
         self._readings: dict[str, Reading | None] = {}
         self._clean: dict[tuple[str, str], tuple[float | None, datetime]] = {}
         """Last value of a sensor read while no other room's lamp lit it, by (room, sensor)."""
@@ -903,6 +904,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         """Run the engine for every room."""
         now = now or dt_util.utcnow()
         elevation, rising = self._sun(now)
+        self._sun_rising = rising
         presences = {room_id: self._presence(c, now) for room_id, c in self.rooms.items()}
         self._readings = {
             room_id: self._measure(config, now, elevation) for room_id, config in self.rooms.items()
@@ -1063,7 +1065,14 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             lamp for lamp in free if lamp.layer in (Layer.CEILING, Layer.AMBIENT)
         ]
         room = replace(config.room, need_factor=config.room.need_factor * config.linked_ambient)
-        plan = plan_room(room, clock, sun_elevation=elevation, profile=self.profile, lamps=lamps)
+        plan = plan_room(
+            room,
+            clock,
+            sun_elevation=elevation,
+            sun_rising=self._sun_rising,
+            profile=self.profile,
+            lamps=lamps,
+        )
         measured = self._illuminance(config)
         dark = decide(
             automation_enabled=True,
@@ -1116,6 +1125,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 config.room,
                 clock,
                 sun_elevation=elevation,
+                sun_rising=self._sun_rising,
                 profile=self.profile,
                 lamps=lamps,
                 scene=controls.scene,

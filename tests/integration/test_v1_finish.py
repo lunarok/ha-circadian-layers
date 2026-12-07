@@ -120,3 +120,45 @@ async def test_state_survives_a_restart(
     assert ROOM_ID in coordinator.lit
     assert coordinator._sleep_at is not None
     assert hass.states.get(SLEEP).state == STATE_OFF
+
+
+async def test_groups_get_brightness_then_colour(
+    hass: HomeAssistant, setup: MockConfigEntry, light_calls
+):
+    # A Zigbee2MQTT group: its lamps flash when both come in one command.
+    hass.states.async_set(
+        CEILING,
+        STATE_OFF,
+        {
+            "supported_color_modes": ["color_temp"],
+            "min_color_temp_kelvin": 2200,
+            "max_color_temp_kelvin": 6500,
+            "supported_features": 32,
+            "group_entities": ["light.spot_1", "light.spot_2"],
+        },
+    )
+    assert await hass.config_entries.async_reload(setup.entry_id)
+    await hass.async_block_till_done()
+    await set_state(hass, MOTION, STATE_ON, device_class="motion")
+    ceiling = [c.data for c in light_calls["turn_on"] if c.data["entity_id"] == CEILING]
+    assert len(ceiling) == 2
+    assert "brightness" in ceiling[0]
+    assert "color_temp_kelvin" not in ceiling[0]
+    assert "color_temp_kelvin" in ceiling[1]
+    assert "brightness" not in ceiling[1]
+    assert ceiling[0]["transition"] == ceiling[1]["transition"] == 0.5
+
+
+async def test_group_option_can_be_turned_off(
+    hass: HomeAssistant, setup: MockConfigEntry, light_calls
+):
+    hass.states.async_set(
+        CEILING,
+        STATE_OFF,
+        {"supported_color_modes": ["color_temp"], "group_entities": ["light.a", "light.b"]},
+    )
+    await update_lamp(hass, setup, CEILING, separate_commands=False)
+    await set_state(hass, MOTION, STATE_ON, device_class="motion")
+    ceiling = [c.data for c in light_calls["turn_on"] if c.data["entity_id"] == CEILING]
+    assert len(ceiling) == 1
+    assert {"brightness", "color_temp_kelvin"} <= set(ceiling[0])
