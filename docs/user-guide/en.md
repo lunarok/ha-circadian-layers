@@ -163,6 +163,10 @@ linked room is occupied and lit, an empty room of the space that is dark gets
 ambient lamps; 0 turns it off), and goes off with that room. The **Decision**
 sensor then shows "Linked room lit".
 
+Changes to the settings, rooms or lamps apply 2 seconds after the last one is
+saved: the integration then restarts once, and its entities are briefly
+unavailable. Several changes in a row cost a single restart.
+
 ## Entities
 
 Each room gets a **Circadian Layers** device placed in its area, so the

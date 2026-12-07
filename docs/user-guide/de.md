@@ -169,6 +169,11 @@ neben einem belegten verbundenen Raum** (standardmäßig 20 % seines Ziels über
 seine Umgebungslampen; 0 schaltet es ab) und geht mit diesem Raum aus. Der
 Sensor **Entscheidung** zeigt dann „Verbundener Raum beleuchtet“.
 
+Änderungen an Einstellungen, Räumen oder Lampen gelten 2 Sekunden nach der
+letzten gespeicherten: Die Integration startet dann einmal neu, und ihre
+Entitäten sind kurz nicht verfügbar. Mehrere Änderungen hintereinander lösen
+nur einen Neustart aus.
+
 ## Entitäten
 
 Jeder Raum erhält ein Gerät **Circadian Layers** in seinem Bereich, daher

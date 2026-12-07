@@ -167,6 +167,10 @@ ocupada** (20 % do seu objetivo por omissão, nas lâmpadas de ambiente; 0
 desliga), e apaga-se com essa divisão. O sensor **Decisão** mostra então
 «Divisão ligada acesa».
 
+As alterações às definições, divisões ou lâmpadas aplicam-se 2 segundos após a
+última gravada: a integração reinicia então uma vez e as suas entidades ficam
+brevemente indisponíveis. Várias alterações seguidas provocam um só reinício.
+
 ## Entidades
 
 Cada divisão recebe um dispositivo **Circadian Layers** colocado na sua área,

@@ -173,6 +173,11 @@ d'une pièce liée occupée** (20 % de sa cible par défaut, sur ses lampes
 d'ambiance ; 0 la désactive), et s'éteint avec cette pièce. Le capteur
 **Décision** affiche alors « Pièce liée allumée ».
 
+Les modifications des réglages, des pièces ou des lampes s'appliquent
+2 secondes après la dernière enregistrée : l'intégration redémarre alors une
+fois, et ses entités sont brièvement indisponibles. Plusieurs modifications à
+la suite ne provoquent qu'un seul redémarrage.
+
 ## Entités
 
 Chaque pièce reçoit un appareil **Circadian Layers** placé dans sa zone : le

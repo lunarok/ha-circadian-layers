@@ -169,6 +169,11 @@ objetivo por defecto, en sus lámparas de ambiente; 0 la desactiva), y se apaga
 con esa estancia. El sensor **Decisión** muestra entonces «Estancia vinculada
 encendida».
 
+Los cambios en los ajustes, las estancias o las lámparas se aplican 2 segundos
+después del último guardado: la integración se reinicia entonces una vez y sus
+entidades quedan brevemente no disponibles. Varios cambios seguidos provocan
+un solo reinicio.
+
 ## Entidades
 
 Cada estancia recibe un dispositivo **Circadian Layers** colocado en su área,
