@@ -198,6 +198,10 @@ LAMP_EFFICACY_LM_PER_W: dict[str, float] = {
 # lamps flicker or switch off. PROVISIONAL.
 DEFAULT_MIN_LEVEL = 0.02
 
+# An on/off lamp (no dimming) goes on when its layer still needs at least this
+# share of its output once the dimmable lamps are full.
+DEFAULT_ONOFF_THRESHOLD = 0.3
+
 # Switch-on hysteresis: once off, light is needed only when the measured level
 # drops below target * (1 - hysteresis).
 DEFAULT_HYSTERESIS = 0.15

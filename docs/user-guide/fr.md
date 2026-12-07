@@ -114,6 +114,17 @@ n'allume pas la pièce ; une pièce déjà allumée le reste jusqu'à ce qu'elle
 vide. Option de lampe : **Rouge plutôt que blanc chaud la nuit**, pour les
 lampes couleur.
 
+**Lampes sans variation** (relais ou module d'interrupteur, mode de couleur
+`onoff`) : elles ne reçoivent qu'allumer et éteindre, jamais de luminosité ni de
+couleur. Les lampes variables de leur couche passent d'abord ; une lampe tout ou
+rien s'allume, à pleine puissance, dès que sa couche a encore besoin d'au moins
+son **seuil d'allumage** (30 % de son flux par défaut). Les lampes variables
+sans température de couleur ne reçoivent jamais de couleur. **Nombre de
+lampes** : pour un groupe de lampes identiques, saisissez le flux d'une lampe et
+le nombre de lampes (compté automatiquement pour un groupe de lumières Home
+Assistant). Une lampe qui ne répond pas (indisponible) sort du calcul jusqu'à
+son retour : les autres lampes compensent.
+
 ## Entités
 
 Chaque pièce reçoit un appareil **Circadian Layers** placé dans sa zone : le
@@ -138,10 +149,20 @@ bouton) éteint ses lumières mais laisse ces interrupteurs tels quels.
 - **Lumens manquants** (diagnostic) : la lumière que les lampes ne peuvent pas
   fournir. Au-dessus de zéro, les lampes sont trop faibles pour la cible.
 - **Décision** : pourquoi la pièce est éclairée ou non. Ses attributs donnent le
-  niveau mesuré, le seuil et la puissance prévue pour chaque lampe.
+  niveau mesuré, le seuil, la puissance prévue pour chaque lampe et la façon
+  dont elle est pilotée (`kind` : onoff, brightness, color_temp ou color), les
+  lampes qui ne répondent pas (`unavailable_lamps`) et, quand la pièce n'est
+  pas autorisée, ce qui l'en empêche (`not_allowed_by` : allow_entity ou
+  schedule).
 - **Scène** : normal, ménage (toutes les lampes à fond), cinéma (lumière
   d'ambiance faible), sommeil (éclairage de nuit) ou travail (niveau de journée
   gardé le soir, plus de lumière de tâche). Ces effets sont provisoires.
+
+Seul le sélecteur **Scène** est une entité ordinaire. Les capteurs (cibles,
+lumens, présence, décision) sont des entités de diagnostic et les interrupteurs
+des entités de configuration : Home Assistant les écarte des cartes de zone et
+des tableaux de bord générés, mais les automatisations, les scripts et la page
+de l'appareil les utilisent comme d'habitude.
 
 Entités du foyer : **Mode sommeil** (nuit partout), **Pause en absence** et
 **Phase circadienne**, dont les attributs donnent les heures avant le coucher,

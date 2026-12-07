@@ -264,8 +264,10 @@
             "lumens": "Light output",
             "watts": "Power",
             "lamp_kind": "Lamp type",
+            "lamp_count": "Number of lamps",
             "primary": "Primary lamp of its layer",
             "min_level": "Minimum level",
+            "onoff_threshold": "Switch-on threshold (on/off lamps)",
             "gamma": "Dimming curve",
             "prefer_red": "Use red instead of warm white at night"
           },
@@ -275,8 +277,10 @@
             "lumens": "Found on the box or the product page. Leave empty to estimate it from the power.",
             "watts": "Used to estimate the output when the lumens are unknown.",
             "lamp_kind": "Used with the power to estimate the output.",
+            "lamp_count": "For a group of identical lamps: the light output above is that of one lamp. A Home Assistant light group is counted for you.",
             "primary": "The primary lamp is used first; the other lamps of the layer top it up.",
             "min_level": "Lowest level at which the lamp stays stable (many lamps flicker below a few %).",
+            "onoff_threshold": "Only for lamps that cannot dim (a relay or wall switch module): the lamp goes on, at full output, once its layer still needs this share of its output after the dimmable lamps. They are always used first.",
             "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
             "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white."
           }

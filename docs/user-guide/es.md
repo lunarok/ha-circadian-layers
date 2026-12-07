@@ -111,6 +111,17 @@ mañana hecha»). Fuera de ellos, la presencia no enciende la estancia; una
 estancia ya encendida sigue así hasta que se vacía. Opción de lámpara: **Rojo en
 lugar de blanco cálido por la noche**, para lámparas de color.
 
+**Lámparas sin regulación** (relé o módulo de interruptor, modo de color
+`onoff`): solo reciben encender y apagar, nunca un brillo ni un color. Las
+lámparas regulables de su capa se usan primero; una lámpara de
+encendido/apagado se enciende, a plena potencia, cuando su capa aún necesita al
+menos su **umbral de encendido** (30 % de su flujo por defecto). Las lámparas
+regulables sin temperatura de color nunca reciben un color. **Número de
+lámparas**: para un grupo de lámparas idénticas, introduce el flujo de una
+lámpara y el número de lámparas (se cuenta solo para un grupo de luces de Home
+Assistant). Una lámpara que no responde (no disponible) queda fuera del plan
+hasta que vuelve: las demás compensan.
+
 ## Entidades
 
 Cada estancia recibe un dispositivo **Circadian Layers** colocado en su área,
@@ -135,10 +146,19 @@ apaga sus luces pero deja estos interruptores como están.
 - **Lúmenes que faltan** (diagnóstico): la luz que las lámparas no pueden dar.
   Por encima de cero, las lámparas son demasiado débiles para el objetivo.
 - **Decisión**: por qué la estancia está iluminada o no. Sus atributos dan el
-  nivel medido, el umbral y la potencia prevista de cada lámpara.
+  nivel medido, el umbral, la potencia prevista de cada lámpara y cómo se
+  controla (`kind`: onoff, brightness, color_temp o color), las lámparas que no
+  responden (`unavailable_lamps`) y, cuando no está permitido, qué lo impide
+  (`not_allowed_by`: allow_entity o schedule).
 - **Escena**: normal, limpieza (todas las lámparas al máximo), cine (luz
   ambiental tenue), sueño (iluminación nocturna) o trabajo (nivel de día también
   por la tarde, más luz de tarea). Estos efectos son provisionales.
+
+Solo el selector **Escena** es una entidad normal. Los sensores (objetivos,
+lúmenes, presencia, decisión) son entidades de diagnóstico y los interruptores
+entidades de configuración: Home Assistant los deja fuera de las tarjetas de
+área y de los paneles generados, mientras que automatizaciones, scripts y la
+página del dispositivo los usan como siempre.
 
 Entidades del hogar: **Modo sueño** (noche en todas partes), **Pausa en
 ausencia** y **Fase circadiana**, cuyos atributos dan las horas hasta acostarse,

@@ -113,6 +113,17 @@ Außerhalb davon schaltet Anwesenheit den Raum nicht ein; ein bereits
 beleuchteter Raum bleibt an, bis er leer ist. Lampenoption: **Nachts Rot statt
 Warmweiß**, für Farblampen.
 
+**Nicht dimmbare Lampen** (Relais oder Schaltermodul, Farbmodus `onoff`)
+erhalten nur Ein und Aus, nie eine Helligkeit oder Farbe. Die dimmbaren Lampen
+ihrer Ebene werden zuerst genutzt; eine Ein/Aus-Lampe geht mit voller Leistung
+an, sobald ihre Ebene noch mindestens ihre **Einschaltschwelle** braucht
+(standardmäßig 30 % ihres Lichtstroms). Dimmbare Lampen ohne Farbtemperatur
+erhalten nie eine Farbe. **Anzahl der Lampen**: Für eine Gruppe gleicher Lampen
+den Lichtstrom einer Lampe und die Anzahl eingeben (bei einer
+Home-Assistant-Lichtgruppe automatisch gezählt). Eine Lampe, die nicht
+antwortet (nicht verfügbar), bleibt bis zu ihrer Rückkehr außerhalb der
+Planung: die anderen Lampen gleichen aus.
+
 ## Entitäten
 
 Jeder Raum erhält ein Gerät **Circadian Layers** in seinem Bereich, daher
@@ -137,11 +148,20 @@ seine Lichter aus, diese Schalter bleiben aber, wie sie sind.
 - **Fehlende Lumen** (Diagnose): Licht, das die Lampen nicht liefern können.
   Über null sind die Lampen für das Ziel zu schwach.
 - **Entscheidung**: warum der Raum beleuchtet ist oder nicht. Die Attribute
-  zeigen den gemessenen Wert, die Schwelle und die geplante Leistung jeder
-  Lampe.
+  zeigen den gemessenen Wert, die Schwelle, die geplante Leistung jeder Lampe
+  und wie sie gesteuert wird (`kind`: onoff, brightness, color_temp oder
+  color), die Lampen, die nicht antworten (`unavailable_lamps`), und was den
+  Raum am Einschalten hindert, wenn er nicht erlaubt ist (`not_allowed_by`:
+  allow_entity oder schedule).
 - **Szene**: normal, Putzen (alle Lampen voll), Kino (gedämpftes
   Umgebungslicht), Schlaf (Nachtlicht) oder Arbeit (Tageswert auch am Abend,
   mehr Arbeitslicht). Diese Wirkungen sind vorläufig.
+
+Nur die Auswahl **Szene** ist eine normale Entität. Die Sensoren (Ziele, Lumen,
+Anwesenheit, Entscheidung) sind Diagnose-Entitäten und die Schalter
+Konfigurations-Entitäten: Home Assistant lässt sie in Bereichskarten und
+automatisch erzeugten Dashboards weg, Automationen, Skripte und die
+Geräteseite nutzen sie wie gewohnt.
 
 Haushaltsentitäten: **Schlafmodus** (überall Nacht), **Pause bei Abwesenheit**
 und **Zirkadiane Phase**, deren Attribute die Stunden bis zur Schlafenszeit, die

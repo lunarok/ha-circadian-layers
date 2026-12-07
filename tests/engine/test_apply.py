@@ -69,3 +69,32 @@ def test_red_at_night_only_on_colour_lamps():
     assert lamp_command(0.1, 2200, COLOR_2700, red=True).xy == NIGHT_RED_XY
     assert lamp_command(0.1, 2200, RGB, red=True).xy == NIGHT_RED_XY
     assert lamp_command(0.1, 2200, WHITE, red=True) == lamp_command(0.1, 2200, WHITE)
+
+
+@pytest.mark.parametrize(
+    ("modes", "kind"),
+    [
+        (["onoff"], "onoff"),
+        (None, "onoff"),
+        (["brightness"], "brightness"),
+        (["color_temp"], "color_temp"),
+        (["color_temp", "xy"], "color"),
+        (["rgbww"], "color"),
+    ],
+)
+def test_lamp_kind(modes, kind):
+    assert LampCapabilities.from_modes(modes).kind == kind
+
+
+def test_switch_only_lamp_never_gets_brightness_or_colour():
+    caps = LampCapabilities.from_modes(["onoff"])
+    for red in (False, True):
+        command = lamp_command(0.4, 1800, caps, red=red)
+        assert command == LampCommand(on=True)
+
+
+def test_brightness_only_lamp_never_gets_a_colour():
+    command = lamp_command(0.5, 2200, DIMMER, red=True)
+    assert command.brightness is not None
+    assert command.kelvin is None
+    assert command.xy is None

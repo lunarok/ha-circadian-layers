@@ -113,6 +113,16 @@ kehadiran tidak menyalakan ruangan; ruangan yang sudah menyala tetap menyala
 sampai kosong. Opsi lampu: **Merah, bukan putih hangat, di malam hari**, untuk
 lampu berwarna.
 
+**Lampu yang tidak bisa diredupkan** (relai atau modul sakelar, mode warna
+`onoff`) hanya menerima nyala dan mati, tidak pernah kecerahan atau warna. Lampu
+yang bisa diredupkan di lapisannya dipakai lebih dulu; lampu nyala/mati menyala
+penuh saat lapisannya masih membutuhkan setidaknya **ambang nyala**-nya (30 %
+dari keluarannya secara bawaan). Lampu yang bisa diredupkan tanpa suhu warna
+tidak pernah menerima warna. **Jumlah lampu**: untuk grup lampu yang identik,
+masukkan keluaran satu lampu dan jumlah lampunya (dihitung otomatis untuk grup
+lampu Home Assistant). Lampu yang tidak merespons (tidak tersedia) dikeluarkan
+dari rencana sampai kembali: lampu lain menggantikannya.
+
 ## Entitas
 
 Setiap ruangan mendapat perangkat **Circadian Layers** yang ditempatkan di
@@ -137,10 +147,20 @@ tetapi membiarkan sakelar-sakelar ini seperti semula.
 - **Lumen yang kurang** (diagnostik): cahaya yang tidak dapat dihasilkan lampu.
   Di atas nol, lampu terlalu lemah untuk targetnya.
 - **Keputusan**: mengapa ruangan diterangi atau tidak. Atributnya memberi
-  tingkat terukur, ambang, dan keluaran yang direncanakan untuk setiap lampu.
+  tingkat terukur, ambang, keluaran yang direncanakan untuk setiap lampu dan
+  cara lampu dikendalikan (`kind`: onoff, brightness, color_temp, atau color),
+  lampu yang tidak merespons (`unavailable_lamps`), dan apa yang mencegah
+  ruangan menyala saat tidak diizinkan (`not_allowed_by`: allow_entity atau
+  schedule).
 - **Adegan**: normal, bersih-bersih (semua lampu penuh), bioskop (cahaya ambien
   redup), tidur (pencahayaan malam), atau kerja (tingkat siang tetap di malam
   hari, lebih banyak cahaya tugas). Efek ini masih sementara.
+
+Hanya pemilih **Adegan** yang merupakan entitas biasa. Sensor (target, lumen,
+kehadiran, keputusan) adalah entitas diagnostik dan sakelar adalah entitas
+konfigurasi: Home Assistant tidak menampilkannya di kartu area dan dasbor yang
+dibuat otomatis, sedangkan otomasi, skrip, dan halaman perangkat tetap
+memakainya seperti biasa.
 
 Entitas rumah: **Mode tidur** (malam di mana-mana), **Jeda saat tidak di rumah**, dan
 **Fase sirkadian**, yang atributnya memberi jam menuju waktu tidur, elevasi

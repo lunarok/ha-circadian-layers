@@ -126,6 +126,7 @@ async def test_cleaning_scene_asks_for_every_lumen(hass: HomeAssistant, setup: M
 
 async def test_new_lamp_reloads_the_entry(hass: HomeAssistant, setup: MockConfigEntry):
     before = float(hass.states.get(MISSING).state)
+    hass.states.async_set("light.desk", "off", {"supported_color_modes": ["brightness"]})
     room = setup.subentries[ROOM_ID]
     lamps = {
         **room.data["lamps"],

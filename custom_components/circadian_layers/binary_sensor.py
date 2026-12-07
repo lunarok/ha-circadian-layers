@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
+from homeassistant.const import EntityCategory
 
 from .entity import RoomEntity
 
@@ -31,6 +32,7 @@ class PresenceSensor(RoomEntity, BinarySensorEntity):
     """On while a sensor of the room detects someone, and for the switch-off delay after."""
 
     _attr_device_class = BinarySensorDeviceClass.OCCUPANCY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
 
     def __init__(self, coordinator: CircadianCoordinator, room_id: str) -> None:
         """Room presence."""

@@ -7,7 +7,7 @@ The light controller (``controller.py``) applies the result to the lamps.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -34,6 +34,7 @@ from .const import (
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_SENSOR,
+    CONF_LAMP_COUNT,
     CONF_LAYER,
     CONF_LUMENS,
     CONF_LUX_FACTOR,
@@ -42,6 +43,7 @@ from .const import (
     CONF_MIN_LEVEL,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
+    CONF_ONOFF_THRESHOLD,
     CONF_PREFER_RED,
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
@@ -55,16 +57,20 @@ from .const import (
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
+    DEFAULT_ONOFF_THRESHOLD_PCT,
     DEFAULT_PROFILE,
     DEFAULT_SURFACE,
     DEFAULT_USAGE,
     DEFAULT_WAKE_TIME,
     DOMAIN,
     NIGHT_OFF,
+    NOT_ALLOWED_ENTITY,
+    NOT_ALLOWED_SCHEDULE,
     PROFILE_STRICT,
     SUBENTRY_ROOM,
 )
 from .engine import curves
+from .engine.apply import LampCapabilities
 from .engine.decision import Decision, Reason, decide
 from .engine.defaults import (
     HIGHER_NEEDS_FACTOR,
@@ -91,6 +97,7 @@ STORAGE_VERSION = 1
 SAVE_DELAY = 5  # seconds
 RISING_PROBE = timedelta(minutes=5)
 IGNORED_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN)
+UNAVAILABLE_LAMP_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 
 
 @dataclass(frozen=True)
@@ -149,6 +156,10 @@ class RoomState:
     """The room target shared by the adopted lamps alone (lamps the full plan leaves off)."""
     presence_ended: bool = False
     """True on the computation where the room just emptied."""
+    not_allowed_by: str | None = None
+    """What keeps presence from switching the room on: allow_entity or schedule."""
+    unavailable_lamps: tuple[str, ...] = ()
+    """Lamps that do not answer: left out of the plan and of the available lumens."""
 
 
 @dataclass(frozen=True)
@@ -185,9 +196,14 @@ def build_rooms(entry: ConfigEntry) -> dict[str, RoomConfig]:
                 Lamp(
                     lamp_id=light,
                     layer=Layer(data.get(CONF_LAYER, DEFAULT_LAYER)),
-                    max_lumens=float(data[CONF_LUMENS]),
+                    # A group of identical lamps: lumens of one lamp x number of lamps.
+                    max_lumens=float(data[CONF_LUMENS]) * max(1, int(data.get(CONF_LAMP_COUNT, 1))),
                     min_level=float(data.get(CONF_MIN_LEVEL, DEFAULT_MIN_LEVEL_PCT)) / 100,
                     primary=bool(data.get(CONF_PRIMARY, False)),
+                    onoff_threshold=float(
+                        data.get(CONF_ONOFF_THRESHOLD, DEFAULT_ONOFF_THRESHOLD_PCT)
+                    )
+                    / 100,
                 )
             )
             gammas.setdefault(room_id, {})[light] = float(data.get(CONF_GAMMA, DEFAULT_GAMMA))
@@ -203,6 +219,14 @@ def build_rooms(entry: ConfigEntry) -> dict[str, RoomConfig]:
         for subentry_id, subentry in entry.subentries.items()
         if subentry.subentry_type == SUBENTRY_ROOM
     }
+
+
+def _lamp_available(state: Any) -> bool:
+    return state is not None and state.state not in UNAVAILABLE_LAMP_STATES
+
+
+def _lamp_modes(state: Any) -> Any:
+    return state.attributes.get("supported_color_modes") if state is not None else None
 
 
 def _optional_time(value: str | None) -> time | None:
@@ -321,7 +345,19 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             self.config_entry.async_on_unload(
                 async_track_state_change_event(self.hass, sorted(watched), self._on_sensor)
             )
+        lamps = sorted(self.room_of_lamp)
+        if lamps:
+            self.config_entry.async_on_unload(
+                async_track_state_change_event(self.hass, lamps, self._on_lamp)
+            )
         self.config_entry.async_on_unload(self._cancel_timers)
+
+    @callback
+    def _on_lamp(self, event: Event[EventStateChangedData]) -> None:
+        """Plan again when a lamp stops or starts answering, or changes capabilities."""
+        old, new = event.data["old_state"], event.data["new_state"]
+        if _lamp_available(old) != _lamp_available(new) or _lamp_modes(old) != _lamp_modes(new):
+            self.async_recompute()
 
     @callback
     def _cancel_timers(self) -> None:
@@ -585,19 +621,32 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         wake = self._last_wake(now)
         return self._last_presence is not None and self._last_presence >= wake
 
-    def _allowed(self, config: RoomConfig, now: datetime) -> bool:
-        """Return True when the room's window and entity let presence switch it on."""
+    def _not_allowed_by(self, config: RoomConfig, now: datetime) -> str | None:
+        """Return what keeps presence from switching the room on, or None when allowed."""
         if config.allow_entity:
             state = self.hass.states.get(config.allow_entity)
             if state is None or state.state != STATE_ON:
-                return False
+                return NOT_ALLOWED_ENTITY
         start, end = config.allowed_from, config.allowed_until
         if start is None or end is None or start == end:
-            return True
+            return None
         current = dt_util.as_local(now).time()
-        if start < end:
-            return start <= current < end
-        return current >= start or current < end  # window across midnight
+        # A window may cross midnight.
+        inside = start <= current < end if start < end else current >= start or current < end
+        return None if inside else NOT_ALLOWED_SCHEDULE
+
+    def _live_lamps(self, config: RoomConfig) -> tuple[tuple[Lamp, ...], tuple[str, ...]]:
+        """Return the lamps that answer, as on/off lamps when they cannot dim, and the others."""
+        lamps: list[Lamp] = []
+        unavailable: list[str] = []
+        for lamp in config.room.lamps:
+            state = self.hass.states.get(lamp.lamp_id)
+            if not _lamp_available(state):
+                unavailable.append(lamp.lamp_id)
+                continue
+            switch_only = not LampCapabilities.from_modes(_lamp_modes(state)).dimmable
+            lamps.append(replace(lamp, switch_only=switch_only))
+        return tuple(lamps), tuple(unavailable)
 
     def _illuminance(self, config: RoomConfig) -> float | None:
         if not config.illuminance_sensor:
@@ -637,7 +686,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 elevation,
                 presences[room_id],
                 ended=room_id in ended,
-                allowed=self._allowed(config, now),
+                not_allowed_by=self._not_allowed_by(config, now),
             )
             for room_id, config in self.rooms.items()
         }
@@ -652,13 +701,14 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         presence: bool,
         *,
         ended: bool = False,
-        allowed: bool = True,
+        not_allowed_by: str | None = None,
     ) -> RoomState:
         controls = self.controls[config.subentry_id]
-        manual = tuple(lamp.lamp_id for lamp in config.room.lamps if lamp.lamp_id in self.manual)
+        live, unavailable = self._live_lamps(config)
+        manual = tuple(lamp.lamp_id for lamp in live if lamp.lamp_id in self.manual)
         adopted = tuple(
             lamp.lamp_id
-            for lamp in config.room.lamps
+            for lamp in live
             if lamp.lamp_id in self.adopted and lamp.lamp_id not in manual
         )
 
@@ -678,21 +728,19 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         plan = plan_for(
             [
                 lamp
-                for lamp in config.room.lamps
+                for lamp in live
                 if lamp.lamp_id not in manual
                 and (lamp.layer is not Layer.TASK or task_scene or lamp.lamp_id in adopted)
             ]
         )
         adopted_plan = (
-            plan_for([lamp for lamp in config.room.lamps if lamp.lamp_id in adopted])
-            if adopted
-            else None
+            plan_for([lamp for lamp in live if lamp.lamp_id in adopted]) if adopted else None
         )
         measured = self._illuminance(config)
         decision = decide(
             automation_enabled=controls.automation,
             motion_enabled=controls.motion,
-            allowed=allowed,
+            allowed=not_allowed_by is None,
             absence_pause=self.absence_pause,
             presence=presence,
             target_lux=plan.target.visual_lux,
@@ -710,4 +758,6 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             adopted_lamps=adopted,
             adopted_plan=adopted_plan,
             presence_ended=ended,
+            not_allowed_by=not_allowed_by,
+            unavailable_lamps=unavailable,
         )

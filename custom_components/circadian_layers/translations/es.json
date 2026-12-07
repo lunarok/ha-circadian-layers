@@ -264,8 +264,10 @@
             "lumens": "Flujo luminoso",
             "watts": "Potencia",
             "lamp_kind": "Tipo de lámpara",
+            "lamp_count": "Número de lámparas",
             "primary": "Lámpara principal de su capa",
             "min_level": "Nivel mínimo",
+            "onoff_threshold": "Umbral de encendido (lámparas de encendido/apagado)",
             "gamma": "Curva de regulación",
             "prefer_red": "Rojo en lugar de blanco cálido por la noche"
           },
@@ -275,8 +277,10 @@
             "lumens": "Indicado en la caja o la ficha del producto. Déjalo vacío para estimarlo a partir de la potencia.",
             "watts": "Sirve para estimar el flujo cuando no se conocen los lúmenes.",
             "lamp_kind": "Sirve, junto con la potencia, para estimar el flujo.",
+            "lamp_count": "Para un grupo de lámparas idénticas: el flujo luminoso de arriba es el de una sola lámpara. Un grupo de luces de Home Assistant se cuenta automáticamente.",
             "primary": "La lámpara principal se usa primero; las demás lámparas de la capa completan.",
             "min_level": "Nivel más bajo en el que la lámpara se mantiene estable (muchas parpadean por debajo de unos pocos %).",
+            "onoff_threshold": "Solo para lámparas sin regulación (relé, módulo de interruptor): la lámpara se enciende, a plena potencia, cuando su capa aún necesita esta parte de su flujo después de las lámparas regulables, que siempre se usan primero.",
             "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo.",
             "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido."
           }
