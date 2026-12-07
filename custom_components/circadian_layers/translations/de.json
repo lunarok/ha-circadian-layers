@@ -142,6 +142,15 @@
         "schedule": "Zeitplan",
         "presence_or_schedule": "Zeitplan und Erkennung"
       }
+    },
+    "conversion_mode": {
+      "options": {
+        "lux": "Lux",
+        "irradiance": "Bestrahlungsstärke (W/m²)",
+        "percent": "Pegel 0-100 %",
+        "cloud_cover": "Bewölkung (%) und Sonne",
+        "sun_only": "Nur Sonne"
+      }
     }
   },
   "config": {
@@ -170,6 +179,13 @@
     "step": {
       "init": {
         "title": "Haushaltseinstellungen",
+        "menu_options": {
+          "settings": "Schlafenszeit, Weckzeit und Profil",
+          "fallbacks": "Ersatz-Lichtsensoren"
+        }
+      },
+      "settings": {
+        "title": "Haushaltseinstellungen",
         "data": {
           "bedtime": "Schlafenszeit",
           "bedtime_entity": "Schlafenszeit aus einer Entität",
@@ -183,6 +199,40 @@
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist."
+        }
+      },
+      "fallbacks": {
+        "title": "Ersatz-Lichtsensoren",
+        "description": "Werden in dieser Reihenfolge von allen Räumen genutzt, deren eigener Sensor fehlt, nicht verfügbar oder eingefroren ist, und von Räumen ohne Sensor (außer der Raum schaltet es ab). Meist Außenquellen: Wetterstation, Bewölkung, dann die Sonne.",
+        "data": {
+          "illuminance_fallbacks": "Sensoren, in Reihenfolge",
+          "fallback_stale_minutes": "Eingefroren nach"
+        },
+        "data_description": {
+          "illuminance_fallbacks": "Den zuverlässigsten zuerst. sun.sun kann die Liste abschließen: er ist immer verfügbar.",
+          "fallback_stale_minutes": "Ein Sensor, der so lange nichts gemeldet hat, gilt als defekt; der nächste wird genutzt, bis er wieder meldet. 0: nie."
+        }
+      },
+      "fallback_sensor": {
+        "title": "Auswertung von {sensor}",
+        "description": "Sensor {number} von {total}: wie sein Wert zu Lux wird.",
+        "data": {
+          "mode": "Auswertung",
+          "lux_factor": "Faktor",
+          "lux_offset": "Versatz",
+          "lux_at_0": "Lux bei 0 %",
+          "lux_at_100": "Lux bei 100 %",
+          "cloud_attenuation": "Dämpfung bei bedecktem Himmel",
+          "cloud_exponent": "Wolkenkurve"
+        },
+        "data_description": {
+          "mode": "Lux und Bestrahlungsstärke: (Wert − Versatz) × Faktor. Pegel 0-100 %: die zwei Punkte unten. Bewölkung: kombiniert mit der Sonne. Nur Sonne: Schätzung bei klarem Himmel.",
+          "lux_factor": "Lux und Bestrahlungsstärke (etwa 120 lx pro W/m² bei Tageslicht).",
+          "lux_offset": "Lux und Bestrahlungsstärke: Wert im Dunkeln.",
+          "lux_at_0": "Nur Pegel 0-100 %.",
+          "lux_at_100": "Nur Pegel 0-100 %.",
+          "cloud_attenuation": "Nur Bewölkung: Anteil des Tageslichts, den ein ganz bedeckter Himmel wegnimmt (0,75 in der üblichen Formel, die Winterhimmel überschätzt).",
+          "cloud_exponent": "Nur Bewölkung: 3,4 in der üblichen Formel."
         }
       }
     }
@@ -210,6 +260,9 @@
             "surface": "Fläche",
             "presence_sensors": "Anwesenheitssensoren",
             "illuminance_sensor": "Lichtsensor",
+            "illuminance_fallback": "Ersatz-Lichtsensor",
+            "use_global_fallback": "Ersatz-Sensoren des Haushalts nutzen",
+            "outdoor_transmission_pct": "Anteil des Außenlichts im Raum",
             "higher_light_needs": "Bewohner mit höherem Lichtbedarf",
             "night_without_night_lamp": "Nachts ohne Nachtlicht",
             "off_delay": "Ausschaltverzögerung",
@@ -222,6 +275,9 @@
             "surface": "Dient zur Umrechnung des Lux-Ziels in Lumen. Draußen ohne Wirkung.",
             "presence_sensors": "Bewegungs-, Belegungs- oder Anwesenheitssensoren. Das Licht geht aus, wenn alle für die Verzögerung inaktiv waren.",
             "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt. Ein Sensor, der keine Lux liefert (manche Präsenzsensoren), kann unter Raum ändern kalibriert werden.",
+            "illuminance_fallback": "Wird gelesen, wenn der Raumsensor fehlt oder ausfällt, vor denen des Haushalts; etwa der Küchensensor für den Flur. Solange Lampen eines Raums mit diesem Sensor an sind, bleibt der vorher gelesene Wert (höchstens die Einfrier-Zeit): er entscheidet nur über das Einschalten.",
+            "use_global_fallback": "Aus: Der Raum nutzt nie die Ersatz-Sensoren des Haushalts.",
+            "outdoor_transmission_pct": "Die Ersatz-Sensoren des Haushalts messen Außenlicht: Der Raum erhält diesen Anteil davon (Fenster, Ausrichtung; meist 1 bis 3 %). Draußen ohne Wirkung.",
             "higher_light_needs": "Erhöht die Ziele um 50 %, zum Beispiel für eine sehbehinderte Person.",
             "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat. Draußen ohne Wirkung.",
             "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht.",
@@ -247,6 +303,9 @@
             "surface": "Fläche",
             "presence_sensors": "Anwesenheitssensoren",
             "illuminance_sensor": "Lichtsensor",
+            "illuminance_fallback": "Ersatz-Lichtsensor",
+            "use_global_fallback": "Ersatz-Sensoren des Haushalts nutzen",
+            "outdoor_transmission_pct": "Anteil des Außenlichts im Raum",
             "higher_light_needs": "Bewohner mit höherem Lichtbedarf",
             "night_without_night_lamp": "Nachts ohne Nachtlicht",
             "off_delay": "Ausschaltverzögerung",
@@ -259,6 +318,9 @@
             "surface": "Dient zur Umrechnung des Lux-Ziels in Lumen. Draußen ohne Wirkung.",
             "presence_sensors": "Bewegungs-, Belegungs- oder Anwesenheitssensoren. Das Licht geht aus, wenn alle für die Verzögerung inaktiv waren.",
             "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt. Ein Sensor, der keine Lux liefert (manche Präsenzsensoren), kann unter Raum ändern kalibriert werden.",
+            "illuminance_fallback": "Wird gelesen, wenn der Raumsensor fehlt oder ausfällt, vor denen des Haushalts; etwa der Küchensensor für den Flur. Solange Lampen eines Raums mit diesem Sensor an sind, bleibt der vorher gelesene Wert (höchstens die Einfrier-Zeit): er entscheidet nur über das Einschalten.",
+            "use_global_fallback": "Aus: Der Raum nutzt nie die Ersatz-Sensoren des Haushalts.",
+            "outdoor_transmission_pct": "Die Ersatz-Sensoren des Haushalts messen Außenlicht: Der Raum erhält diesen Anteil davon (Fenster, Ausrichtung; meist 1 bis 3 %). Draußen ohne Wirkung.",
             "higher_light_needs": "Erhöht die Ziele um 50 %, zum Beispiel für eine sehbehinderte Person.",
             "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat. Draußen ohne Wirkung.",
             "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht.",

@@ -134,6 +134,26 @@ runs from **Schedule from** (empty: as soon as it is dark) to **Schedule until**
 switches the lamps off when it ends. Floor area and night light settings are
 ignored outdoors, and there is no melanopic EDI.
 
+**Fallback light sensors.** A room reads, in this order: its own light sensor;
+its **fallback light sensor** (for example the kitchen sensor for the hallway);
+then the household chain set in **Configure > Fallback light sensors** (for
+example the weather station, the cloud cover, then `sun.sun`), unless the room
+turns **Use the household fallback sensors** off. The first one that answers is
+used; a sensor unavailable, unknown or silent for 30 minutes (household
+setting) is skipped until it reports again. Each sensor of the chain says how
+its value becomes lux: lux (with a factor and an offset), irradiance in W/m²
+(about 120 lx per W/m²), a 0-100 % level (two points), cloud cover combined
+with the sun, or the sun alone. Chain sensors measure outdoor light: an indoor
+room only gets its **outdoor light reaching the room** share (2 % by default).
+A sensor that also sees the lamps of another room (a borrowed sensor, or one
+shared by several rooms) only decides whether to switch on: while that room's
+lamps are on, the value read before is kept, for 30 minutes at most, then the
+next source is used. Lamp levels are never checked against the sensor. The
+**Decision** sensor shows the source in use (`measured_lux_source`: entity,
+rank 0 for the room's sensor, 1 for its fallback, 2 and more for the chain, and
+whether the value is held), `measured_lux_raw`, `measured_lux` and
+`fallback_since`. With an empty chain, nothing changes for existing rooms.
+
 ## Entities
 
 Each room gets a **Circadian Layers** device placed in its area, so the

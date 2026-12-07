@@ -142,6 +142,15 @@
         "schedule": "Franja horaria",
         "presence_or_schedule": "Franja y detección"
       }
+    },
+    "conversion_mode": {
+      "options": {
+        "lux": "Lux",
+        "irradiance": "Irradiancia (W/m²)",
+        "percent": "Nivel 0-100 %",
+        "cloud_cover": "Nubosidad (%) y sol",
+        "sun_only": "Solo sol"
+      }
     }
   },
   "config": {
@@ -170,6 +179,13 @@
     "step": {
       "init": {
         "title": "Ajustes del hogar",
+        "menu_options": {
+          "settings": "Hora de acostarse, despertar y perfil",
+          "fallbacks": "Sensores de luz de respaldo"
+        }
+      },
+      "settings": {
+        "title": "Ajustes del hogar",
         "data": {
           "bedtime": "Hora de acostarse",
           "bedtime_entity": "Hora de acostarse desde una entidad",
@@ -183,6 +199,40 @@
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
           "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra.",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía."
+        }
+      },
+      "fallbacks": {
+        "title": "Sensores de luz de respaldo",
+        "description": "Los usan, en este orden, todas las estancias cuyo sensor falta, no está disponible o está congelado, y las que no tienen sensor (salvo que la estancia lo desactive). Normalmente fuentes exteriores: estación meteorológica, nubosidad y luego el sol.",
+        "data": {
+          "illuminance_fallbacks": "Sensores, en orden",
+          "fallback_stale_minutes": "Congelado tras"
+        },
+        "data_description": {
+          "illuminance_fallbacks": "Primero el más fiable. sun.sun puede cerrar la lista: siempre está disponible.",
+          "fallback_stale_minutes": "Un sensor que no ha informado en este tiempo se considera averiado; se usa el siguiente hasta que vuelva a informar. 0: nunca."
+        }
+      },
+      "fallback_sensor": {
+        "title": "Lectura de {sensor}",
+        "description": "Sensor {number} de {total}: cómo su valor se convierte en lux.",
+        "data": {
+          "mode": "Lectura",
+          "lux_factor": "Factor",
+          "lux_offset": "Desplazamiento",
+          "lux_at_0": "Lux a 0 %",
+          "lux_at_100": "Lux a 100 %",
+          "cloud_attenuation": "Atenuación con cielo cubierto",
+          "cloud_exponent": "Curva de nubes"
+        },
+        "data_description": {
+          "mode": "Lux e irradiancia: (valor − desplazamiento) × factor. Nivel 0-100 %: los dos puntos de abajo. Nubosidad: combinada con el sol. Solo sol: estimación con cielo despejado.",
+          "lux_factor": "Lux e irradiancia (unos 120 lx por W/m² para la luz del día).",
+          "lux_offset": "Lux e irradiancia: valor leído a oscuras.",
+          "lux_at_0": "Solo nivel 0-100 %.",
+          "lux_at_100": "Solo nivel 0-100 %.",
+          "cloud_attenuation": "Solo nubosidad: parte de la luz del día que quita un cielo totalmente cubierto (0,75 en la fórmula habitual, que sobrestima los cielos de invierno).",
+          "cloud_exponent": "Solo nubosidad: 3,4 en la fórmula habitual."
         }
       }
     }
@@ -210,6 +260,9 @@
             "surface": "Superficie",
             "presence_sensors": "Sensores de presencia",
             "illuminance_sensor": "Sensor de luz",
+            "illuminance_fallback": "Sensor de luz de respaldo",
+            "use_global_fallback": "Usar los sensores de respaldo del hogar",
+            "outdoor_transmission_pct": "Luz exterior que llega a la estancia",
             "higher_light_needs": "Ocupante con mayor necesidad de luz",
             "night_without_night_lamp": "De noche, sin luz de noche",
             "off_delay": "Retardo de apagado",
@@ -222,6 +275,9 @@
             "surface": "Sirve para convertir el objetivo en lux en lúmenes. Se ignora en exterior.",
             "presence_sensors": "Sensores de movimiento, ocupación o presencia. La luz se apaga cuando todos llevan inactivos el tiempo de espera.",
             "illuminance_sensor": "La luz solo se enciende si el nivel medido está por debajo del objetivo del momento. Un sensor que no da lux (algunos sensores de presencia) se puede calibrar desde Cambiar la estancia.",
+            "illuminance_fallback": "Se lee cuando el sensor de la estancia falta o falla, antes que los del hogar; por ejemplo el sensor de la cocina para la entrada. Mientras haya lámparas encendidas en una estancia con este sensor, se conserva el valor leído antes (como máximo el tiempo de congelado): solo decide si encender.",
+            "use_global_fallback": "Desactivado: la estancia nunca usa los sensores de respaldo del hogar.",
+            "outdoor_transmission_pct": "Los sensores de respaldo del hogar miden la luz exterior: la estancia recibe esta parte (ventanas, orientación; 1 a 3 % normalmente). Se ignora en exterior.",
             "higher_light_needs": "Aumenta los objetivos un 50 %, por ejemplo para una persona con baja visión.",
             "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche. Se ignora en exterior.",
             "off_delay": "Minutos sin presencia antes de que se apague la luz.",
@@ -247,6 +303,9 @@
             "surface": "Superficie",
             "presence_sensors": "Sensores de presencia",
             "illuminance_sensor": "Sensor de luz",
+            "illuminance_fallback": "Sensor de luz de respaldo",
+            "use_global_fallback": "Usar los sensores de respaldo del hogar",
+            "outdoor_transmission_pct": "Luz exterior que llega a la estancia",
             "higher_light_needs": "Ocupante con mayor necesidad de luz",
             "night_without_night_lamp": "De noche, sin luz de noche",
             "off_delay": "Retardo de apagado",
@@ -259,6 +318,9 @@
             "surface": "Sirve para convertir el objetivo en lux en lúmenes. Se ignora en exterior.",
             "presence_sensors": "Sensores de movimiento, ocupación o presencia. La luz se apaga cuando todos llevan inactivos el tiempo de espera.",
             "illuminance_sensor": "La luz solo se enciende si el nivel medido está por debajo del objetivo del momento. Un sensor que no da lux (algunos sensores de presencia) se puede calibrar desde Cambiar la estancia.",
+            "illuminance_fallback": "Se lee cuando el sensor de la estancia falta o falla, antes que los del hogar; por ejemplo el sensor de la cocina para la entrada. Mientras haya lámparas encendidas en una estancia con este sensor, se conserva el valor leído antes (como máximo el tiempo de congelado): solo decide si encender.",
+            "use_global_fallback": "Desactivado: la estancia nunca usa los sensores de respaldo del hogar.",
+            "outdoor_transmission_pct": "Los sensores de respaldo del hogar miden la luz exterior: la estancia recibe esta parte (ventanas, orientación; 1 a 3 % normalmente). Se ignora en exterior.",
             "higher_light_needs": "Aumenta los objetivos un 50 %, por ejemplo para una persona con baja visión.",
             "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche. Se ignora en exterior.",
             "off_delay": "Minutos sin presencia antes de que se apague la luz.",

@@ -140,6 +140,29 @@ au-dessus de 50 lx) ou, sans capteur, soleil sous −2°. Le créneau va de
 éteint les lampes à sa fin. La surface et le réglage de nuit sont ignorés
 dehors, et il n'y a pas d'EDI mélanopique.
 
+**Capteurs de luminosité de repli.** Une pièce lit, dans cet ordre : son
+capteur de luminosité ; son **capteur de luminosité de repli** (par exemple
+celui de la cuisine pour l'entrée) ; puis la chaîne du foyer réglée dans
+**Configurer > Capteurs de luminosité de repli** (par exemple la station météo,
+la couverture nuageuse, puis `sun.sun`), sauf si la pièce désactive **Utiliser
+les capteurs de repli du foyer**. Le premier qui répond est utilisé ; un capteur
+indisponible, inconnu ou muet depuis 30 minutes (réglage du foyer) est sauté
+jusqu'à ce qu'il renvoie des valeurs. Chaque capteur de la chaîne indique comment
+sa valeur devient des lux : lux (avec facteur et décalage), éclairement
+énergétique en W/m² (environ 120 lx par W/m²), niveau 0-100 % (deux points),
+couverture nuageuse combinée au soleil, ou soleil seul. Les capteurs de la
+chaîne mesurent la lumière extérieure : une pièce intérieure n'en reçoit que sa
+**part de la lumière extérieure** (2 % par défaut). Un capteur qui voit aussi
+les lampes d'une autre pièce (capteur emprunté, ou partagé par plusieurs
+pièces) ne sert qu'à décider d'allumer : tant que les lampes de cette pièce sont
+allumées, la valeur lue avant est gardée, 30 minutes au plus, puis la source
+suivante prend le relais. Les niveaux des lampes ne sont jamais vérifiés par le
+capteur. Le capteur **Décision** affiche la source utilisée
+(`measured_lux_source` : entité, rang 0 pour le capteur de la pièce, 1 pour son
+repli, 2 et plus pour la chaîne, et si la valeur est gardée),
+`measured_lux_raw`, `measured_lux` et `fallback_since`. Avec une chaîne vide,
+rien ne change pour les pièces existantes.
+
 ## Entités
 
 Chaque pièce reçoit un appareil **Circadian Layers** placé dans sa zone : le

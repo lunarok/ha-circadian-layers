@@ -136,6 +136,27 @@ até ser dia), seja qual for a presença ou a pausa na ausência; no fim desliga
 lâmpadas. A área e a definição noturna são ignoradas no exterior, e não há EDI
 melanópica.
 
+**Sensores de luz de recurso.** Uma divisão lê, por esta ordem: o seu sensor de
+luz; o seu **sensor de luz de recurso** (por exemplo o da cozinha para a
+entrada); depois a cadeia da casa definida em **Configurar > Sensores de luz de
+recurso** (por exemplo a estação meteorológica, a nebulosidade e depois
+`sun.sun`), exceto se a divisão desligar **Usar os sensores de recurso da
+casa**. Usa-se o primeiro que responde; um sensor indisponível, desconhecido ou
+calado há 30 minutos (definição da casa) é saltado até voltar a comunicar. Cada
+sensor da cadeia indica como o seu valor passa a lux: lux (com fator e desvio),
+irradiância em W/m² (cerca de 120 lx por W/m²), nível 0-100 % (dois pontos),
+nebulosidade combinada com o sol, ou só o sol. Os sensores da cadeia medem a luz
+exterior: uma divisão interior só recebe a sua **luz exterior que chega à
+divisão** (2 % por omissão). Um sensor que também vê as lâmpadas de outra
+divisão (emprestado, ou partilhado por várias divisões) só decide se acende:
+enquanto as lâmpadas dessa divisão estão acesas, mantém-se o valor lido antes,
+30 minutos no máximo, e depois usa-se a fonte seguinte. Os níveis das lâmpadas
+nunca são verificados pelo sensor. O sensor **Decisão** mostra a fonte usada
+(`measured_lux_source`: entidade, posição 0 para o sensor da divisão, 1 para o
+seu recurso, 2 e mais para a cadeia, e se o valor está mantido),
+`measured_lux_raw`, `measured_lux` e `fallback_since`. Com a cadeia vazia, nada
+muda para as divisões existentes.
+
 ## Entidades
 
 Cada divisão recebe um dispositivo **Circadian Layers** colocado na sua área,

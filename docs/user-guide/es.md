@@ -136,6 +136,28 @@ cuanto oscurece) a **Franja hasta** (vacío: hasta que se hace de día), sea cua
 sea la presencia o la pausa en ausencia; al terminar apaga las lámparas. La
 superficie y el ajuste nocturno se ignoran fuera, y no hay EDI melanópica.
 
+**Sensores de luz de respaldo.** Una estancia lee, en este orden: su propio
+sensor de luz; su **sensor de luz de respaldo** (por ejemplo el de la cocina
+para la entrada); y luego la cadena del hogar definida en **Configurar >
+Sensores de luz de respaldo** (por ejemplo la estación meteorológica, la
+nubosidad y luego `sun.sun`), salvo que la estancia desactive **Usar los
+sensores de respaldo del hogar**. Se usa el primero que responde; un sensor no
+disponible, desconocido o mudo desde hace 30 minutos (ajuste del hogar) se salta
+hasta que vuelva a informar. Cada sensor de la cadena indica cómo su valor se
+convierte en lux: lux (con factor y desplazamiento), irradiancia en W/m² (unos
+120 lx por W/m²), nivel 0-100 % (dos puntos), nubosidad combinada con el sol, o
+solo el sol. Los sensores de la cadena miden la luz exterior: una estancia
+interior solo recibe su **luz exterior que llega a la estancia** (2 % por
+defecto). Un sensor que también ve las lámparas de otra estancia (prestado, o
+compartido por varias estancias) solo decide si encender: mientras las lámparas
+de esa estancia están encendidas, se conserva el valor leído antes, 30 minutos
+como máximo, y luego se usa la fuente siguiente. Los niveles de las lámparas
+nunca se comprueban con el sensor. El sensor **Decisión** muestra la fuente
+usada (`measured_lux_source`: entidad, rango 0 para el sensor de la estancia, 1
+para su respaldo, 2 y más para la cadena, y si el valor se conserva),
+`measured_lux_raw`, `measured_lux` y `fallback_since`. Con la cadena vacía, nada
+cambia para las estancias existentes.
+
 ## Entidades
 
 Cada estancia recibe un dispositivo **Circadian Layers** colocado en su área,

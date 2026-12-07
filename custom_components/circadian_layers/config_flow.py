@@ -60,9 +60,14 @@ from .const import (
     CONF_AREA,
     CONF_BEDTIME,
     CONF_BEDTIME_ENTITY,
+    CONF_CLOUD_ATTENUATION,
+    CONF_CLOUD_EXPONENT,
     CONF_ENABLED,
+    CONF_ENTITY,
+    CONF_FALLBACKS,
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
+    CONF_ILLUMINANCE_FALLBACK,
     CONF_ILLUMINANCE_SENSOR,
     CONF_LAMP_COUNT,
     CONF_LAMP_KIND,
@@ -74,6 +79,7 @@ from .const import (
     CONF_LUX_OFFSET,
     CONF_MANUAL_TIMEOUT,
     CONF_MIN_LEVEL,
+    CONF_MODE,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
     CONF_ONOFF_THRESHOLD,
@@ -89,8 +95,11 @@ from .const import (
     CONF_PROFILE,
     CONF_SCHEDULE_FROM,
     CONF_SCHEDULE_UNTIL,
+    CONF_STALE_MIN,
     CONF_SURFACE,
+    CONF_TRANSMISSION,
     CONF_USAGE,
+    CONF_USE_GLOBAL_FALLBACK,
     CONF_WAKE_TIME,
     CONF_WATTS,
     DEFAULT_BEDTIME,
@@ -102,6 +111,7 @@ from .const import (
     DEFAULT_OFF_DELAY_MIN,
     DEFAULT_ONOFF_THRESHOLD_PCT,
     DEFAULT_PROFILE,
+    DEFAULT_STALE_MIN,
     DEFAULT_SURFACE,
     DEFAULT_USAGE,
     DEFAULT_WAKE_TIME,
@@ -117,6 +127,14 @@ from .const import (
 )
 from .engine import outdoor
 from .engine.defaults import RoomUsage
+from .engine.illuminance import (
+    DEFAULT_CLOUD_ATTENUATION,
+    DEFAULT_CLOUD_EXPONENT,
+    DEFAULT_IRRADIANCE_FACTOR,
+    DEFAULT_TRANSMISSION,
+    Conversion,
+    ConversionMode,
+)
 from .engine.photometry import watts_to_lumens
 from .lamps import (
     area_lights,
@@ -144,7 +162,9 @@ def _select(options: tuple[str, ...], translation_key: str) -> SelectSelector:
     )
 
 
-def _number(*, min: float, max: float, step: float, unit: str | None = None) -> NumberSelector:
+def _number(
+    *, min: float, max: float, step: float | str, unit: str | None = None
+) -> NumberSelector:
     config = NumberSelectorConfig(min=min, max=max, step=step, mode=NumberSelectorMode.BOX)
     if unit:
         config["unit_of_measurement"] = unit
@@ -202,15 +222,146 @@ class CircadianLayersConfigFlow(ConfigFlow, domain=DOMAIN):
         return {SUBENTRY_ROOM: RoomSubentryFlow}
 
 
+SETTINGS_KEYS = (
+    CONF_BEDTIME,
+    CONF_BEDTIME_ENTITY,
+    CONF_WAKE_TIME,
+    CONF_PROFILE,
+    CONF_MANUAL_TIMEOUT,
+)
+CONVERSION_MODES = tuple(mode.value for mode in ConversionMode)
+CONF_LUX_AT_0 = "lux_at_0"
+CONF_LUX_AT_100 = "lux_at_100"
+
+
+def guess_conversion(hass: HomeAssistant, entity_id: str) -> str:
+    """Suggest how to read a sensor from its domain, unit and name."""
+    if entity_id.startswith("sun."):
+        return ConversionMode.SUN_ONLY.value
+    state = hass.states.get(entity_id)
+    unit = state.attributes.get("unit_of_measurement") if state else None
+    if unit == "W/m²":
+        return ConversionMode.IRRADIANCE.value
+    if unit == "%":
+        if "cloud" in entity_id or "nuage" in entity_id:
+            return ConversionMode.CLOUD_COVER.value
+        return ConversionMode.PERCENT.value
+    return ConversionMode.LUX.value
+
+
+def _fallbacks_schema(values: dict[str, Any]) -> vol.Schema:
+    entities = [item[CONF_ENTITY] for item in values.get(CONF_FALLBACKS, ())]
+    return vol.Schema(
+        {
+            vol.Optional(CONF_FALLBACKS, default=entities): EntitySelector(
+                EntitySelectorConfig(domain=["sensor", "sun"], multiple=True, reorder=True)
+            ),
+            vol.Required(
+                CONF_STALE_MIN, default=values.get(CONF_STALE_MIN, DEFAULT_STALE_MIN)
+            ): _number(min=0, max=1440, step=5, unit="min"),
+        }
+    )
+
+
+def _conversion_schema(values: dict[str, Any]) -> vol.Schema:
+    mode = values.get(CONF_MODE, ConversionMode.LUX.value)
+    factor = values.get(CONF_LUX_FACTOR)
+    if factor is None:
+        factor = DEFAULT_IRRADIANCE_FACTOR if mode == ConversionMode.IRRADIANCE else 1.0
+    return vol.Schema(
+        {
+            vol.Required(CONF_MODE, default=mode): _select(CONVERSION_MODES, "conversion_mode"),
+            vol.Required(CONF_LUX_FACTOR, default=factor): _number(
+                min=0.001, max=100000, step="any"
+            ),
+            vol.Required(CONF_LUX_OFFSET, default=values.get(CONF_LUX_OFFSET, 0.0)): _number(
+                min=-100000, max=100000, step=0.1
+            ),
+            vol.Required(CONF_LUX_AT_0, default=values.get(CONF_LUX_AT_0, 0.0)): _number(
+                min=0, max=200000, step=1, unit="lx"
+            ),
+            vol.Required(CONF_LUX_AT_100, default=values.get(CONF_LUX_AT_100, 1000.0)): _number(
+                min=0, max=200000, step=1, unit="lx"
+            ),
+            vol.Required(
+                CONF_CLOUD_ATTENUATION,
+                default=values.get(CONF_CLOUD_ATTENUATION, DEFAULT_CLOUD_ATTENUATION),
+            ): _number(min=0, max=1, step=0.01),
+            vol.Required(
+                CONF_CLOUD_EXPONENT,
+                default=values.get(CONF_CLOUD_EXPONENT, DEFAULT_CLOUD_EXPONENT),
+            ): _number(min=0.5, max=10, step=0.1),
+        }
+    )
+
+
+def _conversion_item(entity: str, user_input: dict[str, Any]) -> dict[str, Any]:
+    """Store a sensor's conversion; a 0-100 % level becomes an offset and a factor."""
+    item = {CONF_ENTITY: entity, **user_input}
+    if item[CONF_MODE] == ConversionMode.PERCENT:
+        linear = Conversion.from_percent(float(item[CONF_LUX_AT_0]), float(item[CONF_LUX_AT_100]))
+        item[CONF_LUX_OFFSET] = round(linear.offset, 4)
+        item[CONF_LUX_FACTOR] = round(linear.factor, 6)
+    return item
+
+
 class CircadianLayersOptionsFlow(OptionsFlow):
-    """Change the household settings."""
+    """Change the household settings or the light sensor fallback chain."""
+
+    _chain: list[str]
+    _items: list[dict[str, Any]]
+    _stale: float
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Choose what to change."""
+        return self.async_show_menu(step_id="init", menu_options=["settings", "fallbacks"])
+
+    async def async_step_settings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Show the same form as the initial setup."""
+        options = dict(self.config_entry.options)
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            kept = {k: v for k, v in options.items() if k not in SETTINGS_KEYS}
+            return self.async_create_entry(data={**kept, **user_input})
+        return self.async_show_form(step_id="settings", data_schema=_settings_schema(options))
+
+    async def async_step_fallbacks(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick the household's fallback light sensors, in order."""
+        options = dict(self.config_entry.options)
+        if user_input is not None:
+            self._chain = list(user_input.get(CONF_FALLBACKS) or [])
+            self._stale = float(user_input[CONF_STALE_MIN])
+            self._items = []
+            return await self.async_step_fallback_sensor()
+        return self.async_show_form(step_id="fallbacks", data_schema=_fallbacks_schema(options))
+
+    async def async_step_fallback_sensor(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Say how to read each sensor of the chain, one after the other."""
+        if user_input is not None:
+            self._items.append(_conversion_item(self._chain[len(self._items)], user_input))
+        if len(self._items) == len(self._chain):
+            options = dict(self.config_entry.options)
+            return self.async_create_entry(
+                data={**options, CONF_FALLBACKS: self._items, CONF_STALE_MIN: self._stale}
+            )
+        entity = self._chain[len(self._items)]
+        known = {
+            item[CONF_ENTITY]: item for item in self.config_entry.options.get(CONF_FALLBACKS, ())
+        }
+        values = dict(known.get(entity) or {CONF_MODE: guess_conversion(self.hass, entity)})
         return self.async_show_form(
-            step_id="init", data_schema=_settings_schema(dict(self.config_entry.options))
+            step_id="fallback_sensor",
+            data_schema=_conversion_schema(values),
+            description_placeholders={
+                "sensor": _state_name(self.hass, entity),
+                "number": str(len(self._items) + 1),
+                "total": str(len(self._chain)),
+            },
         )
 
 
@@ -273,6 +424,16 @@ def _room_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
                 CONF_ILLUMINANCE_SENSOR,
                 description={"suggested_value": illuminance} if illuminance else None,
             ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+            vol.Optional(
+                CONF_ILLUMINANCE_FALLBACK, description=_suggested(values, CONF_ILLUMINANCE_FALLBACK)
+            ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+            vol.Required(
+                CONF_USE_GLOBAL_FALLBACK, default=values.get(CONF_USE_GLOBAL_FALLBACK, True)
+            ): BooleanSelector(),
+            vol.Required(
+                CONF_TRANSMISSION,
+                default=values.get(CONF_TRANSMISSION, DEFAULT_TRANSMISSION * 100),
+            ): _number(min=0.1, max=100, step=0.1, unit="%"),
             vol.Required(
                 CONF_HIGHER_NEEDS, default=values.get(CONF_HIGHER_NEEDS, False)
             ): BooleanSelector(),

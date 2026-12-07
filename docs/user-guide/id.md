@@ -137,6 +137,27 @@ terang), apa pun kehadiran atau jeda saat tidak di rumah; di akhir jadwal lampu
 dimatikan. Luas dan pengaturan malam diabaikan di luar, dan tidak ada EDI
 melanopik.
 
+**Sensor cahaya cadangan.** Ruangan membaca, sesuai urutan ini: sensor cahayanya
+sendiri; **sensor cahaya cadangan**-nya (misalnya sensor dapur untuk pintu
+masuk); lalu rantai rumah yang diatur di **Konfigurasi > Sensor cahaya
+cadangan** (misalnya stasiun cuaca, tutupan awan, lalu `sun.sun`), kecuali
+ruangan mematikan **Pakai sensor cadangan rumah**. Sensor pertama yang menjawab
+dipakai; sensor yang tidak tersedia, tidak diketahui, atau diam selama 30 menit
+(pengaturan rumah) dilewati sampai melapor lagi. Setiap sensor rantai
+menentukan cara nilainya menjadi lux: lux (dengan faktor dan offset), iradiansi
+dalam W/m² (sekitar 120 lx per W/m²), level 0-100 % (dua titik), tutupan awan
+digabung dengan matahari, atau hanya matahari. Sensor rantai mengukur cahaya
+luar: ruangan dalam hanya menerima **cahaya luar yang masuk ke ruangan** (2 %
+secara bawaan). Sensor yang juga melihat lampu ruangan lain (dipinjam, atau
+dipakai bersama beberapa ruangan) hanya menentukan kapan menyala: selama lampu
+ruangan itu menyala, nilai sebelumnya dipertahankan, paling lama 30 menit, lalu
+sumber berikutnya dipakai. Tingkat lampu tidak pernah diperiksa dengan sensor.
+Sensor **Keputusan** menampilkan sumber yang dipakai (`measured_lux_source`:
+entitas, peringkat 0 untuk sensor ruangan, 1 untuk cadangannya, 2 dan
+seterusnya untuk rantai, serta apakah nilainya ditahan), `measured_lux_raw`,
+`measured_lux`, dan `fallback_since`. Dengan rantai kosong, tidak ada yang
+berubah untuk ruangan yang sudah ada.
+
 ## Entitas
 
 Setiap ruangan mendapat perangkat **Circadian Layers** yang ditempatkan di

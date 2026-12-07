@@ -21,6 +21,16 @@ BEDTIME_ENTITY_DOMAINS: Final = ("input_datetime", "sensor")
 CONF_PROFILE: Final = "profile"
 CONF_MANUAL_TIMEOUT: Final = "manual_timeout"
 
+# Household light sensor fallback chain: a list of {entity, mode, offset, factor,
+# cloud_attenuation, cloud_exponent}.
+CONF_FALLBACKS: Final = "illuminance_fallbacks"
+CONF_STALE_MIN: Final = "fallback_stale_minutes"
+DEFAULT_STALE_MIN: Final = 30.0
+CONF_ENTITY: Final = "entity"
+CONF_MODE: Final = "mode"
+CONF_CLOUD_ATTENUATION: Final = "cloud_attenuation"
+CONF_CLOUD_EXPONENT: Final = "cloud_exponent"
+
 DEFAULT_BEDTIME: Final = "22:30:00"
 DEFAULT_WAKE_TIME: Final = "07:00:00"
 DEFAULT_MANUAL_TIMEOUT_MIN: Final = 60.0
@@ -37,6 +47,10 @@ CONF_USAGE: Final = "usage"
 CONF_SURFACE: Final = "surface"
 CONF_PRESENCE_SENSORS: Final = "presence_sensors"
 CONF_ILLUMINANCE_SENSOR: Final = "illuminance_sensor"
+CONF_ILLUMINANCE_FALLBACK: Final = "illuminance_fallback"
+CONF_USE_GLOBAL_FALLBACK: Final = "use_global_fallback"
+CONF_TRANSMISSION: Final = "outdoor_transmission_pct"
+DEFAULT_TRANSMISSION_PCT: Final = 2.0
 CONF_LUX_OFFSET: Final = "lux_offset"
 CONF_LUX_FACTOR: Final = "lux_factor"
 CONF_OFF_DELAY: Final = "off_delay"

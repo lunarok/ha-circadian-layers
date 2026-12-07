@@ -138,6 +138,27 @@ bis** (leer: bis es hell wird), unabhängig von Anwesenheit oder Pause bei
 Abwesenheit; an seinem Ende gehen die Lampen aus. Fläche und
 Nachteinstellung gelten draußen nicht, und es gibt keine melanopische EDI.
 
+**Ersatz-Lichtsensoren.** Ein Raum liest in dieser Reihenfolge: seinen eigenen
+Lichtsensor; seinen **Ersatz-Lichtsensor** (etwa den Küchensensor für den
+Flur); dann die Kette des Haushalts unter **Konfigurieren > Ersatz-Lichtsensoren**
+(etwa die Wetterstation, die Bewölkung, dann `sun.sun`), außer der Raum schaltet
+**Ersatz-Sensoren des Haushalts nutzen** ab. Der erste, der antwortet, wird
+genutzt; ein Sensor, der nicht verfügbar, unbekannt oder seit 30 Minuten still
+ist (Haushaltseinstellung), wird übersprungen, bis er wieder meldet. Jeder
+Sensor der Kette gibt an, wie sein Wert zu Lux wird: Lux (mit Faktor und
+Versatz), Bestrahlungsstärke in W/m² (etwa 120 lx pro W/m²), Pegel 0-100 % (zwei
+Punkte), Bewölkung kombiniert mit der Sonne oder nur Sonne. Die Sensoren der
+Kette messen Außenlicht: Ein Innenraum erhält nur seinen **Anteil des
+Außenlichts** (standardmäßig 2 %). Ein Sensor, der auch die Lampen eines anderen
+Raums sieht (geliehen oder von mehreren Räumen geteilt), entscheidet nur über
+das Einschalten: Solange die Lampen dieses Raums an sind, bleibt der vorher
+gelesene Wert, höchstens 30 Minuten, dann wird die nächste Quelle genutzt. Die
+Lampenwerte werden nie am Sensor überprüft. Der Sensor **Entscheidung** zeigt
+die genutzte Quelle (`measured_lux_source`: Entität, Rang 0 für den Raumsensor,
+1 für seinen Ersatz, 2 und mehr für die Kette, und ob der Wert gehalten wird),
+`measured_lux_raw`, `measured_lux` und `fallback_since`. Mit leerer Kette
+ändert sich für bestehende Räume nichts.
+
 ## Entitäten
 
 Jeder Raum erhält ein Gerät **Circadian Layers** in seinem Bereich, daher

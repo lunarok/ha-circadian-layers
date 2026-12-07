@@ -142,6 +142,15 @@
         "schedule": "Jadwal",
         "presence_or_schedule": "Jadwal dan deteksi"
       }
+    },
+    "conversion_mode": {
+      "options": {
+        "lux": "Lux",
+        "irradiance": "Iradiansi (W/m²)",
+        "percent": "Level 0-100 %",
+        "cloud_cover": "Tutupan awan (%) dan matahari",
+        "sun_only": "Hanya matahari"
+      }
     }
   },
   "config": {
@@ -170,6 +179,13 @@
     "step": {
       "init": {
         "title": "Pengaturan rumah",
+        "menu_options": {
+          "settings": "Waktu tidur, bangun, dan profil",
+          "fallbacks": "Sensor cahaya cadangan"
+        }
+      },
+      "settings": {
+        "title": "Pengaturan rumah",
         "data": {
           "bedtime": "Waktu tidur",
           "bedtime_entity": "Waktu tidur dari entitas",
@@ -183,6 +199,40 @@
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong."
+        }
+      },
+      "fallbacks": {
+        "title": "Sensor cahaya cadangan",
+        "description": "Dipakai, sesuai urutan ini, oleh semua ruangan yang sensornya tidak ada, tidak tersedia, atau macet, dan oleh ruangan tanpa sensor (kecuali ruangan mematikannya). Biasanya sumber luar: stasiun cuaca, tutupan awan, lalu matahari.",
+        "data": {
+          "illuminance_fallbacks": "Sensor, berurutan",
+          "fallback_stale_minutes": "Macet setelah"
+        },
+        "data_description": {
+          "illuminance_fallbacks": "Yang paling andal dulu. sun.sun bisa menutup daftar: selalu tersedia.",
+          "fallback_stale_minutes": "Sensor yang tidak melapor selama ini dianggap rusak; sensor berikutnya dipakai sampai ia melapor lagi. 0: tidak pernah."
+        }
+      },
+      "fallback_sensor": {
+        "title": "Cara membaca {sensor}",
+        "description": "Sensor {number} dari {total}: cara nilainya menjadi lux.",
+        "data": {
+          "mode": "Pembacaan",
+          "lux_factor": "Faktor",
+          "lux_offset": "Offset",
+          "lux_at_0": "Lux pada 0 %",
+          "lux_at_100": "Lux pada 100 %",
+          "cloud_attenuation": "Pelemahan langit mendung",
+          "cloud_exponent": "Kurva awan"
+        },
+        "data_description": {
+          "mode": "Lux dan iradiansi: (nilai − offset) × faktor. Level 0-100 %: dua titik di bawah. Tutupan awan: digabung dengan matahari. Hanya matahari: perkiraan langit cerah.",
+          "lux_factor": "Lux dan iradiansi (sekitar 120 lx per W/m² untuk cahaya siang).",
+          "lux_offset": "Lux dan iradiansi: nilai saat gelap.",
+          "lux_at_0": "Hanya level 0-100 %.",
+          "lux_at_100": "Hanya level 0-100 %.",
+          "cloud_attenuation": "Hanya tutupan awan: bagian cahaya siang yang dihilangkan langit mendung penuh (0,75 pada rumus biasa, yang melebih-lebihkan langit musim dingin).",
+          "cloud_exponent": "Hanya tutupan awan: 3,4 pada rumus biasa."
         }
       }
     }
@@ -210,6 +260,9 @@
             "surface": "Luas lantai",
             "presence_sensors": "Sensor kehadiran",
             "illuminance_sensor": "Sensor cahaya",
+            "illuminance_fallback": "Sensor cahaya cadangan",
+            "use_global_fallback": "Pakai sensor cadangan rumah",
+            "outdoor_transmission_pct": "Cahaya luar yang masuk ke ruangan",
             "higher_light_needs": "Penghuni dengan kebutuhan cahaya lebih tinggi",
             "night_without_night_lamp": "Malam hari tanpa lampu tidur",
             "off_delay": "Jeda pemadaman",
@@ -222,6 +275,9 @@
             "surface": "Dipakai untuk mengubah target lux menjadi lumen. Diabaikan di luar ruangan.",
             "presence_sensors": "Sensor gerak, okupansi, atau kehadiran. Lampu mati setelah semuanya tidak aktif selama jeda waktu.",
             "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu. Sensor yang tidak memberi nilai lux (beberapa sensor kehadiran) dapat dikalibrasi dari Ubah ruangan.",
+            "illuminance_fallback": "Dibaca saat sensor ruangan tidak ada atau rusak, sebelum sensor rumah; misalnya sensor dapur untuk pintu masuk. Selama lampu ruangan yang memiliki sensor ini menyala, nilai sebelumnya dipertahankan (paling lama waktu macet): sensor ini hanya menentukan kapan menyala.",
+            "use_global_fallback": "Mati: ruangan tidak pernah memakai sensor cadangan rumah.",
+            "outdoor_transmission_pct": "Sensor cadangan rumah mengukur cahaya luar: ruangan menerima bagian ini (jendela, arah; biasanya 1 sampai 3 %). Diabaikan di luar ruangan.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
             "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam. Diabaikan di luar ruangan.",
             "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
@@ -247,6 +303,9 @@
             "surface": "Luas lantai",
             "presence_sensors": "Sensor kehadiran",
             "illuminance_sensor": "Sensor cahaya",
+            "illuminance_fallback": "Sensor cahaya cadangan",
+            "use_global_fallback": "Pakai sensor cadangan rumah",
+            "outdoor_transmission_pct": "Cahaya luar yang masuk ke ruangan",
             "higher_light_needs": "Penghuni dengan kebutuhan cahaya lebih tinggi",
             "night_without_night_lamp": "Malam hari tanpa lampu tidur",
             "off_delay": "Jeda pemadaman",
@@ -259,6 +318,9 @@
             "surface": "Dipakai untuk mengubah target lux menjadi lumen. Diabaikan di luar ruangan.",
             "presence_sensors": "Sensor gerak, okupansi, atau kehadiran. Lampu mati setelah semuanya tidak aktif selama jeda waktu.",
             "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu. Sensor yang tidak memberi nilai lux (beberapa sensor kehadiran) dapat dikalibrasi dari Ubah ruangan.",
+            "illuminance_fallback": "Dibaca saat sensor ruangan tidak ada atau rusak, sebelum sensor rumah; misalnya sensor dapur untuk pintu masuk. Selama lampu ruangan yang memiliki sensor ini menyala, nilai sebelumnya dipertahankan (paling lama waktu macet): sensor ini hanya menentukan kapan menyala.",
+            "use_global_fallback": "Mati: ruangan tidak pernah memakai sensor cadangan rumah.",
+            "outdoor_transmission_pct": "Sensor cadangan rumah mengukur cahaya luar: ruangan menerima bagian ini (jendela, arah; biasanya 1 sampai 3 %). Diabaikan di luar ruangan.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
             "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam. Diabaikan di luar ruangan.",
             "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",

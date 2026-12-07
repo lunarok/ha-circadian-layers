@@ -142,6 +142,15 @@
         "schedule": "Schedule",
         "presence_or_schedule": "Schedule and detection"
       }
+    },
+    "conversion_mode": {
+      "options": {
+        "lux": "Lux",
+        "irradiance": "Irradiance (W/m²)",
+        "percent": "Level 0-100 %",
+        "cloud_cover": "Cloud cover (%) and sun",
+        "sun_only": "Sun only"
+      }
     }
   },
   "config": {
@@ -170,6 +179,13 @@
     "step": {
       "init": {
         "title": "Household settings",
+        "menu_options": {
+          "settings": "Bedtime, wake time and profile",
+          "fallbacks": "Fallback light sensors"
+        }
+      },
+      "settings": {
+        "title": "Household settings",
         "data": {
           "bedtime": "Bedtime",
           "bedtime_entity": "Bedtime from an entity",
@@ -183,6 +199,40 @@
           "wake_time": "The night ends at the first presence detected after this time.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties."
+        }
+      },
+      "fallbacks": {
+        "title": "Fallback light sensors",
+        "description": "Used, in this order, by every room whose own sensor is missing, unavailable or frozen, and by rooms without a sensor (unless the room turns it off). Usually outdoor sources: weather station, cloud cover, then the sun.",
+        "data": {
+          "illuminance_fallbacks": "Sensors, in order",
+          "fallback_stale_minutes": "Frozen after"
+        },
+        "data_description": {
+          "illuminance_fallbacks": "First the most reliable. sun.sun can close the list: it is always available.",
+          "fallback_stale_minutes": "A sensor that has not reported for this long counts as broken; the next one is used until it reports again. 0: never."
+        }
+      },
+      "fallback_sensor": {
+        "title": "How to read {sensor}",
+        "description": "Sensor {number} of {total}: how its value becomes lux.",
+        "data": {
+          "mode": "Reading",
+          "lux_factor": "Factor",
+          "lux_offset": "Offset",
+          "lux_at_0": "Lux at 0 %",
+          "lux_at_100": "Lux at 100 %",
+          "cloud_attenuation": "Overcast attenuation",
+          "cloud_exponent": "Cloud curve"
+        },
+        "data_description": {
+          "mode": "Lux and irradiance: (value − offset) × factor. 0-100 % level: the two points below. Cloud cover: combined with the sun. Sun only: clear-sky estimate.",
+          "lux_factor": "Lux and irradiance (about 120 lx per W/m² for daylight).",
+          "lux_offset": "Lux and irradiance: value read in the dark.",
+          "lux_at_0": "0-100 % level only.",
+          "lux_at_100": "0-100 % level only.",
+          "cloud_attenuation": "Cloud cover only: share of daylight a fully overcast sky removes (0.75 in the usual formula, which overestimates winter skies).",
+          "cloud_exponent": "Cloud cover only: 3.4 in the usual formula."
         }
       }
     }
@@ -210,6 +260,9 @@
             "surface": "Floor area",
             "presence_sensors": "Presence sensors",
             "illuminance_sensor": "Light sensor",
+            "illuminance_fallback": "Fallback light sensor",
+            "use_global_fallback": "Use the household fallback sensors",
+            "outdoor_transmission_pct": "Outdoor light reaching the room",
             "higher_light_needs": "Occupant with higher light needs",
             "night_without_night_lamp": "At night without a night light",
             "off_delay": "Switch-off delay",
@@ -222,6 +275,9 @@
             "surface": "Used to turn the lux target into lumens. Ignored outdoors.",
             "presence_sensors": "Motion, occupancy or presence sensors. The light goes off when they have all been off for the delay.",
             "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment. A sensor that does not report lux (some presence sensors) can be calibrated from Change the room.",
+            "illuminance_fallback": "Read when the room's sensor is missing or out of order, before the household ones; for example the kitchen sensor for the hallway. While lamps of a room that has this sensor are on, the value read before is kept (at most the frozen delay): it only decides whether to switch on.",
+            "use_global_fallback": "Off: the room never uses the household fallback sensors.",
+            "outdoor_transmission_pct": "Household fallback sensors measure outdoor light: the room gets this share of it (windows, orientation; 1 to 3 % typically). Ignored outdoors.",
             "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
             "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer. Ignored outdoors.",
             "off_delay": "Minutes without presence before the light goes off.",
@@ -247,6 +303,9 @@
             "surface": "Floor area",
             "presence_sensors": "Presence sensors",
             "illuminance_sensor": "Light sensor",
+            "illuminance_fallback": "Fallback light sensor",
+            "use_global_fallback": "Use the household fallback sensors",
+            "outdoor_transmission_pct": "Outdoor light reaching the room",
             "higher_light_needs": "Occupant with higher light needs",
             "night_without_night_lamp": "At night without a night light",
             "off_delay": "Switch-off delay",
@@ -259,6 +318,9 @@
             "surface": "Used to turn the lux target into lumens. Ignored outdoors.",
             "presence_sensors": "Motion, occupancy or presence sensors. The light goes off when they have all been off for the delay.",
             "illuminance_sensor": "Light is switched on only when the measured level is below the target of the moment. A sensor that does not report lux (some presence sensors) can be calibrated from Change the room.",
+            "illuminance_fallback": "Read when the room's sensor is missing or out of order, before the household ones; for example the kitchen sensor for the hallway. While lamps of a room that has this sensor are on, the value read before is kept (at most the frozen delay): it only decides whether to switch on.",
+            "use_global_fallback": "Off: the room never uses the household fallback sensors.",
+            "outdoor_transmission_pct": "Household fallback sensors measure outdoor light: the room gets this share of it (windows, orientation; 1 to 3 % typically). Ignored outdoors.",
             "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
             "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer. Ignored outdoors.",
             "off_delay": "Minutes without presence before the light goes off.",

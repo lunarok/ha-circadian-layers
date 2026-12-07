@@ -60,6 +60,7 @@ async def test_schedule_lights_without_presence_then_switches_off(
     assert CEILING in targets(light_calls["turn_on"])
     hass.states.async_set(CEILING, STATE_ON, hass.states.get(CEILING).attributes)
     await tick(hass, freezer, 40)
+    await set_state(hass, LUX, "6", device_class="illuminance")  # still reporting
     assert hass.states.get(DECISION).state == "outside_schedule"
     assert CEILING in targets(light_calls["turn_off"])
 
