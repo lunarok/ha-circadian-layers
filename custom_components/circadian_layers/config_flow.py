@@ -63,6 +63,7 @@ from .const import (
     CONF_CLOUD_EXPONENT,
     CONF_ENABLED,
     CONF_ENTITY,
+    CONF_EVENING_LEVEL,
     CONF_FALLBACKS,
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
@@ -467,6 +468,9 @@ def _room_schema(
             vol.Required(
                 CONF_HIGHER_NEEDS, default=values.get(CONF_HIGHER_NEEDS, False)
             ): BooleanSelector(),
+            vol.Required(CONF_EVENING_LEVEL, default=values.get(CONF_EVENING_LEVEL, 100)): _number(
+                min=20, max=150, step=5, unit="%"
+            ),
             vol.Required(
                 CONF_NIGHT_WITHOUT_NIGHT_LAMP,
                 default=values.get(CONF_NIGHT_WITHOUT_NIGHT_LAMP, NIGHT_DIM_AMBIENT),

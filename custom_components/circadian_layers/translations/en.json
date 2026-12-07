@@ -271,7 +271,8 @@
             "allowed_until": "Automatic lighting until",
             "allow_entity": "Only when this is on",
             "linked_rooms": "Same open space as",
-            "linked_ambient_pct": "Light next to an occupied linked room"
+            "linked_ambient_pct": "Light next to an occupied linked room",
+            "evening_level": "Evening intensity"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -288,7 +289,8 @@
             "allowed_until": "End of the window. It can be after midnight.",
             "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine.",
             "linked_rooms": "Rooms that form one space with this one (living room, dining table, veranda). Their lamps do not count as daylight on this room's sensor: while they are on, the earlier value is kept.",
-            "linked_ambient_pct": "While a linked room is occupied and lit, this room, if nobody is in it and it is dark, gets this share of its target on its ambient lamps, so there is no black hole next to the lit area. 0: off."
+            "linked_ambient_pct": "While a linked room is occupied and lit, this room, if nobody is in it and it is dark, gets this share of its target on its ambient lamps, so there is no black hole next to the lit area. 0: off.",
+            "evening_level": "Share of the usual evening light for this room: below 100 % for a softer evening, above for more light. The day is unchanged."
           }
         },
         "reconfigure": {
@@ -318,7 +320,8 @@
             "allowed_until": "Automatic lighting until",
             "allow_entity": "Only when this is on",
             "linked_rooms": "Same open space as",
-            "linked_ambient_pct": "Light next to an occupied linked room"
+            "linked_ambient_pct": "Light next to an occupied linked room",
+            "evening_level": "Evening intensity"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -335,7 +338,8 @@
             "allowed_until": "End of the window. It can be after midnight.",
             "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine.",
             "linked_rooms": "Rooms that form one space with this one (living room, dining table, veranda). Their lamps do not count as daylight on this room's sensor: while they are on, the earlier value is kept.",
-            "linked_ambient_pct": "While a linked room is occupied and lit, this room, if nobody is in it and it is dark, gets this share of its target on its ambient lamps, so there is no black hole next to the lit area. 0: off."
+            "linked_ambient_pct": "While a linked room is occupied and lit, this room, if nobody is in it and it is dark, gets this share of its target on its ambient lamps, so there is no black hole next to the lit area. 0: off.",
+            "evening_level": "Share of the usual evening light for this room: below 100 % for a softer evening, above for more light. The day is unchanged."
           }
         },
         "outdoor": {

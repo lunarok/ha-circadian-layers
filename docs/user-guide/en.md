@@ -41,6 +41,9 @@ where many of them flicker.
 The option **occupant with higher light needs** raises a room's targets by 50 %,
 for example for someone with low vision.
 
+The room setting **Evening intensity** scales the room's evening target (100 % by
+default): lower it for a softer evening, raise it for more light.
+
 The target follows the day. It starts going down as the sun sets (halfway to
 the evening value at the end of dusk) and reaches the evening value 1 hour
 before bedtime. In the evening the light moves down: when the ambient lamps are
@@ -294,7 +297,7 @@ Average horizontal illuminance, in lux. These values are provisional.
 | Hallway or landing | 100 | 50 | 3 |
 | Stairs | 100 | 75 | 5 |
 | Living room | 150 | 75 | 3 |
-| Kitchen | 300 | 150 | 5 |
+| Kitchen | 300 | 100 | 5 |
 | Bedroom | 100 | 30 | 1 |
 | Office | 300 | 150 | off |
 | Bathroom | 200 | 100 | 3 |

@@ -162,3 +162,11 @@ async def test_group_option_can_be_turned_off(
     ceiling = [c.data for c in light_calls["turn_on"] if c.data["entity_id"] == CEILING]
     assert len(ceiling) == 1
     assert {"brightness", "color_temp_kelvin"} <= set(ceiling[0])
+
+
+async def test_evening_level_scales_the_evening_target(hass: HomeAssistant, setup: MockConfigEntry):
+    before = setup.runtime_data.rooms[ROOM_ID].room.targets
+    await update_room(hass, setup, evening_level=50)
+    after = setup.runtime_data.rooms[ROOM_ID].room.targets
+    assert after.evening == before.evening / 2
+    assert after.day == before.day

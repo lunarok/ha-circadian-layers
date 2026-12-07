@@ -40,6 +40,10 @@ jamais sous leur minimum de variation, là où beaucoup scintillent.
 L'option **occupant avec un besoin de lumière plus important** augmente les cibles
 de la pièce de 50 %, par exemple pour une personne malvoyante.
 
+Le réglage de pièce **Intensité du soir** ajuste la cible du soir de la pièce
+(100 % par défaut) : baissez-le pour une soirée plus douce, montez-le pour plus
+de lumière.
+
 La cible suit la journée. Elle commence à baisser au coucher du soleil (à
 mi-chemin de la valeur du soir à la fin du crépuscule) et atteint la valeur du
 soir 1 heure avant le coucher. Le soir, la lumière descend : quand les lampes
@@ -317,7 +321,7 @@ donnée, pour une nuit.
 | Passage (entrée, palier) | 100 | 50 | 3 |
 | Escalier | 100 | 75 | 5 |
 | Séjour | 150 | 75 | 3 |
-| Cuisine | 300 | 150 | 5 |
+| Cuisine | 300 | 100 | 5 |
 | Chambre | 100 | 30 | 1 |
 | Bureau | 300 | 150 | éteint |
 | Salle d'eau | 200 | 100 | 3 |

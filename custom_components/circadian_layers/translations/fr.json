@@ -271,7 +271,8 @@
             "allowed_until": "Allumage automatique jusqu'à",
             "allow_entity": "Seulement quand ceci est actif",
             "linked_rooms": "Même espace ouvert que",
-            "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée"
+            "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée",
+            "evening_level": "Intensité du soir"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -288,7 +289,8 @@
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
             "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
             "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
-            "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé."
+            "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé.",
+            "evening_level": "Part de la lumière du soir habituelle pour cette pièce : moins de 100 % pour une soirée plus douce, plus pour davantage de lumière. La journée ne change pas."
           }
         },
         "reconfigure": {
@@ -318,7 +320,8 @@
             "allowed_until": "Allumage automatique jusqu'à",
             "allow_entity": "Seulement quand ceci est actif",
             "linked_rooms": "Même espace ouvert que",
-            "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée"
+            "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée",
+            "evening_level": "Intensité du soir"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -335,7 +338,8 @@
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
             "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
             "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
-            "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé."
+            "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé.",
+            "evening_level": "Part de la lumière du soir habituelle pour cette pièce : moins de 100 % pour une soirée plus douce, plus pour davantage de lumière. La journée ne change pas."
           }
         },
         "outdoor": {

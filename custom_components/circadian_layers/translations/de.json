@@ -271,7 +271,8 @@
             "allowed_until": "Automatisches Licht bis",
             "allow_entity": "Nur wenn dies an ist",
             "linked_rooms": "Gleicher offener Raum wie",
-            "linked_ambient_pct": "Licht neben einem belegten verbundenen Raum"
+            "linked_ambient_pct": "Licht neben einem belegten verbundenen Raum",
+            "evening_level": "Abendintensität"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -288,7 +289,8 @@
             "allowed_until": "Ende des Fensters. Es kann nach Mitternacht liegen.",
             "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine.",
             "linked_rooms": "Räume, die mit diesem einen Raum bilden (Wohnzimmer, Esstisch, Veranda). Ihre Lampen zählen am Sensor dieses Raums nicht als Tageslicht: Solange sie an sind, bleibt der vorherige Wert.",
-            "linked_ambient_pct": "Solange ein verbundener Raum belegt und beleuchtet ist, bekommt dieser Raum, wenn niemand darin ist und es dunkel ist, diesen Anteil seines Ziels über seine Umgebungslampen, damit neben dem hellen Bereich kein schwarzes Loch entsteht. 0: aus."
+            "linked_ambient_pct": "Solange ein verbundener Raum belegt und beleuchtet ist, bekommt dieser Raum, wenn niemand darin ist und es dunkel ist, diesen Anteil seines Ziels über seine Umgebungslampen, damit neben dem hellen Bereich kein schwarzes Loch entsteht. 0: aus.",
+            "evening_level": "Anteil des üblichen Abendlichts für diesen Raum: unter 100 % für einen sanfteren Abend, darüber für mehr Licht. Der Tag bleibt unverändert."
           }
         },
         "reconfigure": {
@@ -318,7 +320,8 @@
             "allowed_until": "Automatisches Licht bis",
             "allow_entity": "Nur wenn dies an ist",
             "linked_rooms": "Gleicher offener Raum wie",
-            "linked_ambient_pct": "Licht neben einem belegten verbundenen Raum"
+            "linked_ambient_pct": "Licht neben einem belegten verbundenen Raum",
+            "evening_level": "Abendintensität"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -335,7 +338,8 @@
             "allowed_until": "Ende des Fensters. Es kann nach Mitternacht liegen.",
             "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine.",
             "linked_rooms": "Räume, die mit diesem einen Raum bilden (Wohnzimmer, Esstisch, Veranda). Ihre Lampen zählen am Sensor dieses Raums nicht als Tageslicht: Solange sie an sind, bleibt der vorherige Wert.",
-            "linked_ambient_pct": "Solange ein verbundener Raum belegt und beleuchtet ist, bekommt dieser Raum, wenn niemand darin ist und es dunkel ist, diesen Anteil seines Ziels über seine Umgebungslampen, damit neben dem hellen Bereich kein schwarzes Loch entsteht. 0: aus."
+            "linked_ambient_pct": "Solange ein verbundener Raum belegt und beleuchtet ist, bekommt dieser Raum, wenn niemand darin ist und es dunkel ist, diesen Anteil seines Ziels über seine Umgebungslampen, damit neben dem hellen Bereich kein schwarzes Loch entsteht. 0: aus.",
+            "evening_level": "Anteil des üblichen Abendlichts für diesen Raum: unter 100 % für einen sanfteren Abend, darüber für mehr Licht. Der Tag bleibt unverändert."
           }
         },
         "outdoor": {

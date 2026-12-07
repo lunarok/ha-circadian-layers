@@ -41,6 +41,10 @@ ihren minimalen Dimmwert gesetzt, bei dem viele flackern.
 Die Option **Bewohner mit höherem Lichtbedarf** erhöht die Ziele eines Raums um
 50 %, zum Beispiel für eine sehbehinderte Person.
 
+Die Raumeinstellung **Abendintensität** skaliert das Abendziel des Raums
+(standardmäßig 100 %): niedriger für einen sanfteren Abend, höher für mehr
+Licht.
+
 Das Ziel folgt dem Tag. Es sinkt ab Sonnenuntergang (am Ende der Dämmerung
 auf halbem Weg zum Abendwert) und erreicht den Abendwert 1 Stunde vor der
 Schlafenszeit. Abends wandert das Licht nach unten: Laufen die Umgebungslampen
@@ -310,7 +314,7 @@ Mittlere horizontale Beleuchtungsstärke in Lux. Diese Werte sind vorläufig.
 | Flur oder Diele | 100 | 50 | 3 |
 | Treppe | 100 | 75 | 5 |
 | Wohnzimmer | 150 | 75 | 3 |
-| Küche | 300 | 150 | 5 |
+| Küche | 300 | 100 | 5 |
 | Schlafzimmer | 100 | 30 | 1 |
 | Büro | 300 | 150 | aus |
 | Badezimmer | 200 | 100 | 3 |
