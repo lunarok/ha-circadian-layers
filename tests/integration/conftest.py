@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
+from custom_components import circadian_layers
 from custom_components.circadian_layers.const import (
     CONF_AREA,
     CONF_BEDTIME,
@@ -33,6 +34,12 @@ from tests.integration.common import CEILING, FLOOR, LUX, MOTION, ROOM_ID
 def auto_enable_custom_integrations(enable_custom_integrations):
     """Load the integration from custom_components."""
     return
+
+
+@pytest.fixture(autouse=True)
+def reload_at_once(monkeypatch):
+    """Reload straight after a change, so tests need not wait for the grouping delay."""
+    monkeypatch.setattr(circadian_layers, "RELOAD_DELAY", 0)
 
 
 @pytest.fixture

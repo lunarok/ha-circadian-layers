@@ -14,6 +14,7 @@ from pytest_homeassistant_custom_component.common import (
     mock_restore_cache,
 )
 
+from custom_components import circadian_layers
 from custom_components.circadian_layers.const import (
     CONF_LAYER,
     CONF_LUMENS,
@@ -137,6 +138,33 @@ async def test_new_lamp_reloads_the_entry(hass: HomeAssistant, setup: MockConfig
     lamps = hass.states.get(DECISION).attributes["lamps"]
     assert "light.desk" in lamps
     assert float(hass.states.get(MISSING).state) == pytest.approx(before - 100)
+
+
+async def test_changes_in_a_row_reload_once(
+    hass: HomeAssistant,
+    setup: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(circadian_layers, "RELOAD_DELAY", 2.0)
+    coordinator = setup.runtime_data
+    room = setup.subentries[ROOM_ID]
+    for off_delay in (60, 120, 180):
+        room = setup.subentries[ROOM_ID]
+        hass.config_entries.async_update_subentry(
+            setup, room, data={**room.data, "off_delay": off_delay}
+        )
+        await hass.async_block_till_done()
+        freezer.tick(timedelta(seconds=1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    # Still the first set-up: nothing reloaded while the changes kept coming.
+    assert setup.runtime_data is coordinator
+    freezer.tick(timedelta(seconds=3))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert setup.runtime_data is not coordinator
+    assert hass.states.get(DECISION) is not None
 
 
 async def test_disabled_lamp_is_left_alone(hass: HomeAssistant, setup: MockConfigEntry):

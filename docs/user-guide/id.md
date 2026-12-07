@@ -168,6 +168,11 @@ tertaut yang berpenghuni** (20 % dari targetnya secara bawaan, pada lampu
 ambien; 0 mematikannya), dan mati bersama ruangan itu. Sensor **Keputusan**
 lalu menampilkan "Ruangan tertaut menyala".
 
+Perubahan pada pengaturan, ruangan, atau lampu berlaku 2 detik setelah
+perubahan terakhir disimpan: integrasi lalu dimulai ulang sekali, dan
+entitasnya sebentar tidak tersedia. Beberapa perubahan berturut-turut hanya
+memicu satu kali mulai ulang.
+
 ## Entitas
 
 Setiap ruangan mendapat perangkat **Circadian Layers** yang ditempatkan di

@@ -11,9 +11,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from homeassistant.const import Platform
+from homeassistant.core import callback
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.event import async_call_later
 
 from .const import DOMAIN
 from .controller import LightController
@@ -61,7 +63,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CircadianConfigEntry) ->
     coordinator.async_start()
     LightController(hass, coordinator).async_start()
     async_setup_repairs(hass, coordinator)
-    entry.async_on_unload(entry.add_update_listener(_async_reload))
+    entry.async_on_unload(entry.add_update_listener(_async_schedule_reload))
+    entry.async_on_unload(lambda: _cancel_pending_reload(hass, entry.entry_id))
     return True
 
 
@@ -77,9 +80,35 @@ async def async_remove_entry(hass: HomeAssistant, entry: CircadianConfigEntry) -
     async_delete_all_issues(hass)
 
 
-async def _async_reload(hass: HomeAssistant, entry: CircadianConfigEntry) -> None:
-    """Reload when the settings, rooms or lamps change."""
-    await hass.config_entries.async_reload(entry.entry_id)
+# Seconds to wait after the last change before reloading. Editing several rooms or
+# lamps in a row (by hand or with a tool) then costs one reload, not one per change:
+# each reload briefly makes every entity of the household unavailable.
+RELOAD_DELAY = 2.0
+
+_PENDING_RELOAD = "pending_reload"
+
+
+async def _async_schedule_reload(hass: HomeAssistant, entry: CircadianConfigEntry) -> None:
+    """Reload once the settings, rooms or lamps have stopped changing."""
+    _cancel_pending_reload(hass, entry.entry_id)
+    if RELOAD_DELAY <= 0:
+        await hass.config_entries.async_reload(entry.entry_id)
+        return
+    pending = hass.data.setdefault(DOMAIN, {}).setdefault(_PENDING_RELOAD, {})
+
+    @callback
+    def _reload(_now: object) -> None:
+        pending.pop(entry.entry_id, None)
+        hass.config_entries.async_schedule_reload(entry.entry_id)
+
+    pending[entry.entry_id] = async_call_later(hass, RELOAD_DELAY, _reload)
+
+
+def _cancel_pending_reload(hass: HomeAssistant, entry_id: str) -> None:
+    """Drop a reload still waiting for the entry."""
+    pending = hass.data.get(DOMAIN, {}).get(_PENDING_RELOAD, {})
+    if cancel := pending.pop(entry_id, None):
+        cancel()
 
 
 def _register_devices(
