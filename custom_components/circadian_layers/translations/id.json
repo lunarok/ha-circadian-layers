@@ -13,7 +13,10 @@
           "no_target": "Tidak ada cahaya yang direncanakan",
           "bright_enough": "Sudah cukup terang",
           "sun_high": "Matahari cukup tinggi",
-          "light_needed": "Cahaya diperlukan"
+          "light_needed": "Cahaya diperlukan",
+          "linked_room": "Ruangan tertaut menyala",
+          "daylight": "Terang di luar",
+          "outside_schedule": "Di luar jadwal"
         }
       },
       "phase": {
@@ -99,7 +102,8 @@
         "kitchen": "Dapur",
         "bedroom": "Kamar tidur",
         "office": "Ruang kerja",
-        "bathroom": "Kamar mandi"
+        "bathroom": "Kamar mandi",
+        "outdoor": "Luar ruangan"
       }
     },
     "profile": {
@@ -123,6 +127,31 @@
         "halogen": "Halogen",
         "incandescent": "Pijar"
       }
+    },
+    "scene": {
+      "options": {
+        "normal": "Normal",
+        "cleaning": "Bersih-bersih",
+        "cinema": "Bioskop",
+        "sleep": "Tidur",
+        "work": "Kerja"
+      }
+    },
+    "outdoor_mode": {
+      "options": {
+        "presence": "Deteksi",
+        "schedule": "Jadwal",
+        "presence_or_schedule": "Jadwal dan deteksi"
+      }
+    },
+    "conversion_mode": {
+      "options": {
+        "lux": "Lux",
+        "irradiance": "Iradiansi (W/m²)",
+        "percent": "Level 0-100 %",
+        "cloud_cover": "Tutupan awan (%) dan matahari",
+        "sun_only": "Hanya matahari"
+      }
     }
   },
   "config": {
@@ -132,12 +161,14 @@
         "description": "Pengaturan rumah. Ruangan dan lampu ditambahkan setelahnya dari halaman integrasi.",
         "data": {
           "bedtime": "Waktu tidur",
+          "bedtime_entity": "Waktu tidur dari entitas",
           "wake_time": "Waktu bangun",
           "profile": "Profil sirkadian",
           "manual_timeout": "Kembali ke otomatis setelah"
         },
         "data_description": {
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
+          "bedtime_entity": "Opsional: input_datetime atau sensor waktu untuk waktu tidur yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu tidur di atas.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong."
@@ -149,17 +180,60 @@
     "step": {
       "init": {
         "title": "Pengaturan rumah",
+        "menu_options": {
+          "settings": "Waktu tidur, bangun, dan profil",
+          "fallbacks": "Sensor cahaya cadangan"
+        }
+      },
+      "settings": {
+        "title": "Pengaturan rumah",
         "data": {
           "bedtime": "Waktu tidur",
+          "bedtime_entity": "Waktu tidur dari entitas",
           "wake_time": "Waktu bangun",
           "profile": "Profil sirkadian",
           "manual_timeout": "Kembali ke otomatis setelah"
         },
         "data_description": {
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
+          "bedtime_entity": "Opsional: input_datetime atau sensor waktu untuk waktu tidur yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu tidur di atas.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong."
+        }
+      },
+      "fallbacks": {
+        "title": "Sensor cahaya cadangan",
+        "description": "Dipakai, sesuai urutan ini, oleh semua ruangan yang sensornya tidak ada, tidak tersedia, atau macet, dan oleh ruangan tanpa sensor (kecuali ruangan mematikannya). Biasanya sumber luar: stasiun cuaca, tutupan awan, lalu matahari.",
+        "data": {
+          "illuminance_fallbacks": "Sensor, berurutan",
+          "fallback_stale_minutes": "Macet setelah"
+        },
+        "data_description": {
+          "illuminance_fallbacks": "Yang paling andal dulu. sun.sun bisa menutup daftar: selalu tersedia.",
+          "fallback_stale_minutes": "Sensor yang tidak melapor selama ini dianggap rusak; sensor berikutnya dipakai sampai ia melapor lagi. 0: tidak pernah."
+        }
+      },
+      "fallback_sensor": {
+        "title": "Cara membaca {sensor}",
+        "description": "Sensor {number} dari {total}: cara nilainya menjadi lux.",
+        "data": {
+          "mode": "Pembacaan",
+          "lux_factor": "Faktor",
+          "lux_offset": "Offset",
+          "lux_at_0": "Lux pada 0 %",
+          "lux_at_100": "Lux pada 100 %",
+          "cloud_attenuation": "Pelemahan langit mendung",
+          "cloud_exponent": "Kurva awan"
+        },
+        "data_description": {
+          "mode": "Lux dan iradiansi: (nilai − offset) × faktor. Level 0-100 %: dua titik di bawah. Tutupan awan: digabung dengan matahari. Hanya matahari: perkiraan langit cerah.",
+          "lux_factor": "Lux dan iradiansi (sekitar 120 lx per W/m² untuk cahaya siang).",
+          "lux_offset": "Lux dan iradiansi: nilai saat gelap.",
+          "lux_at_0": "Hanya level 0-100 %.",
+          "lux_at_100": "Hanya level 0-100 %.",
+          "cloud_attenuation": "Hanya tutupan awan: bagian cahaya siang yang dihilangkan langit mendung penuh (0,75 pada rumus biasa, yang melebih-lebihkan langit musim dingin).",
+          "cloud_exponent": "Hanya tutupan awan: 3,4 pada rumus biasa."
         }
       }
     }
@@ -187,24 +261,34 @@
             "surface": "Luas lantai",
             "presence_sensors": "Sensor kehadiran",
             "illuminance_sensor": "Sensor cahaya",
+            "illuminance_fallback": "Sensor cahaya cadangan",
+            "use_global_fallback": "Pakai sensor cadangan rumah",
+            "outdoor_transmission_pct": "Cahaya luar yang masuk ke ruangan",
             "higher_light_needs": "Penghuni dengan kebutuhan cahaya lebih tinggi",
             "night_without_night_lamp": "Malam hari tanpa lampu tidur",
             "off_delay": "Jeda pemadaman",
             "allowed_from": "Nyala otomatis mulai",
             "allowed_until": "Nyala otomatis sampai",
-            "allow_entity": "Hanya saat ini menyala"
+            "allow_entity": "Hanya saat ini menyala",
+            "linked_rooms": "Ruang terbuka yang sama dengan",
+            "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
-            "surface": "Dipakai untuk mengubah target lux menjadi lumen.",
+            "surface": "Dipakai untuk mengubah target lux menjadi lumen. Diabaikan di luar ruangan.",
             "presence_sensors": "Sensor gerak, okupansi, atau kehadiran. Lampu mati setelah semuanya tidak aktif selama jeda waktu.",
             "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu. Sensor yang tidak memberi nilai lux (beberapa sensor kehadiran) dapat dikalibrasi dari Ubah ruangan.",
+            "illuminance_fallback": "Dibaca saat sensor ruangan tidak ada atau rusak, sebelum sensor rumah; misalnya sensor dapur untuk pintu masuk. Selama lampu ruangan yang memiliki sensor ini menyala, nilai sebelumnya dipertahankan (paling lama waktu macet): sensor ini hanya menentukan kapan menyala.",
+            "use_global_fallback": "Mati: ruangan tidak pernah memakai sensor cadangan rumah.",
+            "outdoor_transmission_pct": "Sensor cadangan rumah mengukur cahaya luar: ruangan menerima bagian ini (jendela, arah; biasanya 1 sampai 3 %). Diabaikan di luar ruangan.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
-            "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam.",
+            "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam. Diabaikan di luar ruangan.",
             "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
             "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
-            "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi."
+            "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi.",
+            "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
+            "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati."
           }
         },
         "reconfigure": {
@@ -224,24 +308,58 @@
             "surface": "Luas lantai",
             "presence_sensors": "Sensor kehadiran",
             "illuminance_sensor": "Sensor cahaya",
+            "illuminance_fallback": "Sensor cahaya cadangan",
+            "use_global_fallback": "Pakai sensor cadangan rumah",
+            "outdoor_transmission_pct": "Cahaya luar yang masuk ke ruangan",
             "higher_light_needs": "Penghuni dengan kebutuhan cahaya lebih tinggi",
             "night_without_night_lamp": "Malam hari tanpa lampu tidur",
             "off_delay": "Jeda pemadaman",
             "allowed_from": "Nyala otomatis mulai",
             "allowed_until": "Nyala otomatis sampai",
-            "allow_entity": "Hanya saat ini menyala"
+            "allow_entity": "Hanya saat ini menyala",
+            "linked_rooms": "Ruang terbuka yang sama dengan",
+            "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
-            "surface": "Dipakai untuk mengubah target lux menjadi lumen.",
+            "surface": "Dipakai untuk mengubah target lux menjadi lumen. Diabaikan di luar ruangan.",
             "presence_sensors": "Sensor gerak, okupansi, atau kehadiran. Lampu mati setelah semuanya tidak aktif selama jeda waktu.",
             "illuminance_sensor": "Lampu hanya menyala jika tingkat terukur di bawah target saat itu. Sensor yang tidak memberi nilai lux (beberapa sensor kehadiran) dapat dikalibrasi dari Ubah ruangan.",
+            "illuminance_fallback": "Dibaca saat sensor ruangan tidak ada atau rusak, sebelum sensor rumah; misalnya sensor dapur untuk pintu masuk. Selama lampu ruangan yang memiliki sensor ini menyala, nilai sebelumnya dipertahankan (paling lama waktu macet): sensor ini hanya menentukan kapan menyala.",
+            "use_global_fallback": "Mati: ruangan tidak pernah memakai sensor cadangan rumah.",
+            "outdoor_transmission_pct": "Sensor cadangan rumah mengukur cahaya luar: ruangan menerima bagian ini (jendela, arah; biasanya 1 sampai 3 %). Diabaikan di luar ruangan.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
-            "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam.",
+            "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam. Diabaikan di luar ruangan.",
             "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
             "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
-            "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi."
+            "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi.",
+            "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
+            "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati."
+          }
+        },
+        "outdoor": {
+          "title": "Pengaturan luar ruangan",
+          "description": "Di luar tidak ada kurva sirkadian: tingkat dan warna tetap, hanya saat gelap.",
+          "data": {
+            "outdoor_mode": "Dinyalakan oleh",
+            "outdoor_level_pct": "Tingkat",
+            "outdoor_late_level_pct": "Tingkat dikurangi",
+            "outdoor_late_from": "Tingkat dikurangi mulai",
+            "outdoor_kelvin": "Suhu warna",
+            "outdoor_dark_lux": "Gelap di bawah",
+            "schedule_from": "Jadwal mulai",
+            "schedule_until": "Jadwal sampai"
+          },
+          "data_description": {
+            "outdoor_mode": "Deteksi: menyala saat ada orang terdeteksi, mati setelah jeda. Jadwal: menyala selama rentang waktu. Keduanya: tingkat dikurangi selama jadwal, penuh saat deteksi. Selalu hanya saat gelap.",
+            "outdoor_level_pct": "Bagian keluaran tiap lampu, tetap sepanjang malam.",
+            "outdoor_late_level_pct": "Dipakai setelah jam di bawah, dan selama jadwal tanpa deteksi.",
+            "outdoor_late_from": "Opsional: dari jam ini sampai pagi, tingkat dikurangi berlaku (misalnya 23:00).",
+            "outdoor_kelvin": "Tetap, 2200 sampai 3000 K. Cahaya hangat lebih sedikit mengganggu satwa dan tetangga.",
+            "outdoor_dark_lux": "Dengan sensor cahaya: gelap di bawah nilai ini, terang lagi di atas 2,5 kalinya (20 → 50 lx). Tanpa sensor: matahari di bawah −2°.",
+            "schedule_from": "Kosong: begitu gelap.",
+            "schedule_until": "Kosong: sampai terang. Boleh lewat tengah malam."
           }
         },
         "lamps": {
@@ -364,11 +482,28 @@
           "description": "Kosongkan untuk semua ruangan."
         }
       }
+    },
+    "set_scene": {
+      "name": "Atur adegan",
+      "description": "Menempatkan ruangan dari area yang dipilih ke satu adegan, dalam satu panggilan.",
+      "fields": {
+        "area": {
+          "name": "Area",
+          "description": "Ruangan yang diubah."
+        },
+        "scene": {
+          "name": "Adegan",
+          "description": "Normal kembali ke perilaku biasa."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers belum dimuat."
+    },
+    "no_room": {
+      "message": "Tidak ada area ini yang merupakan ruangan Circadian Layers."
     }
   },
   "issues": {

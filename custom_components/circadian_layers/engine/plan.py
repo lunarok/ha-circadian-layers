@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 
 from .curves import CircadianProfile, RoomTarget, VisualTargets, apply_edi_cap, room_target
 from .defaults import DEFAULT_UTILISATION_FACTOR, Layer, Phase
-from .distribution import Distribution, Lamp, distribute, resolve_weights
+from .distribution import Distribution, Lamp, distribute, distribute_level, resolve_weights
 from .layers import layer_weights
 from .melanopic import melanopic_edi
 from .photometry import lumens_for_lux, lux_for_lumens
@@ -137,6 +137,45 @@ def plan_room(
         edi=capped.edi,
         capped=capped.capped,
         distribution=distribute(budgets, lamps),
+        area_m2=room.area_m2,
+        utilisation=room.utilisation,
+    )
+
+
+def plan_fixed_level(
+    room: Room,
+    clock: CircadianClock,
+    *,
+    level: float,
+    kelvin: float,
+    lamps: Sequence[Lamp] | None = None,
+    scene: Scene = Scene.NORMAL,
+) -> RoomPlan:
+    """Every lamp at ``level`` of its output and one colour temperature (outdoor rooms).
+
+    No circadian target or cap: the melanopic EDI is meaningless outside. The
+    cleaning scene still puts every lamp at full output.
+    """
+    lamps = tuple(room.lamps if lamps is None else lamps)
+    if scene is Scene.CLEANING:
+        level = 1.0
+    distribution = distribute_level(level, lamps)
+    layer_lux = {
+        layer: lux_for_lumens(lumens, room.area_m2, room.utilisation)
+        for layer, lumens in distribution.layer_lumens.items()
+    }
+    total = distribution.delivered_lumens
+    return RoomPlan(
+        target=RoomTarget(
+            phase=clock.phase, visual_lux=sum(layer_lux.values()), cct_kelvin=kelvin, edi_cap=None
+        ),
+        weights={layer: lumens / total for layer, lumens in distribution.layer_lumens.items()}
+        if total
+        else {},
+        layer_lux=layer_lux,
+        edi=0.0,
+        capped=False,
+        distribution=distribution,
         area_m2=room.area_m2,
         utilisation=room.utilisation,
     )

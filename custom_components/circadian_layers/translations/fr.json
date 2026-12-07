@@ -13,7 +13,10 @@
           "no_target": "Aucune lumière prévue",
           "bright_enough": "Assez clair",
           "sun_high": "Soleil assez haut",
-          "light_needed": "Lumière nécessaire"
+          "light_needed": "Lumière nécessaire",
+          "linked_room": "Pièce liée allumée",
+          "daylight": "Il fait jour dehors",
+          "outside_schedule": "Hors du créneau"
         }
       },
       "phase": {
@@ -99,7 +102,8 @@
         "kitchen": "Cuisine",
         "bedroom": "Chambre",
         "office": "Bureau",
-        "bathroom": "Salle d'eau"
+        "bathroom": "Salle d'eau",
+        "outdoor": "Extérieur"
       }
     },
     "profile": {
@@ -123,6 +127,31 @@
         "halogen": "Halogène",
         "incandescent": "Incandescence"
       }
+    },
+    "scene": {
+      "options": {
+        "normal": "Normal",
+        "cleaning": "Ménage",
+        "cinema": "Cinéma",
+        "sleep": "Sommeil",
+        "work": "Travail"
+      }
+    },
+    "outdoor_mode": {
+      "options": {
+        "presence": "Détection",
+        "schedule": "Créneau",
+        "presence_or_schedule": "Créneau et détection"
+      }
+    },
+    "conversion_mode": {
+      "options": {
+        "lux": "Lux",
+        "irradiance": "Éclairement énergétique (W/m²)",
+        "percent": "Niveau 0-100 %",
+        "cloud_cover": "Couverture nuageuse (%) et soleil",
+        "sun_only": "Soleil seul"
+      }
     }
   },
   "config": {
@@ -132,12 +161,14 @@
         "description": "Réglages du foyer. Les pièces et les lampes s'ajoutent ensuite depuis la page de l'intégration.",
         "data": {
           "bedtime": "Heure de coucher",
+          "bedtime_entity": "Heure de coucher depuis une entité",
           "wake_time": "Heure de réveil",
           "profile": "Profil circadien",
           "manual_timeout": "Retour en automatique après"
         },
         "data_description": {
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
+          "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de coucher qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de coucher ci-dessus.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide."
@@ -149,17 +180,60 @@
     "step": {
       "init": {
         "title": "Réglages du foyer",
+        "menu_options": {
+          "settings": "Coucher, réveil et profil",
+          "fallbacks": "Capteurs de luminosité de repli"
+        }
+      },
+      "settings": {
+        "title": "Réglages du foyer",
         "data": {
           "bedtime": "Heure de coucher",
+          "bedtime_entity": "Heure de coucher depuis une entité",
           "wake_time": "Heure de réveil",
           "profile": "Profil circadien",
           "manual_timeout": "Retour en automatique après"
         },
         "data_description": {
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
+          "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de coucher qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de coucher ci-dessus.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide."
+        }
+      },
+      "fallbacks": {
+        "title": "Capteurs de luminosité de repli",
+        "description": "Utilisés, dans cet ordre, par toutes les pièces dont le capteur est absent, indisponible ou figé, et par celles qui n'en ont pas (sauf si la pièce le désactive). En général des sources extérieures : station météo, couverture nuageuse, puis le soleil.",
+        "data": {
+          "illuminance_fallbacks": "Capteurs, dans l'ordre",
+          "fallback_stale_minutes": "Figé après"
+        },
+        "data_description": {
+          "illuminance_fallbacks": "Le plus fiable d'abord. sun.sun peut fermer la liste : il est toujours disponible.",
+          "fallback_stale_minutes": "Un capteur qui n'a rien envoyé depuis ce délai compte comme en panne ; le suivant prend le relais jusqu'à ce qu'il renvoie des valeurs. 0 : jamais."
+        }
+      },
+      "fallback_sensor": {
+        "title": "Lecture de {sensor}",
+        "description": "Capteur {number} sur {total} : comment sa valeur devient des lux.",
+        "data": {
+          "mode": "Lecture",
+          "lux_factor": "Facteur",
+          "lux_offset": "Décalage",
+          "lux_at_0": "Lux à 0 %",
+          "lux_at_100": "Lux à 100 %",
+          "cloud_attenuation": "Atténuation par ciel couvert",
+          "cloud_exponent": "Courbe des nuages"
+        },
+        "data_description": {
+          "mode": "Lux et éclairement énergétique : (valeur − décalage) × facteur. Niveau 0-100 % : les deux points ci-dessous. Couverture nuageuse : combinée au soleil. Soleil seul : estimation par ciel clair.",
+          "lux_factor": "Lux et éclairement énergétique (environ 120 lx par W/m² pour la lumière du jour).",
+          "lux_offset": "Lux et éclairement énergétique : valeur lue dans le noir.",
+          "lux_at_0": "Niveau 0-100 % seulement.",
+          "lux_at_100": "Niveau 0-100 % seulement.",
+          "cloud_attenuation": "Couverture nuageuse seulement : part de la lumière du jour retirée par un ciel entièrement couvert (0,75 dans la formule usuelle, qui surestime les ciels d'hiver).",
+          "cloud_exponent": "Couverture nuageuse seulement : 3,4 dans la formule usuelle."
         }
       }
     }
@@ -187,24 +261,34 @@
             "surface": "Surface",
             "presence_sensors": "Détecteurs de présence",
             "illuminance_sensor": "Capteur de luminosité",
+            "illuminance_fallback": "Capteur de luminosité de repli",
+            "use_global_fallback": "Utiliser les capteurs de repli du foyer",
+            "outdoor_transmission_pct": "Part de la lumière extérieure dans la pièce",
             "higher_light_needs": "Occupant avec un besoin de lumière plus important",
             "night_without_night_lamp": "La nuit, sans veilleuse",
             "off_delay": "Délai d'extinction",
             "allowed_from": "Allumage automatique à partir de",
             "allowed_until": "Allumage automatique jusqu'à",
-            "allow_entity": "Seulement quand ceci est actif"
+            "allow_entity": "Seulement quand ceci est actif",
+            "linked_rooms": "Même espace ouvert que",
+            "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
-            "surface": "Sert à convertir la cible en lux en lumens.",
+            "surface": "Sert à convertir la cible en lux en lumens. Ignoré dehors.",
             "presence_sensors": "Détecteurs de mouvement, d'occupation ou de présence. La lumière s'éteint quand ils sont tous inactifs pendant le délai.",
             "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment. Un capteur qui ne donne pas des lux (certains détecteurs de présence) peut être étalonné depuis Modifier la pièce.",
+            "illuminance_fallback": "Lu quand le capteur de la pièce est absent ou en panne, avant ceux du foyer ; par exemple le capteur de la cuisine pour l'entrée. Tant que des lampes d'une pièce qui a ce capteur sont allumées, la valeur lue avant est gardée (au plus le délai « figé ») : il ne sert qu'à décider d'allumer.",
+            "use_global_fallback": "Désactivé : la pièce n'utilise jamais les capteurs de repli du foyer.",
+            "outdoor_transmission_pct": "Les capteurs de repli du foyer mesurent la lumière extérieure : la pièce en reçoit cette part (fenêtres, orientation ; 1 à 3 % en général). Ignoré dehors.",
             "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
-            "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit.",
+            "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit. Ignoré dehors.",
             "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
             "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
-            "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin."
+            "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
+            "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
+            "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé."
           }
         },
         "reconfigure": {
@@ -224,24 +308,58 @@
             "surface": "Surface",
             "presence_sensors": "Détecteurs de présence",
             "illuminance_sensor": "Capteur de luminosité",
+            "illuminance_fallback": "Capteur de luminosité de repli",
+            "use_global_fallback": "Utiliser les capteurs de repli du foyer",
+            "outdoor_transmission_pct": "Part de la lumière extérieure dans la pièce",
             "higher_light_needs": "Occupant avec un besoin de lumière plus important",
             "night_without_night_lamp": "La nuit, sans veilleuse",
             "off_delay": "Délai d'extinction",
             "allowed_from": "Allumage automatique à partir de",
             "allowed_until": "Allumage automatique jusqu'à",
-            "allow_entity": "Seulement quand ceci est actif"
+            "allow_entity": "Seulement quand ceci est actif",
+            "linked_rooms": "Même espace ouvert que",
+            "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
-            "surface": "Sert à convertir la cible en lux en lumens.",
+            "surface": "Sert à convertir la cible en lux en lumens. Ignoré dehors.",
             "presence_sensors": "Détecteurs de mouvement, d'occupation ou de présence. La lumière s'éteint quand ils sont tous inactifs pendant le délai.",
             "illuminance_sensor": "La lumière ne s'allume que si le niveau mesuré est sous la cible du moment. Un capteur qui ne donne pas des lux (certains détecteurs de présence) peut être étalonné depuis Modifier la pièce.",
+            "illuminance_fallback": "Lu quand le capteur de la pièce est absent ou en panne, avant ceux du foyer ; par exemple le capteur de la cuisine pour l'entrée. Tant que des lampes d'une pièce qui a ce capteur sont allumées, la valeur lue avant est gardée (au plus le délai « figé ») : il ne sert qu'à décider d'allumer.",
+            "use_global_fallback": "Désactivé : la pièce n'utilise jamais les capteurs de repli du foyer.",
+            "outdoor_transmission_pct": "Les capteurs de repli du foyer mesurent la lumière extérieure : la pièce en reçoit cette part (fenêtres, orientation ; 1 à 3 % en général). Ignoré dehors.",
             "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
-            "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit.",
+            "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit. Ignoré dehors.",
             "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
             "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
-            "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin."
+            "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
+            "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
+            "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé."
+          }
+        },
+        "outdoor": {
+          "title": "Réglages extérieur",
+          "description": "Dehors, pas de courbe circadienne : un niveau et une couleur fixes, seulement quand il fait sombre.",
+          "data": {
+            "outdoor_mode": "Allumage",
+            "outdoor_level_pct": "Niveau",
+            "outdoor_late_level_pct": "Niveau réduit",
+            "outdoor_late_from": "Niveau réduit à partir de",
+            "outdoor_kelvin": "Température de couleur",
+            "outdoor_dark_lux": "Sombre sous",
+            "schedule_from": "Créneau à partir de",
+            "schedule_until": "Créneau jusqu'à"
+          },
+          "data_description": {
+            "outdoor_mode": "Détection : allumé quand quelqu'un est détecté, éteint après le délai. Créneau : allumé pendant le créneau. Les deux : niveau réduit pendant le créneau, plein niveau sur détection. Toujours seulement quand il fait sombre.",
+            "outdoor_level_pct": "Part du flux de chaque lampe, constante toute la nuit.",
+            "outdoor_late_level_pct": "Utilisé après l'heure ci-dessous, et pendant le créneau sans détection.",
+            "outdoor_late_from": "Facultatif : de cette heure jusqu'au matin, le niveau réduit s'applique (par exemple 23:00).",
+            "outdoor_kelvin": "Fixe, de 2200 à 3000 K. Une lumière chaude dérange moins la faune et les voisins.",
+            "outdoor_dark_lux": "Avec un capteur de luminosité : sombre sous ce niveau, de nouveau jour au-dessus de 2,5 fois ce niveau (20 → 50 lx). Sans capteur : soleil sous −2°.",
+            "schedule_from": "Vide : dès qu'il fait sombre.",
+            "schedule_until": "Vide : jusqu'au jour. Peut être après minuit."
           }
         },
         "lamps": {
@@ -364,11 +482,28 @@
           "description": "Laisser vide pour toutes les pièces."
         }
       }
+    },
+    "set_scene": {
+      "name": "Choisir la scène",
+      "description": "Met les pièces des zones indiquées dans une scène, en un seul appel.",
+      "fields": {
+        "area": {
+          "name": "Zones",
+          "description": "Pièces à changer."
+        },
+        "scene": {
+          "name": "Scène",
+          "description": "Normal revient au fonctionnement habituel."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers n'est pas chargé."
+    },
+    "no_room": {
+      "message": "Aucune de ces zones n'est une pièce Circadian Layers."
     }
   },
   "issues": {

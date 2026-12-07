@@ -53,45 +53,68 @@ from .calibration import (
 )
 from .const import (
     ALLOW_ENTITY_DOMAINS,
+    BEDTIME_ENTITY_DOMAINS,
     CONF_ALLOW_ENTITY,
     CONF_ALLOWED_FROM,
     CONF_ALLOWED_UNTIL,
     CONF_AREA,
     CONF_BEDTIME,
+    CONF_BEDTIME_ENTITY,
+    CONF_CLOUD_ATTENUATION,
+    CONF_CLOUD_EXPONENT,
     CONF_ENABLED,
+    CONF_ENTITY,
+    CONF_FALLBACKS,
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
+    CONF_ILLUMINANCE_FALLBACK,
     CONF_ILLUMINANCE_SENSOR,
     CONF_LAMP_COUNT,
     CONF_LAMP_KIND,
     CONF_LAMPS,
     CONF_LAYER,
     CONF_LIGHT,
+    CONF_LINKED_AMBIENT,
+    CONF_LINKED_ROOMS,
     CONF_LUMENS,
     CONF_LUX_FACTOR,
     CONF_LUX_OFFSET,
     CONF_MANUAL_TIMEOUT,
     CONF_MIN_LEVEL,
+    CONF_MODE,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
     CONF_ONOFF_THRESHOLD,
+    CONF_OUTDOOR_DARK_LUX,
+    CONF_OUTDOOR_KELVIN,
+    CONF_OUTDOOR_LATE_FROM,
+    CONF_OUTDOOR_LATE_LEVEL,
+    CONF_OUTDOOR_LEVEL,
+    CONF_OUTDOOR_MODE,
     CONF_PREFER_RED,
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
     CONF_PROFILE,
+    CONF_SCHEDULE_FROM,
+    CONF_SCHEDULE_UNTIL,
+    CONF_STALE_MIN,
     CONF_SURFACE,
+    CONF_TRANSMISSION,
     CONF_USAGE,
+    CONF_USE_GLOBAL_FALLBACK,
     CONF_WAKE_TIME,
     CONF_WATTS,
     DEFAULT_BEDTIME,
     DEFAULT_GAMMA,
     DEFAULT_LAMP_KIND,
     DEFAULT_LAYER,
+    DEFAULT_LINKED_AMBIENT_PCT,
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
     DEFAULT_ONOFF_THRESHOLD_PCT,
     DEFAULT_PROFILE,
+    DEFAULT_STALE_MIN,
     DEFAULT_SURFACE,
     DEFAULT_USAGE,
     DEFAULT_WAKE_TIME,
@@ -104,6 +127,16 @@ from .const import (
     PROFILES,
     ROOM_USAGES,
     SUBENTRY_ROOM,
+)
+from .engine import outdoor
+from .engine.defaults import RoomUsage
+from .engine.illuminance import (
+    DEFAULT_CLOUD_ATTENUATION,
+    DEFAULT_CLOUD_EXPONENT,
+    DEFAULT_IRRADIANCE_FACTOR,
+    DEFAULT_TRANSMISSION,
+    Conversion,
+    ConversionMode,
 )
 from .engine.photometry import watts_to_lumens
 from .lamps import (
@@ -132,7 +165,9 @@ def _select(options: tuple[str, ...], translation_key: str) -> SelectSelector:
     )
 
 
-def _number(*, min: float, max: float, step: float, unit: str | None = None) -> NumberSelector:
+def _number(
+    *, min: float, max: float, step: float | str, unit: str | None = None
+) -> NumberSelector:
     config = NumberSelectorConfig(min=min, max=max, step=step, mode=NumberSelectorMode.BOX)
     if unit:
         config["unit_of_measurement"] = unit
@@ -145,6 +180,9 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_BEDTIME, default=values.get(CONF_BEDTIME, DEFAULT_BEDTIME)
             ): TimeSelector(),
+            vol.Optional(
+                CONF_BEDTIME_ENTITY, description=_suggested(values, CONF_BEDTIME_ENTITY)
+            ): EntitySelector(EntitySelectorConfig(domain=list(BEDTIME_ENTITY_DOMAINS))),
             vol.Required(
                 CONF_WAKE_TIME, default=values.get(CONF_WAKE_TIME, DEFAULT_WAKE_TIME)
             ): TimeSelector(),
@@ -187,15 +225,146 @@ class CircadianLayersConfigFlow(ConfigFlow, domain=DOMAIN):
         return {SUBENTRY_ROOM: RoomSubentryFlow}
 
 
+SETTINGS_KEYS = (
+    CONF_BEDTIME,
+    CONF_BEDTIME_ENTITY,
+    CONF_WAKE_TIME,
+    CONF_PROFILE,
+    CONF_MANUAL_TIMEOUT,
+)
+CONVERSION_MODES = tuple(mode.value for mode in ConversionMode)
+CONF_LUX_AT_0 = "lux_at_0"
+CONF_LUX_AT_100 = "lux_at_100"
+
+
+def guess_conversion(hass: HomeAssistant, entity_id: str) -> str:
+    """Suggest how to read a sensor from its domain, unit and name."""
+    if entity_id.startswith("sun."):
+        return ConversionMode.SUN_ONLY.value
+    state = hass.states.get(entity_id)
+    unit = state.attributes.get("unit_of_measurement") if state else None
+    if unit == "W/m²":
+        return ConversionMode.IRRADIANCE.value
+    if unit == "%":
+        if "cloud" in entity_id or "nuage" in entity_id:
+            return ConversionMode.CLOUD_COVER.value
+        return ConversionMode.PERCENT.value
+    return ConversionMode.LUX.value
+
+
+def _fallbacks_schema(values: dict[str, Any]) -> vol.Schema:
+    entities = [item[CONF_ENTITY] for item in values.get(CONF_FALLBACKS, ())]
+    return vol.Schema(
+        {
+            vol.Optional(CONF_FALLBACKS, default=entities): EntitySelector(
+                EntitySelectorConfig(domain=["sensor", "sun"], multiple=True, reorder=True)
+            ),
+            vol.Required(
+                CONF_STALE_MIN, default=values.get(CONF_STALE_MIN, DEFAULT_STALE_MIN)
+            ): _number(min=0, max=1440, step=5, unit="min"),
+        }
+    )
+
+
+def _conversion_schema(values: dict[str, Any]) -> vol.Schema:
+    mode = values.get(CONF_MODE, ConversionMode.LUX.value)
+    factor = values.get(CONF_LUX_FACTOR)
+    if factor is None:
+        factor = DEFAULT_IRRADIANCE_FACTOR if mode == ConversionMode.IRRADIANCE else 1.0
+    return vol.Schema(
+        {
+            vol.Required(CONF_MODE, default=mode): _select(CONVERSION_MODES, "conversion_mode"),
+            vol.Required(CONF_LUX_FACTOR, default=factor): _number(
+                min=0.001, max=100000, step="any"
+            ),
+            vol.Required(CONF_LUX_OFFSET, default=values.get(CONF_LUX_OFFSET, 0.0)): _number(
+                min=-100000, max=100000, step=0.1
+            ),
+            vol.Required(CONF_LUX_AT_0, default=values.get(CONF_LUX_AT_0, 0.0)): _number(
+                min=0, max=200000, step=1, unit="lx"
+            ),
+            vol.Required(CONF_LUX_AT_100, default=values.get(CONF_LUX_AT_100, 1000.0)): _number(
+                min=0, max=200000, step=1, unit="lx"
+            ),
+            vol.Required(
+                CONF_CLOUD_ATTENUATION,
+                default=values.get(CONF_CLOUD_ATTENUATION, DEFAULT_CLOUD_ATTENUATION),
+            ): _number(min=0, max=1, step=0.01),
+            vol.Required(
+                CONF_CLOUD_EXPONENT,
+                default=values.get(CONF_CLOUD_EXPONENT, DEFAULT_CLOUD_EXPONENT),
+            ): _number(min=0.5, max=10, step=0.1),
+        }
+    )
+
+
+def _conversion_item(entity: str, user_input: dict[str, Any]) -> dict[str, Any]:
+    """Store a sensor's conversion; a 0-100 % level becomes an offset and a factor."""
+    item = {CONF_ENTITY: entity, **user_input}
+    if item[CONF_MODE] == ConversionMode.PERCENT:
+        linear = Conversion.from_percent(float(item[CONF_LUX_AT_0]), float(item[CONF_LUX_AT_100]))
+        item[CONF_LUX_OFFSET] = round(linear.offset, 4)
+        item[CONF_LUX_FACTOR] = round(linear.factor, 6)
+    return item
+
+
 class CircadianLayersOptionsFlow(OptionsFlow):
-    """Change the household settings."""
+    """Change the household settings or the light sensor fallback chain."""
+
+    _chain: list[str]
+    _items: list[dict[str, Any]]
+    _stale: float
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Choose what to change."""
+        return self.async_show_menu(step_id="init", menu_options=["settings", "fallbacks"])
+
+    async def async_step_settings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Show the same form as the initial setup."""
+        options = dict(self.config_entry.options)
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            kept = {k: v for k, v in options.items() if k not in SETTINGS_KEYS}
+            return self.async_create_entry(data={**kept, **user_input})
+        return self.async_show_form(step_id="settings", data_schema=_settings_schema(options))
+
+    async def async_step_fallbacks(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick the household's fallback light sensors, in order."""
+        options = dict(self.config_entry.options)
+        if user_input is not None:
+            self._chain = list(user_input.get(CONF_FALLBACKS) or [])
+            self._stale = float(user_input[CONF_STALE_MIN])
+            self._items = []
+            return await self.async_step_fallback_sensor()
+        return self.async_show_form(step_id="fallbacks", data_schema=_fallbacks_schema(options))
+
+    async def async_step_fallback_sensor(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Say how to read each sensor of the chain, one after the other."""
+        if user_input is not None:
+            self._items.append(_conversion_item(self._chain[len(self._items)], user_input))
+        if len(self._items) == len(self._chain):
+            options = dict(self.config_entry.options)
+            return self.async_create_entry(
+                data={**options, CONF_FALLBACKS: self._items, CONF_STALE_MIN: self._stale}
+            )
+        entity = self._chain[len(self._items)]
+        known = {
+            item[CONF_ENTITY]: item for item in self.config_entry.options.get(CONF_FALLBACKS, ())
+        }
+        values = dict(known.get(entity) or {CONF_MODE: guess_conversion(self.hass, entity)})
         return self.async_show_form(
-            step_id="init", data_schema=_settings_schema(dict(self.config_entry.options))
+            step_id="fallback_sensor",
+            data_schema=_conversion_schema(values),
+            description_placeholders={
+                "sensor": _state_name(self.hass, entity),
+                "number": str(len(self._items) + 1),
+                "total": str(len(self._chain)),
+            },
         )
 
 
@@ -232,8 +401,33 @@ def _suggested(values: dict[str, Any], key: str) -> dict[str, Any] | None:
     return {"suggested_value": value} if value else None
 
 
-def _room_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
+def _other_rooms(entry: ConfigEntry, room_id: str | None) -> list[SelectOptionDict]:
+    return [
+        SelectOptionDict(value=subentry_id, label=subentry.title)
+        for subentry_id, subentry in sorted(entry.subentries.items(), key=lambda i: i[1].title)
+        if subentry.subentry_type == SUBENTRY_ROOM and subentry_id != room_id
+    ]
+
+
+def _room_schema(
+    hass: HomeAssistant, values: dict[str, Any], rooms: list[SelectOptionDict] | None = None
+) -> vol.Schema:
     illuminance = values.get(CONF_ILLUMINANCE_SENSOR)
+    linked: dict[Any, Any] = {}
+    if rooms:
+        known = {option["value"] for option in rooms}
+        linked = {
+            vol.Optional(
+                CONF_LINKED_ROOMS,
+                default=[r for r in values.get(CONF_LINKED_ROOMS, ()) if r in known],
+            ): SelectSelector(
+                SelectSelectorConfig(options=rooms, multiple=True, mode=SelectSelectorMode.DROPDOWN)
+            ),
+            vol.Required(
+                CONF_LINKED_AMBIENT,
+                default=values.get(CONF_LINKED_AMBIENT, DEFAULT_LINKED_AMBIENT_PCT),
+            ): _number(min=0, max=100, step=1, unit="%"),
+        }
     return vol.Schema(
         {
             vol.Required(CONF_USAGE, default=values.get(CONF_USAGE, DEFAULT_USAGE)): _select(
@@ -258,6 +452,16 @@ def _room_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
                 CONF_ILLUMINANCE_SENSOR,
                 description={"suggested_value": illuminance} if illuminance else None,
             ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+            vol.Optional(
+                CONF_ILLUMINANCE_FALLBACK, description=_suggested(values, CONF_ILLUMINANCE_FALLBACK)
+            ): EntitySelector(EntitySelectorConfig(domain="sensor")),
+            vol.Required(
+                CONF_USE_GLOBAL_FALLBACK, default=values.get(CONF_USE_GLOBAL_FALLBACK, True)
+            ): BooleanSelector(),
+            vol.Required(
+                CONF_TRANSMISSION,
+                default=values.get(CONF_TRANSMISSION, DEFAULT_TRANSMISSION * 100),
+            ): _number(min=0.1, max=100, step=0.1, unit="%"),
             vol.Required(
                 CONF_HIGHER_NEEDS, default=values.get(CONF_HIGHER_NEEDS, False)
             ): BooleanSelector(),
@@ -274,8 +478,61 @@ def _room_schema(hass: HomeAssistant, values: dict[str, Any]) -> vol.Schema:
             vol.Optional(
                 CONF_ALLOW_ENTITY, description=_suggested(values, CONF_ALLOW_ENTITY)
             ): EntitySelector(EntitySelectorConfig(domain=list(ALLOW_ENTITY_DOMAINS))),
+            **linked,
         }
     )
+
+
+OUTDOOR_KEYS = (
+    CONF_OUTDOOR_MODE,
+    CONF_OUTDOOR_LEVEL,
+    CONF_OUTDOOR_LATE_LEVEL,
+    CONF_OUTDOOR_LATE_FROM,
+    CONF_OUTDOOR_KELVIN,
+    CONF_OUTDOOR_DARK_LUX,
+    CONF_SCHEDULE_FROM,
+    CONF_SCHEDULE_UNTIL,
+)
+
+
+def _outdoor_schema(values: dict[str, Any]) -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_OUTDOOR_MODE,
+                default=values.get(CONF_OUTDOOR_MODE, outdoor.OutdoorMode.PRESENCE.value),
+            ): _select(tuple(mode.value for mode in outdoor.OutdoorMode), "outdoor_mode"),
+            vol.Required(
+                CONF_OUTDOOR_LEVEL,
+                default=values.get(CONF_OUTDOOR_LEVEL, outdoor.DEFAULT_LEVEL * 100),
+            ): _number(min=1, max=100, step=1, unit="%"),
+            vol.Required(
+                CONF_OUTDOOR_LATE_LEVEL,
+                default=values.get(CONF_OUTDOOR_LATE_LEVEL, outdoor.DEFAULT_REDUCED_LEVEL * 100),
+            ): _number(min=1, max=100, step=1, unit="%"),
+            vol.Optional(
+                CONF_OUTDOOR_LATE_FROM, description=_suggested(values, CONF_OUTDOOR_LATE_FROM)
+            ): TimeSelector(),
+            vol.Required(
+                CONF_OUTDOOR_KELVIN,
+                default=values.get(CONF_OUTDOOR_KELVIN, outdoor.DEFAULT_KELVIN),
+            ): _number(min=outdoor.MIN_KELVIN, max=outdoor.MAX_KELVIN, step=50, unit="K"),
+            vol.Required(
+                CONF_OUTDOOR_DARK_LUX,
+                default=values.get(CONF_OUTDOOR_DARK_LUX, outdoor.DEFAULT_DARK_LUX),
+            ): _number(min=1, max=1000, step=1, unit="lx"),
+            vol.Optional(
+                CONF_SCHEDULE_FROM, description=_suggested(values, CONF_SCHEDULE_FROM)
+            ): TimeSelector(),
+            vol.Optional(
+                CONF_SCHEDULE_UNTIL, description=_suggested(values, CONF_SCHEDULE_UNTIL)
+            ): TimeSelector(),
+        }
+    )
+
+
+def _is_outdoor(values: dict[str, Any]) -> bool:
+    return values.get(CONF_USAGE) == RoomUsage.OUTDOOR.value
 
 
 def _room_defaults(hass: HomeAssistant, area_id: str) -> dict[str, Any]:
@@ -316,19 +573,60 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         area = ar.async_get(self.hass).async_get_area(self._area_id)
         area_name = area.name if area else self._area_id
         if user_input is not None:
-            lamps = attach_area_lights(
-                self.hass, self._area_id, {}, attached_elsewhere(self._get_entry(), None)
-            )
-            return self.async_create_entry(
-                title=area_name,
-                data={CONF_AREA: self._area_id, **user_input, CONF_LAMPS: lamps},
-                unique_id=self._area_id,
-            )
+            self._room_input = user_input
+            if _is_outdoor(user_input):
+                return await self.async_step_outdoor()
+            return self._create_room()
         return self.async_show_form(
             step_id="room",
-            data_schema=_room_schema(self.hass, _room_defaults(self.hass, self._area_id)),
+            data_schema=_room_schema(
+                self.hass,
+                _room_defaults(self.hass, self._area_id),
+                _other_rooms(self._get_entry(), None),
+            ),
             description_placeholders={"area": area_name},
         )
+
+    _room_input: dict[str, Any]
+
+    def _create_room(self, extra: dict[str, Any] | None = None) -> SubentryFlowResult:
+        area = ar.async_get(self.hass).async_get_area(self._area_id)
+        lamps = attach_area_lights(
+            self.hass, self._area_id, {}, attached_elsewhere(self._get_entry(), None)
+        )
+        return self.async_create_entry(
+            title=area.name if area else self._area_id,
+            data={CONF_AREA: self._area_id, **self._room_input, **(extra or {}), CONF_LAMPS: lamps},
+            unique_id=self._area_id,
+        )
+
+    async def async_step_outdoor(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Ask for the outdoor settings: trigger, level, colour, darkness."""
+        reconfiguring = self.source == "reconfigure"
+        if user_input is not None:
+            if reconfiguring:
+                return self._save_settings(user_input)
+            return self._create_room(user_input)
+        values = dict(self._get_reconfigure_subentry().data) if reconfiguring else {}
+        return self.async_show_form(step_id="outdoor", data_schema=_outdoor_schema(values))
+
+    def _save_settings(self, extra: dict[str, Any] | None = None) -> SubentryFlowResult:
+        subentry = self._get_reconfigure_subentry()
+        user_input = self._room_input
+        data = {
+            CONF_AREA: subentry.data[CONF_AREA],
+            **user_input,
+            **(extra or {}),
+            CONF_LAMPS: room_lamps(subentry.data),
+        }
+        # A calibration belongs to its sensor.
+        if user_input.get(CONF_ILLUMINANCE_SENSOR) == subentry.data.get(CONF_ILLUMINANCE_SENSOR):
+            for key in (CONF_LUX_OFFSET, CONF_LUX_FACTOR):
+                if key in subentry.data:
+                    data[key] = subentry.data[key]
+        return self.async_update_and_abort(self._get_entry(), subentry, data=data)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
@@ -346,22 +644,17 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         """Change the room's settings."""
         subentry = self._get_reconfigure_subentry()
         if user_input is not None:
-            data = {
-                CONF_AREA: subentry.data[CONF_AREA],
-                **user_input,
-                CONF_LAMPS: room_lamps(subentry.data),
-            }
-            # A calibration belongs to its sensor.
-            if user_input.get(CONF_ILLUMINANCE_SENSOR) == subentry.data.get(
-                CONF_ILLUMINANCE_SENSOR
-            ):
-                for key in (CONF_LUX_OFFSET, CONF_LUX_FACTOR):
-                    if key in subentry.data:
-                        data[key] = subentry.data[key]
-            return self.async_update_and_abort(self._get_entry(), subentry, data=data)
+            self._room_input = user_input
+            if _is_outdoor(user_input):
+                return await self.async_step_outdoor()
+            return self._save_settings()
         return self.async_show_form(
             step_id="settings",
-            data_schema=_room_schema(self.hass, dict(subentry.data)),
+            data_schema=_room_schema(
+                self.hass,
+                dict(subentry.data),
+                _other_rooms(self._get_entry(), subentry.subentry_id),
+            ),
             description_placeholders={"area": subentry.title},
         )
 

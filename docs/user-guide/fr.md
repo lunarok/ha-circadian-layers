@@ -125,6 +125,54 @@ le nombre de lampes (compté automatiquement pour un groupe de lumières Home
 Assistant). Une lampe qui ne répond pas (indisponible) sort du calcul jusqu'à
 son retour : les autres lampes compensent.
 
+**Pièces extérieures** (usage **Extérieur** : jardin, terrasse, façade,
+parking) : elles ne suivent pas la courbe circadienne. Un second formulaire
+demande : ce qui les allume (**Détection**, **Créneau**, ou **Créneau et
+détection** : niveau réduit pendant le créneau, plein niveau sur détection), le
+**niveau** (60 % du flux de chaque lampe par défaut, constant toute la nuit), un
+**niveau réduit** appliqué après une heure facultative (par exemple 23:00) et
+pendant le créneau sans détection, une **température de couleur** fixe (2700 K
+par défaut, de 2200 à 3000 K) et le seuil d'obscurité. Elles ne s'allument que
+quand il fait sombre : capteur de luminosité sous 20 lx (de nouveau jour
+au-dessus de 50 lx) ou, sans capteur, soleil sous −2°. Le créneau va de
+**Créneau à partir de** (vide : dès qu'il fait sombre) à **Créneau jusqu'à**
+(vide : jusqu'au jour), quelle que soit la présence ou la pause en absence ; il
+éteint les lampes à sa fin. La surface et le réglage de nuit sont ignorés
+dehors, et il n'y a pas d'EDI mélanopique.
+
+**Capteurs de luminosité de repli.** Une pièce lit, dans cet ordre : son
+capteur de luminosité ; son **capteur de luminosité de repli** (par exemple
+celui de la cuisine pour l'entrée) ; puis la chaîne du foyer réglée dans
+**Configurer > Capteurs de luminosité de repli** (par exemple la station météo,
+la couverture nuageuse, puis `sun.sun`), sauf si la pièce désactive **Utiliser
+les capteurs de repli du foyer**. Le premier qui répond est utilisé ; un capteur
+indisponible, inconnu ou muet depuis 30 minutes (réglage du foyer) est sauté
+jusqu'à ce qu'il renvoie des valeurs. Chaque capteur de la chaîne indique comment
+sa valeur devient des lux : lux (avec facteur et décalage), éclairement
+énergétique en W/m² (environ 120 lx par W/m²), niveau 0-100 % (deux points),
+couverture nuageuse combinée au soleil, ou soleil seul. Les capteurs de la
+chaîne mesurent la lumière extérieure : une pièce intérieure n'en reçoit que sa
+**part de la lumière extérieure** (2 % par défaut). Un capteur qui voit aussi
+les lampes d'une autre pièce (capteur emprunté, ou partagé par plusieurs
+pièces) ne sert qu'à décider d'allumer : tant que les lampes de cette pièce sont
+allumées, la valeur lue avant est gardée, 30 minutes au plus, puis la source
+suivante prend le relais. Les niveaux des lampes ne sont jamais vérifiés par le
+capteur. Le capteur **Décision** affiche la source utilisée
+(`measured_lux_source` : entité, rang 0 pour le capteur de la pièce, 1 pour son
+repli, 2 et plus pour la chaîne, et si la valeur est gardée),
+`measured_lux_raw`, `measured_lux` et `fallback_since`. Avec une chaîne vide,
+rien ne change pour les pièces existantes.
+
+**Espaces ouverts.** Les pièces qui forment un seul espace (salon, table,
+véranda) se lient avec **Même espace ouvert que** dans les réglages de l'une ou
+l'autre. Les lampes d'une pièce liée ne comptent pas comme lumière du jour sur
+le capteur de cette pièce : tant qu'elles sont allumées, la valeur lue avant est
+gardée, comme pour un capteur partagé. Et tant qu'une pièce liée est occupée et
+allumée, une pièce vide et sombre du même espace reçoit la **Lumière à côté
+d'une pièce liée occupée** (20 % de sa cible par défaut, sur ses lampes
+d'ambiance ; 0 la désactive), et s'éteint avec cette pièce. Le capteur
+**Décision** affiche alors « Pièce liée allumée ».
+
 ## Entités
 
 Chaque pièce reçoit un appareil **Circadian Layers** placé dans sa zone : le
@@ -228,6 +276,20 @@ Services :
   après l'heure de réveil.
 - **Rendre les lampes à l'automatique** (`circadian_layers.reset_manual`) : pour
   certaines zones ou pour toutes les pièces.
+- **Choisir la scène** (`circadian_layers.set_scene`) : met les pièces de
+  plusieurs zones dans une même scène en un seul appel, par exemple `cinema`
+  pour le salon et la table ensemble. `normal` revient au fonctionnement
+  habituel.
+
+**Heure de coucher qui change chaque jour.** L'heure de coucher pilote la
+soirée (lumière réduite pendant les 3 heures qui la précèdent) et le début de la
+nuit. Dans les réglages du foyer, **Heure de coucher depuis une entité** accepte
+un `input_datetime` ou un capteur horaire (par exemple une heure de prière plus
+30 minutes, ou le réveil du téléphone) : tant qu'il donne une heure, il remplace
+l'heure fixe, et le capteur **Phase circadienne** affiche l'heure retenue. Le
+service **Lancer le coucher** est différent : il ne déplace pas l'heure de
+coucher, il active le mode sommeil (nuit partout) maintenant ou à l'heure
+donnée, pour une nuit.
 
 ## Valeurs par défaut
 
@@ -249,6 +311,8 @@ Le capteur **Décision** donne la raison de la dernière décision : automatisat
 aucune lumière prévue, assez clair, soleil assez haut, ou lumière nécessaire. Le
 capteur **lumens manquants** indique quand les lampes d'une pièce ne sont pas
 assez puissantes pour sa cible.
+
+Les pièces extérieures ajoutent deux raisons : il fait jour dehors, et hors du créneau.
 
 Un redémarrage de Home Assistant conserve tout : interrupteurs, scènes, lampes
 en manuel ou adoptées, pièces allumées, mode sommeil et coucher programmé.

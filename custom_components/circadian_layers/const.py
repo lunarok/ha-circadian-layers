@@ -15,8 +15,21 @@ SUBENTRY_LAMP: Final = "lamp"
 # Global entry (options)
 CONF_BEDTIME: Final = "bedtime"
 CONF_WAKE_TIME: Final = "wake_time"
+CONF_BEDTIME_ENTITY: Final = "bedtime_entity"
+"""An input_datetime or a time sensor that gives the bedtime, which may change daily."""
+BEDTIME_ENTITY_DOMAINS: Final = ("input_datetime", "sensor")
 CONF_PROFILE: Final = "profile"
 CONF_MANUAL_TIMEOUT: Final = "manual_timeout"
+
+# Household light sensor fallback chain: a list of {entity, mode, offset, factor,
+# cloud_attenuation, cloud_exponent}.
+CONF_FALLBACKS: Final = "illuminance_fallbacks"
+CONF_STALE_MIN: Final = "fallback_stale_minutes"
+DEFAULT_STALE_MIN: Final = 30.0
+CONF_ENTITY: Final = "entity"
+CONF_MODE: Final = "mode"
+CONF_CLOUD_ATTENUATION: Final = "cloud_attenuation"
+CONF_CLOUD_EXPONENT: Final = "cloud_exponent"
 
 DEFAULT_BEDTIME: Final = "22:30:00"
 DEFAULT_WAKE_TIME: Final = "07:00:00"
@@ -34,6 +47,14 @@ CONF_USAGE: Final = "usage"
 CONF_SURFACE: Final = "surface"
 CONF_PRESENCE_SENSORS: Final = "presence_sensors"
 CONF_ILLUMINANCE_SENSOR: Final = "illuminance_sensor"
+CONF_ILLUMINANCE_FALLBACK: Final = "illuminance_fallback"
+CONF_USE_GLOBAL_FALLBACK: Final = "use_global_fallback"
+CONF_TRANSMISSION: Final = "outdoor_transmission_pct"
+DEFAULT_TRANSMISSION_PCT: Final = 2.0
+CONF_LINKED_ROOMS: Final = "linked_rooms"
+CONF_LINKED_AMBIENT: Final = "linked_ambient_pct"
+DEFAULT_LINKED_AMBIENT_PCT: Final = 20.0
+"""Share of the room target lit, on ambient lamps, while a linked room is occupied and lit."""
 CONF_LUX_OFFSET: Final = "lux_offset"
 CONF_LUX_FACTOR: Final = "lux_factor"
 CONF_OFF_DELAY: Final = "off_delay"
@@ -43,6 +64,16 @@ CONF_ALLOWED_FROM: Final = "allowed_from"
 CONF_ALLOWED_UNTIL: Final = "allowed_until"
 CONF_ALLOW_ENTITY: Final = "allow_entity"
 ALLOW_ENTITY_DOMAINS: Final = ("binary_sensor", "input_boolean", "switch", "schedule")
+
+# Outdoor rooms (usage "outdoor")
+CONF_OUTDOOR_MODE: Final = "outdoor_mode"
+CONF_OUTDOOR_LEVEL: Final = "outdoor_level_pct"
+CONF_OUTDOOR_LATE_LEVEL: Final = "outdoor_late_level_pct"
+CONF_OUTDOOR_LATE_FROM: Final = "outdoor_late_from"
+CONF_OUTDOOR_KELVIN: Final = "outdoor_kelvin"
+CONF_OUTDOOR_DARK_LUX: Final = "outdoor_dark_lux"
+CONF_SCHEDULE_FROM: Final = "schedule_from"
+CONF_SCHEDULE_UNTIL: Final = "schedule_until"
 
 NIGHT_DIM_AMBIENT: Final = "dim_ambient"
 NIGHT_OFF: Final = "off"

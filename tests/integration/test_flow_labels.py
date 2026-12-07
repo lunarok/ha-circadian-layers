@@ -66,6 +66,22 @@ async def test_global_and_options_labels(hass: HomeAssistant, entry):
 
 async def test_options_labels(hass: HomeAssistant, entry):
     result = await hass.config_entries.options.async_init(entry.entry_id)
+    check_menu(result, EN["options"])
+    flow_id = result["flow_id"]
+    result = await hass.config_entries.options.async_configure(
+        flow_id, {"next_step_id": "settings"}
+    )
+    check_form(result, EN["options"])
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "fallbacks"}
+    )
+    check_form(result, EN["options"])
+    hass.states.async_set("sensor.station", "1000")
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"illuminance_fallbacks": ["sensor.station"], "fallback_stale_minutes": 30},
+    )
     check_form(result, EN["options"])
 
 

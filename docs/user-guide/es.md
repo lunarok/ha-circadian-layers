@@ -122,6 +122,53 @@ lámpara y el número de lámparas (se cuenta solo para un grupo de luces de Hom
 Assistant). Una lámpara que no responde (no disponible) queda fuera del plan
 hasta que vuelve: las demás compensan.
 
+**Estancias exteriores** (uso **Exterior**: jardín, terraza, fachada,
+aparcamiento): no siguen la curva circadiana. Un segundo formulario pide: qué
+las enciende (**Detección**, **Franja horaria**, o **Franja y detección**: nivel
+reducido durante la franja, nivel completo al detectar), el **nivel** (60 % del
+flujo de cada lámpara por defecto, constante toda la noche), un **nivel
+reducido** aplicado después de una hora opcional (por ejemplo 23:00) y en la
+franja sin detección, una **temperatura de color** fija (2700 K por defecto, de
+2200 a 3000 K) y el umbral de oscuridad. Solo se encienden cuando está oscuro:
+sensor de luz por debajo de 20 lx (de nuevo de día por encima de 50 lx) o, sin
+sensor, sol por debajo de −2°. La franja va de **Franja desde** (vacío: en
+cuanto oscurece) a **Franja hasta** (vacío: hasta que se hace de día), sea cual
+sea la presencia o la pausa en ausencia; al terminar apaga las lámparas. La
+superficie y el ajuste nocturno se ignoran fuera, y no hay EDI melanópica.
+
+**Sensores de luz de respaldo.** Una estancia lee, en este orden: su propio
+sensor de luz; su **sensor de luz de respaldo** (por ejemplo el de la cocina
+para la entrada); y luego la cadena del hogar definida en **Configurar >
+Sensores de luz de respaldo** (por ejemplo la estación meteorológica, la
+nubosidad y luego `sun.sun`), salvo que la estancia desactive **Usar los
+sensores de respaldo del hogar**. Se usa el primero que responde; un sensor no
+disponible, desconocido o mudo desde hace 30 minutos (ajuste del hogar) se salta
+hasta que vuelva a informar. Cada sensor de la cadena indica cómo su valor se
+convierte en lux: lux (con factor y desplazamiento), irradiancia en W/m² (unos
+120 lx por W/m²), nivel 0-100 % (dos puntos), nubosidad combinada con el sol, o
+solo el sol. Los sensores de la cadena miden la luz exterior: una estancia
+interior solo recibe su **luz exterior que llega a la estancia** (2 % por
+defecto). Un sensor que también ve las lámparas de otra estancia (prestado, o
+compartido por varias estancias) solo decide si encender: mientras las lámparas
+de esa estancia están encendidas, se conserva el valor leído antes, 30 minutos
+como máximo, y luego se usa la fuente siguiente. Los niveles de las lámparas
+nunca se comprueban con el sensor. El sensor **Decisión** muestra la fuente
+usada (`measured_lux_source`: entidad, rango 0 para el sensor de la estancia, 1
+para su respaldo, 2 y más para la cadena, y si el valor se conserva),
+`measured_lux_raw`, `measured_lux` y `fallback_since`. Con la cadena vacía, nada
+cambia para las estancias existentes.
+
+**Espacios abiertos.** Las estancias que forman un solo espacio (salón, mesa,
+porche) se vinculan con **Mismo espacio abierto que** en los ajustes de
+cualquiera de ellas. Las lámparas de una estancia vinculada no cuentan como luz
+del día en el sensor de esta estancia: mientras están encendidas, se conserva el
+valor leído antes, como con un sensor compartido. Y mientras una estancia
+vinculada está ocupada e iluminada, una estancia vacía y oscura del mismo
+espacio recibe la **Luz junto a una estancia vinculada ocupada** (20 % de su
+objetivo por defecto, en sus lámparas de ambiente; 0 la desactiva), y se apaga
+con esa estancia. El sensor **Decisión** muestra entonces «Estancia vinculada
+encendida».
+
 ## Entidades
 
 Cada estancia recibe un dispositivo **Circadian Layers** colocado en su área,
@@ -222,6 +269,18 @@ Servicios:
   hora de despertar.
 - **Devolver las lámparas al automático** (`circadian_layers.reset_manual`): para
   algunas áreas o para todas las estancias.
+- **Elegir la escena** (`circadian_layers.set_scene`): pone las estancias de
+  varias áreas en la misma escena de una sola vez, por ejemplo `cinema` para el
+  salón y la mesa juntos. `normal` vuelve al funcionamiento habitual.
+
+**Hora de acostarse que cambia cada día.** La hora de acostarse guía la tarde
+(luz reducida durante las 3 horas anteriores) y el comienzo de la noche. En los
+ajustes del hogar, **Hora de acostarse desde una entidad** acepta un
+`input_datetime` o un sensor de hora (por ejemplo una hora de oración más 30
+minutos, o la alarma del móvil): mientras dé una hora, sustituye a la hora fija,
+y el sensor **Fase circadiana** muestra la hora usada. El servicio **Iniciar la
+hora de dormir** es distinto: no mueve la hora de acostarse, activa el modo
+sueño (noche en todas partes) ahora o a la hora indicada, para una noche.
 
 ## Valores por defecto
 
@@ -243,6 +302,8 @@ El sensor **Decisión** indica el motivo de la última decisión: automatizació
 prevista, suficiente luz, sol suficientemente alto o se necesita luz. El sensor
 **lúmenes que faltan** indica cuándo las lámparas de una estancia no son lo
 bastante potentes para su objetivo.
+
+Las estancias exteriores añaden dos motivos: de día fuera y fuera de la franja.
 
 Un reinicio de Home Assistant lo conserva todo: interruptores, escenas,
 lámparas en manual o adoptadas, estancias encendidas, modo sueño y una hora de

@@ -13,7 +13,10 @@
           "no_target": "Kein Licht vorgesehen",
           "bright_enough": "Hell genug",
           "sun_high": "Sonne hoch genug",
-          "light_needed": "Licht benötigt"
+          "light_needed": "Licht benötigt",
+          "linked_room": "Verbundener Raum beleuchtet",
+          "daylight": "Draußen hell",
+          "outside_schedule": "Außerhalb des Zeitplans"
         }
       },
       "phase": {
@@ -99,7 +102,8 @@
         "kitchen": "Küche",
         "bedroom": "Schlafzimmer",
         "office": "Büro",
-        "bathroom": "Badezimmer"
+        "bathroom": "Badezimmer",
+        "outdoor": "Außen"
       }
     },
     "profile": {
@@ -123,6 +127,31 @@
         "halogen": "Halogen",
         "incandescent": "Glühlampe"
       }
+    },
+    "scene": {
+      "options": {
+        "normal": "Normal",
+        "cleaning": "Putzen",
+        "cinema": "Kino",
+        "sleep": "Schlaf",
+        "work": "Arbeit"
+      }
+    },
+    "outdoor_mode": {
+      "options": {
+        "presence": "Erkennung",
+        "schedule": "Zeitplan",
+        "presence_or_schedule": "Zeitplan und Erkennung"
+      }
+    },
+    "conversion_mode": {
+      "options": {
+        "lux": "Lux",
+        "irradiance": "Bestrahlungsstärke (W/m²)",
+        "percent": "Pegel 0-100 %",
+        "cloud_cover": "Bewölkung (%) und Sonne",
+        "sun_only": "Nur Sonne"
+      }
     }
   },
   "config": {
@@ -132,12 +161,14 @@
         "description": "Haushaltseinstellungen. Räume und Lampen werden danach auf der Seite der Integration hinzugefügt.",
         "data": {
           "bedtime": "Schlafenszeit",
+          "bedtime_entity": "Schlafenszeit aus einer Entität",
           "wake_time": "Weckzeit",
           "profile": "Zirkadianes Profil",
           "manual_timeout": "Zurück zur Automatik nach"
         },
         "data_description": {
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
+          "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Schlafenszeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit oben.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist."
@@ -149,17 +180,60 @@
     "step": {
       "init": {
         "title": "Haushaltseinstellungen",
+        "menu_options": {
+          "settings": "Schlafenszeit, Weckzeit und Profil",
+          "fallbacks": "Ersatz-Lichtsensoren"
+        }
+      },
+      "settings": {
+        "title": "Haushaltseinstellungen",
         "data": {
           "bedtime": "Schlafenszeit",
+          "bedtime_entity": "Schlafenszeit aus einer Entität",
           "wake_time": "Weckzeit",
           "profile": "Zirkadianes Profil",
           "manual_timeout": "Zurück zur Automatik nach"
         },
         "data_description": {
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
+          "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Schlafenszeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit oben.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist."
+        }
+      },
+      "fallbacks": {
+        "title": "Ersatz-Lichtsensoren",
+        "description": "Werden in dieser Reihenfolge von allen Räumen genutzt, deren eigener Sensor fehlt, nicht verfügbar oder eingefroren ist, und von Räumen ohne Sensor (außer der Raum schaltet es ab). Meist Außenquellen: Wetterstation, Bewölkung, dann die Sonne.",
+        "data": {
+          "illuminance_fallbacks": "Sensoren, in Reihenfolge",
+          "fallback_stale_minutes": "Eingefroren nach"
+        },
+        "data_description": {
+          "illuminance_fallbacks": "Den zuverlässigsten zuerst. sun.sun kann die Liste abschließen: er ist immer verfügbar.",
+          "fallback_stale_minutes": "Ein Sensor, der so lange nichts gemeldet hat, gilt als defekt; der nächste wird genutzt, bis er wieder meldet. 0: nie."
+        }
+      },
+      "fallback_sensor": {
+        "title": "Auswertung von {sensor}",
+        "description": "Sensor {number} von {total}: wie sein Wert zu Lux wird.",
+        "data": {
+          "mode": "Auswertung",
+          "lux_factor": "Faktor",
+          "lux_offset": "Versatz",
+          "lux_at_0": "Lux bei 0 %",
+          "lux_at_100": "Lux bei 100 %",
+          "cloud_attenuation": "Dämpfung bei bedecktem Himmel",
+          "cloud_exponent": "Wolkenkurve"
+        },
+        "data_description": {
+          "mode": "Lux und Bestrahlungsstärke: (Wert − Versatz) × Faktor. Pegel 0-100 %: die zwei Punkte unten. Bewölkung: kombiniert mit der Sonne. Nur Sonne: Schätzung bei klarem Himmel.",
+          "lux_factor": "Lux und Bestrahlungsstärke (etwa 120 lx pro W/m² bei Tageslicht).",
+          "lux_offset": "Lux und Bestrahlungsstärke: Wert im Dunkeln.",
+          "lux_at_0": "Nur Pegel 0-100 %.",
+          "lux_at_100": "Nur Pegel 0-100 %.",
+          "cloud_attenuation": "Nur Bewölkung: Anteil des Tageslichts, den ein ganz bedeckter Himmel wegnimmt (0,75 in der üblichen Formel, die Winterhimmel überschätzt).",
+          "cloud_exponent": "Nur Bewölkung: 3,4 in der üblichen Formel."
         }
       }
     }
@@ -187,24 +261,34 @@
             "surface": "Fläche",
             "presence_sensors": "Anwesenheitssensoren",
             "illuminance_sensor": "Lichtsensor",
+            "illuminance_fallback": "Ersatz-Lichtsensor",
+            "use_global_fallback": "Ersatz-Sensoren des Haushalts nutzen",
+            "outdoor_transmission_pct": "Anteil des Außenlichts im Raum",
             "higher_light_needs": "Bewohner mit höherem Lichtbedarf",
             "night_without_night_lamp": "Nachts ohne Nachtlicht",
             "off_delay": "Ausschaltverzögerung",
             "allowed_from": "Automatisches Licht ab",
             "allowed_until": "Automatisches Licht bis",
-            "allow_entity": "Nur wenn dies an ist"
+            "allow_entity": "Nur wenn dies an ist",
+            "linked_rooms": "Gleicher offener Raum wie",
+            "linked_ambient_pct": "Licht neben einem belegten verbundenen Raum"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
-            "surface": "Dient zur Umrechnung des Lux-Ziels in Lumen.",
+            "surface": "Dient zur Umrechnung des Lux-Ziels in Lumen. Draußen ohne Wirkung.",
             "presence_sensors": "Bewegungs-, Belegungs- oder Anwesenheitssensoren. Das Licht geht aus, wenn alle für die Verzögerung inaktiv waren.",
             "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt. Ein Sensor, der keine Lux liefert (manche Präsenzsensoren), kann unter Raum ändern kalibriert werden.",
+            "illuminance_fallback": "Wird gelesen, wenn der Raumsensor fehlt oder ausfällt, vor denen des Haushalts; etwa der Küchensensor für den Flur. Solange Lampen eines Raums mit diesem Sensor an sind, bleibt der vorher gelesene Wert (höchstens die Einfrier-Zeit): er entscheidet nur über das Einschalten.",
+            "use_global_fallback": "Aus: Der Raum nutzt nie die Ersatz-Sensoren des Haushalts.",
+            "outdoor_transmission_pct": "Die Ersatz-Sensoren des Haushalts messen Außenlicht: Der Raum erhält diesen Anteil davon (Fenster, Ausrichtung; meist 1 bis 3 %). Draußen ohne Wirkung.",
             "higher_light_needs": "Erhöht die Ziele um 50 %, zum Beispiel für eine sehbehinderte Person.",
-            "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat.",
+            "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat. Draußen ohne Wirkung.",
             "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht.",
             "allowed_from": "Optionales Tagesfenster: Anwesenheit schaltet den Raum nur zwischen diesen beiden Uhrzeiten ein. Ein bereits beleuchteter Raum bleibt an, bis er leer ist.",
             "allowed_until": "Ende des Fensters. Es kann nach Mitternacht liegen.",
-            "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine."
+            "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine.",
+            "linked_rooms": "Räume, die mit diesem einen Raum bilden (Wohnzimmer, Esstisch, Veranda). Ihre Lampen zählen am Sensor dieses Raums nicht als Tageslicht: Solange sie an sind, bleibt der vorherige Wert.",
+            "linked_ambient_pct": "Solange ein verbundener Raum belegt und beleuchtet ist, bekommt dieser Raum, wenn niemand darin ist und es dunkel ist, diesen Anteil seines Ziels über seine Umgebungslampen, damit neben dem hellen Bereich kein schwarzes Loch entsteht. 0: aus."
           }
         },
         "reconfigure": {
@@ -224,24 +308,58 @@
             "surface": "Fläche",
             "presence_sensors": "Anwesenheitssensoren",
             "illuminance_sensor": "Lichtsensor",
+            "illuminance_fallback": "Ersatz-Lichtsensor",
+            "use_global_fallback": "Ersatz-Sensoren des Haushalts nutzen",
+            "outdoor_transmission_pct": "Anteil des Außenlichts im Raum",
             "higher_light_needs": "Bewohner mit höherem Lichtbedarf",
             "night_without_night_lamp": "Nachts ohne Nachtlicht",
             "off_delay": "Ausschaltverzögerung",
             "allowed_from": "Automatisches Licht ab",
             "allowed_until": "Automatisches Licht bis",
-            "allow_entity": "Nur wenn dies an ist"
+            "allow_entity": "Nur wenn dies an ist",
+            "linked_rooms": "Gleicher offener Raum wie",
+            "linked_ambient_pct": "Licht neben einem belegten verbundenen Raum"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
-            "surface": "Dient zur Umrechnung des Lux-Ziels in Lumen.",
+            "surface": "Dient zur Umrechnung des Lux-Ziels in Lumen. Draußen ohne Wirkung.",
             "presence_sensors": "Bewegungs-, Belegungs- oder Anwesenheitssensoren. Das Licht geht aus, wenn alle für die Verzögerung inaktiv waren.",
             "illuminance_sensor": "Das Licht wird nur eingeschaltet, wenn der Messwert unter dem aktuellen Ziel liegt. Ein Sensor, der keine Lux liefert (manche Präsenzsensoren), kann unter Raum ändern kalibriert werden.",
+            "illuminance_fallback": "Wird gelesen, wenn der Raumsensor fehlt oder ausfällt, vor denen des Haushalts; etwa der Küchensensor für den Flur. Solange Lampen eines Raums mit diesem Sensor an sind, bleibt der vorher gelesene Wert (höchstens die Einfrier-Zeit): er entscheidet nur über das Einschalten.",
+            "use_global_fallback": "Aus: Der Raum nutzt nie die Ersatz-Sensoren des Haushalts.",
+            "outdoor_transmission_pct": "Die Ersatz-Sensoren des Haushalts messen Außenlicht: Der Raum erhält diesen Anteil davon (Fenster, Ausrichtung; meist 1 bis 3 %). Draußen ohne Wirkung.",
             "higher_light_needs": "Erhöht die Ziele um 50 %, zum Beispiel für eine sehbehinderte Person.",
-            "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat.",
+            "night_without_night_lamp": "Was nachts geschehen soll, wenn der Raum keine Lampe in der Ebene Nacht hat. Draußen ohne Wirkung.",
             "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht.",
             "allowed_from": "Optionales Tagesfenster: Anwesenheit schaltet den Raum nur zwischen diesen beiden Uhrzeiten ein. Ein bereits beleuchteter Raum bleibt an, bis er leer ist.",
             "allowed_until": "Ende des Fensters. Es kann nach Mitternacht liegen.",
-            "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine."
+            "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine.",
+            "linked_rooms": "Räume, die mit diesem einen Raum bilden (Wohnzimmer, Esstisch, Veranda). Ihre Lampen zählen am Sensor dieses Raums nicht als Tageslicht: Solange sie an sind, bleibt der vorherige Wert.",
+            "linked_ambient_pct": "Solange ein verbundener Raum belegt und beleuchtet ist, bekommt dieser Raum, wenn niemand darin ist und es dunkel ist, diesen Anteil seines Ziels über seine Umgebungslampen, damit neben dem hellen Bereich kein schwarzes Loch entsteht. 0: aus."
+          }
+        },
+        "outdoor": {
+          "title": "Außeneinstellungen",
+          "description": "Draußen keine zirkadiane Kurve: feste Helligkeit und Farbe, nur wenn es dunkel ist.",
+          "data": {
+            "outdoor_mode": "Eingeschaltet durch",
+            "outdoor_level_pct": "Helligkeit",
+            "outdoor_late_level_pct": "Reduzierte Helligkeit",
+            "outdoor_late_from": "Reduziert ab",
+            "outdoor_kelvin": "Farbtemperatur",
+            "outdoor_dark_lux": "Dunkel unter",
+            "schedule_from": "Zeitplan ab",
+            "schedule_until": "Zeitplan bis"
+          },
+          "data_description": {
+            "outdoor_mode": "Erkennung: an, wenn jemand erkannt wird, aus nach der Verzögerung. Zeitplan: an während des Zeitfensters. Beides: reduziert im Zeitfenster, volle Helligkeit bei Erkennung. Immer nur, wenn es dunkel ist.",
+            "outdoor_level_pct": "Anteil des Lichtstroms jeder Lampe, die ganze Nacht gleich.",
+            "outdoor_late_level_pct": "Gilt nach der Uhrzeit unten und im Zeitfenster ohne Erkennung.",
+            "outdoor_late_from": "Optional: von dieser Uhrzeit bis zum Morgen gilt die reduzierte Helligkeit (etwa 23:00).",
+            "outdoor_kelvin": "Fest, 2200 bis 3000 K. Warmes Licht stört Tiere und Nachbarn weniger.",
+            "outdoor_dark_lux": "Mit Lichtsensor: dunkel unter diesem Wert, wieder hell über dem 2,5-Fachen (20 → 50 lx). Ohne Sensor: Sonne unter −2°.",
+            "schedule_from": "Leer: sobald es dunkel ist.",
+            "schedule_until": "Leer: bis es hell wird. Darf nach Mitternacht sein."
           }
         },
         "lamps": {
@@ -364,11 +482,28 @@
           "description": "Leer lassen für alle Räume."
         }
       }
+    },
+    "set_scene": {
+      "name": "Szene wählen",
+      "description": "Setzt die Räume der angegebenen Bereiche mit einem Aufruf in eine Szene.",
+      "fields": {
+        "area": {
+          "name": "Bereiche",
+          "description": "Zu ändernde Räume."
+        },
+        "scene": {
+          "name": "Szene",
+          "description": "Normal kehrt zum üblichen Verhalten zurück."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers ist nicht geladen."
+    },
+    "no_room": {
+      "message": "Keiner dieser Bereiche ist ein Circadian-Layers-Raum."
     }
   },
   "issues": {

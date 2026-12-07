@@ -22,6 +22,11 @@ output in lumens** and their **layer**:
 Light comes from above during the day and moves down in the evening, with
 smooth transitions.
 
+Outdoor areas (garden, terrace, parking) get a fixed level and warm white, only
+when it is dark, on detection and/or a schedule. Rooms without a light sensor of
+their own can borrow one, or fall back on a household chain (weather station,
+cloud cover, sun), and rooms of one open space can be linked.
+
 ## Documentation
 
 User guide: [English](docs/user-guide/en.md) · [Français](docs/user-guide/fr.md) ·

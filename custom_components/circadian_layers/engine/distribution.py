@@ -249,3 +249,29 @@ def distribute(layer_budgets: Mapping[Layer, float], lamps: Sequence[Lamp]) -> D
         delivered_lumens=sum(layer_lumens.values()),
         layer_lumens=layer_lumens,
     )
+
+
+def distribute_level(level: float, lamps: Sequence[Lamp]) -> Distribution:
+    """Put every lamp at the same ``level`` of its own output (outdoor rooms).
+
+    On/off lamps go on when ``level`` reaches their threshold; dimmable lamps
+    follow the minimum level rule.
+    """
+    settings: dict[str, LampSetting] = {}
+    layer_lumens: dict[Layer, float] = {}
+    requested = 0.0
+    for lamp in lamps:
+        if lamp.switch_only:
+            lamp_level = 1.0 if level > _EPSILON and level >= lamp.onoff_threshold else 0.0
+        else:
+            lamp_level = _settle_minimum(lamp, min(1.0, level))
+        lumens = lamp_level * lamp.max_lumens
+        requested += max(0.0, min(1.0, level)) * lamp.max_lumens
+        settings[lamp.lamp_id] = LampSetting(lamp.lamp_id, lamp.layer, lumens, lamp_level)
+        layer_lumens[lamp.layer] = layer_lumens.get(lamp.layer, 0.0) + lumens
+    return Distribution(
+        settings=settings,
+        requested_lumens=requested,
+        delivered_lumens=sum(layer_lumens.values()),
+        layer_lumens=layer_lumens,
+    )

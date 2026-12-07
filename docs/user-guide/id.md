@@ -123,6 +123,51 @@ masukkan keluaran satu lampu dan jumlah lampunya (dihitung otomatis untuk grup
 lampu Home Assistant). Lampu yang tidak merespons (tidak tersedia) dikeluarkan
 dari rencana sampai kembali: lampu lain menggantikannya.
 
+**Ruangan luar** (penggunaan **Luar ruangan**: taman, teras, fasad, parkir)
+tidak mengikuti kurva sirkadian. Formulir kedua menanyakan: apa yang
+menyalakannya (**Deteksi**, **Jadwal**, atau **Jadwal dan deteksi**: tingkat
+dikurangi selama jadwal, penuh saat deteksi), **tingkat** (60 % keluaran tiap
+lampu secara bawaan, tetap sepanjang malam), **tingkat dikurangi** yang dipakai
+setelah jam opsional (misalnya 23:00) dan selama jadwal tanpa deteksi, **suhu
+warna** tetap (2700 K secara bawaan, 2200 sampai 3000 K), dan ambang gelap.
+Ruangan ini hanya menyala saat gelap: sensor cahaya di bawah 20 lx (terang lagi
+di atas 50 lx) atau, tanpa sensor, matahari di bawah −2°. Jadwal berjalan dari
+**Jadwal mulai** (kosong: begitu gelap) sampai **Jadwal sampai** (kosong: sampai
+terang), apa pun kehadiran atau jeda saat tidak di rumah; di akhir jadwal lampu
+dimatikan. Luas dan pengaturan malam diabaikan di luar, dan tidak ada EDI
+melanopik.
+
+**Sensor cahaya cadangan.** Ruangan membaca, sesuai urutan ini: sensor cahayanya
+sendiri; **sensor cahaya cadangan**-nya (misalnya sensor dapur untuk pintu
+masuk); lalu rantai rumah yang diatur di **Konfigurasi > Sensor cahaya
+cadangan** (misalnya stasiun cuaca, tutupan awan, lalu `sun.sun`), kecuali
+ruangan mematikan **Pakai sensor cadangan rumah**. Sensor pertama yang menjawab
+dipakai; sensor yang tidak tersedia, tidak diketahui, atau diam selama 30 menit
+(pengaturan rumah) dilewati sampai melapor lagi. Setiap sensor rantai
+menentukan cara nilainya menjadi lux: lux (dengan faktor dan offset), iradiansi
+dalam W/m² (sekitar 120 lx per W/m²), level 0-100 % (dua titik), tutupan awan
+digabung dengan matahari, atau hanya matahari. Sensor rantai mengukur cahaya
+luar: ruangan dalam hanya menerima **cahaya luar yang masuk ke ruangan** (2 %
+secara bawaan). Sensor yang juga melihat lampu ruangan lain (dipinjam, atau
+dipakai bersama beberapa ruangan) hanya menentukan kapan menyala: selama lampu
+ruangan itu menyala, nilai sebelumnya dipertahankan, paling lama 30 menit, lalu
+sumber berikutnya dipakai. Tingkat lampu tidak pernah diperiksa dengan sensor.
+Sensor **Keputusan** menampilkan sumber yang dipakai (`measured_lux_source`:
+entitas, peringkat 0 untuk sensor ruangan, 1 untuk cadangannya, 2 dan
+seterusnya untuk rantai, serta apakah nilainya ditahan), `measured_lux_raw`,
+`measured_lux`, dan `fallback_since`. Dengan rantai kosong, tidak ada yang
+berubah untuk ruangan yang sudah ada.
+
+**Ruang terbuka.** Ruangan yang membentuk satu ruang (ruang keluarga, meja makan,
+beranda) ditautkan dengan **Ruang terbuka yang sama dengan** di pengaturan
+salah satunya. Lampu ruangan tertaut tidak dihitung sebagai cahaya siang di
+sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan, seperti
+sensor bersama. Dan selama ruangan tertaut berpenghuni dan menyala, ruangan
+kosong dan gelap di ruang yang sama mendapat **Cahaya di samping ruangan
+tertaut yang berpenghuni** (20 % dari targetnya secara bawaan, pada lampu
+ambien; 0 mematikannya), dan mati bersama ruangan itu. Sensor **Keputusan**
+lalu menampilkan "Ruangan tertaut menyala".
+
 ## Entitas
 
 Setiap ruangan mendapat perangkat **Circadian Layers** yang ditempatkan di
@@ -222,6 +267,18 @@ Layanan:
   jam bangun.
 - **Kembalikan lampu ke otomatis** (`circadian_layers.reset_manual`): untuk area
   tertentu atau untuk semua ruangan.
+- **Atur adegan** (`circadian_layers.set_scene`): menempatkan ruangan dari
+  beberapa area ke adegan yang sama sekaligus, misalnya `cinema` untuk ruang
+  keluarga dan meja makan bersama. `normal` kembali ke perilaku biasa.
+
+**Waktu tidur yang berubah setiap hari.** Waktu tidur mengatur malam hari
+(cahaya diturunkan selama 3 jam sebelumnya) dan awal malam. Di pengaturan rumah,
+**Waktu tidur dari entitas** menerima `input_datetime` atau sensor waktu
+(misalnya waktu salat ditambah 30 menit, atau alarm ponsel): selama memberi jam,
+nilainya menggantikan waktu tidur tetap, dan sensor **Fase sirkadian**
+menampilkan waktu yang dipakai. Layanan **Mulai waktu tidur** berbeda: layanan
+ini tidak menggeser waktu tidur, melainkan menyalakan mode tidur (malam di
+mana-mana) sekarang atau pada jam yang diberikan, untuk satu malam.
 
 ## Nilai bawaan
 
@@ -244,6 +301,8 @@ diizinkan, dijeda saat tidak di rumah, tidak ada orang, tidak ada cahaya yang
 direncanakan, sudah cukup terang, matahari cukup tinggi, atau cahaya diperlukan.
 Sensor **lumen yang kurang** menunjukkan saat lampu di sebuah ruangan tidak cukup
 kuat untuk targetnya.
+
+Ruangan luar menambah dua alasan: terang di luar, dan di luar jadwal.
 
 Mulai ulang Home Assistant menyimpan semuanya: sakelar, adegan, lampu manual
 atau yang diadopsi, ruangan yang menyala, mode tidur, dan waktu tidur yang

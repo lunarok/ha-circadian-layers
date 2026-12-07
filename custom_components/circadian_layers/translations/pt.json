@@ -13,7 +13,10 @@
           "no_target": "Sem luz prevista",
           "bright_enough": "Luz suficiente",
           "sun_high": "Sol suficientemente alto",
-          "light_needed": "Luz necessária"
+          "light_needed": "Luz necessária",
+          "linked_room": "Divisão ligada acesa",
+          "daylight": "Dia lá fora",
+          "outside_schedule": "Fora do horário"
         }
       },
       "phase": {
@@ -99,7 +102,8 @@
         "kitchen": "Cozinha",
         "bedroom": "Quarto",
         "office": "Escritório",
-        "bathroom": "Casa de banho"
+        "bathroom": "Casa de banho",
+        "outdoor": "Exterior"
       }
     },
     "profile": {
@@ -123,6 +127,31 @@
         "halogen": "Halogénio",
         "incandescent": "Incandescente"
       }
+    },
+    "scene": {
+      "options": {
+        "normal": "Normal",
+        "cleaning": "Limpeza",
+        "cinema": "Cinema",
+        "sleep": "Sono",
+        "work": "Trabalho"
+      }
+    },
+    "outdoor_mode": {
+      "options": {
+        "presence": "Deteção",
+        "schedule": "Horário",
+        "presence_or_schedule": "Horário e deteção"
+      }
+    },
+    "conversion_mode": {
+      "options": {
+        "lux": "Lux",
+        "irradiance": "Irradiância (W/m²)",
+        "percent": "Nível 0-100 %",
+        "cloud_cover": "Nebulosidade (%) e sol",
+        "sun_only": "Só sol"
+      }
     }
   },
   "config": {
@@ -132,12 +161,14 @@
         "description": "Definições da casa. As divisões e lâmpadas adicionam-se depois a partir da página da integração.",
         "data": {
           "bedtime": "Hora de deitar",
+          "bedtime_entity": "Hora de deitar a partir de uma entidade",
           "wake_time": "Hora de acordar",
           "profile": "Perfil circadiano",
           "manual_timeout": "Voltar ao automático após"
         },
         "data_description": {
           "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
+          "bedtime_entity": "Opcional: um input_datetime ou um sensor de hora, para uma hora de deitar que muda todos os dias. Enquanto der uma hora, substitui a hora acima.",
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
           "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra.",
           "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia."
@@ -149,17 +180,60 @@
     "step": {
       "init": {
         "title": "Definições da casa",
+        "menu_options": {
+          "settings": "Hora de deitar, acordar e perfil",
+          "fallbacks": "Sensores de luz de recurso"
+        }
+      },
+      "settings": {
+        "title": "Definições da casa",
         "data": {
           "bedtime": "Hora de deitar",
+          "bedtime_entity": "Hora de deitar a partir de uma entidade",
           "wake_time": "Hora de acordar",
           "profile": "Perfil circadiano",
           "manual_timeout": "Voltar ao automático após"
         },
         "data_description": {
           "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
+          "bedtime_entity": "Opcional: um input_datetime ou um sensor de hora, para uma hora de deitar que muda todos os dias. Enquanto der uma hora, substitui a hora acima.",
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
           "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra.",
           "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia."
+        }
+      },
+      "fallbacks": {
+        "title": "Sensores de luz de recurso",
+        "description": "Usados, por esta ordem, por todas as divisões cujo sensor falta, está indisponível ou parado, e pelas que não têm sensor (exceto se a divisão o desligar). Normalmente fontes exteriores: estação meteorológica, nebulosidade e depois o sol.",
+        "data": {
+          "illuminance_fallbacks": "Sensores, por ordem",
+          "fallback_stale_minutes": "Parado após"
+        },
+        "data_description": {
+          "illuminance_fallbacks": "O mais fiável primeiro. sun.sun pode fechar a lista: está sempre disponível.",
+          "fallback_stale_minutes": "Um sensor que não comunicou durante este tempo conta como avariado; usa-se o seguinte até ele voltar a comunicar. 0: nunca."
+        }
+      },
+      "fallback_sensor": {
+        "title": "Leitura de {sensor}",
+        "description": "Sensor {number} de {total}: como o seu valor passa a lux.",
+        "data": {
+          "mode": "Leitura",
+          "lux_factor": "Fator",
+          "lux_offset": "Desvio",
+          "lux_at_0": "Lux a 0 %",
+          "lux_at_100": "Lux a 100 %",
+          "cloud_attenuation": "Atenuação com céu encoberto",
+          "cloud_exponent": "Curva das nuvens"
+        },
+        "data_description": {
+          "mode": "Lux e irradiância: (valor − desvio) × fator. Nível 0-100 %: os dois pontos abaixo. Nebulosidade: combinada com o sol. Só sol: estimativa de céu limpo.",
+          "lux_factor": "Lux e irradiância (cerca de 120 lx por W/m² para a luz do dia).",
+          "lux_offset": "Lux e irradiância: valor lido às escuras.",
+          "lux_at_0": "Só nível 0-100 %.",
+          "lux_at_100": "Só nível 0-100 %.",
+          "cloud_attenuation": "Só nebulosidade: parte da luz do dia que um céu totalmente encoberto retira (0,75 na fórmula habitual, que sobrestima os céus de inverno).",
+          "cloud_exponent": "Só nebulosidade: 3,4 na fórmula habitual."
         }
       }
     }
@@ -187,24 +261,34 @@
             "surface": "Área do pavimento",
             "presence_sensors": "Sensores de presença",
             "illuminance_sensor": "Sensor de luz",
+            "illuminance_fallback": "Sensor de luz de recurso",
+            "use_global_fallback": "Usar os sensores de recurso da casa",
+            "outdoor_transmission_pct": "Luz exterior que chega à divisão",
             "higher_light_needs": "Ocupante com maior necessidade de luz",
             "night_without_night_lamp": "À noite, sem luz de presença",
             "off_delay": "Atraso para desligar",
             "allowed_from": "Ligar automaticamente a partir de",
             "allowed_until": "Ligar automaticamente até",
-            "allow_entity": "Só quando isto estiver ligado"
+            "allow_entity": "Só quando isto estiver ligado",
+            "linked_rooms": "Mesmo espaço aberto que",
+            "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
-            "surface": "Serve para converter o objetivo em lux em lúmens.",
+            "surface": "Serve para converter o objetivo em lux em lúmens. Ignorado no exterior.",
             "presence_sensors": "Sensores de movimento, ocupação ou presença. A luz apaga quando todos estão inativos durante o atraso.",
             "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento. Um sensor que não dá lux (alguns sensores de presença) pode ser calibrado em Alterar a divisão.",
+            "illuminance_fallback": "Lido quando o sensor da divisão falta ou avaria, antes dos da casa; por exemplo o sensor da cozinha para a entrada. Enquanto houver lâmpadas acesas numa divisão com este sensor, mantém-se o valor lido antes (no máximo o tempo de parado): só decide se acende.",
+            "use_global_fallback": "Desligado: a divisão nunca usa os sensores de recurso da casa.",
+            "outdoor_transmission_pct": "Os sensores de recurso da casa medem a luz exterior: a divisão recebe esta parte (janelas, orientação; 1 a 3 % normalmente). Ignorado no exterior.",
             "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
-            "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite.",
+            "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite. Ignorado no exterior.",
             "off_delay": "Minutos sem presença antes de a luz apagar.",
             "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
-            "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã."
+            "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã.",
+            "linked_rooms": "Divisões que formam um só espaço com esta (sala, mesa, varanda). As suas lâmpadas não contam como luz do dia no sensor desta divisão: enquanto estão acesas, mantém-se o valor anterior.",
+            "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado."
           }
         },
         "reconfigure": {
@@ -224,24 +308,58 @@
             "surface": "Área do pavimento",
             "presence_sensors": "Sensores de presença",
             "illuminance_sensor": "Sensor de luz",
+            "illuminance_fallback": "Sensor de luz de recurso",
+            "use_global_fallback": "Usar os sensores de recurso da casa",
+            "outdoor_transmission_pct": "Luz exterior que chega à divisão",
             "higher_light_needs": "Ocupante com maior necessidade de luz",
             "night_without_night_lamp": "À noite, sem luz de presença",
             "off_delay": "Atraso para desligar",
             "allowed_from": "Ligar automaticamente a partir de",
             "allowed_until": "Ligar automaticamente até",
-            "allow_entity": "Só quando isto estiver ligado"
+            "allow_entity": "Só quando isto estiver ligado",
+            "linked_rooms": "Mesmo espaço aberto que",
+            "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
-            "surface": "Serve para converter o objetivo em lux em lúmens.",
+            "surface": "Serve para converter o objetivo em lux em lúmens. Ignorado no exterior.",
             "presence_sensors": "Sensores de movimento, ocupação ou presença. A luz apaga quando todos estão inativos durante o atraso.",
             "illuminance_sensor": "A luz só acende se o nível medido estiver abaixo do objetivo do momento. Um sensor que não dá lux (alguns sensores de presença) pode ser calibrado em Alterar a divisão.",
+            "illuminance_fallback": "Lido quando o sensor da divisão falta ou avaria, antes dos da casa; por exemplo o sensor da cozinha para a entrada. Enquanto houver lâmpadas acesas numa divisão com este sensor, mantém-se o valor lido antes (no máximo o tempo de parado): só decide se acende.",
+            "use_global_fallback": "Desligado: a divisão nunca usa os sensores de recurso da casa.",
+            "outdoor_transmission_pct": "Os sensores de recurso da casa medem a luz exterior: a divisão recebe esta parte (janelas, orientação; 1 a 3 % normalmente). Ignorado no exterior.",
             "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
-            "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite.",
+            "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite. Ignorado no exterior.",
             "off_delay": "Minutos sem presença antes de a luz apagar.",
             "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
-            "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã."
+            "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã.",
+            "linked_rooms": "Divisões que formam um só espaço com esta (sala, mesa, varanda). As suas lâmpadas não contam como luz do dia no sensor desta divisão: enquanto estão acesas, mantém-se o valor anterior.",
+            "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado."
+          }
+        },
+        "outdoor": {
+          "title": "Definições de exterior",
+          "description": "Lá fora não há curva circadiana: nível e cor fixos, só quando está escuro.",
+          "data": {
+            "outdoor_mode": "Ligado por",
+            "outdoor_level_pct": "Nível",
+            "outdoor_late_level_pct": "Nível reduzido",
+            "outdoor_late_from": "Nível reduzido a partir de",
+            "outdoor_kelvin": "Temperatura de cor",
+            "outdoor_dark_lux": "Escuro abaixo de",
+            "schedule_from": "Horário a partir de",
+            "schedule_until": "Horário até"
+          },
+          "data_description": {
+            "outdoor_mode": "Deteção: liga quando alguém é detetado, desliga após o atraso. Horário: ligado durante a janela. Ambos: nível reduzido durante a janela, nível total na deteção. Sempre só quando está escuro.",
+            "outdoor_level_pct": "Parte do fluxo de cada lâmpada, constante toda a noite.",
+            "outdoor_late_level_pct": "Usado depois da hora abaixo e no horário sem deteção.",
+            "outdoor_late_from": "Opcional: desta hora até de manhã aplica-se o nível reduzido (por exemplo 23:00).",
+            "outdoor_kelvin": "Fixa, de 2200 a 3000 K. Luz quente perturba menos a fauna e os vizinhos.",
+            "outdoor_dark_lux": "Com sensor de luz: escuro abaixo deste nível, de novo dia acima de 2,5 vezes (20 → 50 lx). Sem sensor: sol abaixo de −2°.",
+            "schedule_from": "Vazio: assim que escurece.",
+            "schedule_until": "Vazio: até ser dia. Pode ser depois da meia-noite."
           }
         },
         "lamps": {
@@ -364,11 +482,28 @@
           "description": "Deixar vazio para todas as divisões."
         }
       }
+    },
+    "set_scene": {
+      "name": "Escolher a cena",
+      "description": "Coloca as divisões das áreas indicadas numa cena, numa só chamada.",
+      "fields": {
+        "area": {
+          "name": "Áreas",
+          "description": "Divisões a mudar."
+        },
+        "scene": {
+          "name": "Cena",
+          "description": "Normal volta ao funcionamento habitual."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "O Circadian Layers não está carregado."
+    },
+    "no_room": {
+      "message": "Nenhuma destas áreas é uma divisão do Circadian Layers."
     }
   },
   "issues": {

@@ -122,6 +122,51 @@ de lâmpadas idênticas, indique o fluxo de uma lâmpada e o número de lâmpada
 que não responde (indisponível) fica fora do plano até voltar: as outras
 compensam.
 
+**Divisões exteriores** (uso **Exterior**: jardim, terraço, fachada,
+estacionamento): não seguem a curva circadiana. Um segundo formulário pede: o
+que as liga (**Deteção**, **Horário**, ou **Horário e deteção**: nível reduzido
+durante o horário, nível total na deteção), o **nível** (60 % do fluxo de cada
+lâmpada por omissão, constante toda a noite), um **nível reduzido** aplicado
+depois de uma hora opcional (por exemplo 23:00) e no horário sem deteção, uma
+**temperatura de cor** fixa (2700 K por omissão, de 2200 a 3000 K) e o limiar de
+escuridão. Só acendem quando está escuro: sensor de luz abaixo de 20 lx (de novo
+dia acima de 50 lx) ou, sem sensor, sol abaixo de −2°. O horário vai de
+**Horário a partir de** (vazio: assim que escurece) a **Horário até** (vazio:
+até ser dia), seja qual for a presença ou a pausa na ausência; no fim desliga as
+lâmpadas. A área e a definição noturna são ignoradas no exterior, e não há EDI
+melanópica.
+
+**Sensores de luz de recurso.** Uma divisão lê, por esta ordem: o seu sensor de
+luz; o seu **sensor de luz de recurso** (por exemplo o da cozinha para a
+entrada); depois a cadeia da casa definida em **Configurar > Sensores de luz de
+recurso** (por exemplo a estação meteorológica, a nebulosidade e depois
+`sun.sun`), exceto se a divisão desligar **Usar os sensores de recurso da
+casa**. Usa-se o primeiro que responde; um sensor indisponível, desconhecido ou
+calado há 30 minutos (definição da casa) é saltado até voltar a comunicar. Cada
+sensor da cadeia indica como o seu valor passa a lux: lux (com fator e desvio),
+irradiância em W/m² (cerca de 120 lx por W/m²), nível 0-100 % (dois pontos),
+nebulosidade combinada com o sol, ou só o sol. Os sensores da cadeia medem a luz
+exterior: uma divisão interior só recebe a sua **luz exterior que chega à
+divisão** (2 % por omissão). Um sensor que também vê as lâmpadas de outra
+divisão (emprestado, ou partilhado por várias divisões) só decide se acende:
+enquanto as lâmpadas dessa divisão estão acesas, mantém-se o valor lido antes,
+30 minutos no máximo, e depois usa-se a fonte seguinte. Os níveis das lâmpadas
+nunca são verificados pelo sensor. O sensor **Decisão** mostra a fonte usada
+(`measured_lux_source`: entidade, posição 0 para o sensor da divisão, 1 para o
+seu recurso, 2 e mais para a cadeia, e se o valor está mantido),
+`measured_lux_raw`, `measured_lux` e `fallback_since`. Com a cadeia vazia, nada
+muda para as divisões existentes.
+
+**Espaços abertos.** As divisões que formam um só espaço (sala, mesa, varanda)
+ligam-se com **Mesmo espaço aberto que** nas definições de qualquer uma delas.
+As lâmpadas de uma divisão ligada não contam como luz do dia no sensor desta
+divisão: enquanto estão acesas, mantém-se o valor lido antes, como num sensor
+partilhado. E enquanto uma divisão ligada está ocupada e iluminada, uma divisão
+vazia e escura do mesmo espaço recebe a **Luz ao lado de uma divisão ligada
+ocupada** (20 % do seu objetivo por omissão, nas lâmpadas de ambiente; 0
+desliga), e apaga-se com essa divisão. O sensor **Decisão** mostra então
+«Divisão ligada acesa».
+
 ## Entidades
 
 Cada divisão recebe um dispositivo **Circadian Layers** colocado na sua área,
@@ -219,6 +264,18 @@ Serviços:
   hora de acordar.
 - **Devolver as lâmpadas ao automático** (`circadian_layers.reset_manual`): para
   algumas áreas ou para todas as divisões.
+- **Escolher a cena** (`circadian_layers.set_scene`): coloca as divisões de
+  várias áreas na mesma cena de uma só vez, por exemplo `cinema` para a sala e a
+  mesa em conjunto. `normal` volta ao funcionamento habitual.
+
+**Hora de deitar que muda todos os dias.** A hora de deitar guia o fim do dia
+(luz reduzida nas 3 horas anteriores) e o início da noite. Nas definições da
+casa, **Hora de deitar a partir de uma entidade** aceita um `input_datetime` ou
+um sensor de hora (por exemplo uma hora de oração mais 30 minutos, ou o
+despertador do telemóvel): enquanto der uma hora, substitui a hora fixa, e o
+sensor **Fase circadiana** mostra a hora usada. O serviço **Iniciar a hora de
+deitar** é diferente: não muda a hora de deitar, liga o modo de sono (noite em
+todo o lado) agora ou à hora indicada, por uma noite.
 
 ## Valores predefinidos
 
@@ -241,6 +298,8 @@ permitido agora, em pausa por ausência, ninguém presente, sem luz prevista, lu
 suficiente, sol suficientemente alto ou luz necessária. O sensor **lúmens em
 falta** mostra quando as lâmpadas de uma divisão não são potentes o suficiente
 para o seu objetivo.
+
+As divisões exteriores acrescentam dois motivos: dia lá fora e fora do horário.
 
 Um reinício do Home Assistant mantém tudo: interruptores, cenas, lâmpadas em
 manual ou adotadas, divisões acesas, modo de sono e uma hora de deitar agendada.

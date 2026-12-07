@@ -13,3 +13,23 @@ reset_manual:
       selector:
         area:
           multiple: true
+
+set_scene:
+  fields:
+    area:
+      required: true
+      selector:
+        area:
+          multiple: true
+    scene:
+      required: true
+      example: cinema
+      selector:
+        select:
+          translation_key: scene
+          options:
+            - normal
+            - cleaning
+            - cinema
+            - sleep
+            - work

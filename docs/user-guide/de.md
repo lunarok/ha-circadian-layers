@@ -124,6 +124,51 @@ Home-Assistant-Lichtgruppe automatisch gezählt). Eine Lampe, die nicht
 antwortet (nicht verfügbar), bleibt bis zu ihrer Rückkehr außerhalb der
 Planung: die anderen Lampen gleichen aus.
 
+**Außenbereiche** (Nutzung **Außen**: Garten, Terrasse, Fassade, Parkplatz)
+folgen nicht der zirkadianen Kurve. Ein zweites Formular fragt: wodurch sie
+angehen (**Erkennung**, **Zeitplan** oder **Zeitplan und Erkennung**: reduziert
+im Zeitfenster, volle Helligkeit bei Erkennung), die **Helligkeit** (standardmäßig
+60 % des Lichtstroms jeder Lampe, die ganze Nacht gleich), eine **reduzierte
+Helligkeit** nach einer optionalen Uhrzeit (etwa 23:00) und im Zeitfenster ohne
+Erkennung, eine feste **Farbtemperatur** (standardmäßig 2700 K, 2200 bis 3000 K)
+und die Dunkelheitsschwelle. Sie gehen nur an, wenn es dunkel ist: Lichtsensor
+unter 20 lx (wieder hell über 50 lx) oder, ohne Sensor, Sonne unter −2°. Der
+Zeitplan läuft von **Zeitplan ab** (leer: sobald es dunkel ist) bis **Zeitplan
+bis** (leer: bis es hell wird), unabhängig von Anwesenheit oder Pause bei
+Abwesenheit; an seinem Ende gehen die Lampen aus. Fläche und
+Nachteinstellung gelten draußen nicht, und es gibt keine melanopische EDI.
+
+**Ersatz-Lichtsensoren.** Ein Raum liest in dieser Reihenfolge: seinen eigenen
+Lichtsensor; seinen **Ersatz-Lichtsensor** (etwa den Küchensensor für den
+Flur); dann die Kette des Haushalts unter **Konfigurieren > Ersatz-Lichtsensoren**
+(etwa die Wetterstation, die Bewölkung, dann `sun.sun`), außer der Raum schaltet
+**Ersatz-Sensoren des Haushalts nutzen** ab. Der erste, der antwortet, wird
+genutzt; ein Sensor, der nicht verfügbar, unbekannt oder seit 30 Minuten still
+ist (Haushaltseinstellung), wird übersprungen, bis er wieder meldet. Jeder
+Sensor der Kette gibt an, wie sein Wert zu Lux wird: Lux (mit Faktor und
+Versatz), Bestrahlungsstärke in W/m² (etwa 120 lx pro W/m²), Pegel 0-100 % (zwei
+Punkte), Bewölkung kombiniert mit der Sonne oder nur Sonne. Die Sensoren der
+Kette messen Außenlicht: Ein Innenraum erhält nur seinen **Anteil des
+Außenlichts** (standardmäßig 2 %). Ein Sensor, der auch die Lampen eines anderen
+Raums sieht (geliehen oder von mehreren Räumen geteilt), entscheidet nur über
+das Einschalten: Solange die Lampen dieses Raums an sind, bleibt der vorher
+gelesene Wert, höchstens 30 Minuten, dann wird die nächste Quelle genutzt. Die
+Lampenwerte werden nie am Sensor überprüft. Der Sensor **Entscheidung** zeigt
+die genutzte Quelle (`measured_lux_source`: Entität, Rang 0 für den Raumsensor,
+1 für seinen Ersatz, 2 und mehr für die Kette, und ob der Wert gehalten wird),
+`measured_lux_raw`, `measured_lux` und `fallback_since`. Mit leerer Kette
+ändert sich für bestehende Räume nichts.
+
+**Offene Räume.** Räume, die einen Raum bilden (Wohnzimmer, Esstisch, Veranda),
+werden mit **Gleicher offener Raum wie** in den Einstellungen eines der beiden
+verbunden. Die Lampen eines verbundenen Raums zählen am Sensor dieses Raums
+nicht als Tageslicht: Solange sie an sind, bleibt der vorher gelesene Wert, wie
+bei einem geteilten Sensor. Und solange ein verbundener Raum belegt und
+beleuchtet ist, erhält ein leerer, dunkler Raum desselben Bereichs das **Licht
+neben einem belegten verbundenen Raum** (standardmäßig 20 % seines Ziels über
+seine Umgebungslampen; 0 schaltet es ab) und geht mit diesem Raum aus. Der
+Sensor **Entscheidung** zeigt dann „Verbundener Raum beleuchtet“.
+
 ## Entitäten
 
 Jeder Raum erhält ein Gerät **Circadian Layers** in seinem Bereich, daher
@@ -225,6 +270,19 @@ Dienste:
   Anwesenheit nach der Weckzeit.
 - **Lampen an die Automatik zurückgeben** (`circadian_layers.reset_manual`): für
   bestimmte Bereiche oder für alle Räume.
+- **Szene wählen** (`circadian_layers.set_scene`): setzt die Räume mehrerer
+  Bereiche mit einem Aufruf in dieselbe Szene, etwa `cinema` für Wohnzimmer und
+  Esstisch zusammen. `normal` kehrt zum üblichen Verhalten zurück.
+
+**Schlafenszeit, die sich täglich ändert.** Die Schlafenszeit steuert den Abend
+(weniger Licht in den 3 Stunden davor) und den Beginn der Nacht. In den
+Haushaltseinstellungen nimmt **Schlafenszeit aus einer Entität** ein
+`input_datetime` oder einen Zeitsensor (etwa eine Gebetszeit plus 30 Minuten
+oder den Handywecker): Solange er eine Uhrzeit liefert, ersetzt er die feste
+Schlafenszeit, und der Sensor **Zirkadiane Phase** zeigt die verwendete Zeit.
+Der Dienst **Schlafenszeit starten** ist etwas anderes: Er verschiebt die
+Schlafenszeit nicht, sondern schaltet den Schlafmodus (überall Nacht) jetzt oder
+zur angegebenen Zeit für eine Nacht ein.
 
 ## Standardwerte
 
@@ -245,6 +303,8 @@ Mittlere horizontale Beleuchtungsstärke in Lux. Diese Werte sind vorläufig.
 Der Sensor **Entscheidung** nennt den Grund der letzten Entscheidung: Automatik aus, Licht bei Bewegung aus, derzeit nicht erlaubt, pausiert bei Abwesenheit, niemand anwesend, kein Licht
 vorgesehen, hell genug, Sonne hoch genug oder Licht benötigt. Der Sensor **fehlende
 Lumen** zeigt, wenn die Lampen eines Raums für sein Ziel nicht stark genug sind.
+
+Außenbereiche kennen zwei weitere Gründe: draußen hell und außerhalb des Zeitplans.
 
 Ein Neustart von Home Assistant behält alles: Schalter, Szenen, manuell
 gesteuerte oder übernommene Lampen, beleuchtete Räume, Schlafmodus und eine

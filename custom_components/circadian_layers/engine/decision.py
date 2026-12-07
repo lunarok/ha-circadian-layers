@@ -24,6 +24,12 @@ class Reason(StrEnum):
     BRIGHT_ENOUGH = "bright_enough"
     SUN_HIGH = "sun_high"
     LIGHT_NEEDED = "light_needed"
+    LINKED_ROOM = "linked_room"
+    """Nobody here, but a room of the same open space is occupied and lit: dim ambient light."""
+    DAYLIGHT = "daylight"
+    """Outdoor room: it is not dark outside."""
+    OUTSIDE_SCHEDULE = "outside_schedule"
+    """Outdoor room lit on a schedule: outside the window."""
 
 
 @dataclass(frozen=True)
@@ -87,3 +93,41 @@ def decide(  # noqa: PLR0911 - one exit per reason reads best
     ):
         return Decision(False, Reason.SUN_HIGH)
     return Decision(True, Reason.LIGHT_NEEDED)
+
+
+def decide_outdoor(  # noqa: PLR0911 - one exit per reason reads best
+    *,
+    automation_enabled: bool,
+    motion_enabled: bool,
+    allowed: bool,
+    absence_pause: bool,
+    presence: bool,
+    uses_presence: bool,
+    schedule_active: bool,
+    uses_schedule: bool,
+    dark: bool,
+    measured_lux: float | None = None,
+) -> Decision:
+    """Decide whether an outdoor room needs light.
+
+    The schedule lights the room whatever the presence, the motion switch, the
+    authorisation and the pause while away (it is not presence lighting).
+    Detection needs the motion switch, the authorisation and no pause.
+    """
+    if not automation_enabled:
+        return Decision(False, Reason.AUTOMATION_OFF)
+    if not dark:
+        return Decision(False, Reason.DAYLIGHT, measured_lux)
+    if uses_schedule and schedule_active:
+        return Decision(True, Reason.LIGHT_NEEDED, measured_lux)
+    if not uses_presence or (uses_schedule and not motion_enabled):
+        return Decision(False, Reason.OUTSIDE_SCHEDULE, measured_lux)
+    if not motion_enabled:
+        return Decision(False, Reason.MOTION_OFF)
+    if not allowed:
+        return Decision(False, Reason.NOT_ALLOWED)
+    if absence_pause:
+        return Decision(False, Reason.ABSENCE_PAUSE)
+    if not presence:
+        return Decision(False, Reason.NO_PRESENCE, measured_lux)
+    return Decision(True, Reason.LIGHT_NEEDED, measured_lux)

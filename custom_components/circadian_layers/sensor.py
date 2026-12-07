@@ -134,6 +134,7 @@ class PhaseSensor(CircadianEntity, SensorEntity):
             hours_to_bedtime=data.clock.hours_to_bedtime,
         )
         return {
+            "bedtime": self.coordinator.bedtime.isoformat(),
             "hours_to_bedtime": round(data.clock.hours_to_bedtime, 2),
             "sun_elevation": round(data.sun_elevation, 1),
             "sun_rising": data.sun_rising,
@@ -196,6 +197,7 @@ class DecisionSensor(RoomEntity, SensorEntity):
         if not state:
             return None
         decision = state.decision
+        reading = state.reading
         settings = state.plan.distribution.settings
         lamps = {
             lamp.lamp_id: {
@@ -212,6 +214,15 @@ class DecisionSensor(RoomEntity, SensorEntity):
             "light_needed": decision.light_needed,
             "measured_lux": None if state.measured_lux is None else round(state.measured_lux, 1),
             "sensor_value": self._sensor_value(),
+            "measured_lux_raw": reading.raw if reading else None,
+            "measured_lux_source": {
+                "entity": reading.entity,
+                "rank": reading.rank,
+                "held": reading.held,
+            }
+            if reading
+            else None,
+            "fallback_since": state.fallback_since.isoformat() if state.fallback_since else None,
             "threshold_lux": round(decision.threshold_lux, 1)
             if decision.threshold_lux is not None
             else None,

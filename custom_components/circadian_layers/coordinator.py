@@ -24,42 +24,64 @@ from homeassistant.helpers.sun import get_astral_observer
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
-from .calibration import corrected_lux
 from .const import (
     CONF_ALLOW_ENTITY,
     CONF_ALLOWED_FROM,
     CONF_ALLOWED_UNTIL,
     CONF_AREA,
     CONF_BEDTIME,
+    CONF_BEDTIME_ENTITY,
+    CONF_CLOUD_ATTENUATION,
+    CONF_CLOUD_EXPONENT,
+    CONF_ENTITY,
+    CONF_FALLBACKS,
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
+    CONF_ILLUMINANCE_FALLBACK,
     CONF_ILLUMINANCE_SENSOR,
     CONF_LAMP_COUNT,
     CONF_LAYER,
+    CONF_LINKED_AMBIENT,
+    CONF_LINKED_ROOMS,
     CONF_LUMENS,
     CONF_LUX_FACTOR,
     CONF_LUX_OFFSET,
     CONF_MANUAL_TIMEOUT,
     CONF_MIN_LEVEL,
+    CONF_MODE,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
     CONF_ONOFF_THRESHOLD,
+    CONF_OUTDOOR_DARK_LUX,
+    CONF_OUTDOOR_KELVIN,
+    CONF_OUTDOOR_LATE_FROM,
+    CONF_OUTDOOR_LATE_LEVEL,
+    CONF_OUTDOOR_LEVEL,
+    CONF_OUTDOOR_MODE,
     CONF_PREFER_RED,
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
     CONF_PROFILE,
+    CONF_SCHEDULE_FROM,
+    CONF_SCHEDULE_UNTIL,
+    CONF_STALE_MIN,
     CONF_SURFACE,
+    CONF_TRANSMISSION,
     CONF_USAGE,
+    CONF_USE_GLOBAL_FALLBACK,
     CONF_WAKE_TIME,
     DEFAULT_BEDTIME,
     DEFAULT_GAMMA,
     DEFAULT_LAYER,
+    DEFAULT_LINKED_AMBIENT_PCT,
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
     DEFAULT_ONOFF_THRESHOLD_PCT,
     DEFAULT_PROFILE,
+    DEFAULT_STALE_MIN,
     DEFAULT_SURFACE,
+    DEFAULT_TRANSMISSION_PCT,
     DEFAULT_USAGE,
     DEFAULT_WAKE_TIME,
     DOMAIN,
@@ -69,9 +91,9 @@ from .const import (
     PROFILE_STRICT,
     SUBENTRY_ROOM,
 )
-from .engine import curves
+from .engine import curves, outdoor
 from .engine.apply import LampCapabilities
-from .engine.decision import Decision, Reason, decide
+from .engine.decision import Decision, Reason, decide, decide_outdoor
 from .engine.defaults import (
     HIGHER_NEEDS_FACTOR,
     ROOM_USAGE_TARGETS_LUX,
@@ -81,7 +103,8 @@ from .engine.defaults import (
     RoomUsage,
 )
 from .engine.distribution import Lamp
-from .engine.plan import Room, RoomPlan, plan_room
+from .engine.illuminance import Conversion, ConversionMode, to_lux
+from .engine.plan import Room, RoomPlan, plan_fixed_level, plan_room
 from .engine.scenes import TASK_SCENES, Scene
 from .engine.schedule import CircadianClock, circadian_clock
 from .lamps import enabled as lamp_enabled
@@ -123,6 +146,16 @@ class RoomConfig:
     """Daily window in which presence may switch the room on (both or neither)."""
     allow_entity: str | None = None
     """Entity that must be on for presence to switch the room on."""
+    outdoor: outdoor.OutdoorSettings | None = None
+    """Settings of an outdoor room (None: indoor)."""
+    illuminance_fallback: str | None = None
+    """Sensor read when the room's own is missing (often another room's), before the chain."""
+    use_global_fallback: bool = True
+    transmission: float = DEFAULT_TRANSMISSION_PCT / 100
+    """Share of the outdoor light (household chain) that reaches the room."""
+    linked_rooms: frozenset[str] = frozenset()
+    """Rooms of the same open space (subentry ids), as configured in this room."""
+    linked_ambient: float = DEFAULT_LINKED_AMBIENT_PCT / 100
 
 
 @dataclass
@@ -160,6 +193,12 @@ class RoomState:
     """What keeps presence from switching the room on: allow_entity or schedule."""
     unavailable_lamps: tuple[str, ...] = ()
     """Lamps that do not answer: left out of the plan and of the available lumens."""
+    schedule_active: bool | None = None
+    """Outdoor rooms with a schedule: whether the window is open (None: no schedule)."""
+    reading: Reading | None = None
+    """Where the measured level comes from."""
+    fallback_since: datetime | None = None
+    """When the room left its first light source (None: it uses it)."""
 
 
 @dataclass(frozen=True)
@@ -229,6 +268,24 @@ def _lamp_modes(state: Any) -> Any:
     return state.attributes.get("supported_color_modes") if state is not None else None
 
 
+def entity_time(value: str) -> time | None:
+    """Read a time of day from an input_datetime or a timestamp sensor (None if none)."""
+    if value in IGNORED_STATES:
+        return None
+    try:
+        return time.fromisoformat(value)
+    except ValueError:
+        pass
+    if dt_util.parse_date(value) is not None:
+        return None  # a date without time
+    moment = dt_util.parse_datetime(value)
+    if moment is None:
+        return None
+    if moment.tzinfo is not None:
+        moment = dt_util.as_local(moment)
+    return moment.time().replace(microsecond=0)
+
+
 def _optional_time(value: str | None) -> time | None:
     return _parse_time(value) if value else None
 
@@ -241,12 +298,12 @@ def _room_config(
 ) -> RoomConfig:
     data = subentry.data
     usage = RoomUsage(data.get(CONF_USAGE, DEFAULT_USAGE))
-    day, evening, night = ROOM_USAGE_TARGETS_LUX[usage]
+    day, evening, night = ROOM_USAGE_TARGETS_LUX.get(usage, (0.0, 0.0, None))
     room = Room(
         area_m2=float(data.get(CONF_SURFACE, DEFAULT_SURFACE)),
         targets=curves.VisualTargets(day=day, evening=evening, night=night),
         lamps=lamps,
-        task_share=TASK_LAYER_SHARE[usage],
+        task_share=TASK_LAYER_SHARE.get(usage, 0.0),
         sleeping_room=usage is RoomUsage.BEDROOM,
         need_factor=HIGHER_NEEDS_FACTOR if data.get(CONF_HIGHER_NEEDS) else 1.0,
         night_fallback_to_ambient=data.get(CONF_NIGHT_WITHOUT_NIGHT_LAMP) != NIGHT_OFF,
@@ -266,6 +323,51 @@ def _room_config(
         allowed_from=_optional_time(data.get(CONF_ALLOWED_FROM)),
         allowed_until=_optional_time(data.get(CONF_ALLOWED_UNTIL)),
         allow_entity=data.get(CONF_ALLOW_ENTITY),
+        outdoor=outdoor_settings(data) if usage is RoomUsage.OUTDOOR else None,
+        illuminance_fallback=data.get(CONF_ILLUMINANCE_FALLBACK) or None,
+        use_global_fallback=bool(data.get(CONF_USE_GLOBAL_FALLBACK, True)),
+        transmission=float(data.get(CONF_TRANSMISSION, DEFAULT_TRANSMISSION_PCT)) / 100,
+        linked_rooms=frozenset(data.get(CONF_LINKED_ROOMS) or ()),
+        linked_ambient=float(data.get(CONF_LINKED_AMBIENT, DEFAULT_LINKED_AMBIENT_PCT)) / 100,
+    )
+
+
+def chain_conversion(item: dict[str, Any]) -> Conversion:
+    """Read the conversion of one sensor of the household chain."""
+    return Conversion(
+        mode=ConversionMode(item.get(CONF_MODE, ConversionMode.LUX)),
+        offset=float(item.get(CONF_LUX_OFFSET, 0.0)),
+        factor=float(item.get(CONF_LUX_FACTOR, 1.0)),
+        cloud_attenuation=float(item.get(CONF_CLOUD_ATTENUATION, Conversion.cloud_attenuation)),
+        cloud_exponent=float(item.get(CONF_CLOUD_EXPONENT, Conversion.cloud_exponent)),
+    )
+
+
+@dataclass(frozen=True)
+class Reading:
+    """The light level a room decides on, and where it comes from."""
+
+    lux: float
+    raw: float | None
+    entity: str
+    rank: int
+    """0: the room's sensor, 1: its own fallback, 2 and more: the household chain."""
+    held: bool = False
+    """True when lamps of another room light the sensor: the value read before is kept."""
+
+
+def outdoor_settings(data: Any) -> outdoor.OutdoorSettings:
+    """Read the settings of an outdoor room."""
+    return outdoor.OutdoorSettings(
+        mode=outdoor.OutdoorMode(data.get(CONF_OUTDOOR_MODE, outdoor.OutdoorMode.PRESENCE)),
+        level=float(data.get(CONF_OUTDOOR_LEVEL, outdoor.DEFAULT_LEVEL * 100)) / 100,
+        reduced_level=float(data.get(CONF_OUTDOOR_LATE_LEVEL, outdoor.DEFAULT_REDUCED_LEVEL * 100))
+        / 100,
+        reduced_from=_optional_time(data.get(CONF_OUTDOOR_LATE_FROM)),
+        kelvin=float(data.get(CONF_OUTDOOR_KELVIN, outdoor.DEFAULT_KELVIN)),
+        dark_lux=float(data.get(CONF_OUTDOOR_DARK_LUX, outdoor.DEFAULT_DARK_LUX)),
+        schedule_from=_optional_time(data.get(CONF_SCHEDULE_FROM)),
+        schedule_until=_optional_time(data.get(CONF_SCHEDULE_UNTIL)),
     )
 
 
@@ -285,7 +387,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             always_update=True,
         )
         options = entry.options
-        self.bedtime = _parse_time(options.get(CONF_BEDTIME, DEFAULT_BEDTIME))
+        self.fixed_bedtime = _parse_time(options.get(CONF_BEDTIME, DEFAULT_BEDTIME))
+        self.bedtime_entity: str | None = options.get(CONF_BEDTIME_ENTITY) or None
         self.wake_time = _parse_time(options.get(CONF_WAKE_TIME, DEFAULT_WAKE_TIME))
         profile = options.get(CONF_PROFILE, DEFAULT_PROFILE)
         self.profile = (
@@ -294,6 +397,13 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         timeout = float(options.get(CONF_MANUAL_TIMEOUT, DEFAULT_MANUAL_TIMEOUT_MIN))
         self.manual_timeout = timedelta(minutes=timeout) if timeout > 0 else None
         self.rooms = build_rooms(entry)
+        self.fallbacks: tuple[tuple[str, Conversion], ...] = tuple(
+            (item[CONF_ENTITY], chain_conversion(item))
+            for item in options.get(CONF_FALLBACKS, ())
+            if item.get(CONF_ENTITY)
+        )
+        stale = float(options.get(CONF_STALE_MIN, DEFAULT_STALE_MIN))
+        self.stale_after = timedelta(minutes=stale) if stale > 0 else None
         self.room_of_lamp = {
             lamp.lamp_id: room_id for room_id, c in self.rooms.items() for lamp in c.room.lamps
         }
@@ -323,6 +433,12 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self._went_off: dict[str, datetime] = {}
         """When each presence sensor last went from on to off (seen while running)."""
         self._was_bright: dict[str, bool] = {}
+        self._dark: dict[str, bool] = {}
+        self._readings: dict[str, Reading | None] = {}
+        self._clean: dict[tuple[str, str], tuple[float | None, datetime]] = {}
+        """Last value of a sensor read while no other room's lamp lit it, by (room, sensor)."""
+        self._fallback_since: dict[str, datetime] = {}
+        """Outdoor rooms: whether it was dark at the last computation (hysteresis)."""
         self._presence_timers: dict[str, Any] = {}
         self._observer = get_astral_observer(hass)
 
@@ -335,6 +451,9 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             entity_id
             for config in self.rooms.values()
             for entity_id in (
+                self.bedtime_entity,
+                config.illuminance_fallback,
+                *(entity for entity, _conversion in self.fallbacks),
                 *config.presence_sensors,
                 config.illuminance_sensor,
                 config.allow_entity,
@@ -505,6 +624,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             "last_presence": iso(self._last_presence),
             "sleep_since": iso(self._sleep_since) if self._sleep_mode else None,
             "sleep_at": iso(self._sleep_at),
+            "dark": sorted(r for r, dark in self._dark.items() if dark),
+            "fallback_since": {r: iso(t) for r, t in sorted(self._fallback_since.items())},
         }
 
     async def async_load(self) -> None:
@@ -524,6 +645,12 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             room: True for room in data.get("was_present", ()) if room in self.rooms
         }
         self._last_presence = moment(data.get("last_presence"))
+        self._dark = {room: True for room in data.get("dark", ()) if room in self.rooms}
+        self._fallback_since = {
+            room: since
+            for room, value in (data.get("fallback_since") or {}).items()
+            if room in self.rooms and (since := moment(value)) is not None
+        }
         if since := moment(data.get("sleep_since")):
             self._sleep_mode = True
             self._sleep_since = since
@@ -648,17 +775,127 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             lamps.append(replace(lamp, switch_only=switch_only))
         return tuple(lamps), tuple(unavailable)
 
+    @property
+    def bedtime(self) -> time:
+        """Bedtime of the day: from the bedtime entity when it gives a time, else the fixed one."""
+        if self.bedtime_entity:
+            state = self.hass.states.get(self.bedtime_entity)
+            if state is not None and (moment := entity_time(state.state)) is not None:
+                return moment
+        return self.fixed_bedtime
+
     def _illuminance(self, config: RoomConfig) -> float | None:
-        if not config.illuminance_sensor:
-            return None
-        state = self.hass.states.get(config.illuminance_sensor)
+        """Return the lux of the room's reading from the current computation."""
+        reading = self._readings.get(config.subentry_id)
+        return reading.lux if reading else None
+
+    def _conversion(self, entity: str) -> Conversion:
+        """Return how to read a sensor: its room's calibration, its chain settings, or lux."""
+        for config in self.rooms.values():
+            if config.illuminance_sensor == entity and (
+                config.lux_offset != 0.0 or config.lux_factor != 1.0
+            ):
+                return Conversion(offset=config.lux_offset, factor=config.lux_factor)
+        for chained, conversion in self.fallbacks:
+            if chained == entity:
+                return conversion
+        return Conversion()
+
+    def _sources(self, config: RoomConfig) -> list[tuple[str, int, Conversion, float]]:
+        """Return the room's light sources in order: (entity, rank, conversion, scale)."""
+        sources: list[tuple[str, int, Conversion, float]] = []
+        if config.illuminance_sensor:
+            own = Conversion(offset=config.lux_offset, factor=config.lux_factor)
+            sources.append((config.illuminance_sensor, 0, own, 1.0))
+        if config.illuminance_fallback:
+            fallback = config.illuminance_fallback
+            sources.append((fallback, 1, self._conversion(fallback), 1.0))
+        if config.use_global_fallback:
+            scale = 1.0 if config.outdoor is not None else config.transmission
+            sources.extend(
+                (entity, 2 + index, conversion, scale)
+                for index, (entity, conversion) in enumerate(self.fallbacks)
+            )
+        return sources
+
+    def linked(self, room_id: str) -> set[str]:
+        """Return the rooms of the same open space (a link set on either side counts)."""
+        config = self.rooms[room_id]
+        return {
+            other_id
+            for other_id, other in self.rooms.items()
+            if other_id != room_id
+            and (other_id in config.linked_rooms or room_id in other.linked_rooms)
+        }
+
+    def _lit_by_others(self, config: RoomConfig, entity: str, *, linked: bool = False) -> bool:
+        """Return True when a lamp of another room that lights this sensor is on.
+
+        Those are the rooms whose own sensor it is and, with ``linked``, the
+        rooms of the same open space.
+        """
+        neighbours = self.linked(config.subentry_id) if linked else set()
+        for room_id, other in self.rooms.items():
+            if room_id == config.subentry_id or (
+                other.illuminance_sensor != entity and room_id not in neighbours
+            ):
+                continue
+            for lamp in other.room.lamps:
+                state = self.hass.states.get(lamp.lamp_id)
+                if state is not None and state.state == STATE_ON:
+                    return True
+        return False
+
+    def _raw(self, entity: str, conversion: Conversion, now: datetime) -> tuple[bool, float | None]:
+        """Return (usable, raw value) for a source."""
+        if not conversion.needs_value:
+            return True, None
+        state = self.hass.states.get(entity)
+        if state is None or state.state in IGNORED_STATES:
+            return False, None
         try:
-            value = float(state.state) if state else None
+            value = float(state.state)
         except ValueError:
-            return None
-        if value is None:
-            return None
-        return corrected_lux(value, config.lux_offset, config.lux_factor)
+            return False, None
+        if self.stale_after is not None and now - state.last_reported > self.stale_after:
+            return False, None  # frozen sensor: it stopped reporting
+        return True, value
+
+    def _measure(self, config: RoomConfig, now: datetime, elevation: float) -> Reading | None:
+        """Read the first source that answers, converted to lux.
+
+        A sensor that also sees the lamps of other rooms (a shared or borrowed
+        sensor) only tells whether to switch on: while those lamps are on, the
+        value read before they came on is kept, for at most the staleness
+        delay; after that, the next source is used.
+        """
+        room_id = config.subentry_id
+        hold = self.stale_after or timedelta(minutes=DEFAULT_STALE_MIN)
+        sources = self._sources(config)
+        reading: Reading | None = None
+        for entity, rank, conversion, scale in sources:
+            usable, raw = self._raw(entity, conversion, now)
+            if not usable:
+                continue
+            held = False
+            if conversion.needs_value and self._lit_by_others(config, entity, linked=rank < 2):
+                clean = self._clean.get((room_id, entity))
+                if clean is None or now - clean[1] > hold:
+                    continue
+                raw, held = clean[0], True
+            elif conversion.needs_value:
+                self._clean[(room_id, entity)] = (raw, now)
+            lux = to_lux(raw, conversion, elevation)
+            if lux is None:
+                continue
+            reading = Reading(lux * scale, raw, entity, rank, held)
+            break
+        first = sources[0][1] if sources else None
+        if reading is None or reading.rank == first:
+            self._fallback_since.pop(room_id, None)
+        elif room_id not in self._fallback_since:
+            self._fallback_since[room_id] = now
+        return reading
 
     # --- computation -------------------------------------------------------
 
@@ -667,7 +904,29 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         now = now or dt_util.utcnow()
         elevation, rising = self._sun(now)
         presences = {room_id: self._presence(c, now) for room_id, c in self.rooms.items()}
-        ended = self._presence_ended(presences)
+        self._readings = {
+            room_id: self._measure(config, now, elevation) for room_id, config in self.rooms.items()
+        }
+        local = dt_util.as_local(now).time()
+        outdoors = {
+            room_id: self._outdoor_inputs(config, local, elevation, presences[room_id])
+            for room_id, config in self.rooms.items()
+            if config.outdoor is not None
+        }
+        glow = {
+            room_id: self._linked_glow(room_id, presences)
+            for room_id, config in self.rooms.items()
+            if config.outdoor is None
+        }
+        # Outdoor rooms "empty" when neither detection nor the schedule asks for light,
+        # linked rooms when no linked room is occupied and lit any more.
+        demand = {
+            room_id: outdoors[room_id][2]
+            if room_id in outdoors
+            else present or glow.get(room_id, False)
+            for room_id, present in presences.items()
+        }
+        ended = self._presence_ended(demand)
         self._expire_manual(now, ended)
         self._end_sleep_at_wake(now)
         clock = circadian_clock(
@@ -687,11 +946,138 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 presences[room_id],
                 ended=room_id in ended,
                 not_allowed_by=self._not_allowed_by(config, now),
+                outdoor_inputs=outdoors.get(room_id),
+                local_time=local,
+                glow=glow.get(room_id, False),
             )
             for room_id, config in self.rooms.items()
         }
         self._save_if_changed()
         return CircadianData(clock=clock, sun_elevation=elevation, sun_rising=rising, rooms=rooms)
+
+    def _outdoor_inputs(
+        self, config: RoomConfig, now: time, elevation: float, presence: bool
+    ) -> tuple[bool, bool, bool]:
+        """Return (dark, schedule active, light wanted) for an outdoor room."""
+        settings = config.outdoor
+        assert settings is not None
+        room_id = config.subentry_id
+        dark = outdoor.is_dark(
+            measured_lux=self._illuminance(config),
+            sun_elevation=elevation,
+            was_dark=self._dark.get(room_id, False),
+            dark_lux=settings.dark_lux,
+        )
+        self._dark[room_id] = dark
+        scheduled = outdoor.schedule_active(settings, now)
+        controls = self.controls[room_id]
+        wanted = dark and (scheduled or (settings.uses_presence and presence and controls.motion))
+        return dark, scheduled, wanted
+
+    def _outdoor_state(
+        self,
+        config: RoomConfig,
+        clock: CircadianClock,
+        presence: bool,
+        inputs: tuple[bool, bool, bool],
+        now: time,
+        *,
+        ended: bool,
+        not_allowed_by: str | None,
+    ) -> RoomState:
+        """Plan a fixed level and colour, lit only in the dark (see ``engine.outdoor``)."""
+        settings = config.outdoor
+        assert settings is not None
+        dark, scheduled, _wanted = inputs
+        controls = self.controls[config.subentry_id]
+        live, unavailable = self._live_lamps(config)
+        manual = tuple(lamp.lamp_id for lamp in live if lamp.lamp_id in self.manual)
+        adopted = tuple(
+            lamp.lamp_id
+            for lamp in live
+            if lamp.lamp_id in self.adopted and lamp.lamp_id not in manual
+        )
+        detected = presence and settings.uses_presence and controls.motion
+        level = outdoor.outdoor_level(settings, now, presence=detected)
+
+        def plan_for(lamps: list[Lamp]) -> RoomPlan:
+            return plan_fixed_level(
+                config.room,
+                clock,
+                level=level,
+                kelvin=settings.kelvin,
+                lamps=lamps,
+                scene=controls.scene,
+            )
+
+        plan = plan_for([lamp for lamp in live if lamp.lamp_id not in manual])
+        adopted_plan = (
+            plan_for([lamp for lamp in live if lamp.lamp_id in adopted]) if adopted else None
+        )
+        measured = self._illuminance(config)
+        decision = decide_outdoor(
+            automation_enabled=controls.automation,
+            motion_enabled=controls.motion,
+            allowed=not_allowed_by is None,
+            absence_pause=self.absence_pause,
+            presence=presence,
+            uses_presence=settings.uses_presence,
+            schedule_active=scheduled,
+            uses_schedule=settings.uses_schedule,
+            dark=dark or controls.scene is Scene.CLEANING,
+            measured_lux=measured,
+        )
+        return RoomState(
+            presence=presence,
+            measured_lux=measured,
+            plan=plan,
+            decision=decision,
+            manual_lamps=manual,
+            adopted_lamps=adopted,
+            adopted_plan=adopted_plan,
+            presence_ended=ended,
+            not_allowed_by=not_allowed_by if decision.reason is Reason.NOT_ALLOWED else None,
+            unavailable_lamps=unavailable,
+            schedule_active=scheduled if settings.uses_schedule else None,
+            reading=self._readings.get(config.subentry_id),
+            fallback_since=self._fallback_since.get(config.subentry_id),
+        )
+
+    def _linked_glow(self, room_id: str, presences: dict[str, bool]) -> bool:
+        """Return True when nobody is here but a linked room is occupied and lit."""
+        if self.rooms[room_id].linked_ambient <= 0 or presences.get(room_id):
+            return False
+        return any(presences.get(other) and other in self.lit for other in self.linked(room_id))
+
+    def _glow_plan(
+        self,
+        config: RoomConfig,
+        clock: CircadianClock,
+        elevation: float,
+        live: tuple[Lamp, ...],
+        manual: tuple[str, ...],
+    ) -> tuple[RoomPlan, Decision] | None:
+        """Plan dim ambient light next to an occupied room of the same open space."""
+        free = [lamp for lamp in live if lamp.lamp_id not in manual]
+        lamps = [lamp for lamp in free if lamp.layer is Layer.AMBIENT] or [
+            lamp for lamp in free if lamp.layer in (Layer.CEILING, Layer.AMBIENT)
+        ]
+        room = replace(config.room, need_factor=config.room.need_factor * config.linked_ambient)
+        plan = plan_room(room, clock, sun_elevation=elevation, profile=self.profile, lamps=lamps)
+        measured = self._illuminance(config)
+        dark = decide(
+            automation_enabled=True,
+            motion_enabled=True,
+            allowed=True,
+            absence_pause=False,
+            presence=True,
+            target_lux=plan.target.visual_lux,
+            measured_lux=measured,
+            was_bright_enough=self._was_bright.get(config.subentry_id, False),
+        )
+        if not dark.light_needed or not plan.distribution.settings:
+            return None
+        return plan, Decision(True, Reason.LINKED_ROOM, dark.measured_lux, dark.threshold_lux)
 
     def _room_state(
         self,
@@ -702,8 +1088,21 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         *,
         ended: bool = False,
         not_allowed_by: str | None = None,
+        outdoor_inputs: tuple[bool, bool, bool] | None = None,
+        local_time: time | None = None,
+        glow: bool = False,
     ) -> RoomState:
         controls = self.controls[config.subentry_id]
+        if config.outdoor is not None and outdoor_inputs is not None:
+            return self._outdoor_state(
+                config,
+                clock,
+                presence,
+                outdoor_inputs,
+                local_time or time(),
+                ended=ended,
+                not_allowed_by=not_allowed_by,
+            )
         live, unavailable = self._live_lamps(config)
         manual = tuple(lamp.lamp_id for lamp in live if lamp.lamp_id in self.manual)
         adopted = tuple(
@@ -748,6 +1147,11 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             measured_lux=None if controls.scene is Scene.CLEANING else measured,
             was_bright_enough=self._was_bright.get(config.subentry_id, False),
         )
+        if glow and decision.reason is Reason.NO_PRESENCE:
+            plan, decision = self._glow_plan(config, clock, elevation, live, manual) or (
+                plan,
+                decision,
+            )
         self._was_bright[config.subentry_id] = decision.reason is Reason.BRIGHT_ENOUGH
         return RoomState(
             presence=presence,
@@ -760,4 +1164,6 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             presence_ended=ended,
             not_allowed_by=not_allowed_by,
             unavailable_lamps=unavailable,
+            reading=self._readings.get(config.subentry_id),
+            fallback_since=self._fallback_since.get(config.subentry_id),
         )
