@@ -42,6 +42,10 @@ berkedip.
 Opsi **penghuni dengan kebutuhan cahaya lebih tinggi** menaikkan target ruangan
 sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.
 
+Pengaturan ruangan **Intensitas malam** menyesuaikan target malam ruangan (100 %
+secara bawaan): turunkan untuk malam yang lebih lembut, naikkan untuk lebih
+banyak cahaya.
+
 Target mengikuti hari. Target mulai turun saat matahari terbenam (setengah jalan
 menuju nilai malam di akhir senja) dan mencapai nilai malam 1 jam sebelum
 waktu tidur. Di malam hari cahaya turun: saat lampu ambien menyala penuh, lampu
@@ -306,7 +310,7 @@ Iluminansi horizontal rata-rata, dalam lux. Nilai-nilai ini masih sementara.
 | Lorong atau bordes | 100 | 50 | 3 |
 | Tangga | 100 | 75 | 5 |
 | Ruang keluarga | 150 | 75 | 3 |
-| Dapur | 300 | 150 | 5 |
+| Dapur | 300 | 100 | 5 |
 | Kamar tidur | 100 | 30 | 1 |
 | Ruang kerja | 300 | 150 | mati |
 | Kamar mandi | 200 | 100 | 3 |

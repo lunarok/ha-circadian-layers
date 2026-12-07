@@ -40,6 +40,10 @@ seu nível mínimo de regulação, onde muitas cintilam.
 A opção **ocupante com maior necessidade de luz** aumenta os objetivos da divisão
 em 50 %, por exemplo para uma pessoa com baixa visão.
 
+A definição de divisão **Intensidade da noite** ajusta o objetivo da noite da
+divisão (100 % por omissão): baixe-a para uma noite mais suave, suba-a para
+mais luz.
+
 O objetivo segue o dia. Começa a descer ao pôr do sol (a meio caminho do valor
 da noite no fim do crepúsculo) e atinge o valor da noite 1 hora antes de deitar.
 À noite a luz desce: quando as lâmpadas de ambiente estão na potência máxima, o
@@ -301,7 +305,7 @@ Iluminância horizontal média, em lux. Estes valores são provisórios.
 | Corredor ou patamar | 100 | 50 | 3 |
 | Escada | 100 | 75 | 5 |
 | Sala de estar | 150 | 75 | 3 |
-| Cozinha | 300 | 150 | 5 |
+| Cozinha | 300 | 100 | 5 |
 | Quarto | 100 | 30 | 1 |
 | Escritório | 300 | 150 | desligado |
 | Casa de banho | 200 | 100 | 3 |

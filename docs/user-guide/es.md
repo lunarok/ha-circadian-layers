@@ -40,6 +40,10 @@ de regulación, en el que muchas parpadean.
 La opción **ocupante con mayor necesidad de luz** aumenta los objetivos de la
 estancia un 50 %, por ejemplo para una persona con baja visión.
 
+El ajuste de estancia **Intensidad de la noche** escala el objetivo de noche de
+la estancia (100 % por defecto): bájelo para una noche más suave, súbalo para
+más luz.
+
 El objetivo sigue el día. Empieza a bajar con la puesta de sol (a medio
 camino del valor de la noche al final del crepúsculo) y alcanza el valor de la
 noche 1 hora antes de acostarse. Por la noche la luz baja: cuando las lámparas
@@ -308,7 +312,7 @@ Iluminancia horizontal media, en lux. Estos valores son provisionales.
 | Pasillo o rellano | 100 | 50 | 3 |
 | Escalera | 100 | 75 | 5 |
 | Salón | 150 | 75 | 3 |
-| Cocina | 300 | 150 | 5 |
+| Cocina | 300 | 100 | 5 |
 | Dormitorio | 100 | 30 | 1 |
 | Despacho | 300 | 150 | apagado |
 | Baño | 200 | 100 | 3 |

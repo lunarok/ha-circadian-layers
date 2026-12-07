@@ -271,7 +271,8 @@
             "allowed_until": "Encendido automático hasta",
             "allow_entity": "Solo cuando esto esté activo",
             "linked_rooms": "Mismo espacio abierto que",
-            "linked_ambient_pct": "Luz junto a una estancia vinculada ocupada"
+            "linked_ambient_pct": "Luz junto a una estancia vinculada ocupada",
+            "evening_level": "Intensidad de la noche"
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
@@ -288,7 +289,8 @@
             "allowed_until": "Fin de la franja. Puede ser después de medianoche.",
             "allow_entity": "Opcional: un sensor binario, ayudante, interruptor o programa que debe estar activo, por ejemplo tras la rutina de la mañana.",
             "linked_rooms": "Estancias que forman un solo espacio con esta (salón, mesa, porche). Sus lámparas no cuentan como luz del día en el sensor de esta estancia: mientras están encendidas, se conserva el valor anterior.",
-            "linked_ambient_pct": "Mientras una estancia vinculada está ocupada e iluminada, esta estancia, si no hay nadie y está oscuro, recibe esta parte de su objetivo en sus lámparas de ambiente, para evitar un agujero negro junto a la zona iluminada. 0: desactivado."
+            "linked_ambient_pct": "Mientras una estancia vinculada está ocupada e iluminada, esta estancia, si no hay nadie y está oscuro, recibe esta parte de su objetivo en sus lámparas de ambiente, para evitar un agujero negro junto a la zona iluminada. 0: desactivado.",
+            "evening_level": "Parte de la luz de noche habitual para esta estancia: menos del 100 % para una noche más suave, más para tener más luz. El día no cambia."
           }
         },
         "reconfigure": {
@@ -318,7 +320,8 @@
             "allowed_until": "Encendido automático hasta",
             "allow_entity": "Solo cuando esto esté activo",
             "linked_rooms": "Mismo espacio abierto que",
-            "linked_ambient_pct": "Luz junto a una estancia vinculada ocupada"
+            "linked_ambient_pct": "Luz junto a una estancia vinculada ocupada",
+            "evening_level": "Intensidad de la noche"
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
@@ -335,7 +338,8 @@
             "allowed_until": "Fin de la franja. Puede ser después de medianoche.",
             "allow_entity": "Opcional: un sensor binario, ayudante, interruptor o programa que debe estar activo, por ejemplo tras la rutina de la mañana.",
             "linked_rooms": "Estancias que forman un solo espacio con esta (salón, mesa, porche). Sus lámparas no cuentan como luz del día en el sensor de esta estancia: mientras están encendidas, se conserva el valor anterior.",
-            "linked_ambient_pct": "Mientras una estancia vinculada está ocupada e iluminada, esta estancia, si no hay nadie y está oscuro, recibe esta parte de su objetivo en sus lámparas de ambiente, para evitar un agujero negro junto a la zona iluminada. 0: desactivado."
+            "linked_ambient_pct": "Mientras una estancia vinculada está ocupada e iluminada, esta estancia, si no hay nadie y está oscuro, recibe esta parte de su objetivo en sus lámparas de ambiente, para evitar un agujero negro junto a la zona iluminada. 0: desactivado.",
+            "evening_level": "Parte de la luz de noche habitual para esta estancia: menos del 100 % para una noche más suave, más para tener más luz. El día no cambia."
           }
         },
         "outdoor": {

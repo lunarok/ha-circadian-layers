@@ -271,7 +271,8 @@
             "allowed_until": "Nyala otomatis sampai",
             "allow_entity": "Hanya saat ini menyala",
             "linked_rooms": "Ruang terbuka yang sama dengan",
-            "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni"
+            "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni",
+            "evening_level": "Intensitas malam"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -288,7 +289,8 @@
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
             "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi.",
             "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
-            "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati."
+            "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati.",
+            "evening_level": "Bagian dari cahaya malam biasa untuk ruangan ini: di bawah 100 % untuk malam yang lebih lembut, di atasnya untuk lebih banyak cahaya. Siang hari tidak berubah."
           }
         },
         "reconfigure": {
@@ -318,7 +320,8 @@
             "allowed_until": "Nyala otomatis sampai",
             "allow_entity": "Hanya saat ini menyala",
             "linked_rooms": "Ruang terbuka yang sama dengan",
-            "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni"
+            "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni",
+            "evening_level": "Intensitas malam"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -335,7 +338,8 @@
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
             "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi.",
             "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
-            "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati."
+            "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati.",
+            "evening_level": "Bagian dari cahaya malam biasa untuk ruangan ini: di bawah 100 % untuk malam yang lebih lembut, di atasnya untuk lebih banyak cahaya. Siang hari tidak berubah."
           }
         },
         "outdoor": {

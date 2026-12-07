@@ -83,7 +83,8 @@ ROOM_USAGE_TARGETS_LUX: dict[RoomUsage, tuple[float, float, float | None]] = {
     RoomUsage.PASSAGE: (100, 50, 3),
     RoomUsage.STAIRS: (100, 75, 5),
     RoomUsage.LIVING: (150, 75, 3),
-    RoomUsage.KITCHEN: (300, 150, 5),
+    # Evening 150 -> 100 lx on 2026-12-07 (Cédric found the kitchen too bright).
+    RoomUsage.KITCHEN: (300, 100, 5),
     RoomUsage.BEDROOM: (100, 30, 1),
     RoomUsage.OFFICE: (300, 150, None),
     RoomUsage.BATHROOM: (200, 100, 3),

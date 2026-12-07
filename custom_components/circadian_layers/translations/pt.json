@@ -271,7 +271,8 @@
             "allowed_until": "Ligar automaticamente até",
             "allow_entity": "Só quando isto estiver ligado",
             "linked_rooms": "Mesmo espaço aberto que",
-            "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada"
+            "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada",
+            "evening_level": "Intensidade da noite"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -288,7 +289,8 @@
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
             "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã.",
             "linked_rooms": "Divisões que formam um só espaço com esta (sala, mesa, varanda). As suas lâmpadas não contam como luz do dia no sensor desta divisão: enquanto estão acesas, mantém-se o valor anterior.",
-            "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado."
+            "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado.",
+            "evening_level": "Parte da luz de noite habitual para esta divisão: abaixo de 100 % para uma noite mais suave, acima para mais luz. O dia não muda."
           }
         },
         "reconfigure": {
@@ -318,7 +320,8 @@
             "allowed_until": "Ligar automaticamente até",
             "allow_entity": "Só quando isto estiver ligado",
             "linked_rooms": "Mesmo espaço aberto que",
-            "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada"
+            "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada",
+            "evening_level": "Intensidade da noite"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -335,7 +338,8 @@
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
             "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã.",
             "linked_rooms": "Divisões que formam um só espaço com esta (sala, mesa, varanda). As suas lâmpadas não contam como luz do dia no sensor desta divisão: enquanto estão acesas, mantém-se o valor anterior.",
-            "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado."
+            "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado.",
+            "evening_level": "Parte da luz de noite habitual para esta divisão: abaixo de 100 % para uma noite mais suave, acima para mais luz. O dia não muda."
           }
         },
         "outdoor": {

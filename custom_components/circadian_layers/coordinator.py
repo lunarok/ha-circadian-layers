@@ -34,6 +34,7 @@ from .const import (
     CONF_CLOUD_ATTENUATION,
     CONF_CLOUD_EXPONENT,
     CONF_ENTITY,
+    CONF_EVENING_LEVEL,
     CONF_FALLBACKS,
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
@@ -299,6 +300,8 @@ def _room_config(
     data = subentry.data
     usage = RoomUsage(data.get(CONF_USAGE, DEFAULT_USAGE))
     day, evening, night = ROOM_USAGE_TARGETS_LUX.get(usage, (0.0, 0.0, None))
+    # The room's own evening intensity, in % of the usage's evening value.
+    evening *= float(data.get(CONF_EVENING_LEVEL, 100)) / 100
     room = Room(
         area_m2=float(data.get(CONF_SURFACE, DEFAULT_SURFACE)),
         targets=curves.VisualTargets(day=day, evening=evening, night=night),
