@@ -19,6 +19,12 @@ MODE_COLOR_TEMP = "color_temp"
 COLOR_MODES = frozenset({"hs", "xy", "rgb", "rgbw", "rgbww"})
 DIMMABLE_MODES = frozenset({"brightness", MODE_COLOR_TEMP, "white"}) | COLOR_MODES
 
+# How a lamp is driven (diagnostic).
+KIND_ONOFF = "onoff"
+KIND_BRIGHTNESS = "brightness"
+KIND_COLOR_TEMP = "color_temp"
+KIND_COLOR = "color"
+
 # Smallest changes worth a command. PROVISIONAL.
 BRIGHTNESS_STEP = 3
 """Out of 255: about 1 %, below what the eye notices in a steady room."""
@@ -63,6 +69,17 @@ class LampCapabilities:
     def has_color(self) -> bool:
         """True when the lamp accepts an xy colour."""
         return bool(self.color_modes & COLOR_MODES)
+
+    @property
+    def kind(self) -> str:
+        """How the lamp is driven: onoff, brightness, color_temp or color."""
+        if not self.dimmable:
+            return KIND_ONOFF
+        if self.has_color:
+            return KIND_COLOR
+        if MODE_COLOR_TEMP in self.color_modes:
+            return KIND_COLOR_TEMP
+        return KIND_BRIGHTNESS
 
 
 @dataclass(frozen=True)

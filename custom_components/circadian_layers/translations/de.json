@@ -264,8 +264,10 @@
             "lumens": "Lichtstrom",
             "watts": "Leistung",
             "lamp_kind": "Lampentyp",
+            "lamp_count": "Anzahl der Lampen",
             "primary": "Hauptlampe ihrer Ebene",
             "min_level": "Minimaler Dimmwert",
+            "onoff_threshold": "Einschaltschwelle (Ein/Aus-Lampen)",
             "gamma": "Dimmkurve",
             "prefer_red": "Nachts Rot statt Warmweiß"
           },
@@ -275,8 +277,10 @@
             "lumens": "Steht auf der Verpackung oder dem Datenblatt. Leer lassen, um ihn aus der Leistung zu schätzen.",
             "watts": "Dient zur Schätzung des Lichtstroms, wenn die Lumen unbekannt sind.",
             "lamp_kind": "Dient zusammen mit der Leistung zur Schätzung des Lichtstroms.",
+            "lamp_count": "Für eine Gruppe gleicher Lampen: Der Lichtstrom oben gilt für eine Lampe. Eine Home-Assistant-Lichtgruppe wird automatisch gezählt.",
             "primary": "Die Hauptlampe wird zuerst genutzt; die anderen Lampen der Ebene ergänzen.",
             "min_level": "Niedrigster Wert, bei dem die Lampe stabil bleibt (viele flackern unter wenigen %).",
+            "onoff_threshold": "Nur für nicht dimmbare Lampen (Relais, Schaltermodul): Die Lampe geht mit voller Leistung an, sobald ihre Ebene nach den dimmbaren Lampen noch diesen Anteil ihres Lichtstroms braucht. Dimmbare Lampen werden immer zuerst genutzt.",
             "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt.",
             "prefer_red": "Für Farblampen: rotes Licht stört den Schlaf nachts noch weniger als sehr warmes Weiß."
           }

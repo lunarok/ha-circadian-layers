@@ -14,6 +14,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import LIGHT_LUX, EntityCategory, UnitOfTemperature
 
+from .controller import capabilities
 from .engine.decision import Reason
 from .engine.defaults import Phase
 from .engine.layers import layer_weights
@@ -40,6 +41,7 @@ class RoomSensorDescription(SensorEntityDescription):
 ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
     RoomSensorDescription(
         key="target_illuminance",
+        entity_category=EntityCategory.DIAGNOSTIC,
         device_class=SensorDeviceClass.ILLUMINANCE,
         native_unit_of_measurement=LIGHT_LUX,
         state_class=SensorStateClass.MEASUREMENT,
@@ -48,6 +50,7 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
     ),
     RoomSensorDescription(
         key="target_color_temperature",
+        entity_category=EntityCategory.DIAGNOSTIC,
         native_unit_of_measurement=KELVIN,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=0,
@@ -56,6 +59,7 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
     ),
     RoomSensorDescription(
         key="melanopic_edi",
+        entity_category=EntityCategory.DIAGNOSTIC,
         native_unit_of_measurement=LIGHT_LUX,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
@@ -64,6 +68,7 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
     ),
     RoomSensorDescription(
         key="requested_lumens",
+        entity_category=EntityCategory.DIAGNOSTIC,
         native_unit_of_measurement=LUMEN,
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=0,
@@ -158,6 +163,7 @@ class RoomValueSensor(RoomEntity, SensorEntity):
 class DecisionSensor(RoomEntity, SensorEntity):
     """Why the room is lit or not, with the planned lamp settings."""
 
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = [reason.value for reason in Reason]  # noqa: RUF012 - read only
     _attr_icon = "mdi:head-question-outline"
@@ -194,6 +200,7 @@ class DecisionSensor(RoomEntity, SensorEntity):
         lamps = {
             lamp.lamp_id: {
                 "layer": lamp.layer.value,
+                "kind": capabilities(self.hass.states.get(lamp.lamp_id)).kind,
                 "lumens": round(settings[lamp.lamp_id].lumens) if lamp.lamp_id in settings else 0,
                 "level_pct": round(settings[lamp.lamp_id].level * 100, 1)
                 if lamp.lamp_id in settings
@@ -210,7 +217,9 @@ class DecisionSensor(RoomEntity, SensorEntity):
             else None,
             "scene": self.coordinator.controls[self.room_id].scene.value,
             "edi_capped": state.plan.capped,
+            "not_allowed_by": state.not_allowed_by,
             "manual_lamps": list(state.manual_lamps),
+            "unavailable_lamps": list(state.unavailable_lamps),
             "adopted_lamps": list(state.adopted_lamps),
             "lamps": lamps,
         }

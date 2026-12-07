@@ -10,12 +10,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from homeassistant.const import ATTR_ENTITY_ID
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .const import (
     CONF_AREA,
     CONF_ENABLED,
+    CONF_LAMP_COUNT,
     CONF_LAMP_KIND,
     CONF_LAMPS,
     CONF_LAYER,
@@ -62,6 +64,10 @@ def guess_values(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
     }
     if guess.lumens:
         values[CONF_LUMENS] = guess.lumens
+    # A Home Assistant light group lists its members: its output is theirs added up.
+    members = state.attributes.get(ATTR_ENTITY_ID) if state else None
+    if isinstance(members, list | tuple) and len(members) > 1:
+        values[CONF_LAMP_COUNT] = len(members)
     return values
 
 

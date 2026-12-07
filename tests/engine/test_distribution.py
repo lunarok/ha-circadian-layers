@@ -125,3 +125,48 @@ def test_no_lamp_level_above_one():
     lamps = [Lamp("a", A, 300), Lamp("b", A, 300, primary=True), Lamp("c", C, 100)]
     result = distribute({A: 5000, C: 5000}, lamps)
     assert all(0 <= s.level <= 1 for s in result.settings.values())
+
+
+# --- lamps that can only be switched on or off ---------------------------------
+
+
+def test_switch_only_lamp_alone_follows_its_threshold():
+    mirror = Lamp("mirror", A, 750, switch_only=True)
+    below = distribute({A: 200}, [mirror]).settings["mirror"]  # 27 % of its output
+    above = distribute({A: 250}, [mirror]).settings["mirror"]  # 33 %
+    assert below.level == 0
+    assert above.level == 1
+    assert above.lumens == 750
+
+
+def test_switch_only_lamp_threshold_is_configurable():
+    mirror = Lamp("mirror", A, 750, switch_only=True, onoff_threshold=0.2)
+    assert distribute({A: 200}, [mirror]).settings["mirror"].level == 1
+
+
+def test_dimmable_lamps_are_used_before_switch_only_lamps():
+    dimmable = Lamp("ceiling", A, 800)
+    mirror = Lamp("mirror", A, 750, switch_only=True)
+    result = distribute({A: 600}, [dimmable, mirror])
+    assert result.settings["mirror"].level == 0
+    assert result.settings["ceiling"].level == pytest.approx(0.75)
+
+
+def test_switch_only_lamp_goes_on_when_dimmable_lamps_are_short():
+    dimmable = Lamp("ceiling", A, 800)
+    mirror = Lamp("mirror", A, 750, switch_only=True)
+    result = distribute({A: 1200}, [dimmable, mirror])
+    # 400 lm short = 53 % of the mirror: it goes on at full output...
+    assert result.settings["mirror"].level == 1
+    # ... and the dimmable lamp only gives the rest.
+    assert result.settings["ceiling"].lumens == pytest.approx(450)
+    assert result.delivered_lumens == pytest.approx(1200)
+
+
+def test_switch_only_lamp_stays_off_for_a_small_shortfall():
+    dimmable = Lamp("ceiling", A, 800)
+    mirror = Lamp("mirror", A, 750, switch_only=True)
+    result = distribute({A: 900}, [dimmable, mirror])  # 100 lm short = 13 %
+    assert result.settings["mirror"].level == 0
+    assert result.settings["ceiling"].level == 1
+    assert result.unmet_lumens == pytest.approx(100)

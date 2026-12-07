@@ -62,6 +62,7 @@ from .const import (
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_SENSOR,
+    CONF_LAMP_COUNT,
     CONF_LAMP_KIND,
     CONF_LAMPS,
     CONF_LAYER,
@@ -73,6 +74,7 @@ from .const import (
     CONF_MIN_LEVEL,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
+    CONF_ONOFF_THRESHOLD,
     CONF_PREFER_RED,
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
@@ -88,6 +90,7 @@ from .const import (
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
+    DEFAULT_ONOFF_THRESHOLD_PCT,
     DEFAULT_PROFILE,
     DEFAULT_SURFACE,
     DEFAULT_USAGE,
@@ -705,10 +708,17 @@ def _lamp_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_LAMP_KIND, default=values.get(CONF_LAMP_KIND, DEFAULT_LAMP_KIND)
             ): _select(LAMP_KINDS, "lamp_kind"),
+            vol.Required(CONF_LAMP_COUNT, default=values.get(CONF_LAMP_COUNT, 1)): _number(
+                min=1, max=50, step=1
+            ),
             vol.Required(CONF_PRIMARY, default=values.get(CONF_PRIMARY, False)): BooleanSelector(),
             vol.Required(
                 CONF_MIN_LEVEL, default=values.get(CONF_MIN_LEVEL, DEFAULT_MIN_LEVEL_PCT)
             ): _number(min=0, max=50, step=0.5, unit="%"),
+            vol.Required(
+                CONF_ONOFF_THRESHOLD,
+                default=values.get(CONF_ONOFF_THRESHOLD, DEFAULT_ONOFF_THRESHOLD_PCT),
+            ): _number(min=1, max=100, step=1, unit="%"),
             vol.Required(CONF_GAMMA, default=values.get(CONF_GAMMA, DEFAULT_GAMMA)): _number(
                 min=0.5, max=3, step=0.1
             ),
@@ -722,6 +732,8 @@ def _lamp_schema(values: dict[str, Any]) -> vol.Schema:
 def _validate_lamp(user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
     """Fill lumens from watts when needed; return the data and form errors."""
     data = dict(user_input)
+    if CONF_LAMP_COUNT in data:
+        data[CONF_LAMP_COUNT] = int(data[CONF_LAMP_COUNT])
     if not data.get(CONF_ENABLED, True) or data.get(CONF_LUMENS):
         return data, {}
     if data.get(CONF_WATTS):

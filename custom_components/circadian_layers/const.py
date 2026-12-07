@@ -69,6 +69,8 @@ CONF_PRIMARY: Final = "primary"
 CONF_MIN_LEVEL: Final = "min_level"
 CONF_GAMMA: Final = "gamma"
 CONF_PREFER_RED: Final = "prefer_red"
+CONF_ONOFF_THRESHOLD: Final = "onoff_threshold"
+CONF_LAMP_COUNT: Final = "lamp_count"
 
 LAYERS: Final = tuple(layer.value for layer in Layer)
 DEFAULT_LAYER: Final = Layer.AMBIENT.value
@@ -76,3 +78,9 @@ LAMP_KINDS: Final = tuple(LAMP_EFFICACY_LM_PER_W)
 DEFAULT_LAMP_KIND: Final = "led_bulb"
 DEFAULT_MIN_LEVEL_PCT: Final = 2.0
 DEFAULT_GAMMA: Final = 1.0
+DEFAULT_ONOFF_THRESHOLD_PCT: Final = 30.0
+"""An on/off lamp goes on when its layer still needs this share of its output."""
+
+# Why presence may not switch a room on (Decision attribute ``not_allowed_by``).
+NOT_ALLOWED_ENTITY: Final = "allow_entity"
+NOT_ALLOWED_SCHEDULE: Final = "schedule"

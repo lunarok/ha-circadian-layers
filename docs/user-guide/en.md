@@ -110,6 +110,16 @@ switch or schedule, for example "morning routine done"). Outside them, presence
 does not switch the room on; a room already lit stays lit until it empties.
 Lamp option: **Use red instead of warm white at night**, for colour lamps.
 
+**Lamps that cannot dim** (a relay or wall switch module, colour mode `onoff`)
+only receive on and off, never a brightness or a colour. The dimmable lamps of
+their layer are used first; an on/off lamp goes on, at full output, once its
+layer still needs at least its **switch-on threshold** (30 % of its output by
+default). Lamps that dim without colour temperature never receive a colour.
+**Number of lamps**: for a group of identical lamps, enter the output of one
+lamp and the number of lamps (counted for you for a Home Assistant light
+group). A lamp that does not answer (unavailable) is left out of the plan until
+it comes back: the other lamps make up for it.
+
 ## Entities
 
 Each room gets a **Circadian Layers** device placed in its area, so the
@@ -133,10 +143,18 @@ lights off but leaves these switches as they are.
 - **Missing lumens** (diagnostic): light the lamps cannot produce. Above zero,
   the room's lamps are too weak for its target.
 - **Decision**: why the room is lit or not. Its attributes give the measured
-  level, the threshold and the planned output of each lamp.
+  level, the threshold, the planned output of each lamp and how it is driven
+  (`kind`: onoff, brightness, color_temp or color), the lamps that do not
+  answer (`unavailable_lamps`), and what keeps the room from switching on when
+  it is not allowed (`not_allowed_by`: allow_entity or schedule).
 - **Scene**: normal, cleaning (every lamp at full output), cinema (dim ambient
   light), sleep (night lighting) or work (day level kept in the evening, more
   task light). These effects are provisional.
+
+Only the **Scene** selector is a regular entity. The sensors (targets, lumens,
+presence, decision) are diagnostic entities and the switches configuration
+entities: Home Assistant leaves both out of area cards and generated dashboards,
+while automations, scripts and the device page use them as usual.
 
 Household entities: **Sleep mode** (night everywhere), **Pause while away** and
 **Circadian phase**, whose attributes give the hours to bedtime, the sun

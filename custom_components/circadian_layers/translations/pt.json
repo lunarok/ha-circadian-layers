@@ -264,8 +264,10 @@
             "lumens": "Fluxo luminoso",
             "watts": "Potência",
             "lamp_kind": "Tipo de lâmpada",
+            "lamp_count": "Número de lâmpadas",
             "primary": "Lâmpada principal da sua camada",
             "min_level": "Nível mínimo",
+            "onoff_threshold": "Limiar de acendimento (lâmpadas liga/desliga)",
             "gamma": "Curva de regulação",
             "prefer_red": "Vermelho em vez de branco quente à noite"
           },
@@ -275,8 +277,10 @@
             "lumens": "Indicado na caixa ou na ficha do produto. Deixe vazio para o estimar a partir da potência.",
             "watts": "Serve para estimar o fluxo quando os lúmens são desconhecidos.",
             "lamp_kind": "Serve, com a potência, para estimar o fluxo.",
+            "lamp_count": "Para um grupo de lâmpadas idênticas: o fluxo luminoso acima é o de uma só lâmpada. Um grupo de luzes do Home Assistant é contado automaticamente.",
             "primary": "A lâmpada principal é usada primeiro; as outras lâmpadas da camada completam.",
             "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
+            "onoff_threshold": "Apenas para lâmpadas sem regulação (relé, módulo de interruptor): a lâmpada acende, a plena potência, quando a sua camada ainda precisa desta parte do seu fluxo depois das lâmpadas reguláveis, sempre usadas primeiro.",
             "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
             "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente."
           }

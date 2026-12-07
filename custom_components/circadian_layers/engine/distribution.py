@@ -10,7 +10,11 @@ Rule "B" of the specification:
    layer is marked primary, the primary lamp first and the others as top-up;
 4. a lamp asked for less than its minimum level is either raised to its minimum
    (if the request is at least half of it) or switched off, and its lumens go to
-   the other lamps of the layer.
+   the other lamps of the layer;
+5. a lamp that can only be switched on or off (no dimming) comes last in its
+   layer: it goes on, at full output, only when the dimmable lamps of the layer
+   cannot produce the budget and what is left is at least its threshold of its
+   own output; the dimmable lamps then share what it does not cover.
 """
 
 from __future__ import annotations
@@ -18,7 +22,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
-from .defaults import DEFAULT_MIN_LEVEL, LAYER_FALLBACK, Layer
+from .defaults import DEFAULT_MIN_LEVEL, DEFAULT_ONOFF_THRESHOLD, LAYER_FALLBACK, Layer
 
 _EPSILON = 1e-9
 
@@ -33,6 +37,10 @@ class Lamp:
     min_level: float = DEFAULT_MIN_LEVEL
     """Lowest stable output level (0-1); below it the lamp flickers or goes out."""
     primary: bool = False
+    switch_only: bool = False
+    """The lamp can only be switched on or off (no brightness)."""
+    onoff_threshold: float = DEFAULT_ONOFF_THRESHOLD
+    """On/off lamps: share of their output the layer must still need for them to go on."""
 
     def __post_init__(self) -> None:
         """Validate values."""
@@ -176,6 +184,29 @@ def _primary_first(budget: float, lamps: Sequence[Lamp]) -> dict[str, float]:
     return levels
 
 
+def _with_switch_only(budget: float, lamps: Sequence[Lamp]) -> dict[str, float]:
+    """Dimmable lamps first; on/off lamps go on, at full output, for what they cannot give."""
+    dimmable = [lamp for lamp in lamps if not lamp.switch_only]
+    switched = sorted(
+        (lamp for lamp in lamps if lamp.switch_only), key=lambda lamp: -lamp.max_lumens
+    )
+    capacity = sum(lamp.max_lumens for lamp in dimmable)
+    levels: dict[str, float] = {}
+    covered = 0.0
+    for lamp in switched:
+        short = budget - capacity - covered
+        on = short > _EPSILON and short / lamp.max_lumens >= lamp.onoff_threshold
+        levels[lamp.lamp_id] = 1.0 if on else 0.0
+        covered += lamp.max_lumens if on else 0.0
+    rest = max(0.0, budget - covered)
+    if dimmable:
+        if any(lamp.primary for lamp in dimmable):
+            levels.update(_primary_first(rest, dimmable))
+        else:
+            levels.update(_proportional(rest, dimmable))
+    return levels
+
+
 def distribute(layer_budgets: Mapping[Layer, float], lamps: Sequence[Lamp]) -> Distribution:
     """Split lumen budgets per layer between the lamps of the room.
 
@@ -198,7 +229,9 @@ def distribute(layer_budgets: Mapping[Layer, float], lamps: Sequence[Lamp]) -> D
     layer_lumens: dict[Layer, float] = {}
     for layer, members in by_layer.items():
         budget = budgets.get(layer, 0.0)
-        if any(lamp.primary for lamp in members):
+        if any(lamp.switch_only for lamp in members):
+            levels = _with_switch_only(budget, members)
+        elif any(lamp.primary for lamp in members):
             levels = _primary_first(budget, members)
         else:
             levels = _proportional(budget, members)

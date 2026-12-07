@@ -111,6 +111,17 @@ ligado** (um sensor binário, auxiliar, interruptor ou agenda, por exemplo
 já acesa fica acesa até ficar vazia. Opção da lâmpada: **Vermelho em vez de
 branco quente à noite**, para lâmpadas de cor.
 
+**Lâmpadas sem regulação** (relé ou módulo de interruptor, modo de cor `onoff`):
+só recebem ligar e desligar, nunca um brilho ou uma cor. As lâmpadas reguláveis
+da sua camada são usadas primeiro; uma lâmpada liga/desliga acende, a plena
+potência, quando a sua camada ainda precisa de pelo menos o seu **limiar de
+acendimento** (30 % do seu fluxo por omissão). As lâmpadas reguláveis sem
+temperatura de cor nunca recebem uma cor. **Número de lâmpadas**: para um grupo
+de lâmpadas idênticas, indique o fluxo de uma lâmpada e o número de lâmpadas
+(contado automaticamente para um grupo de luzes do Home Assistant). Uma lâmpada
+que não responde (indisponível) fica fora do plano até voltar: as outras
+compensam.
+
 ## Entidades
 
 Cada divisão recebe um dispositivo **Circadian Layers** colocado na sua área,
@@ -135,10 +146,19 @@ luzes mas deixa estes interruptores como estão.
 - **Lúmens em falta** (diagnóstico): a luz que as lâmpadas não conseguem dar.
   Acima de zero, as lâmpadas são fracas demais para o objetivo.
 - **Decisão**: porque é que a divisão está iluminada ou não. Os atributos dão o
-  nível medido, o limiar e a potência prevista de cada lâmpada.
+  nível medido, o limiar, a potência prevista de cada lâmpada e como é
+  controlada (`kind`: onoff, brightness, color_temp ou color), as lâmpadas que
+  não respondem (`unavailable_lamps`) e, quando não é permitido, o que o impede
+  (`not_allowed_by`: allow_entity ou schedule).
 - **Cena**: normal, limpeza (todas as lâmpadas no máximo), cinema (luz ambiente
   fraca), sono (iluminação noturna) ou trabalho (nível de dia mantido à noite,
   mais luz de tarefa). Estes efeitos são provisórios.
+
+Só o seletor **Cena** é uma entidade normal. Os sensores (alvos, lúmens,
+presença, decisão) são entidades de diagnóstico e os interruptores entidades de
+configuração: o Home Assistant deixa-os fora dos cartões de área e dos painéis
+gerados, enquanto automatizações, scripts e a página do dispositivo os usam
+como sempre.
 
 Entidades da casa: **Modo de sono** (noite em todo o lado), **Pausa na ausência** e
 **Fase circadiana**, cujos atributos dão as horas até deitar, a elevação do sol
