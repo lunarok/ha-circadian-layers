@@ -15,6 +15,9 @@ SUBENTRY_LAMP: Final = "lamp"
 # Global entry (options)
 CONF_BEDTIME: Final = "bedtime"
 CONF_WAKE_TIME: Final = "wake_time"
+CONF_BEDTIME_ENTITY: Final = "bedtime_entity"
+"""An input_datetime or a time sensor that gives the bedtime, which may change daily."""
+BEDTIME_ENTITY_DOMAINS: Final = ("input_datetime", "sensor")
 CONF_PROFILE: Final = "profile"
 CONF_MANUAL_TIMEOUT: Final = "manual_timeout"
 

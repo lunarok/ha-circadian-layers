@@ -219,6 +219,18 @@ Serviços:
   hora de acordar.
 - **Devolver as lâmpadas ao automático** (`circadian_layers.reset_manual`): para
   algumas áreas ou para todas as divisões.
+- **Escolher a cena** (`circadian_layers.set_scene`): coloca as divisões de
+  várias áreas na mesma cena de uma só vez, por exemplo `cinema` para a sala e a
+  mesa em conjunto. `normal` volta ao funcionamento habitual.
+
+**Hora de deitar que muda todos os dias.** A hora de deitar guia o fim do dia
+(luz reduzida nas 3 horas anteriores) e o início da noite. Nas definições da
+casa, **Hora de deitar a partir de uma entidade** aceita um `input_datetime` ou
+um sensor de hora (por exemplo uma hora de oração mais 30 minutos, ou o
+despertador do telemóvel): enquanto der uma hora, substitui a hora fixa, e o
+sensor **Fase circadiana** mostra a hora usada. O serviço **Iniciar a hora de
+deitar** é diferente: não muda a hora de deitar, liga o modo de sono (noite em
+todo o lado) agora ou à hora indicada, por uma noite.
 
 ## Valores predefinidos
 

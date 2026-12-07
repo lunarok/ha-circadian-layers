@@ -225,6 +225,19 @@ Dienste:
   Anwesenheit nach der Weckzeit.
 - **Lampen an die Automatik zurückgeben** (`circadian_layers.reset_manual`): für
   bestimmte Bereiche oder für alle Räume.
+- **Szene wählen** (`circadian_layers.set_scene`): setzt die Räume mehrerer
+  Bereiche mit einem Aufruf in dieselbe Szene, etwa `cinema` für Wohnzimmer und
+  Esstisch zusammen. `normal` kehrt zum üblichen Verhalten zurück.
+
+**Schlafenszeit, die sich täglich ändert.** Die Schlafenszeit steuert den Abend
+(weniger Licht in den 3 Stunden davor) und den Beginn der Nacht. In den
+Haushaltseinstellungen nimmt **Schlafenszeit aus einer Entität** ein
+`input_datetime` oder einen Zeitsensor (etwa eine Gebetszeit plus 30 Minuten
+oder den Handywecker): Solange er eine Uhrzeit liefert, ersetzt er die feste
+Schlafenszeit, und der Sensor **Zirkadiane Phase** zeigt die verwendete Zeit.
+Der Dienst **Schlafenszeit starten** ist etwas anderes: Er verschiebt die
+Schlafenszeit nicht, sondern schaltet den Schlafmodus (überall Nacht) jetzt oder
+zur angegebenen Zeit für eine Nacht ein.
 
 ## Standardwerte
 

@@ -31,6 +31,7 @@ from .const import (
     CONF_ALLOWED_UNTIL,
     CONF_AREA,
     CONF_BEDTIME,
+    CONF_BEDTIME_ENTITY,
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_SENSOR,
@@ -229,6 +230,24 @@ def _lamp_modes(state: Any) -> Any:
     return state.attributes.get("supported_color_modes") if state is not None else None
 
 
+def entity_time(value: str) -> time | None:
+    """Read a time of day from an input_datetime or a timestamp sensor (None if none)."""
+    if value in IGNORED_STATES:
+        return None
+    try:
+        return time.fromisoformat(value)
+    except ValueError:
+        pass
+    if dt_util.parse_date(value) is not None:
+        return None  # a date without time
+    moment = dt_util.parse_datetime(value)
+    if moment is None:
+        return None
+    if moment.tzinfo is not None:
+        moment = dt_util.as_local(moment)
+    return moment.time().replace(microsecond=0)
+
+
 def _optional_time(value: str | None) -> time | None:
     return _parse_time(value) if value else None
 
@@ -285,7 +304,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             always_update=True,
         )
         options = entry.options
-        self.bedtime = _parse_time(options.get(CONF_BEDTIME, DEFAULT_BEDTIME))
+        self.fixed_bedtime = _parse_time(options.get(CONF_BEDTIME, DEFAULT_BEDTIME))
+        self.bedtime_entity: str | None = options.get(CONF_BEDTIME_ENTITY) or None
         self.wake_time = _parse_time(options.get(CONF_WAKE_TIME, DEFAULT_WAKE_TIME))
         profile = options.get(CONF_PROFILE, DEFAULT_PROFILE)
         self.profile = (
@@ -335,6 +355,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             entity_id
             for config in self.rooms.values()
             for entity_id in (
+                self.bedtime_entity,
                 *config.presence_sensors,
                 config.illuminance_sensor,
                 config.allow_entity,
@@ -659,6 +680,15 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         if value is None:
             return None
         return corrected_lux(value, config.lux_offset, config.lux_factor)
+
+    @property
+    def bedtime(self) -> time:
+        """Bedtime of the day: from the bedtime entity when it gives a time, else the fixed one."""
+        if self.bedtime_entity:
+            state = self.hass.states.get(self.bedtime_entity)
+            if state is not None and (moment := entity_time(state.state)) is not None:
+                return moment
+        return self.fixed_bedtime
 
     # --- computation -------------------------------------------------------
 

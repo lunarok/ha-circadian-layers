@@ -11,17 +11,26 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 
 from .const import DOMAIN
+from .engine.scenes import Scene
 
 if TYPE_CHECKING:
     from .coordinator import CircadianCoordinator
 
 SERVICE_BEDTIME = "bedtime"
 SERVICE_RESET_MANUAL = "reset_manual"
+SERVICE_SET_SCENE = "set_scene"
 ATTR_AT = "at"
 ATTR_AREA = "area"
+ATTR_SCENE = "scene"
 
 BEDTIME_SCHEMA = vol.Schema({vol.Optional(ATTR_AT): cv.time})
 RESET_MANUAL_SCHEMA = vol.Schema({vol.Optional(ATTR_AREA): vol.All(cv.ensure_list, [cv.string])})
+SET_SCENE_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_AREA): vol.All(cv.ensure_list, [cv.string]),
+        vol.Required(ATTR_SCENE): vol.In([scene.value for scene in Scene]),
+    }
+)
 
 
 def _coordinator(hass: HomeAssistant) -> CircadianCoordinator:
@@ -49,6 +58,17 @@ def async_setup_services(hass: HomeAssistant) -> None:
         coordinator.clear_manual(rooms)
         coordinator.async_recompute()
 
+    async def set_scene(call: ServiceCall) -> None:
+        coordinator = _coordinator(hass)
+        areas = call.data[ATTR_AREA]
+        rooms = [room_id for room_id, c in coordinator.rooms.items() if c.area_id in areas]
+        if not rooms:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_room")
+        for room_id in rooms:
+            coordinator.controls[room_id].scene = Scene(call.data[ATTR_SCENE])
+        coordinator.async_recompute()
+
+    hass.services.async_register(DOMAIN, SERVICE_SET_SCENE, set_scene, schema=SET_SCENE_SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_BEDTIME, bedtime, schema=BEDTIME_SCHEMA)
     hass.services.async_register(
         DOMAIN, SERVICE_RESET_MANUAL, reset_manual, schema=RESET_MANUAL_SCHEMA

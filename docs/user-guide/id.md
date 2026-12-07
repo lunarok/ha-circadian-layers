@@ -222,6 +222,18 @@ Layanan:
   jam bangun.
 - **Kembalikan lampu ke otomatis** (`circadian_layers.reset_manual`): untuk area
   tertentu atau untuk semua ruangan.
+- **Atur adegan** (`circadian_layers.set_scene`): menempatkan ruangan dari
+  beberapa area ke adegan yang sama sekaligus, misalnya `cinema` untuk ruang
+  keluarga dan meja makan bersama. `normal` kembali ke perilaku biasa.
+
+**Waktu tidur yang berubah setiap hari.** Waktu tidur mengatur malam hari
+(cahaya diturunkan selama 3 jam sebelumnya) dan awal malam. Di pengaturan rumah,
+**Waktu tidur dari entitas** menerima `input_datetime` atau sensor waktu
+(misalnya waktu salat ditambah 30 menit, atau alarm ponsel): selama memberi jam,
+nilainya menggantikan waktu tidur tetap, dan sensor **Fase sirkadian**
+menampilkan waktu yang dipakai. Layanan **Mulai waktu tidur** berbeda: layanan
+ini tidak menggeser waktu tidur, melainkan menyalakan mode tidur (malam di
+mana-mana) sekarang atau pada jam yang diberikan, untuk satu malam.
 
 ## Nilai bawaan
 

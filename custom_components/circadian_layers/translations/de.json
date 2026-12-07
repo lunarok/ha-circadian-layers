@@ -123,6 +123,15 @@
         "halogen": "Halogen",
         "incandescent": "Glühlampe"
       }
+    },
+    "scene": {
+      "options": {
+        "normal": "Normal",
+        "cleaning": "Putzen",
+        "cinema": "Kino",
+        "sleep": "Schlaf",
+        "work": "Arbeit"
+      }
     }
   },
   "config": {
@@ -132,12 +141,14 @@
         "description": "Haushaltseinstellungen. Räume und Lampen werden danach auf der Seite der Integration hinzugefügt.",
         "data": {
           "bedtime": "Schlafenszeit",
+          "bedtime_entity": "Schlafenszeit aus einer Entität",
           "wake_time": "Weckzeit",
           "profile": "Zirkadianes Profil",
           "manual_timeout": "Zurück zur Automatik nach"
         },
         "data_description": {
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
+          "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Schlafenszeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit oben.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist."
@@ -151,12 +162,14 @@
         "title": "Haushaltseinstellungen",
         "data": {
           "bedtime": "Schlafenszeit",
+          "bedtime_entity": "Schlafenszeit aus einer Entität",
           "wake_time": "Weckzeit",
           "profile": "Zirkadianes Profil",
           "manual_timeout": "Zurück zur Automatik nach"
         },
         "data_description": {
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
+          "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Schlafenszeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit oben.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist."
@@ -364,11 +377,28 @@
           "description": "Leer lassen für alle Räume."
         }
       }
+    },
+    "set_scene": {
+      "name": "Szene wählen",
+      "description": "Setzt die Räume der angegebenen Bereiche mit einem Aufruf in eine Szene.",
+      "fields": {
+        "area": {
+          "name": "Bereiche",
+          "description": "Zu ändernde Räume."
+        },
+        "scene": {
+          "name": "Szene",
+          "description": "Normal kehrt zum üblichen Verhalten zurück."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers ist nicht geladen."
+    },
+    "no_room": {
+      "message": "Keiner dieser Bereiche ist ein Circadian-Layers-Raum."
     }
   },
   "issues": {

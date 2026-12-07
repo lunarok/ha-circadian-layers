@@ -228,6 +228,20 @@ Services :
   après l'heure de réveil.
 - **Rendre les lampes à l'automatique** (`circadian_layers.reset_manual`) : pour
   certaines zones ou pour toutes les pièces.
+- **Choisir la scène** (`circadian_layers.set_scene`) : met les pièces de
+  plusieurs zones dans une même scène en un seul appel, par exemple `cinema`
+  pour le salon et la table ensemble. `normal` revient au fonctionnement
+  habituel.
+
+**Heure de coucher qui change chaque jour.** L'heure de coucher pilote la
+soirée (lumière réduite pendant les 3 heures qui la précèdent) et le début de la
+nuit. Dans les réglages du foyer, **Heure de coucher depuis une entité** accepte
+un `input_datetime` ou un capteur horaire (par exemple une heure de prière plus
+30 minutes, ou le réveil du téléphone) : tant qu'il donne une heure, il remplace
+l'heure fixe, et le capteur **Phase circadienne** affiche l'heure retenue. Le
+service **Lancer le coucher** est différent : il ne déplace pas l'heure de
+coucher, il active le mode sommeil (nuit partout) maintenant ou à l'heure
+donnée, pour une nuit.
 
 ## Valeurs par défaut
 

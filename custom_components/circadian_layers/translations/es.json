@@ -123,6 +123,15 @@
         "halogen": "Halógena",
         "incandescent": "Incandescente"
       }
+    },
+    "scene": {
+      "options": {
+        "normal": "Normal",
+        "cleaning": "Limpieza",
+        "cinema": "Cine",
+        "sleep": "Sueño",
+        "work": "Trabajo"
+      }
     }
   },
   "config": {
@@ -132,12 +141,14 @@
         "description": "Ajustes del hogar. Las estancias y lámparas se añaden después desde la página de la integración.",
         "data": {
           "bedtime": "Hora de acostarse",
+          "bedtime_entity": "Hora de acostarse desde una entidad",
           "wake_time": "Hora de despertar",
           "profile": "Perfil circadiano",
           "manual_timeout": "Volver a automático tras"
         },
         "data_description": {
           "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
+          "bedtime_entity": "Opcional: un input_datetime o un sensor de hora, para una hora de acostarse que cambia cada día. Mientras dé una hora, sustituye a la hora de arriba.",
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
           "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra.",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía."
@@ -151,12 +162,14 @@
         "title": "Ajustes del hogar",
         "data": {
           "bedtime": "Hora de acostarse",
+          "bedtime_entity": "Hora de acostarse desde una entidad",
           "wake_time": "Hora de despertar",
           "profile": "Perfil circadiano",
           "manual_timeout": "Volver a automático tras"
         },
         "data_description": {
           "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
+          "bedtime_entity": "Opcional: un input_datetime o un sensor de hora, para una hora de acostarse que cambia cada día. Mientras dé una hora, sustituye a la hora de arriba.",
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
           "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra.",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía."
@@ -364,11 +377,28 @@
           "description": "Dejar vacío para todas las estancias."
         }
       }
+    },
+    "set_scene": {
+      "name": "Elegir la escena",
+      "description": "Pone las estancias de las áreas indicadas en una escena, en una sola llamada.",
+      "fields": {
+        "area": {
+          "name": "Áreas",
+          "description": "Estancias que cambiar."
+        },
+        "scene": {
+          "name": "Escena",
+          "description": "Normal vuelve al funcionamiento habitual."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers no está cargado."
+    },
+    "no_room": {
+      "message": "Ninguna de estas áreas es una estancia de Circadian Layers."
     }
   },
   "issues": {

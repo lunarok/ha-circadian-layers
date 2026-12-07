@@ -123,6 +123,15 @@
         "halogen": "Halogène",
         "incandescent": "Incandescence"
       }
+    },
+    "scene": {
+      "options": {
+        "normal": "Normal",
+        "cleaning": "Ménage",
+        "cinema": "Cinéma",
+        "sleep": "Sommeil",
+        "work": "Travail"
+      }
     }
   },
   "config": {
@@ -132,12 +141,14 @@
         "description": "Réglages du foyer. Les pièces et les lampes s'ajoutent ensuite depuis la page de l'intégration.",
         "data": {
           "bedtime": "Heure de coucher",
+          "bedtime_entity": "Heure de coucher depuis une entité",
           "wake_time": "Heure de réveil",
           "profile": "Profil circadien",
           "manual_timeout": "Retour en automatique après"
         },
         "data_description": {
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
+          "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de coucher qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de coucher ci-dessus.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide."
@@ -151,12 +162,14 @@
         "title": "Réglages du foyer",
         "data": {
           "bedtime": "Heure de coucher",
+          "bedtime_entity": "Heure de coucher depuis une entité",
           "wake_time": "Heure de réveil",
           "profile": "Profil circadien",
           "manual_timeout": "Retour en automatique après"
         },
         "data_description": {
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
+          "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de coucher qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de coucher ci-dessus.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide."
@@ -364,11 +377,28 @@
           "description": "Laisser vide pour toutes les pièces."
         }
       }
+    },
+    "set_scene": {
+      "name": "Choisir la scène",
+      "description": "Met les pièces des zones indiquées dans une scène, en un seul appel.",
+      "fields": {
+        "area": {
+          "name": "Zones",
+          "description": "Pièces à changer."
+        },
+        "scene": {
+          "name": "Scène",
+          "description": "Normal revient au fonctionnement habituel."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers n'est pas chargé."
+    },
+    "no_room": {
+      "message": "Aucune de ces zones n'est une pièce Circadian Layers."
     }
   },
   "issues": {

@@ -134,6 +134,7 @@ class PhaseSensor(CircadianEntity, SensorEntity):
             hours_to_bedtime=data.clock.hours_to_bedtime,
         )
         return {
+            "bedtime": self.coordinator.bedtime.isoformat(),
             "hours_to_bedtime": round(data.clock.hours_to_bedtime, 2),
             "sun_elevation": round(data.sun_elevation, 1),
             "sun_rising": data.sun_rising,

@@ -53,11 +53,13 @@ from .calibration import (
 )
 from .const import (
     ALLOW_ENTITY_DOMAINS,
+    BEDTIME_ENTITY_DOMAINS,
     CONF_ALLOW_ENTITY,
     CONF_ALLOWED_FROM,
     CONF_ALLOWED_UNTIL,
     CONF_AREA,
     CONF_BEDTIME,
+    CONF_BEDTIME_ENTITY,
     CONF_ENABLED,
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
@@ -145,6 +147,9 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_BEDTIME, default=values.get(CONF_BEDTIME, DEFAULT_BEDTIME)
             ): TimeSelector(),
+            vol.Optional(
+                CONF_BEDTIME_ENTITY, description=_suggested(values, CONF_BEDTIME_ENTITY)
+            ): EntitySelector(EntitySelectorConfig(domain=list(BEDTIME_ENTITY_DOMAINS))),
             vol.Required(
                 CONF_WAKE_TIME, default=values.get(CONF_WAKE_TIME, DEFAULT_WAKE_TIME)
             ): TimeSelector(),

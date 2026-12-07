@@ -123,6 +123,15 @@
         "halogen": "Halogen",
         "incandescent": "Incandescent"
       }
+    },
+    "scene": {
+      "options": {
+        "normal": "Normal",
+        "cleaning": "Cleaning",
+        "cinema": "Cinema",
+        "sleep": "Sleep",
+        "work": "Work"
+      }
     }
   },
   "config": {
@@ -132,12 +141,14 @@
         "description": "Household settings. Rooms and lamps are added afterwards from the integration page.",
         "data": {
           "bedtime": "Bedtime",
+          "bedtime_entity": "Bedtime from an entity",
           "wake_time": "Wake time",
           "profile": "Circadian profile",
           "manual_timeout": "Return to automatic after"
         },
         "data_description": {
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
+          "bedtime_entity": "Optional: an input_datetime or a time sensor for a bedtime that changes every day. While it gives a time, it replaces the bedtime above.",
           "wake_time": "The night ends at the first presence detected after this time.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties."
@@ -151,12 +162,14 @@
         "title": "Household settings",
         "data": {
           "bedtime": "Bedtime",
+          "bedtime_entity": "Bedtime from an entity",
           "wake_time": "Wake time",
           "profile": "Circadian profile",
           "manual_timeout": "Return to automatic after"
         },
         "data_description": {
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
+          "bedtime_entity": "Optional: an input_datetime or a time sensor for a bedtime that changes every day. While it gives a time, it replaces the bedtime above.",
           "wake_time": "The night ends at the first presence detected after this time.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties."
@@ -364,11 +377,28 @@
           "description": "Leave empty for every room."
         }
       }
+    },
+    "set_scene": {
+      "name": "Set the scene",
+      "description": "Puts the rooms of the given areas in a scene, in one call.",
+      "fields": {
+        "area": {
+          "name": "Areas",
+          "description": "Rooms to change."
+        },
+        "scene": {
+          "name": "Scene",
+          "description": "Normal returns to the usual behaviour."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers is not loaded."
+    },
+    "no_room": {
+      "message": "None of these areas is a Circadian Layers room."
     }
   },
   "issues": {

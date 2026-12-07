@@ -222,6 +222,18 @@ Servicios:
   hora de despertar.
 - **Devolver las lámparas al automático** (`circadian_layers.reset_manual`): para
   algunas áreas o para todas las estancias.
+- **Elegir la escena** (`circadian_layers.set_scene`): pone las estancias de
+  varias áreas en la misma escena de una sola vez, por ejemplo `cinema` para el
+  salón y la mesa juntos. `normal` vuelve al funcionamiento habitual.
+
+**Hora de acostarse que cambia cada día.** La hora de acostarse guía la tarde
+(luz reducida durante las 3 horas anteriores) y el comienzo de la noche. En los
+ajustes del hogar, **Hora de acostarse desde una entidad** acepta un
+`input_datetime` o un sensor de hora (por ejemplo una hora de oración más 30
+minutos, o la alarma del móvil): mientras dé una hora, sustituye a la hora fija,
+y el sensor **Fase circadiana** muestra la hora usada. El servicio **Iniciar la
+hora de dormir** es distinto: no mueve la hora de acostarse, activa el modo
+sueño (noche en todas partes) ahora o a la hora indicada, para una noche.
 
 ## Valores por defecto
 

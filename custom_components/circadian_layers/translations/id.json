@@ -123,6 +123,15 @@
         "halogen": "Halogen",
         "incandescent": "Pijar"
       }
+    },
+    "scene": {
+      "options": {
+        "normal": "Normal",
+        "cleaning": "Bersih-bersih",
+        "cinema": "Bioskop",
+        "sleep": "Tidur",
+        "work": "Kerja"
+      }
     }
   },
   "config": {
@@ -132,12 +141,14 @@
         "description": "Pengaturan rumah. Ruangan dan lampu ditambahkan setelahnya dari halaman integrasi.",
         "data": {
           "bedtime": "Waktu tidur",
+          "bedtime_entity": "Waktu tidur dari entitas",
           "wake_time": "Waktu bangun",
           "profile": "Profil sirkadian",
           "manual_timeout": "Kembali ke otomatis setelah"
         },
         "data_description": {
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
+          "bedtime_entity": "Opsional: input_datetime atau sensor waktu untuk waktu tidur yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu tidur di atas.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong."
@@ -151,12 +162,14 @@
         "title": "Pengaturan rumah",
         "data": {
           "bedtime": "Waktu tidur",
+          "bedtime_entity": "Waktu tidur dari entitas",
           "wake_time": "Waktu bangun",
           "profile": "Profil sirkadian",
           "manual_timeout": "Kembali ke otomatis setelah"
         },
         "data_description": {
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
+          "bedtime_entity": "Opsional: input_datetime atau sensor waktu untuk waktu tidur yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu tidur di atas.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong."
@@ -364,11 +377,28 @@
           "description": "Kosongkan untuk semua ruangan."
         }
       }
+    },
+    "set_scene": {
+      "name": "Atur adegan",
+      "description": "Menempatkan ruangan dari area yang dipilih ke satu adegan, dalam satu panggilan.",
+      "fields": {
+        "area": {
+          "name": "Area",
+          "description": "Ruangan yang diubah."
+        },
+        "scene": {
+          "name": "Adegan",
+          "description": "Normal kembali ke perilaku biasa."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "Circadian Layers belum dimuat."
+    },
+    "no_room": {
+      "message": "Tidak ada area ini yang merupakan ruangan Circadian Layers."
     }
   },
   "issues": {

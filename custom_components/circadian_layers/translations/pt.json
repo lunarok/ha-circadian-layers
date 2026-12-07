@@ -123,6 +123,15 @@
         "halogen": "Halogénio",
         "incandescent": "Incandescente"
       }
+    },
+    "scene": {
+      "options": {
+        "normal": "Normal",
+        "cleaning": "Limpeza",
+        "cinema": "Cinema",
+        "sleep": "Sono",
+        "work": "Trabalho"
+      }
     }
   },
   "config": {
@@ -132,12 +141,14 @@
         "description": "Definições da casa. As divisões e lâmpadas adicionam-se depois a partir da página da integração.",
         "data": {
           "bedtime": "Hora de deitar",
+          "bedtime_entity": "Hora de deitar a partir de uma entidade",
           "wake_time": "Hora de acordar",
           "profile": "Perfil circadiano",
           "manual_timeout": "Voltar ao automático após"
         },
         "data_description": {
           "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
+          "bedtime_entity": "Opcional: um input_datetime ou um sensor de hora, para uma hora de deitar que muda todos os dias. Enquanto der uma hora, substitui a hora acima.",
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
           "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra.",
           "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia."
@@ -151,12 +162,14 @@
         "title": "Definições da casa",
         "data": {
           "bedtime": "Hora de deitar",
+          "bedtime_entity": "Hora de deitar a partir de uma entidade",
           "wake_time": "Hora de acordar",
           "profile": "Perfil circadiano",
           "manual_timeout": "Voltar ao automático após"
         },
         "data_description": {
           "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
+          "bedtime_entity": "Opcional: um input_datetime ou um sensor de hora, para uma hora de deitar que muda todos os dias. Enquanto der uma hora, substitui a hora acima.",
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
           "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra.",
           "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia."
@@ -364,11 +377,28 @@
           "description": "Deixar vazio para todas as divisões."
         }
       }
+    },
+    "set_scene": {
+      "name": "Escolher a cena",
+      "description": "Coloca as divisões das áreas indicadas numa cena, numa só chamada.",
+      "fields": {
+        "area": {
+          "name": "Áreas",
+          "description": "Divisões a mudar."
+        },
+        "scene": {
+          "name": "Cena",
+          "description": "Normal volta ao funcionamento habitual."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "O Circadian Layers não está carregado."
+    },
+    "no_room": {
+      "message": "Nenhuma destas áreas é uma divisão do Circadian Layers."
     }
   },
   "issues": {

@@ -213,6 +213,18 @@ Services:
   time. Sleep mode ends by itself at the first presence after the wake time.
 - **Give lamps back to automatic** (`circadian_layers.reset_manual`): for some
   areas or for every room.
+- **Set the scene** (`circadian_layers.set_scene`): puts the rooms of several
+  areas in one scene at once, for example `cinema` for the living room and the
+  dining table together. `normal` returns to the usual behaviour.
+
+**Bedtime that changes every day.** Bedtime drives the evening (light lowered
+during the 3 hours before it) and the start of the night. In the household
+settings, **Bedtime from an entity** takes an `input_datetime` or a time sensor
+(for example a prayer time plus 30 minutes, or a phone alarm): while it gives a
+time, it replaces the fixed bedtime, and the **Circadian phase** sensor shows
+the bedtime in use. The **Start bedtime** service is different: it does not
+move bedtime, it switches sleep mode on (night everywhere) now or at the given
+time, for one night.
 
 ## Default values
 
