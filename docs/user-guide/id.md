@@ -1,8 +1,9 @@
 # Circadian Layers: panduan penggunaan
 
-> **Status:** dalam pengembangan. Ruangan, lampu, entitas, dan kendali lampu
-> sudah berfungsi. Nilai-nilainya masih sementara dan akan disesuaikan dengan
-> pemakaian. Panduan ini diperbarui di setiap versi.
+> **Status:** versi 1.0. Nilai bawaan mengikuti referensi di bawah dan
+> pemakaian nyata; sesuaikan untuk rumah Anda dengan intensitas rumah, geseran
+> warna malam, dan pengaturan tiap ruangan. Panduan ini diperbarui di setiap
+> versi.
 
 ## Fungsinya
 
@@ -232,7 +233,7 @@ tetapi membiarkan sakelar-sakelar ini seperti semula.
   schedule).
 - **Adegan**: normal, bersih-bersih (semua lampu penuh), bioskop (cahaya ambien
   redup), tidur (pencahayaan malam), atau kerja (tingkat siang tetap di malam
-  hari, lebih banyak cahaya tugas). Efek ini masih sementara.
+  hari, lebih banyak cahaya tugas).
 
 Hanya pemilih **Adegan** yang merupakan entitas biasa. Sensor (target, lumen,
 kehadiran, keputusan) adalah entitas diagnostik dan sakelar adalah entitas
@@ -318,7 +319,7 @@ mana-mana) sekarang atau pada jam yang diberikan, untuk satu malam.
 
 ## Nilai bawaan
 
-Iluminansi horizontal rata-rata, dalam lux. Nilai-nilai ini masih sementara.
+Iluminansi horizontal rata-rata, dalam lux.
 
 | Ruangan | Siang | Petang | Malam |
 |---|---|---|---|

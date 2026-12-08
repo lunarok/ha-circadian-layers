@@ -1,8 +1,9 @@
 # Circadian Layers : guide d'utilisation
 
-> **État :** en développement. Les pièces, les lampes, les entités et le
-> pilotage des lumières fonctionnent. Les valeurs sont provisoires et seront
-> ajustées à l'usage. Ce guide suit chaque version.
+> **État :** version 1.0. Les valeurs par défaut suivent les références citées
+> plus bas et l'usage réel ; adaptez-les à votre logement avec les intensités du
+> foyer, le décalage de couleur du soir et les réglages de chaque pièce. Ce guide
+> suit chaque version.
 
 ## Ce que fait l'intégration
 
@@ -239,7 +240,7 @@ bouton) éteint ses lumières mais laisse ces interrupteurs tels quels.
   schedule).
 - **Scène** : normal, ménage (toutes les lampes à fond), cinéma (lumière
   d'ambiance faible), sommeil (éclairage de nuit) ou travail (niveau de journée
-  gardé le soir, plus de lumière de tâche). Ces effets sont provisoires.
+  gardé le soir, plus de lumière de tâche).
 
 Seul le sélecteur **Scène** est une entité ordinaire. Les capteurs (cibles,
 lumens, présence, décision) sont des entités de diagnostic et les interrupteurs
@@ -330,7 +331,7 @@ donnée, pour une nuit.
 
 ## Valeurs par défaut
 
-Éclairement horizontal moyen, en lux. Ces valeurs sont provisoires.
+Éclairement horizontal moyen, en lux.
 
 | Pièce | Journée | Soirée | Nuit |
 |---|---|---|---|

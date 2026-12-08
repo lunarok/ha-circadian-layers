@@ -1,8 +1,9 @@
 # Circadian Layers: user guide
 
-> **Status:** in development. Rooms, lamps, entities and light control work.
-> Values are provisional and will be tuned with real use. This guide is
-> updated with each version.
+> **Status:** version 1.0. The default values follow the references cited
+> below and real use; adjust them for your home with the household intensities,
+> the evening colour shift and each room's settings. This guide is updated with
+> each version.
 
 ## What it does
 
@@ -223,7 +224,7 @@ lights off but leaves these switches as they are.
   it is not allowed (`not_allowed_by`: allow_entity or schedule).
 - **Scene**: normal, cleaning (every lamp at full output), cinema (dim ambient
   light), sleep (night lighting) or work (day level kept in the evening, more
-  task light). These effects are provisional.
+  task light).
 
 Only the **Scene** selector is a regular entity. The sensors (targets, lumens,
 presence, decision) are diagnostic entities and the switches configuration
@@ -304,7 +305,7 @@ time, for one night.
 
 ## Default values
 
-Average horizontal illuminance, in lux. These values are provisional.
+Average horizontal illuminance, in lux.
 
 | Room | Day | Evening | Night |
 |---|---|---|---|

@@ -1,8 +1,9 @@
 # Circadian Layers: Benutzerhandbuch
 
-> **Stand:** in Entwicklung. Räume, Lampen, Entitäten und Lichtsteuerung
-> funktionieren. Die Werte sind vorläufig und werden im Alltag angepasst. Dieses
-> Handbuch wird mit jeder Version aktualisiert.
+> **Stand:** Version 1.0. Die Standardwerte folgen den unten genannten Quellen
+> und dem Alltag; passen Sie sie mit den Intensitäten des Haushalts, der
+> Farbverschiebung am Abend und den Einstellungen jedes Raums an Ihr Zuhause an.
+> Dieses Handbuch wird mit jeder Version aktualisiert.
 
 ## Was die Integration macht
 
@@ -234,7 +235,7 @@ seine Lichter aus, diese Schalter bleiben aber, wie sie sind.
   allow_entity oder schedule).
 - **Szene**: normal, Putzen (alle Lampen voll), Kino (gedämpftes
   Umgebungslicht), Schlaf (Nachtlicht) oder Arbeit (Tageswert auch am Abend,
-  mehr Arbeitslicht). Diese Wirkungen sind vorläufig.
+  mehr Arbeitslicht).
 
 Nur die Auswahl **Szene** ist eine normale Entität. Die Sensoren (Ziele, Lumen,
 Anwesenheit, Entscheidung) sind Diagnose-Entitäten und die Schalter
@@ -322,7 +323,7 @@ zur angegebenen Zeit für eine Nacht ein.
 
 ## Standardwerte
 
-Mittlere horizontale Beleuchtungsstärke in Lux. Diese Werte sind vorläufig.
+Mittlere horizontale Beleuchtungsstärke in Lux.
 
 | Raum | Tag | Abend | Nacht |
 |---|---|---|---|
