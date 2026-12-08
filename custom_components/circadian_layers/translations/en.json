@@ -403,7 +403,7 @@
             "lamp_count": "For a group of identical lamps: the light output above is that of one lamp. A Home Assistant light group is counted for you.",
             "primary": "The primary lamp is used first; the other lamps of the layer top it up.",
             "min_level": "Lowest level at which the lamp stays stable (many lamps flicker below a few %).",
-            "onoff_min_need": "Only for lamps that cannot dim (a relay or wall switch module): the lamp goes on, at full output, only when the room still needs at least this share of its own output once the dimmable lamps are full. At 80 % it never gives more than 125 % of the need; otherwise it stays off and the other lamps take over.",
+            "onoff_min_need": "Only for lamps that cannot dim (a relay or wall switch module): the lamp goes on, at full output, only when the room still needs at least this share of its own output once the dimmable lamps are full. At 100 % (default) it never gives more than the need; at 80 %, up to 125 %; otherwise it stays off and the other lamps take over.",
             "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
             "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white.",
             "separate_commands": "For lamp groups (Zigbee2MQTT, deCONZ, Home Assistant groups) whose lamps flash when brightness and colour come in one command: two commands are sent, as with Adaptive Lighting's option. On by default for groups."
@@ -520,6 +520,38 @@
     "new_entities": {
       "title": "New lights or sensors in {room}",
       "description": "These entities are in the area of {room} but not in Circadian Layers: {entities}. Add the lights as lamps and the sensors in the room settings from the integration page, or ignore this message."
+    },
+    "lamp_without_output": {
+      "title": "{light} has no light output",
+      "description": "{light} (room {room}) is enabled but its output (lumens or watts) is missing, so the automations cannot use it. Enter it in the lamp settings from the integration page."
+    },
+    "room_without_lamps": {
+      "title": "{room} has no active lamp",
+      "description": "No lamp of {room} takes part in the automations: the room never lights. Enable its lamps and enter their output from the integration page."
+    },
+    "room_without_presence": {
+      "title": "{room} has no presence sensor",
+      "description": "{room} has no motion or presence sensor, so it never switches on or off by itself (it still follows lamps switched from outside). Add one in the room settings, or ignore this message if that is what you want."
+    },
+    "sensor_not_lux": {
+      "title": "Light sensor {sensor} needs calibrating",
+      "description": "{sensor} (used by {rooms}) does not report lux and has no calibration, so its values are read as lux and may block or force the lighting. Calibrate it: Change the room > Calibrate the light sensor."
+    },
+    "sensor_never_dark": {
+      "title": "Light sensor {sensor} never reads darkness",
+      "description": "{sensor} (used by {rooms}) has not gone below {lowest} in 24 hours, while a lux sensor reads about 0 in a dark room. It probably has an offset: calibrate it (Change the room > Calibrate the light sensor), or ignore this message if the room is never dark."
+    },
+    "sensor_unavailable": {
+      "title": "Light sensor {sensor} is unavailable",
+      "description": "{sensor} (used by {rooms}) has been unavailable for more than an hour. The rooms fall back on their other sensors or on the sun. Check the device (battery, connection)."
+    },
+    "lamp_unavailable": {
+      "title": "{light} is unavailable",
+      "description": "{light} (room {room}) has been unavailable for more than 24 hours, so its room may lack light. Check the lamp (power, connection), or disable it in the lamp settings."
+    },
+    "bedtime_entity_missing": {
+      "title": "Bedtime entity not found",
+      "description": "The bedtime entity {entity} does not exist (any more): the fixed bedtime is used. Choose another entity in the integration options, or clear the field."
     }
   }
 }

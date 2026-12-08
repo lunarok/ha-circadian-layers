@@ -126,8 +126,8 @@ lugar de blanco cálido por la noche**, para lámparas de color.
 `onoff`): solo reciben encender y apagar, nunca un brillo ni un color. Las
 lámparas regulables de su capa se usan primero; una lámpara de
 encendido/apagado solo se enciende, a plena potencia, si lo que falta alcanza su
-**necesidad mínima** (80 % de su propio flujo por defecto): nunca da mucha más
-luz de la necesaria. Si no, se queda apagada y su parte pasa a las demás capas:
+**necesidad mínima** (todo su flujo por defecto): nunca da más luz de la
+necesaria; bájala para aceptar algo de exceso. Si no, se queda apagada y su parte pasa a las demás capas:
 un gran espejo se queda apagado una noche en la que hace falta poca luz. Las lámparas
 regulables sin temperatura de color nunca reciben un color. **Número de
 lámparas**: para un grupo de lámparas idénticas, introduce el flujo de una
@@ -340,6 +340,14 @@ añadidos al área de una estancia que aún no están configurados. Una sugerenc
 ignorada solo vuelve si la lista cambia. Un conflicto desaparece en cuanto
 quitas la luz de Adaptive Lighting, y las entidades ocultas (LED de estado,
 por ejemplo) nunca se sugieren.
+
+También señala los ajustes que necesitan las automatizaciones: una lámpara sin
+potencia, una estancia sin lámpara activa o sin sensor de presencia, un sensor
+de luz que no da lux o nunca baja cerca de 0 en 24 horas (hay que calibrarlo),
+un sensor de luz no disponible desde hace más de una hora, una lámpara no
+disponible desde hace más de 24 horas y una entidad de hora de dormir que ya no
+existe. Cada aviso desaparece solo una vez corregido; ignora los que describen
+lo que quieres (una estancia sin sensor de presencia a propósito, por ejemplo).
 
 ## Referencias
 

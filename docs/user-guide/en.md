@@ -123,8 +123,8 @@ Lamp option: **Use red instead of warm white at night**, for colour lamps.
 **Lamps that cannot dim** (a relay or wall switch module, colour mode `onoff`)
 only receive on and off, never a brightness or a colour. The dimmable lamps of
 their layer are used first; an on/off lamp goes on, at full output, only when
-what is still needed reaches its **minimum need** (80 % of its own output by
-default), so it never gives much more light than needed. Otherwise it stays off
+what is still needed reaches its **minimum need** (its whole output by default),
+so it never gives more light than needed; lower it to accept some excess. Otherwise it stays off
 and its share goes to the other layers: a big mirror light stays off on a dim
 evening. Lamps that dim without colour temperature never receive a colour.
 **Number of lamps**: for a group of identical lamps, enter the output of one
@@ -324,6 +324,14 @@ room's area that are not configured yet. A suggestion you ignore comes back
 only if the list changes. A conflict disappears as soon as you take the lamp
 out of Adaptive Lighting, and hidden entities (status LEDs, for example) are
 never suggested.
+
+It also flags settings the automations need: a lamp without its output, a
+room without an active lamp or without a presence sensor, a light sensor that
+does not report lux or never gets near 0 in 24 hours (it needs calibrating), a
+light sensor unavailable for more than an hour, a lamp unavailable for more than
+24 hours, and a bedtime entity that no longer exists. Each clears by itself once
+fixed; ignore the ones that describe what you want (a room on purpose without
+presence sensor, for example).
 
 ## References
 

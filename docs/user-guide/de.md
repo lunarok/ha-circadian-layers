@@ -128,8 +128,8 @@ Warmweiß**, für Farblampen.
 erhalten nur Ein und Aus, nie eine Helligkeit oder Farbe. Die dimmbaren Lampen
 ihrer Ebene werden zuerst genutzt; eine Ein/Aus-Lampe geht nur dann mit voller
 Leistung an, wenn der verbleibende Bedarf ihren **Mindestbedarf** erreicht
-(standardmäßig 80 % ihres eigenen Lichtstroms), sie gibt also nie viel mehr als
-nötig. Sonst bleibt sie aus und ihr Anteil geht an die anderen Ebenen: Ein großer
+(standardmäßig ihr ganzer Lichtstrom), sie gibt also nie mehr als nötig; senken
+Sie ihn, um etwas mehr Licht zuzulassen. Sonst bleibt sie aus und ihr Anteil geht an die anderen Ebenen: Ein großer
 Spiegel bleibt an einem gedämpften Abend aus. Dimmbare Lampen ohne Farbtemperatur
 erhalten nie eine Farbe. **Anzahl der Lampen**: Für eine Gruppe gleicher Lampen
 den Lichtstrom einer Lampe und die Anzahl eingeben (bei einer
@@ -342,6 +342,15 @@ eingerichtet sind. Ein ignorierter Vorschlag kommt nur wieder, wenn sich die
 Liste ändert. Ein Konflikt verschwindet, sobald die Lampe aus Adaptive Lighting
 entfernt wird, und ausgeblendete Entitäten (etwa Status-LEDs) werden nie
 vorgeschlagen.
+
+Sie meldet auch Einstellungen, die die Automatisierungen brauchen: eine Lampe
+ohne Leistung, einen Raum ohne aktive Lampe oder ohne Präsenzsensor, einen
+Lichtsensor, der keine Lux liefert oder in 24 Stunden nie nahe 0 kommt (er muss
+kalibriert werden), einen Lichtsensor, der seit mehr als einer Stunde nicht
+verfügbar ist, eine Lampe, die seit mehr als 24 Stunden nicht verfügbar ist, und
+eine Schlafenszeit-Entität, die es nicht mehr gibt. Jede Meldung verschwindet
+von selbst, sobald sie behoben ist; ignorieren Sie die, die Gewolltes
+beschreiben (etwa einen Raum absichtlich ohne Präsenzsensor).
 
 ## Quellen
 

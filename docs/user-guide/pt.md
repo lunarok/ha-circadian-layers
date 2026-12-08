@@ -124,8 +124,9 @@ branco quente à noite**, para lâmpadas de cor.
 **Lâmpadas sem regulação** (relé ou módulo de interruptor, modo de cor `onoff`):
 só recebem ligar e desligar, nunca um brilho ou uma cor. As lâmpadas reguláveis
 da sua camada são usadas primeiro; uma lâmpada liga/desliga só acende, a plena
-potência, se o que falta atingir a sua **necessidade mínima** (80 % do seu
-próprio fluxo por omissão): nunca dá muito mais luz do que a necessária. Caso
+potência, se o que falta atingir a sua **necessidade mínima** (todo o seu
+fluxo por omissão): nunca dá mais luz do que a necessária; baixe-a para aceitar
+algum excesso. Caso
 contrário fica apagada e a sua parte passa para as outras camadas: um grande
 espelho fica apagado numa noite em que é precisa pouca luz. As lâmpadas reguláveis sem
 temperatura de cor nunca recebem uma cor. **Número de lâmpadas**: para um grupo
@@ -333,6 +334,15 @@ adicionados à área de uma divisão que ainda não estão configurados. Uma sug
 ignorada só volta se a lista mudar. Um conflito desaparece assim que a luz é
 retirada do Adaptive Lighting, e as entidades ocultas (LED de estado, por
 exemplo) nunca são sugeridas.
+
+Também assinala as definições de que as automatizações precisam: uma lâmpada
+sem potência, uma divisão sem lâmpada ativa ou sem sensor de presença, um sensor
+de luz que não dá lux ou nunca desce perto de 0 em 24 horas (precisa de
+calibração), um sensor de luz indisponível há mais de uma hora, uma lâmpada
+indisponível há mais de 24 horas e uma entidade de hora de deitar que já não
+existe. Cada aviso desaparece sozinho depois de corrigido; ignore os que
+descrevem o que pretende (uma divisão de propósito sem sensor de presença, por
+exemplo).
 
 ## Referências
 

@@ -224,12 +224,12 @@ LAMP_EFFICACY_LM_PER_W: dict[str, float] = {
 # lamps flicker or switch off. PROVISIONAL.
 DEFAULT_MIN_LEVEL = 0.02
 
-# An on/off lamp (no dimming) goes on only when what is still needed once the
-# dimmable lamps are full is at least this share of its own output: it never gives
-# more than 1/0.8 = 125 % of the need. Otherwise it stays off and its share goes
-# to the other layers (e.g. a powerful non-dimmable lamp alone in its layer must
-# not light at full power for a dim, warm evening). PROVISIONAL.
-DEFAULT_ONOFF_THRESHOLD = 0.8
+# An on/off lamp (no dimming) is judged like the others, by its own output: it goes
+# on only when what is still needed once the dimmable lamps are full reaches its
+# whole output (share 1.0), so it never gives more light than needed. Otherwise it
+# stays off and its share goes to the other layers. A lamp setting may lower the
+# share to accept some excess light.
+DEFAULT_ONOFF_THRESHOLD = 1.0
 
 # Switch-on hysteresis: once off, light is needed only when the measured level
 # drops below target * (1 - hysteresis).

@@ -808,7 +808,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 return conversion
         return Conversion()
 
-    def _sources(self, config: RoomConfig) -> list[tuple[str, int, Conversion, float]]:
+    def sources(self, config: RoomConfig) -> list[tuple[str, int, Conversion, float]]:
         """Return the room's light sources in order: (entity, rank, conversion, scale)."""
         sources: list[tuple[str, int, Conversion, float]] = []
         if config.illuminance_sensor:
@@ -884,7 +884,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         """
         room_id = config.subentry_id
         hold = self.stale_after or timedelta(minutes=DEFAULT_STALE_MIN)
-        sources = self._sources(config)
+        sources = self.sources(config)
         reading: Reading | None = None
         for entity, rank, conversion, scale in sources:
             usable, raw = self._raw(entity, conversion, now)

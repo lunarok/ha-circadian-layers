@@ -1,41 +1,90 @@
-"""Repairs: warn about lamps also driven by Adaptive Lighting, suggest new devices.
+"""Repairs: conflicts, new devices and settings the automations need.
 
-Both are informational issues (the user acts from the integration page or from
-Adaptive Lighting), refreshed at start-up, every few minutes and as soon as an
-Adaptive Lighting entry changes (so a lamp removed from it clears its issue at
-once). Hidden entities (status LEDs and the like) are never suggested. An
-ignored suggestion comes back only when the list of new entities changes.
+All are informational issues (the user acts from the integration page, the
+device or Adaptive Lighting), refreshed at start-up, every few minutes and as
+soon as an Adaptive Lighting entry changes (so a lamp removed from it clears its
+issue at once). Hidden entities (status LEDs and the like) are never suggested.
+An ignored suggestion comes back only when the list of new entities changes.
+
+The configuration checks flag what silently makes a room misbehave: a lamp
+without its output, a room with no lamp or no presence sensor, a light sensor
+that needs calibrating (it does not report lux, or never gets near 0 in a whole
+day), a sensor or lamp that stays unavailable, a missing bedtime entity.
 """
 
 from __future__ import annotations
 
 import hashlib
-from datetime import timedelta
-from typing import TYPE_CHECKING
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import (
     SIGNAL_CONFIG_ENTRY_CHANGED,
     ConfigEntry,
     ConfigEntryChange,
 )
+from homeassistant.const import LIGHT_LUX, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.util import dt as dt_util
 
 from .config_flow import area_entities, entity_device_class, group_conflict
-from .const import DOMAIN, PRESENCE_DEVICE_CLASSES, SUBENTRY_ROOM
-from .lamps import room_lamps
+from .const import CONF_ENABLED, CONF_LUMENS, DOMAIN, PRESENCE_DEVICE_CLASSES, SUBENTRY_ROOM
+from .engine.illuminance import Conversion
+from .lamps import enabled, room_lamps
 
 if TYPE_CHECKING:
-    from datetime import datetime
-
     from .coordinator import CircadianCoordinator
 
 ADAPTIVE_LIGHTING = "adaptive_lighting"
 AL_ISSUE = "adaptive_lighting_conflict"
 NEW_ISSUE = "new_entities"
 CHECK_INTERVAL = timedelta(minutes=10)
+
+LAMP_WITHOUT_OUTPUT = "lamp_without_output"
+ROOM_WITHOUT_LAMPS = "room_without_lamps"
+ROOM_WITHOUT_PRESENCE = "room_without_presence"
+SENSOR_NOT_LUX = "sensor_not_lux"
+SENSOR_NEVER_DARK = "sensor_never_dark"
+SENSOR_UNAVAILABLE = "sensor_unavailable"
+LAMP_UNAVAILABLE = "lamp_unavailable"
+BEDTIME_ENTITY_MISSING = "bedtime_entity_missing"
+PREFIXES = (
+    AL_ISSUE,
+    NEW_ISSUE,
+    LAMP_WITHOUT_OUTPUT,
+    ROOM_WITHOUT_LAMPS,
+    ROOM_WITHOUT_PRESENCE,
+    SENSOR_NOT_LUX,
+    SENSOR_NEVER_DARK,
+    SENSOR_UNAVAILABLE,
+    LAMP_UNAVAILABLE,
+    BEDTIME_ENTITY_MISSING,
+)
+
+NEAR_DARK_LUX = 5.0
+"""A true lux sensor reads about 0 in a dark room at night; an offset shows above this."""
+DARK_WINDOW = timedelta(hours=24)
+SENSOR_DOWN = timedelta(hours=1)
+LAMP_DOWN = timedelta(hours=24)
+BAD_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN)
+
+
+@dataclass
+class Watch:
+    """What the checks have seen since the entry started (not kept across restarts)."""
+
+    started: datetime = field(default_factory=dt_util.utcnow)
+    lowest: dict[str, float] = field(default_factory=dict)
+    """Lowest reading of each uncalibrated light sensor."""
+    down_since: dict[str, datetime] = field(default_factory=dict)
+    """When each sensor or lamp was first seen unavailable or missing."""
+
+
+_WATCHES: dict[str, Watch] = {}
 
 
 def _name(hass: HomeAssistant, entity_id: str) -> str:
@@ -136,8 +185,163 @@ def async_check_issues(hass: HomeAssistant, coordinator: CircadianCoordinator) -
             },
         )
 
-    for issue_id in (_own_issues(hass, AL_ISSUE) | _own_issues(hass, NEW_ISSUE)) - wanted:
+    for issue_id, key, placeholders in config_issues(hass, coordinator):
+        wanted.add(issue_id)
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            issue_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=key,
+            translation_placeholders=placeholders,
+        )
+
+    for issue_id in _all_own_issues(hass) - wanted:
         ir.async_delete_issue(hass, DOMAIN, issue_id)
+
+
+def _all_own_issues(hass: HomeAssistant) -> set[str]:
+    found: set[str] = set()
+    for prefix in PREFIXES:
+        found |= _own_issues(hass, prefix)
+    return found
+
+
+def _down_for(watch: Watch, entity_id: str, state: Any, now: datetime) -> timedelta | None:
+    """Return how long an entity has been unavailable or missing (None: it is fine)."""
+    if state is not None and state.state not in BAD_STATES:
+        watch.down_since.pop(entity_id, None)
+        return None
+    since = watch.down_since.setdefault(entity_id, now)
+    if state is not None:
+        since = min(since, state.last_changed)
+    return now - since
+
+
+def _reading(state: Any) -> float | None:
+    try:
+        return float(state.state)
+    except (TypeError, ValueError):
+        return None
+
+
+def config_issues(
+    hass: HomeAssistant, coordinator: CircadianCoordinator
+) -> list[tuple[str, str, dict[str, str]]]:
+    """Return the configuration issues that apply now: (issue id, key, placeholders)."""
+    watch = _WATCHES.setdefault(coordinator.config_entry.entry_id, Watch())
+    now = dt_util.utcnow()
+    issues: list[tuple[str, str, dict[str, str]]] = []
+
+    for room_id, subentry in coordinator.config_entry.subentries.items():
+        if subentry.subentry_type != SUBENTRY_ROOM:
+            continue
+        lamps = room_lamps(subentry.data)
+        for light, values in lamps.items():
+            if values.get(CONF_ENABLED, True) and not values.get(CONF_LUMENS):
+                issues.append(
+                    (
+                        f"{LAMP_WITHOUT_OUTPUT}_{light}",
+                        LAMP_WITHOUT_OUTPUT,
+                        {"light": _name(hass, light), "room": subentry.title},
+                    )
+                )
+        config = coordinator.rooms.get(room_id)
+        if config is None:
+            continue
+        if not any(enabled(values) for values in lamps.values()):
+            issues.append(
+                (f"{ROOM_WITHOUT_LAMPS}_{room_id}", ROOM_WITHOUT_LAMPS, {"room": config.title})
+            )
+        if config.outdoor is None and not config.presence_sensors:
+            issues.append(
+                (
+                    f"{ROOM_WITHOUT_PRESENCE}_{room_id}",
+                    ROOM_WITHOUT_PRESENCE,
+                    {"room": config.title},
+                )
+            )
+
+    issues.extend(_sensor_issues(hass, coordinator, watch, now))
+
+    for lamp in sorted(coordinator.room_of_lamp):
+        down = _down_for(watch, lamp, hass.states.get(lamp), now)
+        if down is not None and down >= LAMP_DOWN:
+            room = coordinator.rooms.get(coordinator.room_of_lamp[lamp])
+            issues.append(
+                (
+                    f"{LAMP_UNAVAILABLE}_{lamp}",
+                    LAMP_UNAVAILABLE,
+                    {"light": _name(hass, lamp), "room": room.title if room else ""},
+                )
+            )
+
+    if coordinator.bedtime_entity and hass.states.get(coordinator.bedtime_entity) is None:
+        issues.append(
+            (
+                BEDTIME_ENTITY_MISSING,
+                BEDTIME_ENTITY_MISSING,
+                {"entity": coordinator.bedtime_entity},
+            )
+        )
+    return issues
+
+
+def _room_sensors(coordinator: CircadianCoordinator) -> tuple[dict[str, list[str]], set[str]]:
+    """Return the rooms' light sensors with the rooms using them, and the uncalibrated ones."""
+    rooms_of: dict[str, list[str]] = {}
+    uncalibrated: set[str] = set()
+    for config in coordinator.rooms.values():
+        for entity, rank, conversion, _scale in coordinator.sources(config):
+            if rank > 1:
+                continue  # The household chain has its own conversion settings.
+            rooms = rooms_of.setdefault(entity, [])
+            if config.title not in rooms:
+                rooms.append(config.title)
+            if conversion == Conversion():
+                uncalibrated.add(entity)
+            else:
+                uncalibrated.discard(entity)
+    return rooms_of, uncalibrated
+
+
+def _sensor_issues(
+    hass: HomeAssistant, coordinator: CircadianCoordinator, watch: Watch, now: datetime
+) -> list[tuple[str, str, dict[str, str]]]:
+    """Flag the rooms' light sensors that are down or need calibrating."""
+    rooms_of, uncalibrated = _room_sensors(coordinator)
+    issues: list[tuple[str, str, dict[str, str]]] = []
+    for entity, rooms in sorted(rooms_of.items()):
+        state = hass.states.get(entity)
+        placeholders = {"sensor": _name(hass, entity), "rooms": ", ".join(rooms)}
+        down = _down_for(watch, entity, state, now)
+        if down is not None:
+            if down >= SENSOR_DOWN:
+                issues.append((f"{SENSOR_UNAVAILABLE}_{entity}", SENSOR_UNAVAILABLE, placeholders))
+            continue
+        if entity not in uncalibrated:
+            watch.lowest.pop(entity, None)
+            continue
+        attributes = state.attributes if state else {}
+        if (
+            attributes.get("device_class") != "illuminance"
+            and attributes.get("unit_of_measurement") != LIGHT_LUX
+        ):
+            issues.append((f"{SENSOR_NOT_LUX}_{entity}", SENSOR_NOT_LUX, placeholders))
+            continue
+        if (value := _reading(state)) is not None:
+            watch.lowest[entity] = min(value, watch.lowest.get(entity, value))
+        lowest = watch.lowest.get(entity)
+        if lowest is not None and lowest > NEAR_DARK_LUX and now - watch.started >= DARK_WINDOW:
+            issues.append(
+                (
+                    f"{SENSOR_NEVER_DARK}_{entity}",
+                    SENSOR_NEVER_DARK,
+                    {**placeholders, "lowest": f"{lowest:g}"},
+                )
+            )
+    return issues
 
 
 @callback
@@ -165,5 +369,5 @@ def async_setup_repairs(hass: HomeAssistant, coordinator: CircadianCoordinator) 
 @callback
 def async_delete_all_issues(hass: HomeAssistant) -> None:
     """Delete every issue of the integration (the entry is removed)."""
-    for issue_id in _own_issues(hass, AL_ISSUE) | _own_issues(hass, NEW_ISSUE):
+    for issue_id in _all_own_issues(hass):
         ir.async_delete_issue(hass, DOMAIN, issue_id)

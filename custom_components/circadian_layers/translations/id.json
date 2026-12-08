@@ -403,7 +403,7 @@
             "lamp_count": "Untuk grup lampu yang identik: keluaran cahaya di atas adalah milik satu lampu. Grup lampu Home Assistant dihitung otomatis.",
             "primary": "Lampu utama dipakai lebih dulu; lampu lain di lapisan yang sama melengkapi.",
             "min_level": "Tingkat terendah saat lampu tetap stabil (banyak lampu berkedip di bawah beberapa %).",
-            "onoff_min_need": "Hanya untuk lampu yang tidak bisa diredupkan (relai, modul sakelar): lampu menyala penuh hanya jika ruangan masih membutuhkan setidaknya bagian ini dari keluarannya sendiri setelah lampu yang bisa diredupkan menyala penuh. Pada 80 % lampu tidak pernah memberi lebih dari 125 % kebutuhan; jika tidak, lampu tetap mati dan lampu lain mengambil alih.",
+            "onoff_min_need": "Hanya untuk lampu yang tidak bisa diredupkan (relai, modul sakelar): lampu menyala penuh hanya jika ruangan masih membutuhkan setidaknya bagian ini dari keluarannya sendiri setelah lampu yang bisa diredupkan menyala penuh. Pada 100 % (bawaan) lampu tidak pernah memberi lebih dari kebutuhan; pada 80 %, hingga 125 %; jika tidak, lampu tetap mati dan lampu lain mengambil alih.",
             "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
             "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat.",
             "separate_commands": "Untuk grup lampu (Zigbee2MQTT, deCONZ, grup Home Assistant) yang berkedip saat kecerahan dan warna datang dalam satu perintah: dua perintah dikirim, seperti opsi Adaptive Lighting. Aktif secara bawaan untuk grup."
@@ -520,6 +520,38 @@
     "new_entities": {
       "title": "Lampu atau sensor baru di {room}",
       "description": "Entitas ini ada di area {room} tetapi belum ada di Circadian Layers: {entities}. Tambahkan lampu sebagai lampu dan sensor di pengaturan ruangan dari halaman integrasi, atau abaikan pesan ini."
+    },
+    "lamp_without_output": {
+      "title": "{light} tidak punya keluaran cahaya",
+      "description": "{light} (ruangan {room}) aktif tetapi keluarannya (lumen atau watt) belum diisi, sehingga otomatisasi tidak dapat memakainya. Isi di pengaturan lampu dari halaman integrasi."
+    },
+    "room_without_lamps": {
+      "title": "{room} tidak punya lampu aktif",
+      "description": "Tidak ada lampu {room} yang ikut dalam otomatisasi: ruangan tidak pernah menyala. Aktifkan lampunya dan isi keluarannya dari halaman integrasi."
+    },
+    "room_without_presence": {
+      "title": "{room} tidak punya sensor kehadiran",
+      "description": "{room} tidak punya sensor gerak atau kehadiran, sehingga tidak pernah menyala atau mati sendiri (tetap mengikuti lampu yang dinyalakan dari luar). Tambahkan satu di pengaturan ruangan, atau abaikan pesan ini jika memang disengaja."
+    },
+    "sensor_not_lux": {
+      "title": "Sensor cahaya {sensor} perlu dikalibrasi",
+      "description": "{sensor} (dipakai oleh {rooms}) tidak melaporkan lux dan belum dikalibrasi, sehingga nilainya dibaca sebagai lux dan dapat menghalangi atau memaksa pencahayaan. Kalibrasi: Ubah ruangan > Kalibrasi sensor cahaya."
+    },
+    "sensor_never_dark": {
+      "title": "Sensor cahaya {sensor} tidak pernah membaca gelap",
+      "description": "{sensor} (dipakai oleh {rooms}) tidak turun di bawah {lowest} dalam 24 jam, padahal sensor lux membaca sekitar 0 di ruangan gelap. Kemungkinan ada offset: kalibrasi (Ubah ruangan > Kalibrasi sensor cahaya), atau abaikan pesan ini jika ruangan tidak pernah gelap."
+    },
+    "sensor_unavailable": {
+      "title": "Sensor cahaya {sensor} tidak tersedia",
+      "description": "{sensor} (dipakai oleh {rooms}) tidak tersedia lebih dari satu jam. Ruangan memakai sensor lain atau matahari. Periksa perangkatnya (baterai, koneksi)."
+    },
+    "lamp_unavailable": {
+      "title": "{light} tidak tersedia",
+      "description": "{light} (ruangan {room}) tidak tersedia lebih dari 24 jam, sehingga ruangannya bisa kekurangan cahaya. Periksa lampunya (daya, koneksi) atau nonaktifkan di pengaturan lampu."
+    },
+    "bedtime_entity_missing": {
+      "title": "Entitas waktu tidur tidak ditemukan",
+      "description": "Entitas waktu tidur {entity} tidak ada (lagi): waktu tidur tetap yang dipakai. Pilih entitas lain di opsi integrasi, atau kosongkan kolomnya."
     }
   }
 }

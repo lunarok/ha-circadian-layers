@@ -113,7 +113,7 @@ LAMP_KINDS: Final = tuple(LAMP_EFFICACY_LM_PER_W)
 DEFAULT_LAMP_KIND: Final = "led_bulb"
 DEFAULT_MIN_LEVEL_PCT: Final = 2.0
 DEFAULT_GAMMA: Final = 1.0
-DEFAULT_ONOFF_THRESHOLD_PCT: Final = 80.0
+DEFAULT_ONOFF_THRESHOLD_PCT: Final = 100.0
 """An on/off lamp goes on when its layer still needs this share of its output."""
 
 # Why presence may not switch a room on (Decision attribute ``not_allowed_by``).

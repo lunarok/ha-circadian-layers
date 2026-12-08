@@ -1,5 +1,9 @@
-"""Repairs: Adaptive Lighting conflicts and new entities in a room's area."""
+"""Repairs: Adaptive Lighting conflicts, new entities, settings the automations need."""
 
+from datetime import timedelta
+
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
@@ -8,7 +12,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.circadian_layers.const import DOMAIN
 from custom_components.circadian_layers.repairs import async_check_issues
-from tests.integration.common import CEILING
+from tests.integration.common import CEILING, LUX, ROOM_ID, set_state
 
 
 def our_issues(hass: HomeAssistant) -> dict[str, ir.IssueEntry]:
@@ -99,3 +103,105 @@ async def test_disabled_lamps_raise_nothing(
     ).add_to_hass(hass)
     async_check_issues(hass, setup.runtime_data)
     assert our_issues(hass) == {}
+
+
+# --- settings the automations need ------------------------------------------------
+
+
+def keys(hass: HomeAssistant) -> set[str]:
+    return {issue.translation_key for issue in our_issues(hass).values()}
+
+
+async def test_lamp_enabled_without_output(hass: HomeAssistant, setup: MockConfigEntry):
+    room = setup.subentries[ROOM_ID]
+    lamps = {**room.data["lamps"], "light.no_output": {"enabled": True}}
+    hass.config_entries.async_update_subentry(setup, room, data={**room.data, "lamps": lamps})
+    await hass.async_block_till_done()
+    async_check_issues(hass, setup.runtime_data)
+    assert "lamp_without_output_light.no_output" in our_issues(hass)
+
+
+async def test_room_without_presence_sensor(hass: HomeAssistant, setup: MockConfigEntry):
+    room = setup.subentries[ROOM_ID]
+    hass.config_entries.async_update_subentry(
+        setup, room, data={**room.data, "presence_sensors": []}
+    )
+    await hass.async_block_till_done()
+    async_check_issues(hass, setup.runtime_data)
+    assert "room_without_presence" in keys(hass)
+
+
+async def test_room_without_active_lamp(hass: HomeAssistant, setup: MockConfigEntry):
+    room = setup.subentries[ROOM_ID]
+    lamps = {light: {**values, "enabled": False} for light, values in room.data["lamps"].items()}
+    hass.config_entries.async_update_subentry(setup, room, data={**room.data, "lamps": lamps})
+    await hass.async_block_till_done()
+    async_check_issues(hass, setup.runtime_data)
+    assert f"room_without_lamps_{ROOM_ID}" in our_issues(hass)
+
+
+async def test_sensor_that_does_not_report_lux(hass: HomeAssistant, setup: MockConfigEntry):
+    await set_state(hass, LUX, "66")  # no device class, no unit
+    async_check_issues(hass, setup.runtime_data)
+    assert f"sensor_not_lux_{LUX}" in our_issues(hass)
+
+    # Calibrated: the reading is converted, nothing to say.
+    room = setup.subentries[ROOM_ID]
+    hass.config_entries.async_update_subentry(
+        setup, room, data={**room.data, "lux_offset": 60, "lux_factor": 0.5}
+    )
+    await hass.async_block_till_done()
+    async_check_issues(hass, setup.runtime_data)
+    assert "sensor_not_lux" not in keys(hass)
+
+
+async def test_sensor_that_never_reads_darkness(
+    hass: HomeAssistant, setup: MockConfigEntry, freezer: FrozenDateTimeFactory
+):
+    await set_state(hass, LUX, "66", device_class="illuminance")
+    async_check_issues(hass, setup.runtime_data)
+    assert "sensor_never_dark" not in keys(hass)  # not a whole day yet
+
+    freezer.tick(timedelta(hours=25))
+    async_check_issues(hass, setup.runtime_data)
+    issue = our_issues(hass)[f"sensor_never_dark_{LUX}"]
+    assert issue.translation_placeholders["lowest"] == "20"  # read at start-up
+
+
+async def test_sensor_that_reads_darkness_is_fine(
+    hass: HomeAssistant, setup: MockConfigEntry, freezer: FrozenDateTimeFactory
+):
+    await set_state(hass, LUX, "1", device_class="illuminance")
+    async_check_issues(hass, setup.runtime_data)
+    await set_state(hass, LUX, "300", device_class="illuminance")
+    freezer.tick(timedelta(hours=25))
+    async_check_issues(hass, setup.runtime_data)
+    assert our_issues(hass) == {}
+
+
+async def test_unavailable_sensor_and_lamp(
+    hass: HomeAssistant, setup: MockConfigEntry, freezer: FrozenDateTimeFactory
+):
+    await set_state(hass, LUX, STATE_UNAVAILABLE)
+    await set_state(hass, CEILING, STATE_UNAVAILABLE)
+    async_check_issues(hass, setup.runtime_data)
+    assert our_issues(hass) == {}  # a short outage says nothing
+
+    freezer.tick(timedelta(hours=2))
+    async_check_issues(hass, setup.runtime_data)
+    assert set(our_issues(hass)) == {f"sensor_unavailable_{LUX}"}
+
+    freezer.tick(timedelta(hours=23))
+    async_check_issues(hass, setup.runtime_data)
+    assert f"lamp_unavailable_{CEILING}" in our_issues(hass)
+
+    await set_state(hass, LUX, "1", device_class="illuminance")
+    await set_state(hass, CEILING, "off")
+    async_check_issues(hass, setup.runtime_data)
+    assert our_issues(hass) == {}
+
+
+async def test_missing_bedtime_entity(hass: HomeAssistant, setup: MockConfigEntry):
+    setup.runtime_data.bedtime_entity = "input_datetime.gone"
+    async_check_issues(hass, setup.runtime_data)
+    assert "bedtime_entity_missing" in our_issues(hass)

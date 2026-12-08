@@ -403,7 +403,7 @@
             "lamp_count": "Para un grupo de lámparas idénticas: el flujo luminoso de arriba es el de una sola lámpara. Un grupo de luces de Home Assistant se cuenta automáticamente.",
             "primary": "La lámpara principal se usa primero; las demás lámparas de la capa completan.",
             "min_level": "Nivel más bajo en el que la lámpara se mantiene estable (muchas parpadean por debajo de unos pocos %).",
-            "onoff_min_need": "Solo para lámparas sin regulación (relé, módulo de interruptor): la lámpara solo se enciende, a plena potencia, si la estancia aún necesita al menos esta parte de su propio flujo una vez las lámparas regulables al máximo. Al 80 % nunca da más del 125 % de la necesidad; si no, se queda apagada y las demás lámparas toman el relevo.",
+            "onoff_min_need": "Solo para lámparas sin regulación (relé, módulo de interruptor): la lámpara solo se enciende, a plena potencia, si la estancia aún necesita al menos esta parte de su propio flujo una vez las lámparas regulables al máximo. Al 100 % (por defecto) nunca da más de lo necesario; al 80 %, hasta el 125 %; si no, se queda apagada y las demás lámparas toman el relevo.",
             "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo.",
             "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido.",
             "separate_commands": "Para grupos de lámparas (Zigbee2MQTT, deCONZ, grupos de Home Assistant) que parpadean cuando brillo y color llegan en un solo comando: se envían dos comandos, como con la opción de Adaptive Lighting. Activado por defecto para los grupos."
@@ -520,6 +520,38 @@
     "new_entities": {
       "title": "Nuevas luces o sensores en {room}",
       "description": "Estas entidades están en el área de {room} pero no en Circadian Layers: {entities}. Añada las luces como lámparas y los sensores en los ajustes de la estancia desde la página de la integración, o ignore este mensaje."
+    },
+    "lamp_without_output": {
+      "title": "{light} no tiene potencia luminosa",
+      "description": "{light} (estancia {room}) está activada pero falta su potencia (lúmenes o vatios), así que las automatizaciones no pueden usarla. Indícala en los ajustes de la lámpara desde la página de la integración."
+    },
+    "room_without_lamps": {
+      "title": "{room} no tiene ninguna lámpara activa",
+      "description": "Ninguna lámpara de {room} participa en las automatizaciones: la estancia nunca se ilumina. Activa sus lámparas e indica su potencia desde la página de la integración."
+    },
+    "room_without_presence": {
+      "title": "{room} no tiene sensor de presencia",
+      "description": "{room} no tiene sensor de movimiento ni de presencia, así que nunca se enciende ni se apaga sola (sigue igualmente las lámparas encendidas desde fuera). Añade uno en los ajustes de la estancia, o ignora este mensaje si es lo que quieres."
+    },
+    "sensor_not_lux": {
+      "title": "Hay que calibrar el sensor de luz {sensor}",
+      "description": "{sensor} (usado por {rooms}) no da lux y no está calibrado, así que sus valores se leen como lux y pueden bloquear o forzar la iluminación. Calíbralo: Cambiar la estancia > Calibrar el sensor de luz."
+    },
+    "sensor_never_dark": {
+      "title": "El sensor de luz {sensor} nunca lee oscuridad",
+      "description": "{sensor} (usado por {rooms}) no ha bajado de {lowest} en 24 horas, mientras que un sensor en lux lee unos 0 en una estancia oscura. Probablemente tiene un desfase: calíbralo (Cambiar la estancia > Calibrar el sensor de luz), o ignora este mensaje si la estancia nunca está oscura."
+    },
+    "sensor_unavailable": {
+      "title": "El sensor de luz {sensor} no está disponible",
+      "description": "{sensor} (usado por {rooms}) lleva más de una hora sin estar disponible. Las estancias recurren a sus otros sensores o al sol. Revisa el dispositivo (pila, conexión)."
+    },
+    "lamp_unavailable": {
+      "title": "{light} no está disponible",
+      "description": "{light} (estancia {room}) lleva más de 24 horas sin estar disponible, así que puede faltar luz en su estancia. Revisa la lámpara (alimentación, conexión) o desactívala en sus ajustes."
+    },
+    "bedtime_entity_missing": {
+      "title": "No se encuentra la entidad de hora de dormir",
+      "description": "La entidad de hora de dormir {entity} no existe (o ya no existe): se usa la hora fija. Elige otra entidad en las opciones de la integración o vacía el campo."
     }
   }
 }

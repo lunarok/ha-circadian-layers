@@ -129,8 +129,8 @@ lampes couleur.
 `onoff`) : elles ne reçoivent qu'allumer et éteindre, jamais de luminosité ni de
 couleur. Les lampes variables de leur couche passent d'abord ; une lampe tout ou
 rien ne s'allume, à pleine puissance, que si le besoin restant atteint son
-**besoin minimal** (80 % de son propre flux par défaut) : elle ne donne jamais
-beaucoup plus que nécessaire. Sinon elle reste éteinte et sa part va aux autres
+**besoin minimal** (tout son flux par défaut) : elle ne donne jamais plus que
+nécessaire ; baissez-le pour accepter un peu d'excès. Sinon elle reste éteinte et sa part va aux autres
 couches : un grand miroir reste éteint un soir où il faut peu de lumière. Les lampes variables
 sans température de couleur ne reçoivent jamais de couleur. **Nombre de
 lampes** : pour un groupe de lampes identiques, saisissez le flux d'une lampe et
@@ -348,6 +348,15 @@ lumières ou capteurs ajoutés à la zone d'une pièce mais pas encore configur�
 Une suggestion ignorée ne revient que si la liste change. Un conflit disparaît
 dès que la lampe est retirée d'Adaptive Lighting, et les entités masquées (LED
 d'état, par exemple) ne sont jamais suggérées.
+
+Elles signalent aussi les réglages nécessaires aux automatisations : une lampe
+sans puissance, une pièce sans lampe active ou sans capteur de présence, un
+capteur de luminosité qui ne donne pas de lux ou ne descend jamais près de 0 en
+24 heures (il doit être étalonné), un capteur de luminosité indisponible depuis
+plus d'une heure, une lampe indisponible depuis plus de 24 heures, et une entité
+d'heure de coucher qui n'existe plus. Chaque alerte disparaît d'elle-même une
+fois corrigée ; ignorez celles qui décrivent ce que vous voulez (une pièce
+volontairement sans capteur de présence, par exemple).
 
 ## Références
 

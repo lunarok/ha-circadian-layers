@@ -198,7 +198,7 @@ def _switched_on(budget: float, lamps: Sequence[Lamp]) -> set[str]:
     covered = 0.0
     for lamp in switched:
         short = budget - capacity - covered
-        if short > _EPSILON and short / lamp.max_lumens >= lamp.onoff_threshold:
+        if short > _EPSILON and short / lamp.max_lumens >= lamp.onoff_threshold - 1e-9:
             on.add(lamp.lamp_id)
             covered += lamp.max_lumens
     return on

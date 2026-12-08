@@ -403,7 +403,7 @@
             "lamp_count": "Para um grupo de lâmpadas idênticas: o fluxo luminoso acima é o de uma só lâmpada. Um grupo de luzes do Home Assistant é contado automaticamente.",
             "primary": "A lâmpada principal é usada primeiro; as outras lâmpadas da camada completam.",
             "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
-            "onoff_min_need": "Apenas para lâmpadas sem regulação (relé, módulo de interruptor): a lâmpada só acende, na potência máxima, se a divisão ainda precisar de pelo menos esta parte do seu próprio fluxo depois das lâmpadas reguláveis no máximo. A 80 % nunca dá mais de 125 % da necessidade; caso contrário fica apagada e as outras lâmpadas assumem.",
+            "onoff_min_need": "Apenas para lâmpadas sem regulação (relé, módulo de interruptor): a lâmpada só acende, na potência máxima, se a divisão ainda precisar de pelo menos esta parte do seu próprio fluxo depois das lâmpadas reguláveis no máximo. A 100 % (por omissão) nunca dá mais do que a necessidade; a 80 %, até 125 %; caso contrário fica apagada e as outras lâmpadas assumem.",
             "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
             "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente.",
             "separate_commands": "Para grupos de lâmpadas (Zigbee2MQTT, deCONZ, grupos do Home Assistant) que piscam quando brilho e cor chegam num só comando: são enviados dois comandos, como com a opção do Adaptive Lighting. Ativado por omissão para os grupos."
@@ -520,6 +520,38 @@
     "new_entities": {
       "title": "Novas luzes ou sensores em {room}",
       "description": "Estas entidades estão na área de {room} mas não no Circadian Layers: {entities}. Adicione as luzes como lâmpadas e os sensores nas definições da divisão a partir da página da integração, ou ignore esta mensagem."
+    },
+    "lamp_without_output": {
+      "title": "{light} não tem potência luminosa",
+      "description": "{light} (divisão {room}) está ativada mas falta a sua potência (lúmens ou watts), por isso as automatizações não a podem usar. Indique-a nas definições da lâmpada na página da integração."
+    },
+    "room_without_lamps": {
+      "title": "{room} não tem nenhuma lâmpada ativa",
+      "description": "Nenhuma lâmpada de {room} participa nas automatizações: a divisão nunca acende. Ative as suas lâmpadas e indique a potência na página da integração."
+    },
+    "room_without_presence": {
+      "title": "{room} não tem sensor de presença",
+      "description": "{room} não tem sensor de movimento nem de presença, por isso nunca acende nem apaga sozinha (continua a seguir as lâmpadas ligadas de fora). Adicione um nas definições da divisão, ou ignore esta mensagem se for o pretendido."
+    },
+    "sensor_not_lux": {
+      "title": "O sensor de luz {sensor} precisa de calibração",
+      "description": "{sensor} (usado por {rooms}) não dá lux e não está calibrado, por isso os seus valores são lidos como lux e podem bloquear ou forçar a iluminação. Calibre-o: Alterar a divisão > Calibrar o sensor de luz."
+    },
+    "sensor_never_dark": {
+      "title": "O sensor de luz {sensor} nunca lê escuridão",
+      "description": "{sensor} (usado por {rooms}) não desceu abaixo de {lowest} em 24 horas, enquanto um sensor em lux lê cerca de 0 numa divisão escura. Provavelmente tem um desvio: calibre-o (Alterar a divisão > Calibrar o sensor de luz), ou ignore esta mensagem se a divisão nunca fica escura."
+    },
+    "sensor_unavailable": {
+      "title": "O sensor de luz {sensor} está indisponível",
+      "description": "{sensor} (usado por {rooms}) está indisponível há mais de uma hora. As divisões recorrem aos outros sensores ou ao sol. Verifique o dispositivo (pilha, ligação)."
+    },
+    "lamp_unavailable": {
+      "title": "{light} está indisponível",
+      "description": "{light} (divisão {room}) está indisponível há mais de 24 horas, por isso pode faltar luz na divisão. Verifique a lâmpada (alimentação, ligação) ou desative-a nas definições."
+    },
+    "bedtime_entity_missing": {
+      "title": "Entidade de hora de deitar não encontrada",
+      "description": "A entidade de hora de deitar {entity} não existe (ou já não existe): é usada a hora fixa. Escolha outra entidade nas opções da integração ou limpe o campo."
     }
   }
 }

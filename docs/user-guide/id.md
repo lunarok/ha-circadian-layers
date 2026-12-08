@@ -128,8 +128,8 @@ lampu berwarna.
 `onoff`) hanya menerima nyala dan mati, tidak pernah kecerahan atau warna. Lampu
 yang bisa diredupkan di lapisannya dipakai lebih dulu; lampu nyala/mati hanya
 menyala penuh jika kebutuhan yang tersisa mencapai **kebutuhan minimum**-nya
-(80 % dari keluarannya sendiri secara bawaan), sehingga tidak pernah memberi
-jauh lebih banyak cahaya dari yang dibutuhkan. Jika tidak, lampu tetap mati dan
+(seluruh keluarannya secara bawaan), sehingga tidak pernah memberi lebih banyak
+cahaya dari yang dibutuhkan; turunkan untuk menerima sedikit kelebihan. Jika tidak, lampu tetap mati dan
 bagiannya pindah ke lapisan lain: cermin besar tetap mati pada malam yang redup. Lampu yang bisa diredupkan tanpa suhu warna
 tidak pernah menerima warna. **Jumlah lampu**: untuk grup lampu yang identik,
 masukkan keluaran satu lampu dan jumlah lampunya (dihitung otomatis untuk grup
@@ -340,6 +340,14 @@ sensor yang ditambahkan ke area ruangan tetapi belum dikonfigurasi. Saran yang
 diabaikan hanya muncul lagi jika daftarnya berubah. Konflik hilang begitu lampu
 dikeluarkan dari Adaptive Lighting, dan entitas tersembunyi (misalnya LED
 status) tidak pernah disarankan.
+
+Perbaikan juga menandai pengaturan yang dibutuhkan otomatisasi: lampu tanpa
+keluaran, ruangan tanpa lampu aktif atau tanpa sensor kehadiran, sensor cahaya
+yang tidak melaporkan lux atau tidak pernah mendekati 0 dalam 24 jam (perlu
+dikalibrasi), sensor cahaya yang tidak tersedia lebih dari satu jam, lampu yang
+tidak tersedia lebih dari 24 jam, dan entitas waktu tidur yang sudah tidak ada.
+Setiap peringatan hilang sendiri setelah diperbaiki; abaikan yang memang Anda
+inginkan (misalnya ruangan yang sengaja tanpa sensor kehadiran).
 
 ## Referensi
 
