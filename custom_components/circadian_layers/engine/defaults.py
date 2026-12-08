@@ -227,7 +227,7 @@ DEFAULT_MIN_LEVEL = 0.02
 # An on/off lamp (no dimming) goes on only when what is still needed once the
 # dimmable lamps are full is at least this share of its own output: it never gives
 # more than 1/0.8 = 125 % of the need. Otherwise it stays off and its share goes
-# to the other layers (Cédric, 2026-12-08: a 750 lm mirror alone in its layer must
+# to the other layers (e.g. a powerful non-dimmable lamp alone in its layer must
 # not light at full power for a dim, warm evening). PROVISIONAL.
 DEFAULT_ONOFF_THRESHOLD = 0.8
 
