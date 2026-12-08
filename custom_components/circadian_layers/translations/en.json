@@ -164,14 +164,20 @@
           "bedtime_entity": "Bedtime from an entity",
           "wake_time": "Wake time",
           "profile": "Circadian profile",
-          "manual_timeout": "Return to automatic after"
+          "manual_timeout": "Return to automatic after",
+          "day_level": "Day intensity",
+          "evening_level": "Evening intensity",
+          "evening_kelvin_shift": "Evening colour shift"
         },
         "data_description": {
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
           "bedtime_entity": "Optional: an input_datetime or a time sensor for a bedtime that changes every day. While it gives a time, it replaces the bedtime above.",
           "wake_time": "The night ends at the first presence detected after this time.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
-          "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties."
+          "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties.",
+          "day_level": "Brightness of the day targets of every room, in % of the defaults. Applies on top of each room's settings.",
+          "evening_level": "Brightness of the evening targets of every room, in % of the defaults. Multiplied by each room's own evening intensity.",
+          "evening_kelvin_shift": "Moves the evening colour temperature ceilings and the night colour of every room, in kelvin. Negative values make evenings and nights warmer (for example −300 K)."
         }
       }
     }
@@ -192,14 +198,20 @@
           "bedtime_entity": "Bedtime from an entity",
           "wake_time": "Wake time",
           "profile": "Circadian profile",
-          "manual_timeout": "Return to automatic after"
+          "manual_timeout": "Return to automatic after",
+          "day_level": "Day intensity",
+          "evening_level": "Evening intensity",
+          "evening_kelvin_shift": "Evening colour shift"
         },
         "data_description": {
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
           "bedtime_entity": "Optional: an input_datetime or a time sensor for a bedtime that changes every day. While it gives a time, it replaces the bedtime above.",
           "wake_time": "The night ends at the first presence detected after this time.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
-          "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties."
+          "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties.",
+          "day_level": "Brightness of the day targets of every room, in % of the defaults. Applies on top of each room's settings.",
+          "evening_level": "Brightness of the evening targets of every room, in % of the defaults. Multiplied by each room's own evening intensity.",
+          "evening_kelvin_shift": "Moves the evening colour temperature ceilings and the night colour of every room, in kelvin. Negative values make evenings and nights warmer (for example −300 K)."
         }
       },
       "fallbacks": {
@@ -272,7 +284,8 @@
             "allow_entity": "Only when this is on",
             "linked_rooms": "Same open space as",
             "linked_ambient_pct": "Light next to an occupied linked room",
-            "evening_level": "Evening intensity"
+            "evening_level": "Evening intensity",
+            "bedtime": "Room bedtime"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -290,7 +303,8 @@
             "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine.",
             "linked_rooms": "Rooms that form one space with this one (living room, dining table, veranda). Their lamps do not count as daylight on this room's sensor: while they are on, the earlier value is kept.",
             "linked_ambient_pct": "While a linked room is occupied and lit, this room, if nobody is in it and it is dark, gets this share of its target on its ambient lamps, so there is no black hole next to the lit area. 0: off.",
-            "evening_level": "Share of the usual evening light for this room: below 100 % for a softer evening, above for more light. The day is unchanged."
+            "evening_level": "Share of the usual evening light for this room: below 100 % for a softer evening, above for more light. The day is unchanged.",
+            "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one."
           }
         },
         "reconfigure": {
@@ -321,7 +335,8 @@
             "allow_entity": "Only when this is on",
             "linked_rooms": "Same open space as",
             "linked_ambient_pct": "Light next to an occupied linked room",
-            "evening_level": "Evening intensity"
+            "evening_level": "Evening intensity",
+            "bedtime": "Room bedtime"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -339,7 +354,8 @@
             "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine.",
             "linked_rooms": "Rooms that form one space with this one (living room, dining table, veranda). Their lamps do not count as daylight on this room's sensor: while they are on, the earlier value is kept.",
             "linked_ambient_pct": "While a linked room is occupied and lit, this room, if nobody is in it and it is dark, gets this share of its target on its ambient lamps, so there is no black hole next to the lit area. 0: off.",
-            "evening_level": "Share of the usual evening light for this room: below 100 % for a softer evening, above for more light. The day is unchanged."
+            "evening_level": "Share of the usual evening light for this room: below 100 % for a softer evening, above for more light. The day is unchanged.",
+            "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one."
           }
         },
         "outdoor": {

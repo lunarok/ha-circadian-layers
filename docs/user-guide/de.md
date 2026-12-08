@@ -45,6 +45,17 @@ Die Raumeinstellung **Abendintensität** skaliert das Abendziel des Raums
 (standardmäßig 100 %): niedriger für einen sanfteren Abend, höher für mehr
 Licht.
 
+Für den ganzen Haushalt bieten die Integrationsoptionen eine
+**Tagesintensität** und eine **Abendintensität** (in %, multipliziert mit der
+Einstellung jedes Raums) sowie eine **Farbverschiebung am Abend** in Kelvin: Sie
+verschiebt die abendlichen Farbobergrenzen und die Nachtfarbe aller Räume,
+−300 K macht also alle Abende und Nächte wärmer.
+
+Ein Raum kann auch eine eigene **Schlafenszeit** haben (optional, zum Beispiel
+ein Kinderzimmer). Ist sie gesetzt, folgen Abend, Farbe und Nacht des Raums ihr;
+sonst folgt der Raum der Schlafenszeit des Haushalts. Schlafmodus, Phase des
+Haushalts und der Schlafenszeit-Dienst gelten weiter für den ganzen Haushalt.
+
 Das Ziel folgt dem Tag. Es sinkt ab Sonnenuntergang (am Ende der Dämmerung
 zu 70 % beim Abendwert) und erreicht den Abendwert 1 Stunde vor der
 Schlafenszeit. Abends wandert das Licht nach unten: Laufen die Umgebungslampen

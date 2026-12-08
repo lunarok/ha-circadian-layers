@@ -44,6 +44,18 @@ Le réglage de pièce **Intensité du soir** ajuste la cible du soir de la pièc
 (100 % par défaut) : baissez-le pour une soirée plus douce, montez-le pour plus
 de lumière.
 
+Pour tout le foyer, les options de l'intégration ajoutent une **Intensité du
+jour** et une **Intensité du soir** (en %, multipliées par le réglage propre à
+chaque pièce) et un **Décalage de couleur du soir** en kelvins : il décale les
+plafonds de couleur du soir et la couleur de nuit de toutes les pièces ; −300 K
+rend toutes les soirées et les nuits plus chaudes.
+
+Une pièce peut aussi avoir sa propre **heure de coucher** (facultative, par
+exemple une chambre d'enfant). Si elle est renseignée, la soirée, la couleur et
+la nuit de la pièce la suivent ; sinon la pièce suit l'heure de coucher du foyer.
+Le mode sommeil, la phase du foyer et le service de coucher restent communs au
+foyer.
+
 La cible suit la journée. Elle commence à baisser au coucher du soleil (à
 70 % du chemin vers la valeur du soir à la fin du crépuscule) et atteint la valeur du
 soir 1 heure avant le coucher. Le soir, la lumière descend : quand les lampes

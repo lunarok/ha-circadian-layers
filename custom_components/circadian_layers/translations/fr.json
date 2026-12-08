@@ -164,14 +164,20 @@
           "bedtime_entity": "Heure de coucher depuis une entité",
           "wake_time": "Heure de réveil",
           "profile": "Profil circadien",
-          "manual_timeout": "Retour en automatique après"
+          "manual_timeout": "Retour en automatique après",
+          "day_level": "Intensité du jour",
+          "evening_level": "Intensité du soir",
+          "evening_kelvin_shift": "Décalage de couleur du soir"
         },
         "data_description": {
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
           "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de coucher qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de coucher ci-dessus.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
-          "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide."
+          "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide.",
+          "day_level": "Luminosité des cibles de jour de toutes les pièces, en % des valeurs par défaut. S'ajoute aux réglages de chaque pièce.",
+          "evening_level": "Luminosité des cibles du soir de toutes les pièces, en % des valeurs par défaut. Multipliée par l'intensité du soir propre à chaque pièce.",
+          "evening_kelvin_shift": "Décale les plafonds de température de couleur du soir et la couleur de nuit de toutes les pièces, en kelvins. Une valeur négative rend les soirées et les nuits plus chaudes (par exemple −300 K)."
         }
       }
     }
@@ -192,14 +198,20 @@
           "bedtime_entity": "Heure de coucher depuis une entité",
           "wake_time": "Heure de réveil",
           "profile": "Profil circadien",
-          "manual_timeout": "Retour en automatique après"
+          "manual_timeout": "Retour en automatique après",
+          "day_level": "Intensité du jour",
+          "evening_level": "Intensité du soir",
+          "evening_kelvin_shift": "Décalage de couleur du soir"
         },
         "data_description": {
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
           "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de coucher qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de coucher ci-dessus.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
-          "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide."
+          "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide.",
+          "day_level": "Luminosité des cibles de jour de toutes les pièces, en % des valeurs par défaut. S'ajoute aux réglages de chaque pièce.",
+          "evening_level": "Luminosité des cibles du soir de toutes les pièces, en % des valeurs par défaut. Multipliée par l'intensité du soir propre à chaque pièce.",
+          "evening_kelvin_shift": "Décale les plafonds de température de couleur du soir et la couleur de nuit de toutes les pièces, en kelvins. Une valeur négative rend les soirées et les nuits plus chaudes (par exemple −300 K)."
         }
       },
       "fallbacks": {
@@ -272,7 +284,8 @@
             "allow_entity": "Seulement quand ceci est actif",
             "linked_rooms": "Même espace ouvert que",
             "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée",
-            "evening_level": "Intensité du soir"
+            "evening_level": "Intensité du soir",
+            "bedtime": "Heure de coucher de la pièce"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -290,7 +303,8 @@
             "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
             "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
             "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé.",
-            "evening_level": "Part de la lumière du soir habituelle pour cette pièce : moins de 100 % pour une soirée plus douce, plus pour davantage de lumière. La journée ne change pas."
+            "evening_level": "Part de la lumière du soir habituelle pour cette pièce : moins de 100 % pour une soirée plus douce, plus pour davantage de lumière. La journée ne change pas.",
+            "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer."
           }
         },
         "reconfigure": {
@@ -321,7 +335,8 @@
             "allow_entity": "Seulement quand ceci est actif",
             "linked_rooms": "Même espace ouvert que",
             "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée",
-            "evening_level": "Intensité du soir"
+            "evening_level": "Intensité du soir",
+            "bedtime": "Heure de coucher de la pièce"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -339,7 +354,8 @@
             "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
             "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
             "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé.",
-            "evening_level": "Part de la lumière du soir habituelle pour cette pièce : moins de 100 % pour une soirée plus douce, plus pour davantage de lumière. La journée ne change pas."
+            "evening_level": "Part de la lumière du soir habituelle pour cette pièce : moins de 100 % pour une soirée plus douce, plus pour davantage de lumière. La journée ne change pas.",
+            "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer."
           }
         },
         "outdoor": {

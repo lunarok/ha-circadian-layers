@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from ._math import countdown_curve, interpolate, smoothstep
 from .defaults import (
@@ -40,6 +40,31 @@ class CircadianProfile:
     night_edi_cap_other_room: float
     task_exempt: bool
     """When True the Task layer is not limited by the EDI cap."""
+    night_cct: float = NIGHT_CCT
+
+
+MIN_SHIFTED_CCT = 1800.0
+"""Lowest colour temperature a warmer evening asks for (lamps clamp to their own range)."""
+
+
+def shifted(profile: CircadianProfile, kelvin: float) -> CircadianProfile:
+    """Return the profile with its evening ceilings and night colour moved by ``kelvin``.
+
+    Negative values make the evening and the night warmer. The point before the
+    evening (no ceiling yet) is left alone.
+    """
+    if not kelvin:
+        return profile
+
+    def move(value: float) -> float:
+        return max(MIN_SHIFTED_CCT, value + kelvin)
+
+    first, *rest = profile.evening_cct_cap
+    return replace(
+        profile,
+        evening_cct_cap=(first, *((hours, move(value)) for hours, value in rest)),
+        night_cct=move(profile.night_cct),
+    )
 
 
 PROFILE_STRICT = CircadianProfile(
@@ -136,7 +161,7 @@ def room_target(
         return RoomTarget(
             phase=phase,
             visual_lux=visual_lux(phase, hours_to_bedtime, targets) * need_factor,
-            cct_kelvin=NIGHT_CCT,
+            cct_kelvin=profile.night_cct,
             edi_cap=cap,
         )
 

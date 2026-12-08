@@ -33,7 +33,9 @@ from .const import (
     CONF_BEDTIME_ENTITY,
     CONF_CLOUD_ATTENUATION,
     CONF_CLOUD_EXPONENT,
+    CONF_DAY_LEVEL,
     CONF_ENTITY,
+    CONF_EVENING_KELVIN_SHIFT,
     CONF_EVENING_LEVEL,
     CONF_FALLBACKS,
     CONF_GAMMA,
@@ -157,6 +159,8 @@ class RoomConfig:
     linked_rooms: frozenset[str] = frozenset()
     """Rooms of the same open space (subentry ids), as configured in this room."""
     linked_ambient: float = DEFAULT_LINKED_AMBIENT_PCT / 100
+    bedtime: time | None = None
+    """The room's own bedtime (None: the household's)."""
 
 
 @dataclass
@@ -223,6 +227,10 @@ def _parse_time(value: str) -> time:
 
 def build_rooms(entry: ConfigEntry) -> dict[str, RoomConfig]:
     """Turn the room subentries and their enabled lamps into engine rooms."""
+    levels = (
+        float(entry.options.get(CONF_DAY_LEVEL, 100)) / 100,
+        float(entry.options.get(CONF_EVENING_LEVEL, 100)) / 100,
+    )
     lamps: dict[str, list[Lamp]] = {}
     gammas: dict[str, dict[str, float]] = {}
     red: dict[str, set[str]] = {}
@@ -255,6 +263,7 @@ def build_rooms(entry: ConfigEntry) -> dict[str, RoomConfig]:
             tuple(lamps.get(subentry_id, ())),
             gammas.get(subentry_id, {}),
             frozenset(red.get(subentry_id, ())),
+            levels,
         )
         for subentry_id, subentry in entry.subentries.items()
         if subentry.subentry_type == SUBENTRY_ROOM
@@ -301,12 +310,15 @@ def _room_config(
     lamps: tuple[Lamp, ...],
     gammas: dict[str, float],
     red_lamps: frozenset[str] = frozenset(),
+    levels: tuple[float, float] = (1.0, 1.0),
 ) -> RoomConfig:
     data = subentry.data
     usage = RoomUsage(data.get(CONF_USAGE, DEFAULT_USAGE))
     day, evening, night = ROOM_USAGE_TARGETS_LUX.get(usage, (0.0, 0.0, None))
-    # The room's own evening intensity, in % of the usage's evening value.
-    evening *= float(data.get(CONF_EVENING_LEVEL, 100)) / 100
+    # The household's day and evening intensities, then the room's own evening one.
+    day_level, evening_level = levels
+    day *= day_level
+    evening *= evening_level * float(data.get(CONF_EVENING_LEVEL, 100)) / 100
     room = Room(
         area_m2=float(data.get(CONF_SURFACE, DEFAULT_SURFACE)),
         targets=curves.VisualTargets(day=day, evening=evening, night=night),
@@ -337,6 +349,7 @@ def _room_config(
         transmission=float(data.get(CONF_TRANSMISSION, DEFAULT_TRANSMISSION_PCT)) / 100,
         linked_rooms=frozenset(data.get(CONF_LINKED_ROOMS) or ()),
         linked_ambient=float(data.get(CONF_LINKED_AMBIENT, DEFAULT_LINKED_AMBIENT_PCT)) / 100,
+        bedtime=_optional_time(data.get(CONF_BEDTIME)),
     )
 
 
@@ -399,8 +412,9 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self.bedtime_entity: str | None = options.get(CONF_BEDTIME_ENTITY) or None
         self.wake_time = _parse_time(options.get(CONF_WAKE_TIME, DEFAULT_WAKE_TIME))
         profile = options.get(CONF_PROFILE, DEFAULT_PROFILE)
-        self.profile = (
-            curves.PROFILE_STRICT if profile == PROFILE_STRICT else curves.PROFILE_MODERATE
+        self.profile = curves.shifted(
+            curves.PROFILE_STRICT if profile == PROFILE_STRICT else curves.PROFILE_MODERATE,
+            float(options.get(CONF_EVENING_KELVIN_SHIFT, 0)),
         )
         timeout = float(options.get(CONF_MANUAL_TIMEOUT, DEFAULT_MANUAL_TIMEOUT_MIN))
         self.manual_timeout = timedelta(minutes=timeout) if timeout > 0 else None
@@ -943,19 +957,24 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         ended = self._presence_ended(demand)
         self._expire_manual(now, ended)
         self._end_sleep_at_wake(now)
-        clock = circadian_clock(
-            dt_util.as_local(now),
-            bedtime=self.bedtime,
-            wake_time=self.wake_time,
-            sun_elevation=elevation,
-            sun_rising=rising,
-            sleep_mode=self.sleep_mode,
-            awake=self._awake(now),
-        )
+        awake = self._awake(now)
+
+        def clock_for(bedtime: time) -> CircadianClock:
+            return circadian_clock(
+                dt_util.as_local(now),
+                bedtime=bedtime,
+                wake_time=self.wake_time,
+                sun_elevation=elevation,
+                sun_rising=rising,
+                sleep_mode=self.sleep_mode,
+                awake=awake,
+            )
+
+        clock = clock_for(self.bedtime)
         rooms = {
             room_id: self._room_state(
                 config,
-                clock,
+                clock_for(config.bedtime) if config.bedtime else clock,
                 elevation,
                 presences[room_id],
                 ended=room_id in ended,
