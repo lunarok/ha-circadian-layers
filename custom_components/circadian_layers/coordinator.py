@@ -287,6 +287,11 @@ def entity_time(value: str) -> time | None:
     return moment.time().replace(microsecond=0)
 
 
+def _calibrated(config: RoomConfig) -> bool:
+    """Return whether the room's own light sensor has a calibration."""
+    return config.lux_offset != 0.0 or config.lux_factor != 1.0
+
+
 def _optional_time(value: str | None) -> time | None:
     return _parse_time(value) if value else None
 
@@ -796,9 +801,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
     def _conversion(self, entity: str) -> Conversion:
         """Return how to read a sensor: its room's calibration, its chain settings, or lux."""
         for config in self.rooms.values():
-            if config.illuminance_sensor == entity and (
-                config.lux_offset != 0.0 or config.lux_factor != 1.0
-            ):
+            if config.illuminance_sensor == entity and _calibrated(config):
                 return Conversion(offset=config.lux_offset, factor=config.lux_factor)
         for chained, conversion in self.fallbacks:
             if chained == entity:
@@ -809,7 +812,13 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         """Return the room's light sources in order: (entity, rank, conversion, scale)."""
         sources: list[tuple[str, int, Conversion, float]] = []
         if config.illuminance_sensor:
-            own = Conversion(offset=config.lux_offset, factor=config.lux_factor)
+            # A sensor shared with other rooms keeps the calibration made in any of
+            # them, unless this room calibrated it itself.
+            own = (
+                Conversion(offset=config.lux_offset, factor=config.lux_factor)
+                if _calibrated(config)
+                else self._conversion(config.illuminance_sensor)
+            )
             sources.append((config.illuminance_sensor, 0, own, 1.0))
         if config.illuminance_fallback:
             fallback = config.illuminance_fallback

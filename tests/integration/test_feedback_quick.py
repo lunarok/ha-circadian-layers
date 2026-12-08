@@ -63,7 +63,7 @@ async def test_on_off_lamp_gets_no_brightness(
     await set_state(hass, FLOOR, STATE_OFF, supported_color_modes=["onoff"])
     # Ceiling alone cannot reach the target: the on/off lamp makes up the difference.
     await update_lamp(hass, setup, CEILING, lumens=50)
-    await update_lamp(hass, setup, FLOOR, onoff_threshold=1)
+    await update_lamp(hass, setup, FLOOR, onoff_min_need=10)
     attrs = hass.states.get(DECISION).attributes
     assert attrs["lamps"][FLOOR]["kind"] == "onoff"
     assert attrs["lamps"][FLOOR]["level_pct"] == 100

@@ -1022,7 +1022,7 @@ def _lamp_schema(values: dict[str, Any], *, group: bool = False) -> vol.Schema:
             vol.Required(
                 CONF_ONOFF_THRESHOLD,
                 default=values.get(CONF_ONOFF_THRESHOLD, DEFAULT_ONOFF_THRESHOLD_PCT),
-            ): _number(min=1, max=100, step=1, unit="%"),
+            ): _number(min=10, max=100, step=5, unit="%"),
             vol.Required(CONF_GAMMA, default=values.get(CONF_GAMMA, DEFAULT_GAMMA)): _number(
                 min=0.5, max=3, step=0.1
             ),

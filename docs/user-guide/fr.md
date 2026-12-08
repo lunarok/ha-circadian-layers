@@ -45,7 +45,7 @@ Le réglage de pièce **Intensité du soir** ajuste la cible du soir de la pièc
 de lumière.
 
 La cible suit la journée. Elle commence à baisser au coucher du soleil (à
-mi-chemin de la valeur du soir à la fin du crépuscule) et atteint la valeur du
+70 % du chemin vers la valeur du soir à la fin du crépuscule) et atteint la valeur du
 soir 1 heure avant le coucher. Le soir, la lumière descend : quand les lampes
 d'ambiance sont à pleine puissance, le plafonnier compense de moins en moins, et
 plus du tout dans la dernière heure avant le coucher ; la pièce est alors moins
@@ -62,9 +62,9 @@ Le soir, l'intégration limite la lumière qui atteint les yeux, mesurée en
 | Modéré (par défaut) | 30 lx | 10 lx | 3 lx dans les chambres, 10 lx ailleurs |
 
 Avec le profil modéré, la couche Tâche n'est pas limitée : on voit toujours son
-plan de travail. La température de couleur baisse aussi : au plus 2700 K
-3 h avant le coucher, 2400 K 1 h avant et 2200 K au coucher. Une fois la nuit
-tombée, elle suit déjà le soleil jusqu'à 2400 K.
+plan de travail. La température de couleur baisse aussi : au plus 2400 K
+3 h avant le coucher et 2200 K dès 1 h avant. Une fois la nuit tombée, elle
+suit déjà le soleil jusqu'à 2200 K.
 
 La présence n'allume jamais les lampes Tâche : une lampe de bureau s'allume
 seulement quand quelqu'un l'allume (elle suit alors la luminosité et la couleur
@@ -128,8 +128,10 @@ lampes couleur.
 **Lampes sans variation** (relais ou module d'interrupteur, mode de couleur
 `onoff`) : elles ne reçoivent qu'allumer et éteindre, jamais de luminosité ni de
 couleur. Les lampes variables de leur couche passent d'abord ; une lampe tout ou
-rien s'allume, à pleine puissance, dès que sa couche a encore besoin d'au moins
-son **seuil d'allumage** (30 % de son flux par défaut). Les lampes variables
+rien ne s'allume, à pleine puissance, que si le besoin restant atteint son
+**besoin minimal** (80 % de son propre flux par défaut) : elle ne donne jamais
+beaucoup plus que nécessaire. Sinon elle reste éteinte et sa part va aux autres
+couches : un grand miroir reste éteint un soir où il faut peu de lumière. Les lampes variables
 sans température de couleur ne reçoivent jamais de couleur. **Nombre de
 lampes** : pour un groupe de lampes identiques, saisissez le flux d'une lampe et
 le nombre de lampes (compté automatiquement pour un groupe de lumières Home
@@ -254,7 +256,9 @@ le capteur n'est pas linéaire et la correction est approximative) avant
 l'enregistrement. Faites-le le soir ou volets fermés ; les lampes reviennent à
 leur état d'avant. Le capteur **Décision** montre la valeur brute `sensor_value`
 et la valeur corrigée `measured_lux`. Changer de capteur dans les réglages de la
-pièce supprime son étalonnage.
+pièce supprime son étalonnage. Une pièce qui utilise le capteur d'une autre
+pièce, comme capteur principal ou de repli, reprend l'étalonnage fait dans cette
+pièce, sauf si elle l'étalonne elle-même.
 
 ## Pilotage des lumières
 
@@ -318,13 +322,13 @@ donnée, pour une nuit.
 
 | Pièce | Journée | Soirée | Nuit |
 |---|---|---|---|
-| Passage (entrée, palier) | 100 | 50 | 3 |
-| Escalier | 100 | 75 | 5 |
-| Séjour | 150 | 75 | 3 |
+| Passage (entrée, palier) | 100 | 40 | 3 |
+| Escalier | 100 | 60 | 5 |
+| Séjour | 150 | 60 | 3 |
 | Cuisine | 300 | 100 | 5 |
-| Chambre | 100 | 30 | 1 |
+| Chambre | 100 | 25 | 1 |
 | Bureau | 300 | 150 | éteint |
-| Salle d'eau | 200 | 100 | 3 |
+| Salle d'eau | 200 | 80 | 3 |
 
 ## Dépannage
 

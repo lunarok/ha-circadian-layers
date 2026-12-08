@@ -71,7 +71,9 @@ def test_distribute_level_same_share_for_every_lamp():
     assert result.settings["a"].level == pytest.approx(0.6)
     assert result.settings["b"].level == pytest.approx(0.6)
     assert result.settings["c"].level == 1
-    assert distribute_level(0.2, lamps).settings["c"].level == 0
+    # Outdoors the level is the user's choice: any level lights on/off lamps.
+    assert distribute_level(0.2, lamps).settings["c"].level == 1
+    assert distribute_level(0.0, lamps).settings["c"].level == 0
 
 
 def outdoor_decision(**overrides):

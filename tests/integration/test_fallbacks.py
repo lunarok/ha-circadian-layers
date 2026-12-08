@@ -147,3 +147,22 @@ async def test_fallback_flow_stores_conversions(hass: HomeAssistant, setup: Mock
     assert [item["entity"] for item in chain] == [CLOUDS, "sun.sun"]
     assert chain[0]["mode"] == "cloud_cover"
     assert setup.options["bedtime"] == "22:30:00"  # other settings kept
+
+
+async def test_shared_main_sensor_keeps_its_calibration(
+    hass: HomeAssistant, setup: MockConfigEntry
+):
+    # The kitchen calibrated its sensor; the hallway uses it as its own main sensor.
+    hass.states.async_set(KITCHEN, "180")
+    await add_kitchen(hass, setup)
+    kitchen = next(s for s in setup.subentries.values() if s.title == "Kitchen")
+    hass.config_entries.async_update_subentry(
+        setup, kitchen, data={**kitchen.data, "lux_offset": 80, "lux_factor": 0.5}
+    )
+    await hass.async_block_till_done()
+    await update_room(hass, setup, **{CONF_ILLUMINANCE_SENSOR: KITCHEN})
+    await setup.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    attrs = hass.states.get(DECISION).attributes
+    assert attrs["measured_lux_source"]["rank"] == 0
+    assert attrs["measured_lux"] == 50
