@@ -403,7 +403,7 @@
             "lamp_count": "Pour un groupe de lampes identiques : le flux lumineux ci-dessus est celui d'une seule lampe. Un groupe de lumières Home Assistant est compté automatiquement.",
             "primary": "La lampe principale sert en premier ; les autres lampes de la couche complètent.",
             "min_level": "Niveau le plus bas où la lampe reste stable (beaucoup scintillent sous quelques %).",
-            "onoff_min_need": "Seulement pour les lampes sans variation (relais, module d'interrupteur) : la lampe ne s'allume, à pleine puissance, que si la pièce a encore besoin d'au moins cette part de son propre flux une fois les lampes variables au maximum. À 80 %, elle ne donne jamais plus de 125 % du besoin ; sinon elle reste éteinte et les autres lampes prennent le relais.",
+            "onoff_min_need": "Seulement pour les lampes sans variation (relais, module d'interrupteur) : la lampe ne s'allume, à pleine puissance, que si la pièce a encore besoin d'au moins cette part de son propre flux une fois les lampes variables au maximum. À 100 % (par défaut), elle ne donne jamais plus que le besoin ; à 80 %, jusqu'à 125 % ; sinon elle reste éteinte et les autres lampes prennent le relais.",
             "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité.",
             "prefer_red": "Pour les lampes couleur : la lumière rouge la nuit gêne encore moins le sommeil qu'un blanc très chaud.",
             "separate_commands": "Pour les groupes de lampes (Zigbee2MQTT, deCONZ, groupes Home Assistant) qui clignotent quand luminosité et couleur arrivent dans une seule commande : deux commandes sont envoyées, comme avec l'option d'Adaptive Lighting. Activé par défaut pour les groupes."
@@ -520,6 +520,38 @@
     "new_entities": {
       "title": "Nouvelles lampes ou nouveaux capteurs dans {room}",
       "description": "Ces entités sont dans la zone de {room} mais pas dans Circadian Layers : {entities}. Ajoutez les lumières comme lampes et les capteurs dans les réglages de la pièce depuis la page de l'intégration, ou ignorez ce message."
+    },
+    "lamp_without_output": {
+      "title": "{light} n'a pas de puissance lumineuse",
+      "description": "{light} (pièce {room}) est activée mais sa puissance (lumens ou watts) manque : les automatisations ne peuvent pas l'utiliser. Renseignez-la dans les réglages de la lampe depuis la page de l'intégration."
+    },
+    "room_without_lamps": {
+      "title": "{room} n'a aucune lampe active",
+      "description": "Aucune lampe de {room} ne participe aux automatisations : la pièce ne s'allume jamais. Activez ses lampes et renseignez leur puissance depuis la page de l'intégration."
+    },
+    "room_without_presence": {
+      "title": "{room} n'a pas de capteur de présence",
+      "description": "{room} n'a ni détecteur de mouvement ni capteur de présence : elle ne s'allume et ne s'éteint jamais d'elle-même (elle suit quand même les lampes allumées de l'extérieur). Ajoutez-en un dans les réglages de la pièce, ou ignorez ce message si c'est voulu."
+    },
+    "sensor_not_lux": {
+      "title": "Le capteur de luminosité {sensor} doit être étalonné",
+      "description": "{sensor} (utilisé par {rooms}) ne donne pas de lux et n'est pas étalonné : ses valeurs sont lues comme des lux et peuvent bloquer ou forcer l'éclairage. Étalonnez-le : Modifier la pièce > Étalonner le capteur de luminosité."
+    },
+    "sensor_never_dark": {
+      "title": "Le capteur de luminosité {sensor} ne lit jamais l'obscurité",
+      "description": "{sensor} (utilisé par {rooms}) n'est pas descendu sous {lowest} en 24 heures, alors qu'un capteur en lux lit environ 0 dans une pièce sombre. Il a sans doute un décalage : étalonnez-le (Modifier la pièce > Étalonner le capteur de luminosité), ou ignorez ce message si la pièce n'est jamais sombre."
+    },
+    "sensor_unavailable": {
+      "title": "Le capteur de luminosité {sensor} est indisponible",
+      "description": "{sensor} (utilisé par {rooms}) est indisponible depuis plus d'une heure. Les pièces se rabattent sur leurs autres capteurs ou sur le soleil. Vérifiez l'appareil (pile, connexion)."
+    },
+    "lamp_unavailable": {
+      "title": "{light} est indisponible",
+      "description": "{light} (pièce {room}) est indisponible depuis plus de 24 heures : sa pièce peut manquer de lumière. Vérifiez la lampe (alimentation, connexion) ou désactivez-la dans ses réglages."
+    },
+    "bedtime_entity_missing": {
+      "title": "Entité d'heure de coucher introuvable",
+      "description": "L'entité d'heure de coucher {entity} n'existe pas (ou plus) : l'heure fixe est utilisée. Choisissez une autre entité dans les options de l'intégration, ou videz le champ."
     }
   }
 }

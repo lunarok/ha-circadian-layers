@@ -403,7 +403,7 @@
             "lamp_count": "Für eine Gruppe gleicher Lampen: Der Lichtstrom oben gilt für eine Lampe. Eine Home-Assistant-Lichtgruppe wird automatisch gezählt.",
             "primary": "Die Hauptlampe wird zuerst genutzt; die anderen Lampen der Ebene ergänzen.",
             "min_level": "Niedrigster Wert, bei dem die Lampe stabil bleibt (viele flackern unter wenigen %).",
-            "onoff_min_need": "Nur für nicht dimmbare Lampen (Relais, Schaltermodul): Die Lampe geht nur dann mit voller Leistung an, wenn der Raum nach den voll aufgedrehten dimmbaren Lampen noch mindestens diesen Anteil ihres eigenen Lichtstroms braucht. Bei 80 % liefert sie nie mehr als 125 % des Bedarfs; sonst bleibt sie aus und die anderen Lampen übernehmen.",
+            "onoff_min_need": "Nur für nicht dimmbare Lampen (Relais, Schaltermodul): Die Lampe geht nur dann mit voller Leistung an, wenn der Raum nach den voll aufgedrehten dimmbaren Lampen noch mindestens diesen Anteil ihres eigenen Lichtstroms braucht. Bei 100 % (Standard) liefert sie nie mehr als den Bedarf, bei 80 % bis zu 125 %; sonst bleibt sie aus und die anderen Lampen übernehmen.",
             "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt.",
             "prefer_red": "Für Farblampen: rotes Licht stört den Schlaf nachts noch weniger als sehr warmes Weiß.",
             "separate_commands": "Für Lampengruppen (Zigbee2MQTT, deCONZ, Home-Assistant-Gruppen), deren Lampen flackern, wenn Helligkeit und Farbe in einem Befehl kommen: Es werden zwei Befehle gesendet, wie mit der Option von Adaptive Lighting. Für Gruppen standardmäßig aktiv."
@@ -520,6 +520,38 @@
     "new_entities": {
       "title": "Neue Lampen oder Sensoren in {room}",
       "description": "Diese Entitäten sind im Bereich von {room}, aber nicht in Circadian Layers: {entities}. Fügen Sie die Lichter als Lampen und die Sensoren in den Raumeinstellungen auf der Integrationsseite hinzu oder ignorieren Sie diese Meldung."
+    },
+    "lamp_without_output": {
+      "title": "{light} hat keine Lichtleistung",
+      "description": "{light} (Raum {room}) ist aktiviert, aber ihre Leistung (Lumen oder Watt) fehlt, daher können die Automatisierungen sie nicht nutzen. Tragen Sie sie in den Lampeneinstellungen auf der Integrationsseite ein."
+    },
+    "room_without_lamps": {
+      "title": "{room} hat keine aktive Lampe",
+      "description": "Keine Lampe von {room} nimmt an den Automatisierungen teil: Der Raum wird nie beleuchtet. Aktivieren Sie seine Lampen und tragen Sie ihre Leistung auf der Integrationsseite ein."
+    },
+    "room_without_presence": {
+      "title": "{room} hat keinen Präsenzsensor",
+      "description": "{room} hat keinen Bewegungs- oder Präsenzsensor und schaltet sich daher nie selbst ein oder aus (er folgt aber von außen geschalteten Lampen). Fügen Sie einen in den Raumeinstellungen hinzu oder ignorieren Sie diese Meldung, wenn das so gewollt ist."
+    },
+    "sensor_not_lux": {
+      "title": "Lichtsensor {sensor} muss kalibriert werden",
+      "description": "{sensor} (genutzt von {rooms}) liefert keine Lux und ist nicht kalibriert, daher werden seine Werte als Lux gelesen und können die Beleuchtung blockieren oder erzwingen. Kalibrieren Sie ihn: Raum ändern > Lichtsensor kalibrieren."
+    },
+    "sensor_never_dark": {
+      "title": "Lichtsensor {sensor} misst nie Dunkelheit",
+      "description": "{sensor} (genutzt von {rooms}) ist in 24 Stunden nicht unter {lowest} gefallen, während ein Lux-Sensor in einem dunklen Raum etwa 0 misst. Er hat wahrscheinlich einen Versatz: Kalibrieren Sie ihn (Raum ändern > Lichtsensor kalibrieren) oder ignorieren Sie diese Meldung, wenn der Raum nie dunkel ist."
+    },
+    "sensor_unavailable": {
+      "title": "Lichtsensor {sensor} ist nicht verfügbar",
+      "description": "{sensor} (genutzt von {rooms}) ist seit mehr als einer Stunde nicht verfügbar. Die Räume greifen auf ihre anderen Sensoren oder die Sonne zurück. Prüfen Sie das Gerät (Batterie, Verbindung)."
+    },
+    "lamp_unavailable": {
+      "title": "{light} ist nicht verfügbar",
+      "description": "{light} (Raum {room}) ist seit mehr als 24 Stunden nicht verfügbar, daher kann dem Raum Licht fehlen. Prüfen Sie die Lampe (Strom, Verbindung) oder deaktivieren Sie sie in den Lampeneinstellungen."
+    },
+    "bedtime_entity_missing": {
+      "title": "Schlafenszeit-Entität nicht gefunden",
+      "description": "Die Schlafenszeit-Entität {entity} existiert nicht (mehr): Die feste Schlafenszeit wird verwendet. Wählen Sie in den Integrationsoptionen eine andere Entität oder leeren Sie das Feld."
     }
   }
 }
