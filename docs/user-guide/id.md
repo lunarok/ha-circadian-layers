@@ -46,6 +46,16 @@ Pengaturan ruangan **Intensitas malam** menyesuaikan target malam ruangan (100 %
 secara bawaan): turunkan untuk malam yang lebih lembut, naikkan untuk lebih
 banyak cahaya.
 
+Untuk seluruh rumah, opsi integrasi menambahkan **Intensitas siang** dan
+**Intensitas malam** (dalam %, dikalikan dengan pengaturan tiap ruangan) serta
+**Geseran warna malam** dalam kelvin: menggeser batas atas warna malam dan warna
+malam hari semua ruangan, sehingga −300 K membuat semua malam lebih hangat.
+
+Ruangan juga dapat memiliki **waktu tidur** sendiri (opsional, misalnya kamar
+anak). Jika diisi, malam, warna, dan mode malam ruangan mengikutinya; jika tidak,
+ruangan mengikuti waktu tidur rumah. Mode tidur, fase rumah, dan layanan waktu
+tidur tetap berlaku untuk seluruh rumah.
+
 Target mengikuti hari. Target mulai turun saat matahari terbenam (70 % jalan
 menuju nilai malam di akhir senja) dan mencapai nilai malam 1 jam sebelum
 waktu tidur. Di malam hari cahaya turun: saat lampu ambien menyala penuh, lampu

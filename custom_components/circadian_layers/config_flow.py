@@ -61,8 +61,10 @@ from .const import (
     CONF_BEDTIME_ENTITY,
     CONF_CLOUD_ATTENUATION,
     CONF_CLOUD_EXPONENT,
+    CONF_DAY_LEVEL,
     CONF_ENABLED,
     CONF_ENTITY,
+    CONF_EVENING_KELVIN_SHIFT,
     CONF_EVENING_LEVEL,
     CONF_FALLBACKS,
     CONF_GAMMA,
@@ -196,6 +198,15 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
                 CONF_MANUAL_TIMEOUT,
                 default=values.get(CONF_MANUAL_TIMEOUT, DEFAULT_MANUAL_TIMEOUT_MIN),
             ): _number(min=0, max=720, step=5, unit="min"),
+            vol.Required(CONF_DAY_LEVEL, default=values.get(CONF_DAY_LEVEL, 100)): _number(
+                min=20, max=200, step=5, unit="%"
+            ),
+            vol.Required(CONF_EVENING_LEVEL, default=values.get(CONF_EVENING_LEVEL, 100)): _number(
+                min=20, max=150, step=5, unit="%"
+            ),
+            vol.Required(
+                CONF_EVENING_KELVIN_SHIFT, default=values.get(CONF_EVENING_KELVIN_SHIFT, 0)
+            ): _number(min=-600, max=600, step=50, unit="K"),
         }
     )
 
@@ -234,6 +245,9 @@ SETTINGS_KEYS = (
     CONF_WAKE_TIME,
     CONF_PROFILE,
     CONF_MANUAL_TIMEOUT,
+    CONF_DAY_LEVEL,
+    CONF_EVENING_LEVEL,
+    CONF_EVENING_KELVIN_SHIFT,
 )
 CONVERSION_MODES = tuple(mode.value for mode in ConversionMode)
 CONF_LUX_AT_0 = "lux_at_0"
@@ -471,6 +485,9 @@ def _room_schema(
             vol.Required(CONF_EVENING_LEVEL, default=values.get(CONF_EVENING_LEVEL, 100)): _number(
                 min=20, max=150, step=5, unit="%"
             ),
+            vol.Optional(
+                CONF_BEDTIME, description=_suggested(values, CONF_BEDTIME)
+            ): TimeSelector(),
             vol.Required(
                 CONF_NIGHT_WITHOUT_NIGHT_LAMP,
                 default=values.get(CONF_NIGHT_WITHOUT_NIGHT_LAMP, NIGHT_DIM_AMBIENT),

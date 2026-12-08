@@ -164,14 +164,20 @@
           "bedtime_entity": "Waktu tidur dari entitas",
           "wake_time": "Waktu bangun",
           "profile": "Profil sirkadian",
-          "manual_timeout": "Kembali ke otomatis setelah"
+          "manual_timeout": "Kembali ke otomatis setelah",
+          "day_level": "Intensitas siang",
+          "evening_level": "Intensitas malam",
+          "evening_kelvin_shift": "Geseran warna malam"
         },
         "data_description": {
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
           "bedtime_entity": "Opsional: input_datetime atau sensor waktu untuk waktu tidur yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu tidur di atas.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
-          "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong."
+          "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong.",
+          "day_level": "Kecerahan target siang semua ruangan, dalam % dari nilai bawaan. Berlaku di atas pengaturan tiap ruangan.",
+          "evening_level": "Kecerahan target malam semua ruangan, dalam % dari nilai bawaan. Dikalikan dengan intensitas malam milik tiap ruangan.",
+          "evening_kelvin_shift": "Menggeser batas atas suhu warna malam dan warna malam hari semua ruangan, dalam kelvin. Nilai negatif membuat malam lebih hangat (misalnya −300 K)."
         }
       }
     }
@@ -192,14 +198,20 @@
           "bedtime_entity": "Waktu tidur dari entitas",
           "wake_time": "Waktu bangun",
           "profile": "Profil sirkadian",
-          "manual_timeout": "Kembali ke otomatis setelah"
+          "manual_timeout": "Kembali ke otomatis setelah",
+          "day_level": "Intensitas siang",
+          "evening_level": "Intensitas malam",
+          "evening_kelvin_shift": "Geseran warna malam"
         },
         "data_description": {
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
           "bedtime_entity": "Opsional: input_datetime atau sensor waktu untuk waktu tidur yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu tidur di atas.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
-          "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong."
+          "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong.",
+          "day_level": "Kecerahan target siang semua ruangan, dalam % dari nilai bawaan. Berlaku di atas pengaturan tiap ruangan.",
+          "evening_level": "Kecerahan target malam semua ruangan, dalam % dari nilai bawaan. Dikalikan dengan intensitas malam milik tiap ruangan.",
+          "evening_kelvin_shift": "Menggeser batas atas suhu warna malam dan warna malam hari semua ruangan, dalam kelvin. Nilai negatif membuat malam lebih hangat (misalnya −300 K)."
         }
       },
       "fallbacks": {
@@ -272,7 +284,8 @@
             "allow_entity": "Hanya saat ini menyala",
             "linked_rooms": "Ruang terbuka yang sama dengan",
             "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni",
-            "evening_level": "Intensitas malam"
+            "evening_level": "Intensitas malam",
+            "bedtime": "Waktu tidur ruangan"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -290,7 +303,8 @@
             "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi.",
             "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
             "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati.",
-            "evening_level": "Bagian dari cahaya malam biasa untuk ruangan ini: di bawah 100 % untuk malam yang lebih lembut, di atasnya untuk lebih banyak cahaya. Siang hari tidak berubah."
+            "evening_level": "Bagian dari cahaya malam biasa untuk ruangan ini: di bawah 100 % untuk malam yang lebih lembut, di atasnya untuk lebih banyak cahaya. Siang hari tidak berubah.",
+            "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah."
           }
         },
         "reconfigure": {
@@ -321,7 +335,8 @@
             "allow_entity": "Hanya saat ini menyala",
             "linked_rooms": "Ruang terbuka yang sama dengan",
             "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni",
-            "evening_level": "Intensitas malam"
+            "evening_level": "Intensitas malam",
+            "bedtime": "Waktu tidur ruangan"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -339,7 +354,8 @@
             "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi.",
             "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
             "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati.",
-            "evening_level": "Bagian dari cahaya malam biasa untuk ruangan ini: di bawah 100 % untuk malam yang lebih lembut, di atasnya untuk lebih banyak cahaya. Siang hari tidak berubah."
+            "evening_level": "Bagian dari cahaya malam biasa untuk ruangan ini: di bawah 100 % untuk malam yang lebih lembut, di atasnya untuk lebih banyak cahaya. Siang hari tidak berubah.",
+            "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah."
           }
         },
         "outdoor": {

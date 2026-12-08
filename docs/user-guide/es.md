@@ -44,6 +44,18 @@ El ajuste de estancia **Intensidad de la noche** escala el objetivo de noche de
 la estancia (100 % por defecto): bájelo para una noche más suave, súbalo para
 más luz.
 
+Para todo el hogar, las opciones de la integración añaden una **Intensidad del
+día** y una **Intensidad de la noche** (en %, multiplicadas por el ajuste de cada
+estancia) y un **Desplazamiento de color de la noche** en kelvin: desplaza los
+techos de color de la noche y el color nocturno de todas las estancias; −300 K
+hace todas las noches más cálidas.
+
+Una estancia también puede tener su propia **hora de dormir** (opcional, por
+ejemplo un dormitorio infantil). Si está indicada, la noche, el color y el modo
+nocturno de la estancia la siguen; si no, la estancia sigue la hora de dormir
+del hogar. El modo sueño, la fase del hogar y el servicio de hora de dormir
+siguen siendo comunes a todo el hogar.
+
 El objetivo sigue el día. Empieza a bajar con la puesta de sol (al 70 % del
 camino hacia el valor de la noche al final del crepúsculo) y alcanza el valor de la
 noche 1 hora antes de acostarse. Por la noche la luz baja: cuando las lámparas

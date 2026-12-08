@@ -44,6 +44,16 @@ for example for someone with low vision.
 The room setting **Evening intensity** scales the room's evening target (100 % by
 default): lower it for a softer evening, raise it for more light.
 
+For the whole household, the integration options add a **Day intensity** and an
+**Evening intensity** (in %, multiplied with each room's own setting) and an
+**Evening colour shift** in kelvin: it moves the evening colour ceilings and the
+night colour of every room, so −300 K makes all evenings and nights warmer.
+
+A room can also have its own **bedtime** (optional, for example a child's room).
+When set, that room's evening, colour and night follow it; otherwise the room
+follows the household bedtime. Sleep mode, the household phase and the bedtime
+service stay household-wide.
+
 The target follows the day. It starts going down as the sun sets (70 % of the
 way to the evening value at the end of dusk) and reaches the evening value 1 hour
 before bedtime. In the evening the light moves down: when the ambient lamps are

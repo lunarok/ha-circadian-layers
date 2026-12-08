@@ -164,14 +164,20 @@
           "bedtime_entity": "Schlafenszeit aus einer Entität",
           "wake_time": "Weckzeit",
           "profile": "Zirkadianes Profil",
-          "manual_timeout": "Zurück zur Automatik nach"
+          "manual_timeout": "Zurück zur Automatik nach",
+          "day_level": "Tagesintensität",
+          "evening_level": "Abendintensität",
+          "evening_kelvin_shift": "Farbverschiebung am Abend"
         },
         "data_description": {
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
           "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Schlafenszeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit oben.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
-          "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist."
+          "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist.",
+          "day_level": "Helligkeit der Tagesziele aller Räume, in % der Standardwerte. Gilt zusätzlich zu den Einstellungen jedes Raums.",
+          "evening_level": "Helligkeit der Abendziele aller Räume, in % der Standardwerte. Wird mit der eigenen Abendintensität jedes Raums multipliziert.",
+          "evening_kelvin_shift": "Verschiebt die abendlichen Farbtemperatur-Obergrenzen und die Nachtfarbe aller Räume, in Kelvin. Negative Werte machen Abende und Nächte wärmer (zum Beispiel −300 K)."
         }
       }
     }
@@ -192,14 +198,20 @@
           "bedtime_entity": "Schlafenszeit aus einer Entität",
           "wake_time": "Weckzeit",
           "profile": "Zirkadianes Profil",
-          "manual_timeout": "Zurück zur Automatik nach"
+          "manual_timeout": "Zurück zur Automatik nach",
+          "day_level": "Tagesintensität",
+          "evening_level": "Abendintensität",
+          "evening_kelvin_shift": "Farbverschiebung am Abend"
         },
         "data_description": {
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
           "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Schlafenszeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit oben.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
-          "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist."
+          "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist.",
+          "day_level": "Helligkeit der Tagesziele aller Räume, in % der Standardwerte. Gilt zusätzlich zu den Einstellungen jedes Raums.",
+          "evening_level": "Helligkeit der Abendziele aller Räume, in % der Standardwerte. Wird mit der eigenen Abendintensität jedes Raums multipliziert.",
+          "evening_kelvin_shift": "Verschiebt die abendlichen Farbtemperatur-Obergrenzen und die Nachtfarbe aller Räume, in Kelvin. Negative Werte machen Abende und Nächte wärmer (zum Beispiel −300 K)."
         }
       },
       "fallbacks": {
@@ -272,7 +284,8 @@
             "allow_entity": "Nur wenn dies an ist",
             "linked_rooms": "Gleicher offener Raum wie",
             "linked_ambient_pct": "Licht neben einem belegten verbundenen Raum",
-            "evening_level": "Abendintensität"
+            "evening_level": "Abendintensität",
+            "bedtime": "Schlafenszeit des Raums"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -290,7 +303,8 @@
             "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine.",
             "linked_rooms": "Räume, die mit diesem einen Raum bilden (Wohnzimmer, Esstisch, Veranda). Ihre Lampen zählen am Sensor dieses Raums nicht als Tageslicht: Solange sie an sind, bleibt der vorherige Wert.",
             "linked_ambient_pct": "Solange ein verbundener Raum belegt und beleuchtet ist, bekommt dieser Raum, wenn niemand darin ist und es dunkel ist, diesen Anteil seines Ziels über seine Umgebungslampen, damit neben dem hellen Bereich kein schwarzes Loch entsteht. 0: aus.",
-            "evening_level": "Anteil des üblichen Abendlichts für diesen Raum: unter 100 % für einen sanfteren Abend, darüber für mehr Licht. Der Tag bleibt unverändert."
+            "evening_level": "Anteil des üblichen Abendlichts für diesen Raum: unter 100 % für einen sanfteren Abend, darüber für mehr Licht. Der Tag bleibt unverändert.",
+            "bedtime": "Optional. Der Abend dieses Raums folgt dieser Uhrzeit statt der Schlafenszeit des Haushalts (zum Beispiel ein Kinderzimmer). Leer lassen, um die des Haushalts zu verwenden."
           }
         },
         "reconfigure": {
@@ -321,7 +335,8 @@
             "allow_entity": "Nur wenn dies an ist",
             "linked_rooms": "Gleicher offener Raum wie",
             "linked_ambient_pct": "Licht neben einem belegten verbundenen Raum",
-            "evening_level": "Abendintensität"
+            "evening_level": "Abendintensität",
+            "bedtime": "Schlafenszeit des Raums"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -339,7 +354,8 @@
             "allow_entity": "Optional: ein Binärsensor, Helfer, Schalter oder Zeitplan, der an sein muss, etwa nach der Morgenroutine.",
             "linked_rooms": "Räume, die mit diesem einen Raum bilden (Wohnzimmer, Esstisch, Veranda). Ihre Lampen zählen am Sensor dieses Raums nicht als Tageslicht: Solange sie an sind, bleibt der vorherige Wert.",
             "linked_ambient_pct": "Solange ein verbundener Raum belegt und beleuchtet ist, bekommt dieser Raum, wenn niemand darin ist und es dunkel ist, diesen Anteil seines Ziels über seine Umgebungslampen, damit neben dem hellen Bereich kein schwarzes Loch entsteht. 0: aus.",
-            "evening_level": "Anteil des üblichen Abendlichts für diesen Raum: unter 100 % für einen sanfteren Abend, darüber für mehr Licht. Der Tag bleibt unverändert."
+            "evening_level": "Anteil des üblichen Abendlichts für diesen Raum: unter 100 % für einen sanfteren Abend, darüber für mehr Licht. Der Tag bleibt unverändert.",
+            "bedtime": "Optional. Der Abend dieses Raums folgt dieser Uhrzeit statt der Schlafenszeit des Haushalts (zum Beispiel ein Kinderzimmer). Leer lassen, um die des Haushalts zu verwenden."
           }
         },
         "outdoor": {

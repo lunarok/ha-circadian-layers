@@ -41,6 +41,9 @@ SETTINGS = {
     CONF_WAKE_TIME: "06:30:00",
     CONF_PROFILE: "strict",
     CONF_MANUAL_TIMEOUT: 30,
+    "day_level": 120,
+    "evening_level": 80,
+    "evening_kelvin_shift": -200,
 }
 ROOM_INPUT = {
     CONF_USAGE: "living",

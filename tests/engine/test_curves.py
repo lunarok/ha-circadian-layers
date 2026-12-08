@@ -1,5 +1,6 @@
 import pytest
 
+from custom_components.circadian_layers.engine import curves
 from custom_components.circadian_layers.engine.curves import (
     PROFILE_MODERATE,
     PROFILE_STRICT,
@@ -144,3 +145,15 @@ def test_visual_target_follows_the_setting_sun():
     ) == pytest.approx(75)
     # Mornings are never dimmed by a low sun.
     assert visual_lux(Phase.MORNING, 15, LIVING, sun_elevation=-5, sun_rising=True) == 150
+
+
+def test_shifted_profile_moves_evening_ceilings_and_night_colour():
+    warmer = curves.shifted(curves.PROFILE_MODERATE, -300)
+    original = curves.PROFILE_MODERATE.evening_cct_cap
+    assert warmer.evening_cct_cap[0] == original[0]
+    assert [k for _h, k in warmer.evening_cct_cap[1:]] == [
+        max(curves.MIN_SHIFTED_CCT, k - 300) for _h, k in original[1:]
+    ]
+    assert warmer.night_cct == curves.PROFILE_MODERATE.night_cct - 300
+    assert curves.shifted(curves.PROFILE_MODERATE, 0) is curves.PROFILE_MODERATE
+    assert curves.shifted(curves.PROFILE_STRICT, -1000).night_cct == curves.MIN_SHIFTED_CCT

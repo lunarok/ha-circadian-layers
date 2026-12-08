@@ -44,6 +44,18 @@ A definição de divisão **Intensidade da noite** ajusta o objetivo da noite da
 divisão (100 % por omissão): baixe-a para uma noite mais suave, suba-a para
 mais luz.
 
+Para toda a casa, as opções da integração acrescentam uma **Intensidade do
+dia** e uma **Intensidade da noite** (em %, multiplicadas pela definição de cada
+divisão) e um **Desvio de cor da noite** em kelvin: desloca os tetos de cor da
+noite e a cor noturna de todas as divisões; −300 K torna todas as noites mais
+quentes.
+
+Uma divisão também pode ter a sua própria **hora de deitar** (opcional, por
+exemplo um quarto de criança). Se estiver definida, a noite, a cor e o modo
+noturno da divisão seguem-na; caso contrário a divisão segue a hora de deitar da
+casa. O modo sono, a fase da casa e o serviço de hora de deitar continuam comuns
+a toda a casa.
+
 O objetivo segue o dia. Começa a descer ao pôr do sol (a 70 % do caminho para o valor
 da noite no fim do crepúsculo) e atinge o valor da noite 1 hora antes de deitar.
 À noite a luz desce: quando as lâmpadas de ambiente estão na potência máxima, o
