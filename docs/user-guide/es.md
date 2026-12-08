@@ -1,8 +1,9 @@
 # Circadian Layers: guía de uso
 
-> **Estado:** en desarrollo. Las estancias, las lámparas, las entidades y el
-> control de las luces funcionan. Los valores son provisionales y se ajustarán
-> con el uso. Esta guía se actualiza con cada versión.
+> **Estado:** versión 1.0. Los valores por defecto siguen las referencias
+> citadas abajo y el uso real; adáptalos a tu hogar con las intensidades del
+> hogar, el desplazamiento de color de la noche y los ajustes de cada estancia.
+> Esta guía se actualiza con cada versión.
 
 ## Qué hace
 
@@ -234,7 +235,7 @@ apaga sus luces pero deja estos interruptores como están.
   (`not_allowed_by`: allow_entity o schedule).
 - **Escena**: normal, limpieza (todas las lámparas al máximo), cine (luz
   ambiental tenue), sueño (iluminación nocturna) o trabajo (nivel de día también
-  por la tarde, más luz de tarea). Estos efectos son provisionales.
+  por la tarde, más luz de tarea).
 
 Solo el selector **Escena** es una entidad normal. Los sensores (objetivos,
 lúmenes, presencia, decisión) son entidades de diagnóstico y los interruptores
@@ -321,7 +322,7 @@ sueño (noche en todas partes) ahora o a la hora indicada, para una noche.
 
 ## Valores por defecto
 
-Iluminancia horizontal media, en lux. Estos valores son provisionales.
+Iluminancia horizontal media, en lux.
 
 | Estancia | Día | Tarde-noche | Noche |
 |---|---|---|---|

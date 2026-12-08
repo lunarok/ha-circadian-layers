@@ -2,9 +2,10 @@
 
 # Circadian Layers
 
-> **V1 in testing.** Rooms and lamps are configured from the UI; each room
+> **Version 1.0.** Rooms and lamps are configured from the UI; each room
 > exposes its target and decision as entities and its lamps are driven, with
-> manual control detection. Default values are provisional.
+> manual control detection. Default values follow the cited references and can
+> be adjusted per household and per room.
 
 Circadian Layers is a Home Assistant integration that lights each room **just
 enough, in the right white, at the right time**. It computes a light target that
@@ -48,8 +49,8 @@ The interface is translated into the same six languages.
    would go below their minimum dimming level are switched off or held at it.
 
 The engine (`custom_components/circadian_layers/engine/`) is pure Python and
-does not import Home Assistant. Default values live in `engine/defaults.py`
-and are **provisional** until reviewed.
+does not import Home Assistant. Default values live in `engine/defaults.py`;
+the user guide lists them with their sources.
 
 ## Development
 
