@@ -40,7 +40,7 @@ class Lamp:
     switch_only: bool = False
     """The lamp can only be switched on or off (no brightness)."""
     onoff_threshold: float = DEFAULT_ONOFF_THRESHOLD
-    """On/off lamps: share of their output the layer must still need for them to go on."""
+    """On/off lamps: share of their own output that must still be needed for them to go on."""
 
     def __post_init__(self) -> None:
         """Validate values."""
@@ -184,20 +184,35 @@ def _primary_first(budget: float, lamps: Sequence[Lamp]) -> dict[str, float]:
     return levels
 
 
-def _with_switch_only(budget: float, lamps: Sequence[Lamp]) -> dict[str, float]:
-    """Dimmable lamps first; on/off lamps go on, at full output, for what they cannot give."""
-    dimmable = [lamp for lamp in lamps if not lamp.switch_only]
+def _switched_on(budget: float, lamps: Sequence[Lamp]) -> set[str]:
+    """Return the on/off lamps of a layer that go on for ``budget`` lumens.
+
+    Dimmable lamps come first. An on/off lamp goes on, at full output, only when
+    what they cannot give is at least its threshold of its own output.
+    """
+    capacity = sum(lamp.max_lumens for lamp in lamps if not lamp.switch_only)
     switched = sorted(
         (lamp for lamp in lamps if lamp.switch_only), key=lambda lamp: -lamp.max_lumens
     )
-    capacity = sum(lamp.max_lumens for lamp in dimmable)
-    levels: dict[str, float] = {}
+    on: set[str] = set()
     covered = 0.0
     for lamp in switched:
         short = budget - capacity - covered
-        on = short > _EPSILON and short / lamp.max_lumens >= lamp.onoff_threshold
-        levels[lamp.lamp_id] = 1.0 if on else 0.0
-        covered += lamp.max_lumens if on else 0.0
+        if short > _EPSILON and short / lamp.max_lumens >= lamp.onoff_threshold:
+            on.add(lamp.lamp_id)
+            covered += lamp.max_lumens
+    return on
+
+
+def _with_switch_only(budget: float, lamps: Sequence[Lamp], on: set[str]) -> dict[str, float]:
+    """Put the on/off lamps of ``on`` at full output; dimmable lamps give the rest."""
+    dimmable = [lamp for lamp in lamps if not lamp.switch_only]
+    levels: dict[str, float] = {}
+    covered = 0.0
+    for lamp in lamps:
+        if lamp.switch_only:
+            levels[lamp.lamp_id] = 1.0 if lamp.lamp_id in on else 0.0
+            covered += lamp.max_lumens if lamp.lamp_id in on else 0.0
     rest = max(0.0, budget - covered)
     if dimmable:
         if any(lamp.primary for lamp in dimmable):
@@ -224,8 +239,20 @@ def distribute(
     by_layer: dict[Layer, list[Lamp]] = {}
     for lamp in lamps:
         by_layer.setdefault(lamp.layer, []).append(lamp)
+    # On/off lamps are decided on their layer's own budget; those that stay off
+    # do not count as capacity, so the layer's share flows to the other layers.
+    switched_on = {
+        layer: _switched_on(max(0.0, layer_budgets.get(layer, 0.0)), members)
+        for layer, members in by_layer.items()
+        if any(lamp.switch_only for lamp in members)
+    }
     capacities = {
-        layer: sum(lamp.max_lumens for lamp in members) for layer, members in by_layer.items()
+        layer: sum(
+            lamp.max_lumens
+            for lamp in members
+            if not lamp.switch_only or lamp.lamp_id in switched_on.get(layer, ())
+        )
+        for layer, members in by_layer.items()
     }
     requested = sum(max(0.0, b) for b in layer_budgets.values())
     if Layer.CEILING in capacities and spill_into_ceiling < 1.0:
@@ -241,7 +268,7 @@ def distribute(
     for layer, members in by_layer.items():
         budget = budgets.get(layer, 0.0)
         if any(lamp.switch_only for lamp in members):
-            levels = _with_switch_only(budget, members)
+            levels = _with_switch_only(budget, members, switched_on[layer])
         elif any(lamp.primary for lamp in members):
             levels = _primary_first(budget, members)
         else:
@@ -265,15 +292,16 @@ def distribute(
 def distribute_level(level: float, lamps: Sequence[Lamp]) -> Distribution:
     """Put every lamp at the same ``level`` of its own output (outdoor rooms).
 
-    On/off lamps go on when ``level`` reaches their threshold; dimmable lamps
-    follow the minimum level rule.
+    On/off lamps go on for any level above zero; dimmable lamps follow the
+    minimum level rule.
     """
     settings: dict[str, LampSetting] = {}
     layer_lumens: dict[Layer, float] = {}
     requested = 0.0
     for lamp in lamps:
         if lamp.switch_only:
-            lamp_level = 1.0 if level > _EPSILON and level >= lamp.onoff_threshold else 0.0
+            # Outdoors the level is the user's own choice: any level lights them.
+            lamp_level = 1.0 if level > _EPSILON else 0.0
         else:
             lamp_level = _settle_minimum(lamp, min(1.0, level))
         lumens = lamp_level * lamp.max_lumens

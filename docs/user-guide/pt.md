@@ -44,7 +44,7 @@ A definição de divisão **Intensidade da noite** ajusta o objetivo da noite da
 divisão (100 % por omissão): baixe-a para uma noite mais suave, suba-a para
 mais luz.
 
-O objetivo segue o dia. Começa a descer ao pôr do sol (a meio caminho do valor
+O objetivo segue o dia. Começa a descer ao pôr do sol (a 70 % do caminho para o valor
 da noite no fim do crepúsculo) e atinge o valor da noite 1 hora antes de deitar.
 À noite a luz desce: quando as lâmpadas de ambiente estão na potência máxima, o
 teto compensa cada vez menos, e nada na última hora antes de deitar; a divisão
@@ -61,9 +61,9 @@ melanópica* (a parte da luz que influencia o sono):
 | Moderado (predefinido) | 30 lx | 10 lx | 3 lx nos quartos, 10 lx no resto |
 
 Com o perfil moderado, a camada Tarefa não é limitada, para continuar a ver a
-superfície de trabalho. A temperatura de cor também desce: no máximo 2700 K
-3 horas antes de deitar, 2400 K uma hora antes e 2200 K à hora de deitar. Com o
-céu já escuro, segue o sol até 2400 K.
+superfície de trabalho. A temperatura de cor também desce: no máximo 2400 K
+3 horas antes de deitar e 2200 K a partir de uma hora antes. Com o céu já
+escuro, segue o sol até 2200 K.
 
 A presença nunca liga os candeeiros de Tarefa: um candeeiro de secretária só
 acende quando alguém o liga (segue então o brilho e a cor da divisão e apaga-se
@@ -123,9 +123,11 @@ branco quente à noite**, para lâmpadas de cor.
 
 **Lâmpadas sem regulação** (relé ou módulo de interruptor, modo de cor `onoff`):
 só recebem ligar e desligar, nunca um brilho ou uma cor. As lâmpadas reguláveis
-da sua camada são usadas primeiro; uma lâmpada liga/desliga acende, a plena
-potência, quando a sua camada ainda precisa de pelo menos o seu **limiar de
-acendimento** (30 % do seu fluxo por omissão). As lâmpadas reguláveis sem
+da sua camada são usadas primeiro; uma lâmpada liga/desliga só acende, a plena
+potência, se o que falta atingir a sua **necessidade mínima** (80 % do seu
+próprio fluxo por omissão): nunca dá muito mais luz do que a necessária. Caso
+contrário fica apagada e a sua parte passa para as outras camadas: um grande
+espelho fica apagado numa noite em que é precisa pouca luz. As lâmpadas reguláveis sem
 temperatura de cor nunca recebem uma cor. **Número de lâmpadas**: para um grupo
 de lâmpadas idênticas, indique o fluxo de uma lâmpada e o número de lâmpadas
 (contado automaticamente para um grupo de luzes do Home Assistant). Uma lâmpada
@@ -243,6 +245,8 @@ correção `lux = (valor − desvio) × fator` e a sua linearidade (R²; abaixo 
 à noite ou com as persianas fechadas; as luzes voltam ao estado anterior. O
 sensor **Decisão** mostra o valor bruto `sensor_value` e o valor corrigido
 `measured_lux`. Mudar de sensor nas definições da divisão apaga a calibração.
+Uma divisão que usa o sensor de outra, como sensor principal ou de recurso,
+mantém a calibração feita nessa divisão, a menos que o calibre ela própria.
 
 ## Controlo das luzes
 
@@ -302,13 +306,13 @@ Iluminância horizontal média, em lux. Estes valores são provisórios.
 
 | Divisão | Dia | Fim do dia | Noite |
 |---|---|---|---|
-| Corredor ou patamar | 100 | 50 | 3 |
-| Escada | 100 | 75 | 5 |
-| Sala de estar | 150 | 75 | 3 |
+| Corredor ou patamar | 100 | 40 | 3 |
+| Escada | 100 | 60 | 5 |
+| Sala de estar | 150 | 60 | 3 |
 | Cozinha | 300 | 100 | 5 |
-| Quarto | 100 | 30 | 1 |
+| Quarto | 100 | 25 | 1 |
 | Escritório | 300 | 150 | desligado |
-| Casa de banho | 200 | 100 | 3 |
+| Casa de banho | 200 | 80 | 3 |
 
 ## Resolução de problemas
 

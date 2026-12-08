@@ -389,7 +389,7 @@
             "lamp_count": "Nombre de lampes",
             "primary": "Lampe principale de sa couche",
             "min_level": "Niveau minimum",
-            "onoff_threshold": "Seuil d'allumage (lampes tout ou rien)",
+            "onoff_min_need": "Besoin minimal (lampes tout ou rien)",
             "gamma": "Courbe de variation",
             "prefer_red": "Rouge plutôt que blanc chaud la nuit",
             "separate_commands": "Envoyer luminosité et couleur séparément"
@@ -403,7 +403,7 @@
             "lamp_count": "Pour un groupe de lampes identiques : le flux lumineux ci-dessus est celui d'une seule lampe. Un groupe de lumières Home Assistant est compté automatiquement.",
             "primary": "La lampe principale sert en premier ; les autres lampes de la couche complètent.",
             "min_level": "Niveau le plus bas où la lampe reste stable (beaucoup scintillent sous quelques %).",
-            "onoff_threshold": "Seulement pour les lampes sans variation (relais, module d'interrupteur) : la lampe s'allume, à pleine puissance, dès que sa couche a encore besoin de cette part de son flux après les lampes variables, toujours utilisées en premier.",
+            "onoff_min_need": "Seulement pour les lampes sans variation (relais, module d'interrupteur) : la lampe ne s'allume, à pleine puissance, que si la pièce a encore besoin d'au moins cette part de son propre flux une fois les lampes variables au maximum. À 80 %, elle ne donne jamais plus de 125 % du besoin ; sinon elle reste éteinte et les autres lampes prennent le relais.",
             "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité.",
             "prefer_red": "Pour les lampes couleur : la lumière rouge la nuit gêne encore moins le sommeil qu'un blanc très chaud.",
             "separate_commands": "Pour les groupes de lampes (Zigbee2MQTT, deCONZ, groupes Home Assistant) qui clignotent quand luminosité et couleur arrivent dans une seule commande : deux commandes sont envoyées, comme avec l'option d'Adaptive Lighting. Activé par défaut pour les groupes."

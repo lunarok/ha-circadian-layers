@@ -46,7 +46,7 @@ Die Raumeinstellung **Abendintensität** skaliert das Abendziel des Raums
 Licht.
 
 Das Ziel folgt dem Tag. Es sinkt ab Sonnenuntergang (am Ende der Dämmerung
-auf halbem Weg zum Abendwert) und erreicht den Abendwert 1 Stunde vor der
+zu 70 % beim Abendwert) und erreicht den Abendwert 1 Stunde vor der
 Schlafenszeit. Abends wandert das Licht nach unten: Laufen die Umgebungslampen
 mit voller Leistung, gleicht die Deckenleuchte immer weniger aus, in der letzten
 Stunde vor der Schlafenszeit gar nicht mehr; der Raum wird dann dunkler statt
@@ -63,9 +63,9 @@ Am Abend begrenzt die Integration das Licht, das die Augen erreicht, gemessen al
 | Moderat (Standard) | 30 lx | 10 lx | 3 lx in Schlafzimmern, sonst 10 lx |
 
 Im moderaten Profil ist das Arbeitslicht nicht begrenzt, damit die Arbeitsfläche
-sichtbar bleibt. Auch die Farbtemperatur sinkt: höchstens 2700 K 3 Stunden vor
-dem Schlafengehen, 2400 K eine Stunde davor und 2200 K zur Schlafenszeit. Sobald
-der Himmel dunkel ist, folgt sie bereits der Sonne bis auf 2400 K.
+sichtbar bleibt. Auch die Farbtemperatur sinkt: höchstens 2400 K 3 Stunden vor
+dem Schlafengehen und 2200 K ab einer Stunde davor. Sobald der Himmel dunkel
+ist, folgt sie bereits der Sonne bis auf 2200 K.
 
 Anwesenheit schaltet Arbeitslicht-Lampen nie ein: Eine Schreibtischlampe
 leuchtet nur, wenn jemand sie einschaltet (sie folgt dann Helligkeit und Farbe
@@ -126,9 +126,11 @@ Warmweiß**, für Farblampen.
 
 **Nicht dimmbare Lampen** (Relais oder Schaltermodul, Farbmodus `onoff`)
 erhalten nur Ein und Aus, nie eine Helligkeit oder Farbe. Die dimmbaren Lampen
-ihrer Ebene werden zuerst genutzt; eine Ein/Aus-Lampe geht mit voller Leistung
-an, sobald ihre Ebene noch mindestens ihre **Einschaltschwelle** braucht
-(standardmäßig 30 % ihres Lichtstroms). Dimmbare Lampen ohne Farbtemperatur
+ihrer Ebene werden zuerst genutzt; eine Ein/Aus-Lampe geht nur dann mit voller
+Leistung an, wenn der verbleibende Bedarf ihren **Mindestbedarf** erreicht
+(standardmäßig 80 % ihres eigenen Lichtstroms), sie gibt also nie viel mehr als
+nötig. Sonst bleibt sie aus und ihr Anteil geht an die anderen Ebenen: Ein großer
+Spiegel bleibt an einem gedämpften Abend aus. Dimmbare Lampen ohne Farbtemperatur
 erhalten nie eine Farbe. **Anzahl der Lampen**: Für eine Gruppe gleicher Lampen
 den Lichtstrom einer Lampe und die Anzahl eingeben (bei einer
 Home-Assistant-Lichtgruppe automatisch gezählt). Eine Lampe, die nicht
@@ -249,7 +251,9 @@ Sensor nicht linear und die Korrektur nur ungefähr). Am besten abends oder bei
 geschlossenen Rollläden; die Lampen kehren in ihren vorherigen Zustand zurück.
 Der Sensor **Entscheidung** zeigt den Rohwert `sensor_value` und den
 korrigierten Wert `measured_lux`. Ein anderer Sensor in den Raumeinstellungen
-verwirft die Kalibrierung.
+verwirft die Kalibrierung. Ein Raum, der den Sensor eines anderen Raums als
+eigenen Sensor oder als Ersatz nutzt, übernimmt dessen Kalibrierung, außer er
+kalibriert den Sensor selbst.
 
 ## Lichtsteuerung
 
@@ -311,13 +315,13 @@ Mittlere horizontale Beleuchtungsstärke in Lux. Diese Werte sind vorläufig.
 
 | Raum | Tag | Abend | Nacht |
 |---|---|---|---|
-| Flur oder Diele | 100 | 50 | 3 |
-| Treppe | 100 | 75 | 5 |
-| Wohnzimmer | 150 | 75 | 3 |
+| Flur oder Diele | 100 | 40 | 3 |
+| Treppe | 100 | 60 | 5 |
+| Wohnzimmer | 150 | 60 | 3 |
 | Küche | 300 | 100 | 5 |
-| Schlafzimmer | 100 | 30 | 1 |
+| Schlafzimmer | 100 | 25 | 1 |
 | Büro | 300 | 150 | aus |
-| Badezimmer | 200 | 100 | 3 |
+| Badezimmer | 200 | 80 | 3 |
 
 ## Fehlerbehebung
 

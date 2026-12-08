@@ -132,11 +132,19 @@ def test_no_lamp_level_above_one():
 
 def test_switch_only_lamp_alone_follows_its_threshold():
     mirror = Lamp("mirror", A, 750, switch_only=True)
-    below = distribute({A: 200}, [mirror]).settings["mirror"]  # 27 % of its output
-    above = distribute({A: 250}, [mirror]).settings["mirror"]  # 33 %
+    below = distribute({A: 550}, [mirror]).settings["mirror"]  # 73 % of its output
+    above = distribute({A: 620}, [mirror]).settings["mirror"]  # 83 %
     assert below.level == 0
     assert above.level == 1
     assert above.lumens == 750
+
+
+def test_switch_only_lamp_off_gives_its_share_to_other_layers():
+    # A dim evening: the mirror alone in Ambient would give far more than needed.
+    lamps = [Lamp("mirror", A, 750, switch_only=True), Lamp("spot", C, 600)]
+    result = distribute({A: 150, C: 50}, lamps)
+    assert result.settings["mirror"].level == 0
+    assert result.settings["spot"].lumens == pytest.approx(200)
 
 
 def test_switch_only_lamp_threshold_is_configurable():
@@ -155,12 +163,12 @@ def test_dimmable_lamps_are_used_before_switch_only_lamps():
 def test_switch_only_lamp_goes_on_when_dimmable_lamps_are_short():
     dimmable = Lamp("ceiling", A, 800)
     mirror = Lamp("mirror", A, 750, switch_only=True)
-    result = distribute({A: 1200}, [dimmable, mirror])
-    # 400 lm short = 53 % of the mirror: it goes on at full output...
+    result = distribute({A: 1450}, [dimmable, mirror])
+    # 650 lm short = 87 % of the mirror: it goes on at full output...
     assert result.settings["mirror"].level == 1
     # ... and the dimmable lamp only gives the rest.
-    assert result.settings["ceiling"].lumens == pytest.approx(450)
-    assert result.delivered_lumens == pytest.approx(1200)
+    assert result.settings["ceiling"].lumens == pytest.approx(700)
+    assert result.delivered_lumens == pytest.approx(1450)
 
 
 def test_switch_only_lamp_stays_off_for_a_small_shortfall():

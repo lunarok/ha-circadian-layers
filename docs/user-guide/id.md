@@ -46,7 +46,7 @@ Pengaturan ruangan **Intensitas malam** menyesuaikan target malam ruangan (100 %
 secara bawaan): turunkan untuk malam yang lebih lembut, naikkan untuk lebih
 banyak cahaya.
 
-Target mengikuti hari. Target mulai turun saat matahari terbenam (setengah jalan
+Target mengikuti hari. Target mulai turun saat matahari terbenam (70 % jalan
 menuju nilai malam di akhir senja) dan mencapai nilai malam 1 jam sebelum
 waktu tidur. Di malam hari cahaya turun: saat lampu ambien menyala penuh, lampu
 langit-langit semakin sedikit menutupi kekurangannya, dan tidak sama sekali
@@ -64,9 +64,9 @@ Pada petang hari, integrasi membatasi cahaya yang mencapai mata, diukur sebagai
 | Sedang (bawaan) | 30 lx | 10 lx | 3 lx di kamar tidur, 10 lx di tempat lain |
 
 Dengan profil sedang, lapisan Tugas tidak dibatasi, sehingga permukaan kerja tetap
-terlihat. Suhu warna juga turun: paling tinggi 2700 K 3 jam sebelum tidur,
-2400 K satu jam sebelumnya, dan 2200 K saat waktu tidur. Begitu langit gelap,
-suhu warna sudah mengikuti matahari hingga 2400 K.
+terlihat. Suhu warna juga turun: paling tinggi 2400 K 3 jam sebelum tidur,
+dan 2200 K mulai satu jam sebelumnya. Begitu langit gelap, suhu warna sudah
+mengikuti matahari hingga 2200 K.
 
 Kehadiran tidak pernah menyalakan lampu Tugas: lampu meja kerja hanya menyala
 saat seseorang menyalakannya (lampu lalu mengikuti kecerahan dan warna ruangan
@@ -126,9 +126,11 @@ lampu berwarna.
 
 **Lampu yang tidak bisa diredupkan** (relai atau modul sakelar, mode warna
 `onoff`) hanya menerima nyala dan mati, tidak pernah kecerahan atau warna. Lampu
-yang bisa diredupkan di lapisannya dipakai lebih dulu; lampu nyala/mati menyala
-penuh saat lapisannya masih membutuhkan setidaknya **ambang nyala**-nya (30 %
-dari keluarannya secara bawaan). Lampu yang bisa diredupkan tanpa suhu warna
+yang bisa diredupkan di lapisannya dipakai lebih dulu; lampu nyala/mati hanya
+menyala penuh jika kebutuhan yang tersisa mencapai **kebutuhan minimum**-nya
+(80 % dari keluarannya sendiri secara bawaan), sehingga tidak pernah memberi
+jauh lebih banyak cahaya dari yang dibutuhkan. Jika tidak, lampu tetap mati dan
+bagiannya pindah ke lapisan lain: cermin besar tetap mati pada malam yang redup. Lampu yang bisa diredupkan tanpa suhu warna
 tidak pernah menerima warna. **Jumlah lampu**: untuk grup lampu yang identik,
 masukkan keluaran satu lampu dan jumlah lampunya (dihitung otomatis untuk grup
 lampu Home Assistant). Lampu yang tidak merespons (tidak tersedia) dikeluarkan
@@ -247,6 +249,9 @@ tidak linear dan koreksinya hanya perkiraan) sebelum disimpan. Lakukan di malam
 hari atau dengan tirai tertutup; lampu kembali seperti semula. Sensor
 **Keputusan** menampilkan nilai mentah `sensor_value` dan nilai terkoreksi
 `measured_lux`. Mengganti sensor di pengaturan ruangan menghapus kalibrasinya.
+Ruangan yang memakai sensor ruangan lain, sebagai sensor utama atau cadangan,
+memakai kalibrasi yang dibuat di ruangan itu, kecuali ruangan ini
+mengkalibrasinya sendiri.
 
 ## Kendali lampu
 
@@ -307,13 +312,13 @@ Iluminansi horizontal rata-rata, dalam lux. Nilai-nilai ini masih sementara.
 
 | Ruangan | Siang | Petang | Malam |
 |---|---|---|---|
-| Lorong atau bordes | 100 | 50 | 3 |
-| Tangga | 100 | 75 | 5 |
-| Ruang keluarga | 150 | 75 | 3 |
+| Lorong atau bordes | 100 | 40 | 3 |
+| Tangga | 100 | 60 | 5 |
+| Ruang keluarga | 150 | 60 | 3 |
 | Dapur | 300 | 100 | 5 |
-| Kamar tidur | 100 | 30 | 1 |
+| Kamar tidur | 100 | 25 | 1 |
 | Ruang kerja | 300 | 150 | mati |
-| Kamar mandi | 200 | 100 | 3 |
+| Kamar mandi | 200 | 80 | 3 |
 
 ## Pemecahan masalah
 

@@ -389,7 +389,7 @@
             "lamp_count": "Número de lâmpadas",
             "primary": "Lâmpada principal da sua camada",
             "min_level": "Nível mínimo",
-            "onoff_threshold": "Limiar de acendimento (lâmpadas liga/desliga)",
+            "onoff_min_need": "Necessidade mínima (lâmpadas liga/desliga)",
             "gamma": "Curva de regulação",
             "prefer_red": "Vermelho em vez de branco quente à noite",
             "separate_commands": "Enviar brilho e cor em separado"
@@ -403,7 +403,7 @@
             "lamp_count": "Para um grupo de lâmpadas idênticas: o fluxo luminoso acima é o de uma só lâmpada. Um grupo de luzes do Home Assistant é contado automaticamente.",
             "primary": "A lâmpada principal é usada primeiro; as outras lâmpadas da camada completam.",
             "min_level": "Nível mais baixo em que a lâmpada se mantém estável (muitas cintilam abaixo de alguns %).",
-            "onoff_threshold": "Apenas para lâmpadas sem regulação (relé, módulo de interruptor): a lâmpada acende, a plena potência, quando a sua camada ainda precisa desta parte do seu fluxo depois das lâmpadas reguláveis, sempre usadas primeiro.",
+            "onoff_min_need": "Apenas para lâmpadas sem regulação (relé, módulo de interruptor): a lâmpada só acende, na potência máxima, se a divisão ainda precisar de pelo menos esta parte do seu próprio fluxo depois das lâmpadas reguláveis no máximo. A 80 % nunca dá mais de 125 % da necessidade; caso contrário fica apagada e as outras lâmpadas assumem.",
             "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
             "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente.",
             "separate_commands": "Para grupos de lâmpadas (Zigbee2MQTT, deCONZ, grupos do Home Assistant) que piscam quando brilho e cor chegam num só comando: são enviados dois comandos, como com a opção do Adaptive Lighting. Ativado por omissão para os grupos."

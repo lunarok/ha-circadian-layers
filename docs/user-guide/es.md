@@ -44,8 +44,8 @@ El ajuste de estancia **Intensidad de la noche** escala el objetivo de noche de
 la estancia (100 % por defecto): bájelo para una noche más suave, súbalo para
 más luz.
 
-El objetivo sigue el día. Empieza a bajar con la puesta de sol (a medio
-camino del valor de la noche al final del crepúsculo) y alcanza el valor de la
+El objetivo sigue el día. Empieza a bajar con la puesta de sol (al 70 % del
+camino hacia el valor de la noche al final del crepúsculo) y alcanza el valor de la
 noche 1 hora antes de acostarse. Por la noche la luz baja: cuando las lámparas
 de ambiente están a plena potencia, el techo compensa cada vez menos, y nada en
 la última hora antes de acostarse; la estancia queda entonces menos iluminada en
@@ -63,8 +63,8 @@ Por la tarde-noche, la integración limita la luz que llega a los ojos, medida c
 
 Con el perfil moderado, la capa Tarea no se limita, así que se sigue viendo la
 superficie de trabajo. La temperatura de color también baja: como máximo
-2700 K 3 horas antes de acostarse, 2400 K una hora antes y 2200 K a la hora de
-acostarse. Cuando el cielo ya está oscuro, sigue al sol hasta 2400 K.
+2400 K 3 horas antes de acostarse y 2200 K desde una hora antes. Cuando el
+cielo ya está oscuro, sigue al sol hasta 2200 K.
 
 La presencia nunca enciende las lámparas de Tarea: una lámpara de escritorio
 solo se enciende cuando alguien la enciende (entonces sigue el brillo y el color
@@ -125,8 +125,10 @@ lugar de blanco cálido por la noche**, para lámparas de color.
 **Lámparas sin regulación** (relé o módulo de interruptor, modo de color
 `onoff`): solo reciben encender y apagar, nunca un brillo ni un color. Las
 lámparas regulables de su capa se usan primero; una lámpara de
-encendido/apagado se enciende, a plena potencia, cuando su capa aún necesita al
-menos su **umbral de encendido** (30 % de su flujo por defecto). Las lámparas
+encendido/apagado solo se enciende, a plena potencia, si lo que falta alcanza su
+**necesidad mínima** (80 % de su propio flujo por defecto): nunca da mucha más
+luz de la necesaria. Si no, se queda apagada y su parte pasa a las demás capas:
+un gran espejo se queda apagado una noche en la que hace falta poca luz. Las lámparas
 regulables sin temperatura de color nunca reciben un color. **Número de
 lámparas**: para un grupo de lámparas idénticas, introduce el flujo de una
 lámpara y el número de lámparas (se cuenta solo para un grupo de luces de Home
@@ -247,7 +249,9 @@ muestra la corrección `lux = (valor − desplazamiento) × factor` y su lineali
 antes de guardar. Hazlo por la noche o con las persianas cerradas; las luces
 vuelven a su estado anterior. El sensor **Decisión** muestra el valor bruto
 `sensor_value` y el valor corregido `measured_lux`. Cambiar de sensor en los
-ajustes de la estancia borra su calibración.
+ajustes de la estancia borra su calibración. Una estancia que usa el sensor de
+otra, como sensor principal o de respaldo, conserva la calibración hecha en esa
+estancia salvo que lo calibre ella misma.
 
 ## Control de las luces
 
@@ -309,13 +313,13 @@ Iluminancia horizontal media, en lux. Estos valores son provisionales.
 
 | Estancia | Día | Tarde-noche | Noche |
 |---|---|---|---|
-| Pasillo o rellano | 100 | 50 | 3 |
-| Escalera | 100 | 75 | 5 |
-| Salón | 150 | 75 | 3 |
+| Pasillo o rellano | 100 | 40 | 3 |
+| Escalera | 100 | 60 | 5 |
+| Salón | 150 | 60 | 3 |
 | Cocina | 300 | 100 | 5 |
-| Dormitorio | 100 | 30 | 1 |
+| Dormitorio | 100 | 25 | 1 |
 | Despacho | 300 | 150 | apagado |
-| Baño | 200 | 100 | 3 |
+| Baño | 200 | 80 | 3 |
 
 ## Solución de problemas
 

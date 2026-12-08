@@ -389,7 +389,7 @@
             "lamp_count": "Jumlah lampu",
             "primary": "Lampu utama di lapisannya",
             "min_level": "Tingkat minimum",
-            "onoff_threshold": "Ambang nyala (lampu nyala/mati)",
+            "onoff_min_need": "Kebutuhan minimum (lampu nyala/mati)",
             "gamma": "Kurva peredupan",
             "prefer_red": "Merah, bukan putih hangat, di malam hari",
             "separate_commands": "Kirim kecerahan dan warna terpisah"
@@ -403,7 +403,7 @@
             "lamp_count": "Untuk grup lampu yang identik: keluaran cahaya di atas adalah milik satu lampu. Grup lampu Home Assistant dihitung otomatis.",
             "primary": "Lampu utama dipakai lebih dulu; lampu lain di lapisan yang sama melengkapi.",
             "min_level": "Tingkat terendah saat lampu tetap stabil (banyak lampu berkedip di bawah beberapa %).",
-            "onoff_threshold": "Hanya untuk lampu yang tidak bisa diredupkan (relai, modul sakelar): lampu menyala penuh saat lapisannya masih membutuhkan bagian ini dari keluarannya setelah lampu yang bisa diredupkan, yang selalu dipakai lebih dulu.",
+            "onoff_min_need": "Hanya untuk lampu yang tidak bisa diredupkan (relai, modul sakelar): lampu menyala penuh hanya jika ruangan masih membutuhkan setidaknya bagian ini dari keluarannya sendiri setelah lampu yang bisa diredupkan menyala penuh. Pada 80 % lampu tidak pernah memberi lebih dari 125 % kebutuhan; jika tidak, lampu tetap mati dan lampu lain mengambil alih.",
             "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
             "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat.",
             "separate_commands": "Untuk grup lampu (Zigbee2MQTT, deCONZ, grup Home Assistant) yang berkedip saat kecerahan dan warna datang dalam satu perintah: dua perintah dikirim, seperti opsi Adaptive Lighting. Aktif secara bawaan untuk grup."

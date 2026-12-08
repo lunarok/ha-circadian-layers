@@ -102,7 +102,9 @@ CONF_MIN_LEVEL: Final = "min_level"
 CONF_GAMMA: Final = "gamma"
 CONF_PREFER_RED: Final = "prefer_red"
 CONF_SEPARATE_COMMANDS: Final = "separate_commands"
-CONF_ONOFF_THRESHOLD: Final = "onoff_threshold"
+# Was "onoff_threshold" (share of what the layer lacked, 30 %) before 0.13; the
+# old value is ignored on purpose: it let a big on/off lamp go on for a small need.
+CONF_ONOFF_THRESHOLD: Final = "onoff_min_need"
 CONF_LAMP_COUNT: Final = "lamp_count"
 
 LAYERS: Final = tuple(layer.value for layer in Layer)
@@ -111,7 +113,7 @@ LAMP_KINDS: Final = tuple(LAMP_EFFICACY_LM_PER_W)
 DEFAULT_LAMP_KIND: Final = "led_bulb"
 DEFAULT_MIN_LEVEL_PCT: Final = 2.0
 DEFAULT_GAMMA: Final = 1.0
-DEFAULT_ONOFF_THRESHOLD_PCT: Final = 30.0
+DEFAULT_ONOFF_THRESHOLD_PCT: Final = 80.0
 """An on/off lamp goes on when its layer still needs this share of its output."""
 
 # Why presence may not switch a room on (Decision attribute ``not_allowed_by``).

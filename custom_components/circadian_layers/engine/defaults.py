@@ -80,14 +80,15 @@ LAYER_VERTICAL_FACTOR: dict[Layer, float] = {
 # --- Visual targets per room usage (average horizontal lux) ----------------
 # PROVISIONAL. (day, evening, night); None means "no light at night".
 ROOM_USAGE_TARGETS_LUX: dict[RoomUsage, tuple[float, float, float | None]] = {
-    RoomUsage.PASSAGE: (100, 50, 3),
-    RoomUsage.STAIRS: (100, 75, 5),
-    RoomUsage.LIVING: (150, 75, 3),
+    # Evening values lowered on 2026-12-08 (Cédric: evenings still too bright).
+    RoomUsage.PASSAGE: (100, 40, 3),
+    RoomUsage.STAIRS: (100, 60, 5),
+    RoomUsage.LIVING: (150, 60, 3),
     # Evening 150 -> 100 lx on 2026-12-07 (Cédric found the kitchen too bright).
     RoomUsage.KITCHEN: (300, 100, 5),
-    RoomUsage.BEDROOM: (100, 30, 1),
+    RoomUsage.BEDROOM: (100, 25, 1),
     RoomUsage.OFFICE: (300, 150, None),
-    RoomUsage.BATHROOM: (200, 100, 3),
+    RoomUsage.BATHROOM: (200, 80, 3),
 }
 """Indoor usages only: outdoor rooms use a fixed level (see ``outdoor``)."""
 
@@ -141,22 +142,23 @@ STRICT_EVENING_CCT_CAP: tuple[tuple[float, float], ...] = (
     (3.0, 2200.0),
     (0.0, 2200.0),
 )
-# Warmer from 2026-12-06 (Cédric found 2600-2700 K too white in the bedroom).
+# Warmer from 2026-12-06 (Cédric found 2600-2700 K too white in the bedroom),
+# and again on 2026-12-08 (evenings still too white everywhere).
 MODERATE_EVENING_CCT_CAP: tuple[tuple[float, float], ...] = (
     (3.5, 6500.0),
-    (3.0, 2700.0),
-    (1.0, 2400.0),
+    (3.0, 2400.0),
+    (1.0, 2200.0),
     (0.0, 2200.0),
 )
 NIGHT_CCT = 2200.0
 
 # Daytime colour temperature follows the sun: (elevation_deg, kelvin).
 # PROVISIONAL: 4000-5000 K at day, 6500 K only if lamps allow and without glare.
-# After dusk it keeps going down, to 2400 K once the sky is dark (-12 deg).
+# After dusk it keeps going down, to 2200 K once the sky is dark (-12 deg).
 DAY_CCT_BY_ELEVATION: tuple[tuple[float, float], ...] = (
-    (-12.0, 2400.0),
-    (-6.0, 2600.0),
-    (0.0, 3000.0),
+    (-12.0, 2200.0),
+    (-6.0, 2400.0),
+    (0.0, 2800.0),
     (15.0, 4000.0),
     (35.0, 5000.0),
 )
@@ -174,7 +176,7 @@ EVENING_VISUAL_RAMP_END_HOURS = 1.0
 # bedtime ramp above finishes the way. PROVISIONAL.
 DUSK_VISUAL_START_ELEVATION = 10.0
 DUSK_VISUAL_END_ELEVATION = -6.0
-DUSK_VISUAL_SHARE = 0.5
+DUSK_VISUAL_SHARE = 0.7
 # In the evening the light moves down: once the circadian evening starts, the
 # Ceiling layer takes a shrinking part of what saturated Ambient lamps cannot
 # produce (none from bedtime -1 h), so a weak Ambient layer leaves the room
@@ -222,9 +224,12 @@ LAMP_EFFICACY_LM_PER_W: dict[str, float] = {
 # lamps flicker or switch off. PROVISIONAL.
 DEFAULT_MIN_LEVEL = 0.02
 
-# An on/off lamp (no dimming) goes on when its layer still needs at least this
-# share of its output once the dimmable lamps are full.
-DEFAULT_ONOFF_THRESHOLD = 0.3
+# An on/off lamp (no dimming) goes on only when what is still needed once the
+# dimmable lamps are full is at least this share of its own output: it never gives
+# more than 1/0.8 = 125 % of the need. Otherwise it stays off and its share goes
+# to the other layers (e.g. a powerful non-dimmable lamp alone in its layer must
+# not light at full power for a dim, warm evening). PROVISIONAL.
+DEFAULT_ONOFF_THRESHOLD = 0.8
 
 # Switch-on hysteresis: once off, light is needed only when the measured level
 # drops below target * (1 - hysteresis).

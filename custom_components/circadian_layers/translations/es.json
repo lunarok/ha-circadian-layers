@@ -389,7 +389,7 @@
             "lamp_count": "Número de lámparas",
             "primary": "Lámpara principal de su capa",
             "min_level": "Nivel mínimo",
-            "onoff_threshold": "Umbral de encendido (lámparas de encendido/apagado)",
+            "onoff_min_need": "Necesidad mínima (lámparas de encendido/apagado)",
             "gamma": "Curva de regulación",
             "prefer_red": "Rojo en lugar de blanco cálido por la noche",
             "separate_commands": "Enviar brillo y color por separado"
@@ -403,7 +403,7 @@
             "lamp_count": "Para un grupo de lámparas idénticas: el flujo luminoso de arriba es el de una sola lámpara. Un grupo de luces de Home Assistant se cuenta automáticamente.",
             "primary": "La lámpara principal se usa primero; las demás lámparas de la capa completan.",
             "min_level": "Nivel más bajo en el que la lámpara se mantiene estable (muchas parpadean por debajo de unos pocos %).",
-            "onoff_threshold": "Solo para lámparas sin regulación (relé, módulo de interruptor): la lámpara se enciende, a plena potencia, cuando su capa aún necesita esta parte de su flujo después de las lámparas regulables, que siempre se usan primero.",
+            "onoff_min_need": "Solo para lámparas sin regulación (relé, módulo de interruptor): la lámpara solo se enciende, a plena potencia, si la estancia aún necesita al menos esta parte de su propio flujo una vez las lámparas regulables al máximo. Al 80 % nunca da más del 125 % de la necesidad; si no, se queda apagada y las demás lámparas toman el relevo.",
             "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo.",
             "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido.",
             "separate_commands": "Para grupos de lámparas (Zigbee2MQTT, deCONZ, grupos de Home Assistant) que parpadean cuando brillo y color llegan en un solo comando: se envían dos comandos, como con la opción de Adaptive Lighting. Activado por defecto para los grupos."

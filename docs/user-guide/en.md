@@ -44,8 +44,8 @@ for example for someone with low vision.
 The room setting **Evening intensity** scales the room's evening target (100 % by
 default): lower it for a softer evening, raise it for more light.
 
-The target follows the day. It starts going down as the sun sets (halfway to
-the evening value at the end of dusk) and reaches the evening value 1 hour
+The target follows the day. It starts going down as the sun sets (70 % of the
+way to the evening value at the end of dusk) and reaches the evening value 1 hour
 before bedtime. In the evening the light moves down: when the ambient lamps are
 at full power, the ceiling makes up less and less for them, and not at all in
 the last hour before bedtime, so the room gets dimmer rather than lit from
@@ -62,9 +62,9 @@ as *melanopic EDI* (the part of light that affects sleep):
 | Moderate (default) | 30 lx | 10 lx | 3 lx in bedrooms, 10 lx elsewhere |
 
 With the moderate profile, the Task layer is not limited, so you can still see
-your work surface. The colour temperature also goes down: at most 2700 K
-3 hours before bedtime, 2400 K one hour before and 2200 K at bedtime. Once the
-sky is dark it already follows the sun down to 2400 K.
+your work surface. The colour temperature also goes down: at most 2400 K
+3 hours before bedtime and 2200 K from one hour before. Once the sky is dark
+it already follows the sun down to 2200 K.
 
 Presence never switches task lamps on: a desk lamp lights only when someone
 switches it on (it then follows the room's brightness and colour and goes off
@@ -122,9 +122,11 @@ Lamp option: **Use red instead of warm white at night**, for colour lamps.
 
 **Lamps that cannot dim** (a relay or wall switch module, colour mode `onoff`)
 only receive on and off, never a brightness or a colour. The dimmable lamps of
-their layer are used first; an on/off lamp goes on, at full output, once its
-layer still needs at least its **switch-on threshold** (30 % of its output by
-default). Lamps that dim without colour temperature never receive a colour.
+their layer are used first; an on/off lamp goes on, at full output, only when
+what is still needed reaches its **minimum need** (80 % of its own output by
+default), so it never gives much more light than needed. Otherwise it stays off
+and its share goes to the other layers: a big mirror light stays off on a dim
+evening. Lamps that dim without colour temperature never receive a colour.
 **Number of lamps**: for a group of identical lamps, enter the output of one
 lamp and the number of lamps (counted for you for a Home Assistant light
 group). A lamp that does not answer (unavailable) is left out of the plan until
@@ -237,6 +239,8 @@ the sensor is not linear and the correction is approximate) before you save. Do
 it in the evening or with the shutters closed; the lamps go back as they were.
 The **Decision** sensor shows the raw `sensor_value` and the corrected
 `measured_lux`. Changing the sensor in the room settings drops its calibration.
+A room that uses another room's sensor, as its own sensor or as a fallback,
+keeps the calibration made in that room unless it calibrates the sensor itself.
 
 ## Light control
 
@@ -294,13 +298,13 @@ Average horizontal illuminance, in lux. These values are provisional.
 
 | Room | Day | Evening | Night |
 |---|---|---|---|
-| Hallway or landing | 100 | 50 | 3 |
-| Stairs | 100 | 75 | 5 |
-| Living room | 150 | 75 | 3 |
+| Hallway or landing | 100 | 40 | 3 |
+| Stairs | 100 | 60 | 5 |
+| Living room | 150 | 60 | 3 |
 | Kitchen | 300 | 100 | 5 |
-| Bedroom | 100 | 30 | 1 |
+| Bedroom | 100 | 25 | 1 |
 | Office | 300 | 150 | off |
-| Bathroom | 200 | 100 | 3 |
+| Bathroom | 200 | 80 | 3 |
 
 ## Troubleshooting
 

@@ -26,8 +26,8 @@ def target(phase, hours, elevation=-10.0, profile=PROFILE_MODERATE, **kwargs):
 
 
 def test_day_cct_follows_sun():
-    assert day_cct(-20) == pytest.approx(2400)
-    assert day_cct(-6) == pytest.approx(2600)
+    assert day_cct(-20) == pytest.approx(2200)
+    assert day_cct(-6) == pytest.approx(2400)
     assert day_cct(15) == pytest.approx(4000)
     assert day_cct(60) == pytest.approx(5000)
     assert day_cct(5) < day_cct(10) < day_cct(20)
@@ -71,18 +71,18 @@ def test_cap_fades_in_before_the_evening_window():
 def test_evening_cct_never_rises_and_reaches_2200():
     values = [target(Phase.EVENING, h / 10, elevation=5).cct_kelvin for h in range(30, -1, -1)]
     assert values == sorted(values, reverse=True)
-    assert values[0] == pytest.approx(2700)
+    assert values[0] == pytest.approx(2400)
     assert values[-1] == pytest.approx(2200)
 
 
 def test_evening_cct_keeps_low_sun_value_when_warmer():
-    # A dark sky already gives 2400 K: the cap does not raise it.
-    assert target(Phase.EVENING, 2.5, elevation=-20).cct_kelvin == pytest.approx(2400)
+    # A dark sky already gives 2200 K: the cap does not raise it.
+    assert target(Phase.EVENING, 2.5, elevation=-20).cct_kelvin == pytest.approx(2200)
 
 
 def test_moderate_evening_cct_is_warm_an_hour_before_bedtime():
-    assert target(Phase.EVENING, 1.0, elevation=5).cct_kelvin == pytest.approx(2400)
-    assert target(Phase.EVENING, 0.5, elevation=-40).cct_kelvin == pytest.approx(2300)
+    assert target(Phase.EVENING, 1.0, elevation=5).cct_kelvin == pytest.approx(2200)
+    assert target(Phase.EVENING, 2.0, elevation=5).cct_kelvin == pytest.approx(2300)
 
 
 def test_night_targets():
@@ -134,9 +134,9 @@ def test_task_layer_exempt_from_cap():
 def test_visual_target_follows_the_setting_sun():
     # Afternoon, sun still high: day value.
     assert visual_lux(Phase.DAY, 8, LIVING, sun_elevation=20, sun_rising=False) == 150
-    # After dusk, well before bedtime: halfway to the evening value.
+    # After dusk, well before bedtime: 70 % of the way to the evening value.
     assert visual_lux(Phase.DAY, 5, LIVING, sun_elevation=-10, sun_rising=False) == pytest.approx(
-        112.5
+        150 - 0.7 * 75
     )
     # The bedtime ramp still finishes the way.
     assert visual_lux(
