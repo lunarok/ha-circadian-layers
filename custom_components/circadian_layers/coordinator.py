@@ -611,6 +611,21 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self.manual.pop(lamp_id, None)
         self.adopted.add(lamp_id)
 
+    @callback
+    def adopt_lit(self, room_id: str) -> None:
+        """Adopt the room's lamps that are on, when its Automation switch comes back on.
+
+        Lamps switched on while the room was not managed would otherwise stay as
+        they are until switched again. Manual lamps keep their delay; nothing is
+        adopted when the room does not adopt external switching.
+        """
+        if not self.controls[room_id].adopt_external:
+            return
+        for lamp in self.rooms[room_id].room.lamps:
+            state = self.hass.states.get(lamp.lamp_id)
+            if state is not None and state.state == STATE_ON and lamp.lamp_id not in self.manual:
+                self.adopted.add(lamp.lamp_id)
+
     def _expire_manual(self, now: datetime, ended: set[str]) -> None:
         """Drop lamps whose delay is over, and every lamp of rooms that just emptied."""
         for lamp_id, until in list(self.manual.items()):

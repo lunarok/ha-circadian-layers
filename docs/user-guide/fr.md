@@ -224,7 +224,10 @@ Les interrupteurs de la pièce sont des entités de configuration : éteindre
 toute la zone (« éteins la chambre » depuis un assistant vocal, l'appli ou un
 bouton) éteint ses lumières mais laisse ces interrupteurs tels quels.
 
-- **Automatisation** : la pièce est-elle gérée par l'intégration.
+- **Automatisation** : la pièce est-elle gérée par l'intégration. Coupé, il
+  laisse toutes les lampes tranquilles, même une lampe allumée à la main. Pour
+  ne couper que l'allumage sur présence, coupez plutôt **Allumage sur
+  mouvement**.
 - **Adopter les allumages externes**, **Allumage sur mouvement** et **Suivi
   circadien** : trois interrupteurs, activés par défaut, que des scénarios
   peuvent changer. Voir Pilotage des lumières.
@@ -307,7 +310,9 @@ pièce, sauf si elle l'étalonne elle-même.
   laisse cette lampe tranquille. Elle revient en automatique après le délai
   réglé dans les paramètres du foyer (**Retour en automatique après**, 60 minutes
   par défaut) ou quand la pièce se vide. Éteindre l'interrupteur
-  **Automatisation** d'une pièce laisse ses lampes telles quelles.
+  **Automatisation** d'une pièce laisse ses lampes telles quelles. Le
+  rallumer adopte les lampes allumées entre-temps (si **Adopter les allumages
+  externes** est activé).
 - **Allumage sur mouvement** coupé : la présence n'allume ni n'éteint plus la
   pièce. Les lampes déjà allumées le restent et continuent de suivre la journée.
 - **Suivi circadien** coupé : les lampes sont seulement allumées et éteintes,

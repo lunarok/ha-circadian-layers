@@ -217,7 +217,9 @@ Sakelar ruangan adalah entitas konfigurasi: mematikan seluruh area ("matikan
 kamar tidur" lewat asisten suara, aplikasi, atau tombol) mematikan lampunya
 tetapi membiarkan sakelar-sakelar ini seperti semula.
 
-- **Otomasi**: apakah integrasi mengelola ruangan ini.
+- **Otomasi**: apakah integrasi mengelola ruangan ini. Saat mati, semua lampu
+  dibiarkan, termasuk lampu yang dinyalakan manual. Untuk mematikan hanya
+  penyalaan berdasarkan kehadiran, matikan **Nyala saat ada gerakan**.
 - **Adopsi penyalaan eksternal**, **Nyala saat ada gerakan**, dan **Pelacakan
   sirkadian**: tiga sakelar, menyala secara bawaan, yang dapat diubah oleh
   skenario. Lihat Kendali lampu.
@@ -297,6 +299,8 @@ mengkalibrasinya sendiri.
   itu. Lampu kembali ke otomatis setelah jeda yang diatur di pengaturan rumah
   (**Kembali ke otomatis setelah**, bawaan 60 menit) atau saat ruangan kosong.
   Mematikan sakelar **Otomasi** sebuah ruangan membiarkan lampunya apa adanya.
+  Menyalakannya kembali mengadopsi lampu yang dinyalakan sementara itu (jika
+  **Adopsi penyalaan eksternal** menyala).
 - **Nyala saat ada gerakan** mati: kehadiran tidak lagi menyalakan atau
   mematikan ruangan. Lampu yang sudah menyala tetap menyala dan terus mengikuti
   hari.
