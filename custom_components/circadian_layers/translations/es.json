@@ -167,17 +167,21 @@
           "manual_timeout": "Volver a automático tras",
           "day_level": "Intensidad del día",
           "evening_level": "Intensidad de la noche",
-          "evening_kelvin_shift": "Desplazamiento de color de la noche"
+          "evening_kelvin_shift": "Desplazamiento de color de la noche",
+          "morning_level": "Intensidad de la mañana",
+          "off_delay": "Retardo de apagado"
         },
         "data_description": {
           "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
           "bedtime_entity": "Opcional: un input_datetime o un sensor de hora, para una hora de acostarse que cambia cada día. Mientras dé una hora, sustituye a la hora de arriba.",
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
-          "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra.",
+          "profile": "Moderado es más cómodo por la noche-noche; estricto sigue las recomendaciones al pie de la letra.",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía.",
-          "day_level": "Luminosidad de los objetivos de día de todas las estancias, en % de los valores por defecto. Se suma a los ajustes de cada estancia.",
-          "evening_level": "Luminosidad de los objetivos de la noche de todas las estancias, en % de los valores por defecto. Se multiplica por la intensidad de la noche propia de cada estancia.",
-          "evening_kelvin_shift": "Desplaza los techos de temperatura de color de la noche y el color nocturno de todas las estancias, en kelvin. Los valores negativos hacen las noches más cálidas (por ejemplo −300 K)."
+          "day_level": "Luminosidad de los objetivos de día de todas las estancias, en % de los valores por defecto (más de 100 % para más luz). Una estancia puede tener la suya.",
+          "evening_level": "Luminosidad de los objetivos de la noche de todas las estancias, en % de los valores por defecto. Una estancia puede tener la suya. El límite circadiano sigue aplicándose por la noche.",
+          "evening_kelvin_shift": "Desplaza los techos de temperatura de color de la noche y el color nocturno de todas las estancias, en kelvin. Los valores negativos hacen las noches más cálidas (por ejemplo −300 K).",
+          "morning_level": "Luminosidad de los objetivos de la mañana de todas las estancias (tras despertar, mientras el sol sigue bajo), en % de los objetivos de día por defecto. Una estancia puede tener la suya.",
+          "off_delay": "Minutos sin presencia antes de que se apague la luz, en todas las estancias. Una estancia puede tener el suyo."
         }
       }
     }
@@ -201,17 +205,21 @@
           "manual_timeout": "Volver a automático tras",
           "day_level": "Intensidad del día",
           "evening_level": "Intensidad de la noche",
-          "evening_kelvin_shift": "Desplazamiento de color de la noche"
+          "evening_kelvin_shift": "Desplazamiento de color de la noche",
+          "morning_level": "Intensidad de la mañana",
+          "off_delay": "Retardo de apagado"
         },
         "data_description": {
           "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
           "bedtime_entity": "Opcional: un input_datetime o un sensor de hora, para una hora de acostarse que cambia cada día. Mientras dé una hora, sustituye a la hora de arriba.",
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
-          "profile": "Moderado es más cómodo por la tarde-noche; estricto sigue las recomendaciones al pie de la letra.",
+          "profile": "Moderado es más cómodo por la noche-noche; estricto sigue las recomendaciones al pie de la letra.",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía.",
-          "day_level": "Luminosidad de los objetivos de día de todas las estancias, en % de los valores por defecto. Se suma a los ajustes de cada estancia.",
-          "evening_level": "Luminosidad de los objetivos de la noche de todas las estancias, en % de los valores por defecto. Se multiplica por la intensidad de la noche propia de cada estancia.",
-          "evening_kelvin_shift": "Desplaza los techos de temperatura de color de la noche y el color nocturno de todas las estancias, en kelvin. Los valores negativos hacen las noches más cálidas (por ejemplo −300 K)."
+          "day_level": "Luminosidad de los objetivos de día de todas las estancias, en % de los valores por defecto (más de 100 % para más luz). Una estancia puede tener la suya.",
+          "evening_level": "Luminosidad de los objetivos de la noche de todas las estancias, en % de los valores por defecto. Una estancia puede tener la suya. El límite circadiano sigue aplicándose por la noche.",
+          "evening_kelvin_shift": "Desplaza los techos de temperatura de color de la noche y el color nocturno de todas las estancias, en kelvin. Los valores negativos hacen las noches más cálidas (por ejemplo −300 K).",
+          "morning_level": "Luminosidad de los objetivos de la mañana de todas las estancias (tras despertar, mientras el sol sigue bajo), en % de los objetivos de día por defecto. Una estancia puede tener la suya.",
+          "off_delay": "Minutos sin presencia antes de que se apague la luz, en todas las estancias. Una estancia puede tener el suyo."
         }
       },
       "fallbacks": {
@@ -285,7 +293,9 @@
             "linked_rooms": "Mismo espacio abierto que",
             "linked_ambient_pct": "Luz junto a una estancia vinculada ocupada",
             "evening_level": "Intensidad de la noche",
-            "bedtime": "Hora de dormir de la estancia"
+            "bedtime": "Hora de dormir de la estancia",
+            "morning_level": "Intensidad de la mañana",
+            "day_level": "Intensidad del día"
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
@@ -297,14 +307,16 @@
             "outdoor_transmission_pct": "Los sensores de respaldo del hogar miden la luz exterior: la estancia recibe esta parte (ventanas, orientación; 1 a 3 % normalmente). Se ignora en exterior.",
             "higher_light_needs": "Aumenta los objetivos un 50 %, por ejemplo para una persona con baja visión.",
             "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche. Se ignora en exterior.",
-            "off_delay": "Minutos sin presencia antes de que se apague la luz.",
+            "off_delay": "Opcional. Minutos sin presencia antes de que se apague la luz en esta estancia. Déjelo vacío para usar el retardo del hogar.",
             "allowed_from": "Franja diaria opcional: la presencia solo enciende la estancia entre estas dos horas. Una estancia ya encendida sigue así hasta que se vacía.",
             "allowed_until": "Fin de la franja. Puede ser después de medianoche.",
             "allow_entity": "Opcional: un sensor binario, ayudante, interruptor o programa que debe estar activo, por ejemplo tras la rutina de la mañana.",
             "linked_rooms": "Estancias que forman un solo espacio con esta (salón, mesa, porche). Sus lámparas no cuentan como luz del día en el sensor de esta estancia: mientras están encendidas, se conserva el valor anterior.",
             "linked_ambient_pct": "Mientras una estancia vinculada está ocupada e iluminada, esta estancia, si no hay nadie y está oscuro, recibe esta parte de su objetivo en sus lámparas de ambiente, para evitar un agujero negro junto a la zona iluminada. 0: desactivado.",
-            "evening_level": "Parte de la luz de noche habitual para esta estancia: menos del 100 % para una noche más suave, más para tener más luz. El día no cambia.",
-            "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar."
+            "evening_level": "Opcional. Sustituye la intensidad de la noche del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
+            "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar.",
+            "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
+            "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar."
           }
         },
         "reconfigure": {
@@ -336,7 +348,9 @@
             "linked_rooms": "Mismo espacio abierto que",
             "linked_ambient_pct": "Luz junto a una estancia vinculada ocupada",
             "evening_level": "Intensidad de la noche",
-            "bedtime": "Hora de dormir de la estancia"
+            "bedtime": "Hora de dormir de la estancia",
+            "morning_level": "Intensidad de la mañana",
+            "day_level": "Intensidad del día"
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
@@ -348,14 +362,16 @@
             "outdoor_transmission_pct": "Los sensores de respaldo del hogar miden la luz exterior: la estancia recibe esta parte (ventanas, orientación; 1 a 3 % normalmente). Se ignora en exterior.",
             "higher_light_needs": "Aumenta los objetivos un 50 %, por ejemplo para una persona con baja visión.",
             "night_without_night_lamp": "Qué hacer de noche si la estancia no tiene lámpara en la capa Noche. Se ignora en exterior.",
-            "off_delay": "Minutos sin presencia antes de que se apague la luz.",
+            "off_delay": "Opcional. Minutos sin presencia antes de que se apague la luz en esta estancia. Déjelo vacío para usar el retardo del hogar.",
             "allowed_from": "Franja diaria opcional: la presencia solo enciende la estancia entre estas dos horas. Una estancia ya encendida sigue así hasta que se vacía.",
             "allowed_until": "Fin de la franja. Puede ser después de medianoche.",
             "allow_entity": "Opcional: un sensor binario, ayudante, interruptor o programa que debe estar activo, por ejemplo tras la rutina de la mañana.",
             "linked_rooms": "Estancias que forman un solo espacio con esta (salón, mesa, porche). Sus lámparas no cuentan como luz del día en el sensor de esta estancia: mientras están encendidas, se conserva el valor anterior.",
             "linked_ambient_pct": "Mientras una estancia vinculada está ocupada e iluminada, esta estancia, si no hay nadie y está oscuro, recibe esta parte de su objetivo en sus lámparas de ambiente, para evitar un agujero negro junto a la zona iluminada. 0: desactivado.",
-            "evening_level": "Parte de la luz de noche habitual para esta estancia: menos del 100 % para una noche más suave, más para tener más luz. El día no cambia.",
-            "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar."
+            "evening_level": "Opcional. Sustituye la intensidad de la noche del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
+            "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar.",
+            "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
+            "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar."
           }
         },
         "outdoor": {

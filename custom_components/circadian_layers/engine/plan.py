@@ -105,7 +105,7 @@ def plan_room(
         room = replace(
             room,
             task_share=max(room.task_share, WORK_TASK_SHARE),
-            targets=replace(room.targets, evening=room.targets.day),
+            targets=replace(room.targets, evening=room.targets.day, morning=None),
         )
     elif scene is Scene.CINEMA:
         room = replace(
@@ -114,6 +114,9 @@ def plan_room(
                 room.targets,
                 day=min(CINEMA_LUX, room.targets.day),
                 evening=min(CINEMA_LUX, room.targets.evening),
+                morning=None
+                if room.targets.morning is None
+                else min(CINEMA_LUX, room.targets.morning),
             ),
         )
     target = room_target(

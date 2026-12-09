@@ -42,15 +42,19 @@ ihren minimalen Dimmwert gesetzt, bei dem viele flackern.
 Die Option **Bewohner mit höherem Lichtbedarf** erhöht die Ziele eines Raums um
 50 %, zum Beispiel für eine sehbehinderte Person.
 
-Die Raumeinstellung **Abendintensität** skaliert das Abendziel des Raums
-(standardmäßig 100 %): niedriger für einen sanfteren Abend, höher für mehr
-Licht.
+Drei Intensitäten, in % der Standardziele, bestimmen die Lichtmenge:
+**Morgenintensität** (nach dem Aufwachen, solange die Sonne tief steht; sie geht
+vor Ende des Morgens in die des Tages über), **Tagesintensität** und
+**Abendintensität**. Es sind Haushaltseinstellungen (Integrationsoptionen,
+standardmäßig 100 %), die für mehr Licht über 100 % gehen können. Jeder Raum
+kann jede davon in seinen Einstellungen durch einen eigenen Wert ersetzen; das
+Feld des Raums leer lassen, um den Wert des Haushalts zu verwenden. Abends gilt
+weiterhin die zirkadiane Obergrenze, eine hohe Abendintensität kann also
+gekappt werden.
 
-Für den ganzen Haushalt bieten die Integrationsoptionen eine
-**Tagesintensität** und eine **Abendintensität** (in %, multipliziert mit der
-Einstellung jedes Raums) sowie eine **Farbverschiebung am Abend** in Kelvin: Sie
-verschiebt die abendlichen Farbobergrenzen und die Nachtfarbe aller Räume,
-−300 K macht also alle Abende und Nächte wärmer.
+Die Integrationsoptionen haben außerdem eine **Farbverschiebung am Abend** in
+Kelvin: Sie verschiebt die abendlichen Farbobergrenzen und die Nachtfarbe aller
+Räume, −300 K macht also alle Abende und Nächte wärmer.
 
 Ein Raum kann auch eine eigene **Schlafenszeit** haben (optional, zum Beispiel
 ein Kinderzimmer). Ist sie gesetzt, folgen Abend, Farbe und Nacht des Raums ihr;
@@ -108,7 +112,8 @@ Alles geschieht in der Benutzeroberfläche, ohne YAML.
    endet mit der ersten erkannten Anwesenheit danach) und zirkadianes Profil.
    Später über **Konfigurieren** änderbar.
 2. **Raum hinzufügen** auf der Seite der Integration. Einen Home-Assistant-Bereich
-   wählen, dann Nutzung, Fläche und Ausschaltverzögerung (standardmäßig 2 Min.). Die im Bereich
+   wählen, dann Nutzung und Fläche sowie optional eine eigene Ausschaltverzögerung (leer: die
+   des Haushalts, standardmäßig 2 Min.). Die im Bereich
    gefundenen Anwesenheitssensoren (Bewegung, Belegung, Anwesenheit) und der
    Lichtsensor sind bereits ausgewählt. Zwei Optionen: **Bewohner mit höherem
    Lichtbedarf** und das Verhalten **nachts ohne Nachtlicht** (gedimmtes

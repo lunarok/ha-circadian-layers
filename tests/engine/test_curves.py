@@ -157,3 +157,15 @@ def test_shifted_profile_moves_evening_ceilings_and_night_colour():
     assert warmer.night_cct == curves.PROFILE_MODERATE.night_cct - 300
     assert curves.shifted(curves.PROFILE_MODERATE, 0) is curves.PROFILE_MODERATE
     assert curves.shifted(curves.PROFILE_STRICT, -1000).night_cct == curves.MIN_SHIFTED_CCT
+
+
+def test_morning_target_fades_into_the_day():
+    targets = VisualTargets(day=150, evening=75, night=3, morning=60)
+    early = visual_lux(Phase.MORNING, 15, targets, sun_elevation=0, sun_rising=True)
+    late = visual_lux(Phase.MORNING, 14, targets, sun_elevation=9.99, sun_rising=True)
+    day = visual_lux(Phase.DAY, 10, targets, sun_elevation=20, sun_rising=True)
+    assert early == 60
+    assert 60 < late < 150
+    assert day == 150
+    # Without a morning target, the morning is the day.
+    assert visual_lux(Phase.MORNING, 15, LIVING, sun_elevation=0) == LIVING.day

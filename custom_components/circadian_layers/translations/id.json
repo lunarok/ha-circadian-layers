@@ -167,7 +167,9 @@
           "manual_timeout": "Kembali ke otomatis setelah",
           "day_level": "Intensitas siang",
           "evening_level": "Intensitas malam",
-          "evening_kelvin_shift": "Geseran warna malam"
+          "evening_kelvin_shift": "Geseran warna malam",
+          "morning_level": "Intensitas pagi",
+          "off_delay": "Jeda pemadaman"
         },
         "data_description": {
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
@@ -175,9 +177,11 @@
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong.",
-          "day_level": "Kecerahan target siang semua ruangan, dalam % dari nilai bawaan. Berlaku di atas pengaturan tiap ruangan.",
-          "evening_level": "Kecerahan target malam semua ruangan, dalam % dari nilai bawaan. Dikalikan dengan intensitas malam milik tiap ruangan.",
-          "evening_kelvin_shift": "Menggeser batas atas suhu warna malam dan warna malam hari semua ruangan, dalam kelvin. Nilai negatif membuat malam lebih hangat (misalnya −300 K)."
+          "day_level": "Kecerahan target siang semua ruangan, dalam % dari nilai bawaan (di atas 100 % untuk cahaya lebih terang). Ruangan dapat memiliki nilainya sendiri.",
+          "evening_level": "Kecerahan target malam semua ruangan, dalam % dari nilai bawaan. Ruangan dapat memiliki nilainya sendiri. Batas sirkadian tetap berlaku pada malam hari.",
+          "evening_kelvin_shift": "Menggeser batas atas suhu warna malam dan warna malam hari semua ruangan, dalam kelvin. Nilai negatif membuat malam lebih hangat (misalnya −300 K).",
+          "morning_level": "Kecerahan target pagi semua ruangan (setelah bangun, selama matahari masih rendah), dalam % dari target siang bawaan. Ruangan dapat memiliki nilainya sendiri.",
+          "off_delay": "Menit tanpa kehadiran sebelum lampu padam, di semua ruangan. Ruangan dapat memiliki nilainya sendiri."
         }
       }
     }
@@ -201,7 +205,9 @@
           "manual_timeout": "Kembali ke otomatis setelah",
           "day_level": "Intensitas siang",
           "evening_level": "Intensitas malam",
-          "evening_kelvin_shift": "Geseran warna malam"
+          "evening_kelvin_shift": "Geseran warna malam",
+          "morning_level": "Intensitas pagi",
+          "off_delay": "Jeda pemadaman"
         },
         "data_description": {
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
@@ -209,9 +215,11 @@
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong.",
-          "day_level": "Kecerahan target siang semua ruangan, dalam % dari nilai bawaan. Berlaku di atas pengaturan tiap ruangan.",
-          "evening_level": "Kecerahan target malam semua ruangan, dalam % dari nilai bawaan. Dikalikan dengan intensitas malam milik tiap ruangan.",
-          "evening_kelvin_shift": "Menggeser batas atas suhu warna malam dan warna malam hari semua ruangan, dalam kelvin. Nilai negatif membuat malam lebih hangat (misalnya −300 K)."
+          "day_level": "Kecerahan target siang semua ruangan, dalam % dari nilai bawaan (di atas 100 % untuk cahaya lebih terang). Ruangan dapat memiliki nilainya sendiri.",
+          "evening_level": "Kecerahan target malam semua ruangan, dalam % dari nilai bawaan. Ruangan dapat memiliki nilainya sendiri. Batas sirkadian tetap berlaku pada malam hari.",
+          "evening_kelvin_shift": "Menggeser batas atas suhu warna malam dan warna malam hari semua ruangan, dalam kelvin. Nilai negatif membuat malam lebih hangat (misalnya −300 K).",
+          "morning_level": "Kecerahan target pagi semua ruangan (setelah bangun, selama matahari masih rendah), dalam % dari target siang bawaan. Ruangan dapat memiliki nilainya sendiri.",
+          "off_delay": "Menit tanpa kehadiran sebelum lampu padam, di semua ruangan. Ruangan dapat memiliki nilainya sendiri."
         }
       },
       "fallbacks": {
@@ -285,7 +293,9 @@
             "linked_rooms": "Ruang terbuka yang sama dengan",
             "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni",
             "evening_level": "Intensitas malam",
-            "bedtime": "Waktu tidur ruangan"
+            "bedtime": "Waktu tidur ruangan",
+            "morning_level": "Intensitas pagi",
+            "day_level": "Intensitas siang"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -297,14 +307,16 @@
             "outdoor_transmission_pct": "Sensor cadangan rumah mengukur cahaya luar: ruangan menerima bagian ini (jendela, arah; biasanya 1 sampai 3 %). Diabaikan di luar ruangan.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
             "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam. Diabaikan di luar ruangan.",
-            "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
+            "off_delay": "Opsional. Menit tanpa kehadiran sebelum lampu padam di ruangan ini. Kosongkan untuk memakai jeda rumah.",
             "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
             "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi.",
             "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
             "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati.",
-            "evening_level": "Bagian dari cahaya malam biasa untuk ruangan ini: di bawah 100 % untuk malam yang lebih lembut, di atasnya untuk lebih banyak cahaya. Siang hari tidak berubah.",
-            "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah."
+            "evening_level": "Opsional. Menggantikan intensitas malam rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
+            "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah.",
+            "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
+            "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah."
           }
         },
         "reconfigure": {
@@ -336,7 +348,9 @@
             "linked_rooms": "Ruang terbuka yang sama dengan",
             "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni",
             "evening_level": "Intensitas malam",
-            "bedtime": "Waktu tidur ruangan"
+            "bedtime": "Waktu tidur ruangan",
+            "morning_level": "Intensitas pagi",
+            "day_level": "Intensitas siang"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -348,14 +362,16 @@
             "outdoor_transmission_pct": "Sensor cadangan rumah mengukur cahaya luar: ruangan menerima bagian ini (jendela, arah; biasanya 1 sampai 3 %). Diabaikan di luar ruangan.",
             "higher_light_needs": "Menaikkan target sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.",
             "night_without_night_lamp": "Apa yang dilakukan pada malam hari jika ruangan tidak punya lampu di lapisan Malam. Diabaikan di luar ruangan.",
-            "off_delay": "Menit tanpa kehadiran sebelum lampu dimatikan.",
+            "off_delay": "Opsional. Menit tanpa kehadiran sebelum lampu padam di ruangan ini. Kosongkan untuk memakai jeda rumah.",
             "allowed_from": "Rentang harian opsional: kehadiran hanya menyalakan ruangan di antara dua jam ini. Ruangan yang sudah menyala tetap menyala sampai kosong.",
             "allowed_until": "Akhir rentang. Boleh lewat tengah malam.",
             "allow_entity": "Opsional: sensor biner, pembantu, sakelar, atau jadwal yang harus menyala, misalnya setelah rutinitas pagi.",
             "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
             "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati.",
-            "evening_level": "Bagian dari cahaya malam biasa untuk ruangan ini: di bawah 100 % untuk malam yang lebih lembut, di atasnya untuk lebih banyak cahaya. Siang hari tidak berubah.",
-            "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah."
+            "evening_level": "Opsional. Menggantikan intensitas malam rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
+            "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah.",
+            "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
+            "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah."
           }
         },
         "outdoor": {

@@ -42,13 +42,18 @@ where many of them flicker.
 The option **occupant with higher light needs** raises a room's targets by 50 %,
 for example for someone with low vision.
 
-The room setting **Evening intensity** scales the room's evening target (100 % by
-default): lower it for a softer evening, raise it for more light.
+Three intensities, in % of the default targets, set how bright the light is:
+**Morning intensity** (after the wake-up, while the sun is still low; it fades
+into the day before the morning ends), **Day intensity** and **Evening
+intensity**. They are household settings (integration options, 100 % by
+default) and may go above 100 % for more light. Each room can replace any of
+them with its own value in its settings; leave the room field empty to use the
+household one. In the evening, the circadian ceiling still applies, so a high
+evening intensity may be trimmed.
 
-For the whole household, the integration options add a **Day intensity** and an
-**Evening intensity** (in %, multiplied with each room's own setting) and an
-**Evening colour shift** in kelvin: it moves the evening colour ceilings and the
-night colour of every room, so −300 K makes all evenings and nights warmer.
+The integration options also have an **Evening colour shift** in kelvin: it
+moves the evening colour ceilings and the night colour of every room, so −300 K
+makes all evenings and nights warmer.
 
 A room can also have its own **bedtime** (optional, for example a child's room).
 When set, that room's evening, colour and night follow it; otherwise the room
@@ -106,7 +111,8 @@ Everything is done in the user interface, without YAML.
    presence detected after it) and circadian profile. You can change them later
    with **Configure**.
 2. **Add a room** from the integration page. Pick a Home Assistant area, then
-   its use, floor area and switch-off delay (2 min by default). Presence sensors (motion, occupancy,
+   its use and floor area, and optionally its own switch-off delay (empty: the
+   household one, 2 min by default). Presence sensors (motion, occupancy,
    presence) and the light sensor found in the area are already selected. Two
    options: **occupant with higher light needs** and what to do **at night
    without a night light** (dim ambient light or no light).

@@ -17,6 +17,7 @@ from .defaults import (
     MODERATE_EVENING_CCT_CAP,
     MODERATE_EVENING_EDI_CAP,
     MODERATE_NIGHT_EDI_CAP,
+    MORNING_END_ELEVATION,
     NIGHT_CCT,
     STRICT_EVENING_CCT_CAP,
     STRICT_EVENING_EDI_CAP,
@@ -93,6 +94,23 @@ class VisualTargets:
     evening: float
     night: float | None = None
     """None means no light at night (lights stay off)."""
+    morning: float | None = None
+    """Target while the sun is still low after the wake-up (None: the day target)."""
+
+
+MORNING_BLEND_DEGREES = 5.0
+"""The morning target fades into the day one over the last degrees of the morning."""
+
+
+def _morning_weight(phase: Phase, sun_elevation: float | None) -> float:
+    """1 in the morning, falling to 0 as the sun reaches the end of the morning."""
+    if phase is not Phase.MORNING:
+        return 0.0
+    if sun_elevation is None:
+        return 1.0
+    return 1.0 - smoothstep(
+        MORNING_END_ELEVATION - MORNING_BLEND_DEGREES, MORNING_END_ELEVATION, sun_elevation
+    )
 
 
 @dataclass(frozen=True)
@@ -123,10 +141,15 @@ def visual_lux(
 
     Two curves lower it: the setting sun (part of the way, see
     ``DUSK_VISUAL_SHARE``) and the approach of bedtime (all the way); the lower
-    one wins. The morning is never dimmed by the sun.
+    one wins. The morning is never dimmed by the sun; it has its own target,
+    which fades into the day one before the morning ends.
     """
     if phase is Phase.NIGHT:
         return targets.night or 0.0
+    if targets.morning is not None:
+        weight = _morning_weight(phase, sun_elevation)
+        if weight > 0:
+            return targets.day + (targets.morning - targets.day) * weight
     progress = 0.0
     if hours_to_bedtime <= EVENING_WINDOW_HOURS:
         progress = smoothstep(EVENING_WINDOW_HOURS, EVENING_VISUAL_RAMP_END_HOURS, hours_to_bedtime)

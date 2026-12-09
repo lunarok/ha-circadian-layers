@@ -25,13 +25,28 @@ async def test_household_levels_scale_every_room(hass: HomeAssistant, setup: Moc
     assert after.night == before.night
 
 
-async def test_household_and_room_evening_levels_multiply(
+async def test_room_levels_override_the_household_ones(hass: HomeAssistant, setup: MockConfigEntry):
+    before = setup.runtime_data.rooms[ROOM_ID].room.targets
+    await update_options(hass, setup, morning_level=60, day_level=150, evening_level=50)
+    await update_room(hass, setup, day_level=80, evening_level=200)
+    targets = setup.runtime_data.rooms[ROOM_ID].room.targets
+    assert targets.day == before.day * 0.8
+    assert targets.evening == before.evening * 2  # above 100 %: allowed
+    assert targets.morning == before.day * 0.6  # no room value: the household's
+
+
+async def test_empty_room_values_use_the_household_ones(
     hass: HomeAssistant, setup: MockConfigEntry
 ):
-    before = setup.runtime_data.rooms[ROOM_ID].room.targets
-    await update_options(hass, setup, evening_level=50)
-    await update_room(hass, setup, evening_level=50)
-    assert setup.runtime_data.rooms[ROOM_ID].room.targets.evening == before.evening / 4
+    await update_options(hass, setup, off_delay=7, evening_level=50)
+    subentry = setup.subentries[ROOM_ID]
+    data = {k: v for k, v in subentry.data.items() if k not in ("off_delay", "evening_level")}
+    hass.config_entries.async_update_subentry(setup, subentry, data=data)
+    await hass.async_block_till_done()
+    config = setup.runtime_data.rooms[ROOM_ID]
+    assert config.off_delay == timedelta(minutes=7)
+    await update_room(hass, setup, off_delay=1)
+    assert setup.runtime_data.rooms[ROOM_ID].off_delay == timedelta(minutes=1)
 
 
 async def test_evening_colour_shift(hass: HomeAssistant, setup: MockConfigEntry):

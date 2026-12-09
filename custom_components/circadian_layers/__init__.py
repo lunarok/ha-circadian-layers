@@ -17,7 +17,18 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_call_later
 
-from .const import DOMAIN
+from .const import (
+    CONF_DAY_LEVEL,
+    CONF_EVENING_LEVEL,
+    CONF_MORNING_LEVEL,
+    CONF_OFF_DELAY,
+    DEFAULT_LEVEL_PCT,
+    DEFAULT_OFF_DELAY_MIN,
+    DOMAIN,
+    MAX_LEVEL_PCT,
+    MIN_LEVEL_PCT,
+    SUBENTRY_ROOM,
+)
 from .controller import LightController
 from .coordinator import CircadianCoordinator, runtime_store
 from .entity import household_device_fields, room_device_fields
@@ -43,13 +54,46 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: CircadianConfigEntry) -> bool:
-    """Move lamp subentries into their rooms (1.1 -> 1.2)."""
+    """Bring an entry saved by an older version up to date."""
     if entry.version > 1:
         return False
     if entry.minor_version < 2:
         migrate_lamp_subentries(hass, entry)
         hass.config_entries.async_update_entry(entry, minor_version=2)
+    if entry.minor_version < 3:
+        migrate_room_overrides(hass, entry)
+        hass.config_entries.async_update_entry(entry, minor_version=3)
     return True
+
+
+@callback
+def migrate_room_overrides(hass: HomeAssistant, entry: CircadianConfigEntry) -> None:
+    """Make room intensities and switch-off delays optional overrides (1.2 -> 1.3).
+
+    Before, a room's evening intensity multiplied the household's and every room
+    had its own switch-off delay. Now an empty room value means the household's.
+    The lighting stays the same: the morning starts at the day intensity, a room
+    evening of 100 % or a delay equal to the default is cleared, and any other
+    room evening becomes the product it gave.
+    """
+    options = dict(entry.options)
+    household_evening = float(options.get(CONF_EVENING_LEVEL, DEFAULT_LEVEL_PCT))
+    options.setdefault(CONF_MORNING_LEVEL, options.get(CONF_DAY_LEVEL, DEFAULT_LEVEL_PCT))
+    options.setdefault(CONF_OFF_DELAY, DEFAULT_OFF_DELAY_MIN)
+    hass.config_entries.async_update_entry(entry, options=options)
+    for subentry in list(entry.subentries.values()):
+        if subentry.subentry_type != SUBENTRY_ROOM:
+            continue
+        data = dict(subentry.data)
+        evening = data.pop(CONF_EVENING_LEVEL, None)
+        if evening is not None and float(evening) != DEFAULT_LEVEL_PCT:
+            product = household_evening * float(evening) / 100
+            data[CONF_EVENING_LEVEL] = round(min(max(product, MIN_LEVEL_PCT), MAX_LEVEL_PCT), 1)
+        delay = data.get(CONF_OFF_DELAY)
+        if delay is not None and float(delay) == float(options[CONF_OFF_DELAY]):
+            del data[CONF_OFF_DELAY]
+        if data != subentry.data:
+            hass.config_entries.async_update_subentry(entry, subentry, data=data)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CircadianConfigEntry) -> bool:

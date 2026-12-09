@@ -167,17 +167,21 @@
           "manual_timeout": "Voltar ao automático após",
           "day_level": "Intensidade do dia",
           "evening_level": "Intensidade da noite",
-          "evening_kelvin_shift": "Desvio de cor da noite"
+          "evening_kelvin_shift": "Desvio de cor da noite",
+          "morning_level": "Intensidade da manhã",
+          "off_delay": "Atraso para desligar"
         },
         "data_description": {
           "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
           "bedtime_entity": "Opcional: um input_datetime ou um sensor de hora, para uma hora de deitar que muda todos os dias. Enquanto der uma hora, substitui a hora acima.",
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
-          "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra.",
+          "profile": "Moderado é mais confortável à noite; estrito segue as recomendações à letra.",
           "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia.",
-          "day_level": "Luminosidade dos objetivos de dia de todas as divisões, em % dos valores por omissão. Soma-se às definições de cada divisão.",
-          "evening_level": "Luminosidade dos objetivos da noite de todas as divisões, em % dos valores por omissão. Multiplicada pela intensidade da noite própria de cada divisão.",
-          "evening_kelvin_shift": "Desloca os tetos de temperatura de cor da noite e a cor noturna de todas as divisões, em kelvin. Valores negativos tornam as noites mais quentes (por exemplo −300 K)."
+          "day_level": "Luminosidade dos objetivos de dia de todas as divisões, em % dos valores predefinidos (acima de 100 % para mais luz). Uma divisão pode ter a sua.",
+          "evening_level": "Luminosidade dos objetivos da noite de todas as divisões, em % dos valores predefinidos. Uma divisão pode ter a sua. O limite circadiano continua a aplicar-se à noite.",
+          "evening_kelvin_shift": "Desloca os tetos de temperatura de cor da noite e a cor noturna de todas as divisões, em kelvin. Valores negativos tornam as noites mais quentes (por exemplo −300 K).",
+          "morning_level": "Luminosidade dos objetivos da manhã de todas as divisões (depois de acordar, enquanto o sol ainda está baixo), em % dos objetivos de dia predefinidos. Uma divisão pode ter a sua.",
+          "off_delay": "Minutos sem presença antes de a luz se desligar, em todas as divisões. Uma divisão pode ter o seu."
         }
       }
     }
@@ -201,17 +205,21 @@
           "manual_timeout": "Voltar ao automático após",
           "day_level": "Intensidade do dia",
           "evening_level": "Intensidade da noite",
-          "evening_kelvin_shift": "Desvio de cor da noite"
+          "evening_kelvin_shift": "Desvio de cor da noite",
+          "morning_level": "Intensidade da manhã",
+          "off_delay": "Atraso para desligar"
         },
         "data_description": {
           "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
           "bedtime_entity": "Opcional: um input_datetime ou um sensor de hora, para uma hora de deitar que muda todos os dias. Enquanto der uma hora, substitui a hora acima.",
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
-          "profile": "Moderado é mais confortável ao fim do dia; estrito segue as recomendações à letra.",
+          "profile": "Moderado é mais confortável à noite; estrito segue as recomendações à letra.",
           "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia.",
-          "day_level": "Luminosidade dos objetivos de dia de todas as divisões, em % dos valores por omissão. Soma-se às definições de cada divisão.",
-          "evening_level": "Luminosidade dos objetivos da noite de todas as divisões, em % dos valores por omissão. Multiplicada pela intensidade da noite própria de cada divisão.",
-          "evening_kelvin_shift": "Desloca os tetos de temperatura de cor da noite e a cor noturna de todas as divisões, em kelvin. Valores negativos tornam as noites mais quentes (por exemplo −300 K)."
+          "day_level": "Luminosidade dos objetivos de dia de todas as divisões, em % dos valores predefinidos (acima de 100 % para mais luz). Uma divisão pode ter a sua.",
+          "evening_level": "Luminosidade dos objetivos da noite de todas as divisões, em % dos valores predefinidos. Uma divisão pode ter a sua. O limite circadiano continua a aplicar-se à noite.",
+          "evening_kelvin_shift": "Desloca os tetos de temperatura de cor da noite e a cor noturna de todas as divisões, em kelvin. Valores negativos tornam as noites mais quentes (por exemplo −300 K).",
+          "morning_level": "Luminosidade dos objetivos da manhã de todas as divisões (depois de acordar, enquanto o sol ainda está baixo), em % dos objetivos de dia predefinidos. Uma divisão pode ter a sua.",
+          "off_delay": "Minutos sem presença antes de a luz se desligar, em todas as divisões. Uma divisão pode ter o seu."
         }
       },
       "fallbacks": {
@@ -285,7 +293,9 @@
             "linked_rooms": "Mesmo espaço aberto que",
             "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada",
             "evening_level": "Intensidade da noite",
-            "bedtime": "Hora de deitar da divisão"
+            "bedtime": "Hora de deitar da divisão",
+            "morning_level": "Intensidade da manhã",
+            "day_level": "Intensidade do dia"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -297,14 +307,16 @@
             "outdoor_transmission_pct": "Os sensores de recurso da casa medem a luz exterior: a divisão recebe esta parte (janelas, orientação; 1 a 3 % normalmente). Ignorado no exterior.",
             "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
             "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite. Ignorado no exterior.",
-            "off_delay": "Minutos sem presença antes de a luz apagar.",
+            "off_delay": "Opcional. Minutos sem presença antes de a luz se desligar nesta divisão. Deixe vazio para usar o atraso da casa.",
             "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
             "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã.",
             "linked_rooms": "Divisões que formam um só espaço com esta (sala, mesa, varanda). As suas lâmpadas não contam como luz do dia no sensor desta divisão: enquanto estão acesas, mantém-se o valor anterior.",
             "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado.",
-            "evening_level": "Parte da luz de noite habitual para esta divisão: abaixo de 100 % para uma noite mais suave, acima para mais luz. O dia não muda.",
-            "bedtime": "Opcional. A noite desta divisão segue esta hora em vez da hora de deitar da casa (por exemplo, um quarto de criança). Deixe vazio para usar a da casa."
+            "evening_level": "Opcional. Substitui a intensidade da noite da casa nesta divisão. Deixe vazio para usar a da casa.",
+            "bedtime": "Opcional. A noite desta divisão segue esta hora em vez da hora de deitar da casa (por exemplo, um quarto de criança). Deixe vazio para usar a da casa.",
+            "morning_level": "Opcional. Substitui a intensidade da manhã da casa nesta divisão. Deixe vazio para usar a da casa.",
+            "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa."
           }
         },
         "reconfigure": {
@@ -336,7 +348,9 @@
             "linked_rooms": "Mesmo espaço aberto que",
             "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada",
             "evening_level": "Intensidade da noite",
-            "bedtime": "Hora de deitar da divisão"
+            "bedtime": "Hora de deitar da divisão",
+            "morning_level": "Intensidade da manhã",
+            "day_level": "Intensidade do dia"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -348,14 +362,16 @@
             "outdoor_transmission_pct": "Os sensores de recurso da casa medem a luz exterior: a divisão recebe esta parte (janelas, orientação; 1 a 3 % normalmente). Ignorado no exterior.",
             "higher_light_needs": "Aumenta os objetivos em 50 %, por exemplo para uma pessoa com baixa visão.",
             "night_without_night_lamp": "O que fazer à noite se a divisão não tiver lâmpada na camada Noite. Ignorado no exterior.",
-            "off_delay": "Minutos sem presença antes de a luz apagar.",
+            "off_delay": "Opcional. Minutos sem presença antes de a luz se desligar nesta divisão. Deixe vazio para usar o atraso da casa.",
             "allowed_from": "Janela diária opcional: a presença só liga a divisão entre estas duas horas. Uma divisão já acesa fica acesa até ficar vazia.",
             "allowed_until": "Fim da janela. Pode ser depois da meia-noite.",
             "allow_entity": "Opcional: um sensor binário, auxiliar, interruptor ou agenda que tem de estar ligado, por exemplo após a rotina da manhã.",
             "linked_rooms": "Divisões que formam um só espaço com esta (sala, mesa, varanda). As suas lâmpadas não contam como luz do dia no sensor desta divisão: enquanto estão acesas, mantém-se o valor anterior.",
             "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado.",
-            "evening_level": "Parte da luz de noite habitual para esta divisão: abaixo de 100 % para uma noite mais suave, acima para mais luz. O dia não muda.",
-            "bedtime": "Opcional. A noite desta divisão segue esta hora em vez da hora de deitar da casa (por exemplo, um quarto de criança). Deixe vazio para usar a da casa."
+            "evening_level": "Opcional. Substitui a intensidade da noite da casa nesta divisão. Deixe vazio para usar a da casa.",
+            "bedtime": "Opcional. A noite desta divisão segue esta hora em vez da hora de deitar da casa (por exemplo, um quarto de criança). Deixe vazio para usar a da casa.",
+            "morning_level": "Opcional. Substitui a intensidade da manhã da casa nesta divisão. Deixe vazio para usar a da casa.",
+            "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa."
           }
         },
         "outdoor": {

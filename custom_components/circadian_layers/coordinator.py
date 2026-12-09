@@ -52,6 +52,7 @@ from .const import (
     CONF_MANUAL_TIMEOUT,
     CONF_MIN_LEVEL,
     CONF_MODE,
+    CONF_MORNING_LEVEL,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
     CONF_ONOFF_THRESHOLD,
@@ -76,6 +77,7 @@ from .const import (
     DEFAULT_BEDTIME,
     DEFAULT_GAMMA,
     DEFAULT_LAYER,
+    DEFAULT_LEVEL_PCT,
     DEFAULT_LINKED_AMBIENT_PCT,
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
@@ -114,6 +116,8 @@ from .lamps import enabled as lamp_enabled
 from .lamps import room_lamps
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 
 _LOGGER = logging.getLogger(__package__)
@@ -227,10 +231,6 @@ def _parse_time(value: str) -> time:
 
 def build_rooms(entry: ConfigEntry) -> dict[str, RoomConfig]:
     """Turn the room subentries and their enabled lamps into engine rooms."""
-    levels = (
-        float(entry.options.get(CONF_DAY_LEVEL, 100)) / 100,
-        float(entry.options.get(CONF_EVENING_LEVEL, 100)) / 100,
-    )
     lamps: dict[str, list[Lamp]] = {}
     gammas: dict[str, dict[str, float]] = {}
     red: dict[str, set[str]] = {}
@@ -263,7 +263,7 @@ def build_rooms(entry: ConfigEntry) -> dict[str, RoomConfig]:
             tuple(lamps.get(subentry_id, ())),
             gammas.get(subentry_id, {}),
             frozenset(red.get(subentry_id, ())),
-            levels,
+            entry.options,
         )
         for subentry_id, subentry in entry.subentries.items()
         if subentry.subentry_type == SUBENTRY_ROOM
@@ -301,6 +301,17 @@ def _calibrated(config: RoomConfig) -> bool:
     return config.lux_offset != 0.0 or config.lux_factor != 1.0
 
 
+def room_setting(
+    data: Mapping[str, Any], household: Mapping[str, Any], key: str, default: float
+) -> float:
+    """Return the room's own value when it sets one, else the household's, else ``default``."""
+    for source in (data, household):
+        value = source.get(key)
+        if value is not None and value != "":
+            return float(value)
+    return default
+
+
 def _optional_time(value: str | None) -> time | None:
     return _parse_time(value) if value else None
 
@@ -310,18 +321,25 @@ def _room_config(
     lamps: tuple[Lamp, ...],
     gammas: dict[str, float],
     red_lamps: frozenset[str] = frozenset(),
-    levels: tuple[float, float] = (1.0, 1.0),
+    household: Mapping[str, Any] | None = None,
 ) -> RoomConfig:
     data = subentry.data
+    household = household or {}
     usage = RoomUsage(data.get(CONF_USAGE, DEFAULT_USAGE))
     day, evening, night = ROOM_USAGE_TARGETS_LUX.get(usage, (0.0, 0.0, None))
-    # The household's day and evening intensities, then the room's own evening one.
-    day_level, evening_level = levels
-    day *= day_level
-    evening *= evening_level * float(data.get(CONF_EVENING_LEVEL, 100)) / 100
+
+    def level(key: str) -> float:
+        # Intensity in % of the default targets: the room's own, else the household's.
+        return room_setting(data, household, key, DEFAULT_LEVEL_PCT) / 100
+
     room = Room(
         area_m2=float(data.get(CONF_SURFACE, DEFAULT_SURFACE)),
-        targets=curves.VisualTargets(day=day, evening=evening, night=night),
+        targets=curves.VisualTargets(
+            day=day * level(CONF_DAY_LEVEL),
+            evening=evening * level(CONF_EVENING_LEVEL),
+            night=night,
+            morning=day * level(CONF_MORNING_LEVEL),
+        ),
         lamps=lamps,
         task_share=TASK_LAYER_SHARE.get(usage, 0.0),
         sleeping_room=usage is RoomUsage.BEDROOM,
@@ -337,7 +355,9 @@ def _room_config(
         illuminance_sensor=data.get(CONF_ILLUMINANCE_SENSOR),
         lux_offset=float(data.get(CONF_LUX_OFFSET, 0.0)),
         lux_factor=float(data.get(CONF_LUX_FACTOR, 1.0)),
-        off_delay=timedelta(minutes=float(data.get(CONF_OFF_DELAY, DEFAULT_OFF_DELAY_MIN))),
+        off_delay=timedelta(
+            minutes=room_setting(data, household, CONF_OFF_DELAY, DEFAULT_OFF_DELAY_MIN)
+        ),
         gammas=gammas,
         red_lamps=red_lamps,
         allowed_from=_optional_time(data.get(CONF_ALLOWED_FROM)),

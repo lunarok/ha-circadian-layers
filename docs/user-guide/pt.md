@@ -41,15 +41,18 @@ seu nível mínimo de regulação, onde muitas cintilam.
 A opção **ocupante com maior necessidade de luz** aumenta os objetivos da divisão
 em 50 %, por exemplo para uma pessoa com baixa visão.
 
-A definição de divisão **Intensidade da noite** ajusta o objetivo da noite da
-divisão (100 % por omissão): baixe-a para uma noite mais suave, suba-a para
-mais luz.
+Três intensidades, em % dos objetivos predefinidos, definem a quantidade de
+luz: **Intensidade da manhã** (depois de acordar, enquanto o sol ainda está
+baixo; junta-se à do dia antes de a manhã acabar), **Intensidade do dia** e
+**Intensidade da noite**. São definições da casa (opções da integração, 100 %
+por omissão) e podem passar de 100 % para mais luz. Cada divisão pode substituir
+qualquer uma delas pelo seu próprio valor nas suas definições; deixe o campo da
+divisão vazio para usar o da casa. À noite, o teto circadiano continua a
+aplicar-se, por isso uma intensidade da noite alta pode ser cortada.
 
-Para toda a casa, as opções da integração acrescentam uma **Intensidade do
-dia** e uma **Intensidade da noite** (em %, multiplicadas pela definição de cada
-divisão) e um **Desvio de cor da noite** em kelvin: desloca os tetos de cor da
-noite e a cor noturna de todas as divisões; −300 K torna todas as noites mais
-quentes.
+As opções da integração têm também um **Desvio de cor da noite** em kelvin:
+desloca os tetos de cor da noite e a cor noturna de todas as divisões; −300 K
+torna todas as noites mais quentes.
 
 Uma divisão também pode ter a sua própria **hora de deitar** (opcional, por
 exemplo um quarto de criança). Se estiver definida, a noite, a cor e o modo
@@ -107,8 +110,8 @@ Tudo é feito na interface, sem YAML.
    noite termina com a primeira presença detetada depois dela) e perfil
    circadiano. Pode alterá-las depois em **Configurar**.
 2. **Adicione uma divisão** a partir da página da integração. Escolha uma área do
-   Home Assistant e depois o seu uso, a área do pavimento e o atraso para
-   desligar (2 min por omissão). Os sensores de presença (movimento, ocupação, presença) e o sensor
+   Home Assistant e depois o seu uso, a área do pavimento e, se quiser, o seu
+   próprio atraso para desligar (vazio: o da casa, 2 min por omissão). Os sensores de presença (movimento, ocupação, presença) e o sensor
    de luz encontrados na área já estão selecionados. Duas opções: **ocupante com
    maior necessidade de luz** e o que fazer **à noite sem luz de presença** (luz
    ambiente fraca ou sem luz).
