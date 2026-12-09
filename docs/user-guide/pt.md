@@ -217,7 +217,9 @@ Os interruptores da divisão são entidades de configuração: desligar toda a
 área («desliga o quarto» num assistente de voz, na app ou num botão) desliga as
 luzes mas deixa estes interruptores como estão.
 
-- **Automação**: se a integração gere a divisão.
+- **Automação**: se a integração gere a divisão. Desligado, deixa todas as
+  lâmpadas como estão, mesmo uma ligada à mão. Para desligar só a iluminação
+  por presença, desligue antes **Ligar por movimento**.
 - **Adotar ligações externas**, **Ligar por movimento** e **Acompanhamento
   circadiano**: três interruptores, ligados por predefinição, que os cenários
   podem alterar. Ver Controlo das luzes.
@@ -294,7 +296,8 @@ mantém a calibração feita nessa divisão, a menos que o calibre ela própria.
   essa lâmpada em paz. Volta ao automático após o tempo definido nas definições
   da casa (**Voltar ao automático após**, 60 minutos por predefinição) ou quando
   a divisão fica vazia. Desligar o interruptor **Automação** de uma divisão deixa
-  as lâmpadas como estão.
+  as lâmpadas como estão. Voltar a ligá-lo adota as lâmpadas ligadas entretanto
+  (se **Adotar ligações externas** estiver ligado).
 - **Ligar por movimento** desligado: a presença já não liga nem desliga a
   divisão. As lâmpadas já ligadas ficam ligadas e continuam a seguir o dia.
 - **Acompanhamento circadiano** desligado: as lâmpadas só são ligadas e

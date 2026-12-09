@@ -219,7 +219,9 @@ Die Raumschalter sind Konfigurationsentitäten: Wird der ganze Bereich
 ausgeschaltet („Schlafzimmer aus“ per Sprachassistent, App oder Taster), gehen
 seine Lichter aus, diese Schalter bleiben aber, wie sie sind.
 
-- **Automatik**: ob die Integration den Raum steuert.
+- **Automatik**: ob die Integration den Raum überhaupt steuert. Aus lässt sie
+  alle Lampen in Ruhe, auch eine von Hand eingeschaltete. Um nur das Licht bei
+  Anwesenheit abzuschalten, stattdessen **Licht bei Bewegung** ausschalten.
 - **Externes Schalten übernehmen**, **Licht bei Bewegung** und **Zirkadiane
   Steuerung**: drei Schalter, standardmäßig an, die Szenarien ändern können.
   Siehe Lichtsteuerung.
@@ -300,7 +302,9 @@ kalibriert den Sensor selbst.
   in Ruhe. Sie kehrt nach der in den Haushaltseinstellungen festgelegten Zeit
   (**Zurück zur Automatik nach**, standardmäßig 60 Minuten) oder wenn der Raum
   leer ist zur Automatik zurück. Den Schalter **Automatik** eines Raums
-  auszuschalten, lässt seine Lampen, wie sie sind.
+  auszuschalten, lässt seine Lampen, wie sie sind. Beim Wiedereinschalten
+  werden die inzwischen eingeschalteten Lampen übernommen (wenn **Externes
+  Schalten übernehmen** an ist).
 - **Licht bei Bewegung** aus: Anwesenheit schaltet den Raum nicht mehr ein oder
   aus. Bereits eingeschaltete Lampen bleiben an und folgen weiter dem Tag.
 - **Zirkadiane Steuerung** aus: Lampen werden nur ein- und ausgeschaltet, ohne

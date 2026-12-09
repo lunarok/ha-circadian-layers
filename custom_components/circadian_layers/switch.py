@@ -132,6 +132,12 @@ class AutomationSwitch(RoomEntity, _RestoredSwitch):
     def _set(self, value: bool) -> None:
         self.coordinator.controls[self.room_id].automation = value
 
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Manage the room again, adopting the lamps switched on in the meantime."""
+        if not self._get():
+            self.coordinator.adopt_lit(self.room_id)
+        await super().async_turn_on(**kwargs)
+
 
 ROOM_OPTIONS = (
     ("adopt_external", "mdi:gesture-tap-button"),

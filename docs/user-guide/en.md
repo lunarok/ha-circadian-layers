@@ -209,7 +209,9 @@ The room switches are configuration entities: switching the whole area off
 ("turn off the bedroom" from a voice assistant, the app or a button) turns its
 lights off but leaves these switches as they are.
 
-- **Automation**: whether the integration manages the room.
+- **Automation**: whether the integration manages the room at all. Off, it
+  leaves every lamp alone, even one switched on by hand. To stop only presence
+  lighting, turn **Motion lighting** off instead.
 - **Adopt external switching**, **Motion lighting** and **Circadian tracking**:
   three switches, on by default, that scenarios can change. See Light control.
 - **Detector: …**: one switch per presence sensor, in the configuration
@@ -283,7 +285,8 @@ keeps the calibration made in that room unless it calibrates the sensor itself.
   alone. It returns to automatic after the delay set in the household settings
   (**Return to automatic after**, 60 minutes by default) or when the room
   empties. Turning a room's **Automation** switch off leaves its lamps as they
-  are.
+  are. Turning it back on adopts the lamps switched on in the meantime
+  (when **Adopt external switching** is on).
 - **Motion lighting** off: presence no longer switches the room on or off. Lamps
   already on stay on and keep following the day.
 - **Circadian tracking** off: lamps are only switched on and off, without

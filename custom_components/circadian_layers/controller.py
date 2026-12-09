@@ -9,7 +9,7 @@
   command is only sent when the change is visible.
 * The room is switched off when it empties (the moment its presence ends), when
   paused or when no light is planned. Turning the room's Automation switch off
-  leaves the lamps as they are.
+  leaves the lamps as they are; turning it back on adopts the lamps that are on.
 * Switching from outside (Adopt external switching): a plain on, off or toggle
   from an app, a voice assistant, a button or a wall switch is followed. A lamp
   switched on is adopted: it gets the room's brightness and colour and goes off

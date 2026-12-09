@@ -220,7 +220,9 @@ Los interruptores de la estancia son entidades de configuración: apagar toda
 el área («apaga el dormitorio» desde un asistente de voz, la app o un botón)
 apaga sus luces pero deja estos interruptores como están.
 
-- **Automatización**: si la integración gestiona la estancia.
+- **Automatización**: si la integración gestiona la estancia. Desactivado, deja
+  todas las lámparas como están, incluso una encendida a mano. Para quitar solo
+  el encendido por presencia, desactive **Encendido por movimiento**.
 - **Adoptar encendidos externos**, **Encendido por movimiento** y
   **Seguimiento circadiano**: tres interruptores, activados por defecto, que los
   escenarios pueden cambiar. Ver Control de las luces.
@@ -300,7 +302,8 @@ estancia salvo que lo calibre ella misma.
   esa lámpara en paz. Vuelve al automático tras el tiempo fijado en los ajustes
   del hogar (**Volver a automático tras**, 60 minutos por defecto) o cuando la
   estancia se vacía. Apagar el interruptor **Automatización** de una estancia
-  deja sus lámparas como están.
+  deja sus lámparas como están. Al volver a activarlo, adopta las lámparas
+  encendidas mientras tanto (si **Adoptar encendidos externos** está activado).
 - **Encendido por movimiento** desactivado: la presencia ya no enciende ni apaga
   la estancia. Las lámparas ya encendidas siguen encendidas y siguen el día.
 - **Seguimiento circadiano** desactivado: las lámparas solo se encienden y

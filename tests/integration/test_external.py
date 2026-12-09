@@ -153,3 +153,28 @@ async def test_switching_the_area_off_keeps_the_room_switches(
     await hass.async_block_till_done()
     for switch in (AUTOMATION, ADOPT, MOTION_LIGHTING, CIRCADIAN):
         assert hass.states.get(switch).state == STATE_ON, switch
+
+
+async def test_lamp_switched_on_while_unmanaged_is_adopted_when_automation_returns(
+    hass: HomeAssistant, setup: MockConfigEntry, light_calls
+):
+    await call(hass, "switch", "turn_off", AUTOMATION)
+    await light(hass, "turn_on", CEILING)
+    await set_state(hass, CEILING, STATE_ON, **hass.states.get(CEILING).attributes)
+    assert attrs(hass)["adopted_lamps"] == []
+    light_calls["turn_on"].clear()
+    await call(hass, "switch", "turn_on", AUTOMATION)
+    assert attrs(hass)["adopted_lamps"] == [CEILING]
+    ours = [c for c in light_calls["turn_on"] if "color_temp_kelvin" in c.data]
+    assert targets(ours) == [CEILING]
+
+
+async def test_no_adoption_on_automation_return_without_adopt_external(
+    hass: HomeAssistant, setup: MockConfigEntry
+):
+    await call(hass, "switch", "turn_off", AUTOMATION)
+    await call(hass, "switch", "turn_off", ADOPT)
+    await light(hass, "turn_on", CEILING)
+    await set_state(hass, CEILING, STATE_ON, **hass.states.get(CEILING).attributes)
+    await call(hass, "switch", "turn_on", AUTOMATION)
+    assert attrs(hass)["adopted_lamps"] == []
