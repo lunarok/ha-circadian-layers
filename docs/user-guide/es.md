@@ -41,15 +41,18 @@ de regulación, en el que muchas parpadean.
 La opción **ocupante con mayor necesidad de luz** aumenta los objetivos de la
 estancia un 50 %, por ejemplo para una persona con baja visión.
 
-El ajuste de estancia **Intensidad de la noche** escala el objetivo de noche de
-la estancia (100 % por defecto): bájelo para una noche más suave, súbalo para
-más luz.
+Tres intensidades, en % de los objetivos por defecto, fijan la cantidad de
+luz: **Intensidad de la mañana** (tras despertar, mientras el sol sigue bajo; se
+funde con la del día antes de que termine la mañana), **Intensidad del día** e
+**Intensidad de la noche**. Son ajustes del hogar (opciones de la integración,
+100 % por defecto) y pueden superar el 100 % para más luz. Cada estancia puede
+sustituir cualquiera de ellas por su propio valor en sus ajustes; deje vacío el
+campo de la estancia para usar el del hogar. Por la noche sigue aplicándose el
+techo circadiano, así que una intensidad de la noche alta puede recortarse.
 
-Para todo el hogar, las opciones de la integración añaden una **Intensidad del
-día** y una **Intensidad de la noche** (en %, multiplicadas por el ajuste de cada
-estancia) y un **Desplazamiento de color de la noche** en kelvin: desplaza los
-techos de color de la noche y el color nocturno de todas las estancias; −300 K
-hace todas las noches más cálidas.
+Las opciones de la integración también tienen un **Desplazamiento de color de la
+noche** en kelvin: desplaza los techos de color de la noche y el color nocturno
+de todas las estancias; −300 K hace todas las noches más cálidas.
 
 Una estancia también puede tener su propia **hora de dormir** (opcional, por
 ejemplo un dormitorio infantil). Si está indicada, la noche, el color y el modo
@@ -108,7 +111,8 @@ Todo se hace en la interfaz, sin YAML.
    (la noche termina con la primera presencia detectada después) y perfil
    circadiano. Se pueden cambiar después con **Configurar**.
 2. **Añade una estancia** desde la página de la integración. Elige un área de
-   Home Assistant y después su uso, su superficie y el retardo de apagado (2 min por defecto). Los
+   Home Assistant y después su uso, su superficie y, si se desea, su propio retardo de apagado (vacío: el del
+   hogar, 2 min por defecto). Los
    sensores de presencia (movimiento, ocupación, presencia) y el sensor de luz
    encontrados en el área ya están seleccionados. Dos opciones: **ocupante con
    mayor necesidad de luz** y qué hacer **de noche sin luz de noche** (luz

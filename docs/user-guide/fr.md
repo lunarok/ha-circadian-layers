@@ -41,15 +41,19 @@ jamais sous leur minimum de variation, là où beaucoup scintillent.
 L'option **occupant avec un besoin de lumière plus important** augmente les cibles
 de la pièce de 50 %, par exemple pour une personne malvoyante.
 
-Le réglage de pièce **Intensité du soir** ajuste la cible du soir de la pièce
-(100 % par défaut) : baissez-le pour une soirée plus douce, montez-le pour plus
-de lumière.
+Trois intensités, en % des cibles par défaut, règlent la quantité de lumière :
+**Intensité du matin** (après le réveil, tant que le soleil est bas ; elle
+rejoint celle du jour avant la fin de la matinée), **Intensité du jour** et
+**Intensité du soir**. Ce sont des réglages du foyer (options de l'intégration,
+100 % par défaut), qui peuvent dépasser 100 % pour plus de lumière. Chaque pièce
+peut remplacer n'importe laquelle par sa propre valeur dans ses réglages ;
+laissez le champ de la pièce vide pour utiliser celle du foyer. Le soir, le
+plafond circadien s'applique toujours : une intensité du soir élevée peut être
+rognée.
 
-Pour tout le foyer, les options de l'intégration ajoutent une **Intensité du
-jour** et une **Intensité du soir** (en %, multipliées par le réglage propre à
-chaque pièce) et un **Décalage de couleur du soir** en kelvins : il décale les
-plafonds de couleur du soir et la couleur de nuit de toutes les pièces ; −300 K
-rend toutes les soirées et les nuits plus chaudes.
+Les options de l'intégration ont aussi un **Décalage de couleur du soir** en
+kelvins : il décale les plafonds de couleur du soir et la couleur de nuit de
+toutes les pièces ; −300 K rend toutes les soirées et les nuits plus chaudes.
 
 Une pièce peut aussi avoir sa propre **heure de coucher** (facultative, par
 exemple une chambre d'enfant). Si elle est renseignée, la soirée, la couleur et
@@ -108,7 +112,8 @@ Tout se fait dans l'interface, sans YAML.
    (la nuit se termine à la première présence détectée après elle) et profil
    circadien. Vous pourrez les modifier avec **Configurer**.
 2. **Ajoutez une pièce** depuis la page de l'intégration. Choisissez une zone
-   Home Assistant, puis son usage, sa surface et le délai d'extinction (2 min par défaut). Les
+   Home Assistant, puis son usage, sa surface et, si besoin, son propre délai d'extinction (vide : celui du
+   foyer, 2 min par défaut). Les
    détecteurs de présence (mouvement, occupation, présence) et le capteur de
    luminosité trouvés dans la zone sont déjà sélectionnés. Deux options :
    **occupant avec un besoin de lumière plus important** et le comportement **la

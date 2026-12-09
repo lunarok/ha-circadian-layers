@@ -61,6 +61,12 @@ CONF_OFF_DELAY: Final = "off_delay"
 CONF_HIGHER_NEEDS: Final = "higher_light_needs"
 CONF_EVENING_LEVEL: Final = "evening_level"
 CONF_DAY_LEVEL: Final = "day_level"
+CONF_MORNING_LEVEL: Final = "morning_level"
+LEVEL_KEYS: Final = ("morning_level", "day_level", "evening_level")
+"""Intensities in % of the default targets: household values, optional room overrides."""
+DEFAULT_LEVEL_PCT: Final = 100.0
+MIN_LEVEL_PCT: Final = 10.0
+MAX_LEVEL_PCT: Final = 300.0
 CONF_EVENING_KELVIN_SHIFT: Final = "evening_kelvin_shift"
 CONF_NIGHT_WITHOUT_NIGHT_LAMP: Final = "night_without_night_lamp"
 CONF_ALLOWED_FROM: Final = "allowed_from"

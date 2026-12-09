@@ -167,7 +167,9 @@
           "manual_timeout": "Retour en automatique après",
           "day_level": "Intensité du jour",
           "evening_level": "Intensité du soir",
-          "evening_kelvin_shift": "Décalage de couleur du soir"
+          "evening_kelvin_shift": "Décalage de couleur du soir",
+          "morning_level": "Intensité du matin",
+          "off_delay": "Délai d'extinction"
         },
         "data_description": {
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
@@ -175,9 +177,11 @@
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide.",
-          "day_level": "Luminosité des cibles de jour de toutes les pièces, en % des valeurs par défaut. S'ajoute aux réglages de chaque pièce.",
-          "evening_level": "Luminosité des cibles du soir de toutes les pièces, en % des valeurs par défaut. Multipliée par l'intensité du soir propre à chaque pièce.",
-          "evening_kelvin_shift": "Décale les plafonds de température de couleur du soir et la couleur de nuit de toutes les pièces, en kelvins. Une valeur négative rend les soirées et les nuits plus chaudes (par exemple −300 K)."
+          "day_level": "Luminosité des cibles de jour de toutes les pièces, en % des valeurs par défaut (plus de 100 % pour davantage de lumière). Une pièce peut avoir la sienne.",
+          "evening_level": "Luminosité des cibles du soir de toutes les pièces, en % des valeurs par défaut. Une pièce peut avoir la sienne. Le plafond circadien s'applique toujours le soir.",
+          "evening_kelvin_shift": "Décale les plafonds de température de couleur du soir et la couleur de nuit de toutes les pièces, en kelvins. Une valeur négative rend les soirées et les nuits plus chaudes (par exemple −300 K).",
+          "morning_level": "Luminosité des cibles du matin de toutes les pièces (après le réveil, tant que le soleil est bas), en % des cibles de jour par défaut. Une pièce peut avoir la sienne.",
+          "off_delay": "Minutes sans présence avant que la lumière s'éteigne, dans toutes les pièces. Une pièce peut avoir le sien."
         }
       }
     }
@@ -201,7 +205,9 @@
           "manual_timeout": "Retour en automatique après",
           "day_level": "Intensité du jour",
           "evening_level": "Intensité du soir",
-          "evening_kelvin_shift": "Décalage de couleur du soir"
+          "evening_kelvin_shift": "Décalage de couleur du soir",
+          "morning_level": "Intensité du matin",
+          "off_delay": "Délai d'extinction"
         },
         "data_description": {
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
@@ -209,9 +215,11 @@
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide.",
-          "day_level": "Luminosité des cibles de jour de toutes les pièces, en % des valeurs par défaut. S'ajoute aux réglages de chaque pièce.",
-          "evening_level": "Luminosité des cibles du soir de toutes les pièces, en % des valeurs par défaut. Multipliée par l'intensité du soir propre à chaque pièce.",
-          "evening_kelvin_shift": "Décale les plafonds de température de couleur du soir et la couleur de nuit de toutes les pièces, en kelvins. Une valeur négative rend les soirées et les nuits plus chaudes (par exemple −300 K)."
+          "day_level": "Luminosité des cibles de jour de toutes les pièces, en % des valeurs par défaut (plus de 100 % pour davantage de lumière). Une pièce peut avoir la sienne.",
+          "evening_level": "Luminosité des cibles du soir de toutes les pièces, en % des valeurs par défaut. Une pièce peut avoir la sienne. Le plafond circadien s'applique toujours le soir.",
+          "evening_kelvin_shift": "Décale les plafonds de température de couleur du soir et la couleur de nuit de toutes les pièces, en kelvins. Une valeur négative rend les soirées et les nuits plus chaudes (par exemple −300 K).",
+          "morning_level": "Luminosité des cibles du matin de toutes les pièces (après le réveil, tant que le soleil est bas), en % des cibles de jour par défaut. Une pièce peut avoir la sienne.",
+          "off_delay": "Minutes sans présence avant que la lumière s'éteigne, dans toutes les pièces. Une pièce peut avoir le sien."
         }
       },
       "fallbacks": {
@@ -285,7 +293,9 @@
             "linked_rooms": "Même espace ouvert que",
             "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée",
             "evening_level": "Intensité du soir",
-            "bedtime": "Heure de coucher de la pièce"
+            "bedtime": "Heure de coucher de la pièce",
+            "morning_level": "Intensité du matin",
+            "day_level": "Intensité du jour"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -297,14 +307,16 @@
             "outdoor_transmission_pct": "Les capteurs de repli du foyer mesurent la lumière extérieure : la pièce en reçoit cette part (fenêtres, orientation ; 1 à 3 % en général). Ignoré dehors.",
             "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
             "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit. Ignoré dehors.",
-            "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
+            "off_delay": "Facultatif. Minutes sans présence avant que la lumière s'éteigne dans cette pièce. Laissez vide pour utiliser le délai du foyer.",
             "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
             "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
             "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
             "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé.",
-            "evening_level": "Part de la lumière du soir habituelle pour cette pièce : moins de 100 % pour une soirée plus douce, plus pour davantage de lumière. La journée ne change pas.",
-            "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer."
+            "evening_level": "Facultatif. Remplace l'intensité du soir du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
+            "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer.",
+            "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
+            "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer."
           }
         },
         "reconfigure": {
@@ -336,7 +348,9 @@
             "linked_rooms": "Même espace ouvert que",
             "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée",
             "evening_level": "Intensité du soir",
-            "bedtime": "Heure de coucher de la pièce"
+            "bedtime": "Heure de coucher de la pièce",
+            "morning_level": "Intensité du matin",
+            "day_level": "Intensité du jour"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -348,14 +362,16 @@
             "outdoor_transmission_pct": "Les capteurs de repli du foyer mesurent la lumière extérieure : la pièce en reçoit cette part (fenêtres, orientation ; 1 à 3 % en général). Ignoré dehors.",
             "higher_light_needs": "Augmente les cibles de 50 %, par exemple pour une personne malvoyante.",
             "night_without_night_lamp": "Que faire la nuit si la pièce n'a aucune lampe dans la couche Nuit. Ignoré dehors.",
-            "off_delay": "Minutes sans présence avant que la lumière s'éteigne.",
+            "off_delay": "Facultatif. Minutes sans présence avant que la lumière s'éteigne dans cette pièce. Laissez vide pour utiliser le délai du foyer.",
             "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
             "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
             "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
             "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé.",
-            "evening_level": "Part de la lumière du soir habituelle pour cette pièce : moins de 100 % pour une soirée plus douce, plus pour davantage de lumière. La journée ne change pas.",
-            "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer."
+            "evening_level": "Facultatif. Remplace l'intensité du soir du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
+            "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer.",
+            "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
+            "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer."
           }
         },
         "outdoor": {

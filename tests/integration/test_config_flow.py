@@ -44,6 +44,8 @@ SETTINGS = {
     "day_level": 120,
     "evening_level": 80,
     "evening_kelvin_shift": -200,
+    "morning_level": 90,
+    CONF_OFF_DELAY: 3,
 }
 ROOM_INPUT = {
     CONF_USAGE: "living",
@@ -353,7 +355,7 @@ async def test_lamp_subentries_are_migrated(hass: HomeAssistant, living_area):
     extra = _area_light(hass, living_area, "bulb", "Ceiling bulb", "Hue White E27 806 lumen")
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert entry.minor_version == 2
+    assert entry.minor_version == 3
     assert [s.subentry_type for s in entry.subentries.values()] == [SUBENTRY_ROOM]
     lamps = entry.subentries["room"].data[CONF_LAMPS]
     assert lamps["light.lamp"] == {CONF_LUMENS: 400, CONF_ENABLED: True}
@@ -365,3 +367,40 @@ async def test_setup_and_unload(hass: HomeAssistant, entry):
     await hass.async_block_till_done()
     assert entry.state is config_entries.ConfigEntryState.LOADED
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_room_overrides_are_migrated(hass: HomeAssistant, living_area):
+    """1.2 -> 1.3: a room evening multiplied the household one; delays were per room."""
+    room = {CONF_AREA: living_area.id, CONF_USAGE: "living"}
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Circadian Layers",
+        options={CONF_BEDTIME: "22:00:00", "day_level": 120, "evening_level": 80},
+        minor_version=2,
+        subentries_data=[
+            ConfigSubentryData(
+                data={**room, "evening_level": 50, CONF_OFF_DELAY: 5},
+                subentry_id="a",
+                subentry_type=SUBENTRY_ROOM,
+                title="A",
+                unique_id="a",
+            ),
+            ConfigSubentryData(
+                data={**room, "evening_level": 100, CONF_OFF_DELAY: 2},
+                subentry_id="b",
+                subentry_type=SUBENTRY_ROOM,
+                title="B",
+                unique_id="b",
+            ),
+        ],
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.minor_version == 3
+    assert entry.options["morning_level"] == 120  # the morning starts at the day level
+    assert entry.options[CONF_OFF_DELAY] == 2
+    assert entry.subentries["a"].data["evening_level"] == 40  # 80 % x 50 %
+    assert entry.subentries["a"].data[CONF_OFF_DELAY] == 5
+    assert "evening_level" not in entry.subentries["b"].data
+    assert CONF_OFF_DELAY not in entry.subentries["b"].data

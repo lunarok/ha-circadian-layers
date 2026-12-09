@@ -167,7 +167,9 @@
           "manual_timeout": "Return to automatic after",
           "day_level": "Day intensity",
           "evening_level": "Evening intensity",
-          "evening_kelvin_shift": "Evening colour shift"
+          "evening_kelvin_shift": "Evening colour shift",
+          "morning_level": "Morning intensity",
+          "off_delay": "Switch-off delay"
         },
         "data_description": {
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
@@ -175,9 +177,11 @@
           "wake_time": "The night ends at the first presence detected after this time.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties.",
-          "day_level": "Brightness of the day targets of every room, in % of the defaults. Applies on top of each room's settings.",
-          "evening_level": "Brightness of the evening targets of every room, in % of the defaults. Multiplied by each room's own evening intensity.",
-          "evening_kelvin_shift": "Moves the evening colour temperature ceilings and the night colour of every room, in kelvin. Negative values make evenings and nights warmer (for example −300 K)."
+          "day_level": "Brightness of the day targets of every room, in % of the defaults (above 100 % for more light). A room can set its own.",
+          "evening_level": "Brightness of the evening targets of every room, in % of the defaults. A room can set its own. The circadian ceiling still applies in the evening.",
+          "evening_kelvin_shift": "Moves the evening colour temperature ceilings and the night colour of every room, in kelvin. Negative values make evenings and nights warmer (for example −300 K).",
+          "morning_level": "Brightness of the morning targets of every room (after the wake-up, while the sun is still low), in % of the default day targets. A room can set its own.",
+          "off_delay": "Minutes without presence before the light goes off, in every room. A room can set its own."
         }
       }
     }
@@ -201,7 +205,9 @@
           "manual_timeout": "Return to automatic after",
           "day_level": "Day intensity",
           "evening_level": "Evening intensity",
-          "evening_kelvin_shift": "Evening colour shift"
+          "evening_kelvin_shift": "Evening colour shift",
+          "morning_level": "Morning intensity",
+          "off_delay": "Switch-off delay"
         },
         "data_description": {
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
@@ -209,9 +215,11 @@
           "wake_time": "The night ends at the first presence detected after this time.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties.",
-          "day_level": "Brightness of the day targets of every room, in % of the defaults. Applies on top of each room's settings.",
-          "evening_level": "Brightness of the evening targets of every room, in % of the defaults. Multiplied by each room's own evening intensity.",
-          "evening_kelvin_shift": "Moves the evening colour temperature ceilings and the night colour of every room, in kelvin. Negative values make evenings and nights warmer (for example −300 K)."
+          "day_level": "Brightness of the day targets of every room, in % of the defaults (above 100 % for more light). A room can set its own.",
+          "evening_level": "Brightness of the evening targets of every room, in % of the defaults. A room can set its own. The circadian ceiling still applies in the evening.",
+          "evening_kelvin_shift": "Moves the evening colour temperature ceilings and the night colour of every room, in kelvin. Negative values make evenings and nights warmer (for example −300 K).",
+          "morning_level": "Brightness of the morning targets of every room (after the wake-up, while the sun is still low), in % of the default day targets. A room can set its own.",
+          "off_delay": "Minutes without presence before the light goes off, in every room. A room can set its own."
         }
       },
       "fallbacks": {
@@ -285,7 +293,9 @@
             "linked_rooms": "Same open space as",
             "linked_ambient_pct": "Light next to an occupied linked room",
             "evening_level": "Evening intensity",
-            "bedtime": "Room bedtime"
+            "bedtime": "Room bedtime",
+            "morning_level": "Morning intensity",
+            "day_level": "Day intensity"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -297,14 +307,16 @@
             "outdoor_transmission_pct": "Household fallback sensors measure outdoor light: the room gets this share of it (windows, orientation; 1 to 3 % typically). Ignored outdoors.",
             "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
             "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer. Ignored outdoors.",
-            "off_delay": "Minutes without presence before the light goes off.",
+            "off_delay": "Optional. Minutes without presence before the light goes off in this room. Leave empty to use the household delay.",
             "allowed_from": "Optional daily window: presence switches the room on only between these two times. A room already lit stays lit until it empties.",
             "allowed_until": "End of the window. It can be after midnight.",
             "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine.",
             "linked_rooms": "Rooms that form one space with this one (living room, dining table, veranda). Their lamps do not count as daylight on this room's sensor: while they are on, the earlier value is kept.",
             "linked_ambient_pct": "While a linked room is occupied and lit, this room, if nobody is in it and it is dark, gets this share of its target on its ambient lamps, so there is no black hole next to the lit area. 0: off.",
-            "evening_level": "Share of the usual evening light for this room: below 100 % for a softer evening, above for more light. The day is unchanged.",
-            "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one."
+            "evening_level": "Optional. Replaces the household evening intensity in this room. Leave empty to use the household one.",
+            "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one.",
+            "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
+            "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one."
           }
         },
         "reconfigure": {
@@ -336,7 +348,9 @@
             "linked_rooms": "Same open space as",
             "linked_ambient_pct": "Light next to an occupied linked room",
             "evening_level": "Evening intensity",
-            "bedtime": "Room bedtime"
+            "bedtime": "Room bedtime",
+            "morning_level": "Morning intensity",
+            "day_level": "Day intensity"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -348,14 +362,16 @@
             "outdoor_transmission_pct": "Household fallback sensors measure outdoor light: the room gets this share of it (windows, orientation; 1 to 3 % typically). Ignored outdoors.",
             "higher_light_needs": "Raises the targets by 50 %, for example for someone with low vision.",
             "night_without_night_lamp": "What to do at night if the room has no lamp in the Night layer. Ignored outdoors.",
-            "off_delay": "Minutes without presence before the light goes off.",
+            "off_delay": "Optional. Minutes without presence before the light goes off in this room. Leave empty to use the household delay.",
             "allowed_from": "Optional daily window: presence switches the room on only between these two times. A room already lit stays lit until it empties.",
             "allowed_until": "End of the window. It can be after midnight.",
             "allow_entity": "Optional: a binary sensor, helper, switch or schedule that must be on, for example after the morning routine.",
             "linked_rooms": "Rooms that form one space with this one (living room, dining table, veranda). Their lamps do not count as daylight on this room's sensor: while they are on, the earlier value is kept.",
             "linked_ambient_pct": "While a linked room is occupied and lit, this room, if nobody is in it and it is dark, gets this share of its target on its ambient lamps, so there is no black hole next to the lit area. 0: off.",
-            "evening_level": "Share of the usual evening light for this room: below 100 % for a softer evening, above for more light. The day is unchanged.",
-            "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one."
+            "evening_level": "Optional. Replaces the household evening intensity in this room. Leave empty to use the household one.",
+            "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one.",
+            "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
+            "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one."
           }
         },
         "outdoor": {

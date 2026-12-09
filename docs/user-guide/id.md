@@ -43,14 +43,18 @@ berkedip.
 Opsi **penghuni dengan kebutuhan cahaya lebih tinggi** menaikkan target ruangan
 sebesar 50 %, misalnya untuk orang dengan penglihatan lemah.
 
-Pengaturan ruangan **Intensitas malam** menyesuaikan target malam ruangan (100 %
-secara bawaan): turunkan untuk malam yang lebih lembut, naikkan untuk lebih
-banyak cahaya.
+Tiga intensitas, dalam % dari target bawaan, mengatur banyaknya cahaya:
+**Intensitas pagi** (setelah bangun, selama matahari masih rendah; menyatu
+dengan intensitas siang sebelum pagi berakhir), **Intensitas siang**, dan
+**Intensitas malam**. Ketiganya adalah pengaturan rumah (opsi integrasi, bawaan
+100 %) dan boleh di atas 100 % untuk cahaya lebih terang. Setiap ruangan dapat
+mengganti salah satunya dengan nilainya sendiri di pengaturannya; kosongkan
+kolom ruangan untuk memakai nilai rumah. Pada malam hari batas sirkadian tetap
+berlaku, sehingga intensitas malam yang tinggi bisa dipangkas.
 
-Untuk seluruh rumah, opsi integrasi menambahkan **Intensitas siang** dan
-**Intensitas malam** (dalam %, dikalikan dengan pengaturan tiap ruangan) serta
-**Geseran warna malam** dalam kelvin: menggeser batas atas warna malam dan warna
-malam hari semua ruangan, sehingga −300 K membuat semua malam lebih hangat.
+Opsi integrasi juga memiliki **Geseran warna malam** dalam kelvin: menggeser
+batas atas warna malam dan warna malam hari semua ruangan, sehingga −300 K
+membuat semua malam lebih hangat.
 
 Ruangan juga dapat memiliki **waktu tidur** sendiri (opsional, misalnya kamar
 anak). Jika diisi, malam, warna, dan mode malam ruangan mengikutinya; jika tidak,
@@ -108,7 +112,8 @@ Semua dilakukan di antarmuka, tanpa YAML.
    kehadiran pertama yang terdeteksi setelahnya), dan profil sirkadian. Dapat
    diubah nanti melalui **Konfigurasi**.
 2. **Tambah ruangan** dari halaman integrasi. Pilih area Home Assistant, lalu
-   fungsinya, luas lantai, dan jeda pemadaman (bawaan 2 menit). Sensor kehadiran (gerak,
+   fungsinya, dan luas lantai, serta jeda pemadamannya sendiri bila perlu
+   (kosong: jeda rumah, bawaan 2 menit). Sensor kehadiran (gerak,
    okupansi, kehadiran) dan sensor cahaya yang ditemukan di area sudah dipilih.
    Dua opsi: **penghuni dengan kebutuhan cahaya lebih tinggi** dan apa yang
    dilakukan **pada malam hari tanpa lampu tidur** (cahaya suasana redup atau

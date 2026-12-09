@@ -61,11 +61,9 @@ from .const import (
     CONF_BEDTIME_ENTITY,
     CONF_CLOUD_ATTENUATION,
     CONF_CLOUD_EXPONENT,
-    CONF_DAY_LEVEL,
     CONF_ENABLED,
     CONF_ENTITY,
     CONF_EVENING_KELVIN_SHIFT,
-    CONF_EVENING_LEVEL,
     CONF_FALLBACKS,
     CONF_GAMMA,
     CONF_HIGHER_NEEDS,
@@ -112,6 +110,7 @@ from .const import (
     DEFAULT_GAMMA,
     DEFAULT_LAMP_KIND,
     DEFAULT_LAYER,
+    DEFAULT_LEVEL_PCT,
     DEFAULT_LINKED_AMBIENT_PCT,
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
@@ -125,6 +124,9 @@ from .const import (
     DOMAIN,
     LAMP_KINDS,
     LAYERS,
+    LEVEL_KEYS,
+    MAX_LEVEL_PCT,
+    MIN_LEVEL_PCT,
     NIGHT_DIM_AMBIENT,
     NIGHT_OPTIONS,
     PRESENCE_DEVICE_CLASSES,
@@ -181,6 +183,14 @@ def _number(
     return NumberSelector(config)
 
 
+def _level() -> NumberSelector:
+    return _number(min=MIN_LEVEL_PCT, max=MAX_LEVEL_PCT, step=5, unit="%")
+
+
+def _off_delay() -> NumberSelector:
+    return _number(min=0.5, max=120, step=0.5, unit="min")
+
+
 def _settings_schema(values: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
@@ -200,12 +210,13 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
                 CONF_MANUAL_TIMEOUT,
                 default=values.get(CONF_MANUAL_TIMEOUT, DEFAULT_MANUAL_TIMEOUT_MIN),
             ): _number(min=0, max=720, step=5, unit="min"),
-            vol.Required(CONF_DAY_LEVEL, default=values.get(CONF_DAY_LEVEL, 100)): _number(
-                min=20, max=200, step=5, unit="%"
-            ),
-            vol.Required(CONF_EVENING_LEVEL, default=values.get(CONF_EVENING_LEVEL, 100)): _number(
-                min=20, max=150, step=5, unit="%"
-            ),
+            **{
+                vol.Required(key, default=values.get(key, DEFAULT_LEVEL_PCT)): _level()
+                for key in LEVEL_KEYS
+            },
+            vol.Required(
+                CONF_OFF_DELAY, default=values.get(CONF_OFF_DELAY, DEFAULT_OFF_DELAY_MIN)
+            ): _off_delay(),
             vol.Required(
                 CONF_EVENING_KELVIN_SHIFT, default=values.get(CONF_EVENING_KELVIN_SHIFT, 0)
             ): _number(min=-600, max=600, step=50, unit="K"),
@@ -217,8 +228,9 @@ class CircadianLayersConfigFlow(ConfigFlow, domain=DOMAIN):
     """Create the single global entry."""
 
     VERSION = 1
-    MINOR_VERSION = 2
-    """1.2: lamps moved from their own subentries into their room."""
+    MINOR_VERSION = 3
+    """1.2: lamps moved from their own subentries into their room.
+    1.3: room intensities and switch-off delay became optional overrides."""
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for the household settings."""
@@ -247,8 +259,8 @@ SETTINGS_KEYS = (
     CONF_WAKE_TIME,
     CONF_PROFILE,
     CONF_MANUAL_TIMEOUT,
-    CONF_DAY_LEVEL,
-    CONF_EVENING_LEVEL,
+    *LEVEL_KEYS,
+    CONF_OFF_DELAY,
     CONF_EVENING_KELVIN_SHIFT,
 )
 CONVERSION_MODES = tuple(mode.value for mode in ConversionMode)
@@ -464,9 +476,10 @@ def _room_schema(
                     multiple=True,
                 )
             ),
-            vol.Required(
-                CONF_OFF_DELAY, default=values.get(CONF_OFF_DELAY, DEFAULT_OFF_DELAY_MIN)
-            ): _number(min=0.5, max=120, step=0.5, unit="min"),
+            # Empty: the household's delay.
+            vol.Optional(
+                CONF_OFF_DELAY, description=_suggested(values, CONF_OFF_DELAY)
+            ): _off_delay(),
             vol.Optional(
                 CONF_ILLUMINANCE_SENSOR,
                 description={"suggested_value": illuminance} if illuminance else None,
@@ -484,9 +497,11 @@ def _room_schema(
             vol.Required(
                 CONF_HIGHER_NEEDS, default=values.get(CONF_HIGHER_NEEDS, False)
             ): BooleanSelector(),
-            vol.Required(CONF_EVENING_LEVEL, default=values.get(CONF_EVENING_LEVEL, 100)): _number(
-                min=20, max=150, step=5, unit="%"
-            ),
+            # Empty: the household's intensities.
+            **{
+                vol.Optional(key, description=_suggested(values, key)): _level()
+                for key in LEVEL_KEYS
+            },
             vol.Optional(
                 CONF_BEDTIME, description=_suggested(values, CONF_BEDTIME)
             ): TimeSelector(),
