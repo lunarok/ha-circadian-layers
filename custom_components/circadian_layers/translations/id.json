@@ -408,7 +408,8 @@
             "onoff_min_need": "Kebutuhan minimum (lampu nyala/mati)",
             "gamma": "Kurva peredupan",
             "prefer_red": "Merah, bukan putih hangat, di malam hari",
-            "separate_commands": "Kirim kecerahan dan warna terpisah"
+            "separate_commands": "Kirim kecerahan dan warna terpisah",
+            "white_only": "Hanya putih (warna menyalakan sumber aksen)"
           },
           "data_description": {
             "enabled": "Mati: lampu tetap terpasang ke ruangan tetapi tidak pernah dinyalakan, tidak dibandingkan dengan Adaptive Lighting, dan tidak disarankan lagi.",
@@ -422,7 +423,8 @@
             "onoff_min_need": "Hanya untuk lampu yang tidak bisa diredupkan (relai, modul sakelar): lampu menyala penuh hanya jika ruangan masih membutuhkan setidaknya bagian ini dari keluarannya sendiri setelah lampu yang bisa diredupkan menyala penuh. Pada 100 % (bawaan) lampu tidak pernah memberi lebih dari kebutuhan; pada 80 %, hingga 125 %; jika tidak, lampu tetap mati dan lampu lain mengambil alih.",
             "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
             "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat.",
-            "separate_commands": "Untuk grup lampu (Zigbee2MQTT, deCONZ, grup Home Assistant) yang berkedip saat kecerahan dan warna datang dalam satu perintah: dua perintah dikirim, seperti opsi Adaptive Lighting. Aktif secara bawaan untuk grup."
+            "separate_commands": "Untuk grup lampu (Zigbee2MQTT, deCONZ, grup Home Assistant) yang berkedip saat kecerahan dan warna datang dalam satu perintah: dua perintah dikirim, seperti opsi Adaptive Lighting. Aktif secara bawaan untuk grup.",
+            "white_only": "Untuk lampu yang warnanya menyalakan sumber terpisah, seperti cincin RGB di sekitar panel putih lampu langit-langit (misalnya AwoX): lampu hanya menerima suhu warna, dibatasi pada yang paling hangat, tidak pernah warna, agar cahaya utama tetap menyala. Aktif secara bawaan untuk model yang dikenal."
           }
         },
         "calibrate": {

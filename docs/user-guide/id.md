@@ -197,6 +197,12 @@ saat dinyalakan: opsi lampu **Kirim kecerahan dan warna terpisah** mengirim dua
 perintah, seperti opsi serupa di Adaptive Lighting. Opsi ini aktif secara
 bawaan untuk grup.
 
+**Lampu dengan cahaya aksen** (cincin RGB di sekitar panel putih lampu
+langit-langit, misalnya AwoX): warna menyalakan cincin, bukan panelnya. Opsi
+lampu **Hanya putih** hanya mengirim suhu warna, dibatasi pada yang paling
+hangat, tidak pernah warna (juga tidak merah di malam hari). Opsi ini aktif
+secara bawaan untuk produsen yang dikenal.
+
 Perubahan pada pengaturan, ruangan, atau lampu berlaku 2 detik setelah
 perubahan terakhir disimpan: integrasi lalu dimulai ulang sekali, dan
 entitasnya sebentar tidak tersedia. Beberapa perubahan berturut-turut hanya

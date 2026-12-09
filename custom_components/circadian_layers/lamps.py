@@ -25,6 +25,7 @@ from .const import (
     CONF_LUMENS,
     CONF_ROOM,
     CONF_SEPARATE_COMMANDS,
+    CONF_WHITE_ONLY,
     DEFAULT_LAMP_KIND,
     DEFAULT_LAYER,
     SUBENTRY_LAMP,
@@ -58,6 +59,42 @@ def is_light_group(state: State | None) -> bool:
     return any(
         isinstance(state.attributes.get(attr), list | tuple) for attr in GROUP_MEMBER_ATTRIBUTES
     )
+
+
+# Makers whose colour lamps light a separate accent source (an RGB ring around a
+# white panel) when they receive a colour: AwoX ceiling lights, for example.
+SEPARATE_COLOUR_LIGHT_MAKERS = ("awox",)
+
+
+def has_separate_colour_light(hass: HomeAssistant, light: str) -> bool:
+    """Guess whether a light's colour channel drives a separate accent source."""
+    state = hass.states.get(light)
+    modes = set(state.attributes.get("supported_color_modes") or ()) if state else set()
+    if "color_temp" not in modes or not modes & {"hs", "xy", "rgb", "rgbw", "rgbww"}:
+        return False
+    entry = er.async_get(hass).async_get(light)
+    device = dr.async_get(hass).async_get(entry.device_id) if entry and entry.device_id else None
+    maker = (device.manufacturer or "").lower() if device else ""
+    return any(name in maker for name in SEPARATE_COLOUR_LIGHT_MAKERS)
+
+
+def white_only_lamps(hass: HomeAssistant, entry: ConfigEntry) -> frozenset[str]:
+    """Return the lamps driven by colour temperature only, never by a colour.
+
+    The lamp settings decide; by default, lamps of makers known to light a
+    separate accent source with colours.
+    """
+    lamps: set[str] = set()
+    for subentry in entry.subentries.values():
+        if subentry.subentry_type != SUBENTRY_ROOM:
+            continue
+        for light, values in room_lamps(subentry.data).items():
+            choice = values.get(CONF_WHITE_ONLY)
+            if choice is None:
+                choice = has_separate_colour_light(hass, light)
+            if choice:
+                lamps.add(light)
+    return frozenset(lamps)
 
 
 def separate_commands(hass: HomeAssistant, entry: ConfigEntry) -> frozenset[str]:

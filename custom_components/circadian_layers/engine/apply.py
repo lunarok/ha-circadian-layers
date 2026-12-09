@@ -9,7 +9,7 @@ A command is only sent when the change is visible.
 from __future__ import annotations
 
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from .photometry import level_to_brightness
 
@@ -70,6 +70,18 @@ class LampCapabilities:
         """True when the lamp accepts an xy colour."""
         return bool(self.color_modes & COLOR_MODES)
 
+    def white_only(self) -> LampCapabilities:
+        """Return the lamp driven by colour temperature only.
+
+        For lamps whose colour channel lights a separate source (an accent ring
+        around a white panel, for example): a colour would light that source
+        instead of the main light. Lamps without colour temperature are left as
+        they are.
+        """
+        if MODE_COLOR_TEMP not in self.color_modes:
+            return self
+        return replace(self, color_modes=self.color_modes - COLOR_MODES)
+
     @property
     def kind(self) -> str:
         """How the lamp is driven: onoff, brightness, color_temp or color."""
@@ -129,7 +141,7 @@ def lamp_command(  # noqa: PLR0911 - one exit per lamp kind reads best
     kelvin = round(cct_kelvin)
     if MODE_COLOR_TEMP in caps.color_modes:
         low = caps.min_kelvin or kelvin
-        high = caps.max_kelvin or kelvin
+        high = caps.max_kelvin or max(kelvin, low)
         if kelvin < low and caps.has_color:
             return LampCommand(on=True, brightness=brightness, xy=kelvin_to_xy(kelvin))
         return LampCommand(on=True, brightness=brightness, kelvin=min(max(kelvin, low), high))

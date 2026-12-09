@@ -104,6 +104,7 @@ CONF_MIN_LEVEL: Final = "min_level"
 CONF_GAMMA: Final = "gamma"
 CONF_PREFER_RED: Final = "prefer_red"
 CONF_SEPARATE_COMMANDS: Final = "separate_commands"
+CONF_WHITE_ONLY: Final = "white_only"
 # Was "onoff_threshold" (share of what the layer lacked, 30 %) before 0.13; the
 # old value is ignored on purpose: it let a big on/off lamp go on for a small need.
 CONF_ONOFF_THRESHOLD: Final = "onoff_min_need"

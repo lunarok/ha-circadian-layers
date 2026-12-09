@@ -408,7 +408,8 @@
             "onoff_min_need": "Necessidade mínima (lâmpadas liga/desliga)",
             "gamma": "Curva de regulação",
             "prefer_red": "Vermelho em vez de branco quente à noite",
-            "separate_commands": "Enviar brilho e cor em separado"
+            "separate_commands": "Enviar brilho e cor em separado",
+            "white_only": "Só branco (a cor acende uma fonte de destaque)"
           },
           "data_description": {
             "enabled": "Desativada: a luz continua associada à divisão mas nunca é ligada, nunca é comparada com o Adaptive Lighting e não volta a ser sugerida.",
@@ -422,7 +423,8 @@
             "onoff_min_need": "Apenas para lâmpadas sem regulação (relé, módulo de interruptor): a lâmpada só acende, na potência máxima, se a divisão ainda precisar de pelo menos esta parte do seu próprio fluxo depois das lâmpadas reguláveis no máximo. A 100 % (por omissão) nunca dá mais do que a necessidade; a 80 %, até 125 %; caso contrário fica apagada e as outras lâmpadas assumem.",
             "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
             "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente.",
-            "separate_commands": "Para grupos de lâmpadas (Zigbee2MQTT, deCONZ, grupos do Home Assistant) que piscam quando brilho e cor chegam num só comando: são enviados dois comandos, como com a opção do Adaptive Lighting. Ativado por omissão para os grupos."
+            "separate_commands": "Para grupos de lâmpadas (Zigbee2MQTT, deCONZ, grupos do Home Assistant) que piscam quando brilho e cor chegam num só comando: são enviados dois comandos, como com a opção do Adaptive Lighting. Ativado por omissão para os grupos.",
+            "white_only": "Para lâmpadas cuja cor acende uma fonte separada, como um anel RGB à volta de um painel branco de teto (AwoX, por exemplo): a lâmpada só recebe uma temperatura de cor, limitada à mais quente, nunca uma cor, para que a luz principal fique acesa. Ativado por omissão para os modelos conhecidos."
           }
         },
         "calibrate": {

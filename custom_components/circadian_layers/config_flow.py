@@ -107,6 +107,7 @@ from .const import (
     CONF_USE_GLOBAL_FALLBACK,
     CONF_WAKE_TIME,
     CONF_WATTS,
+    CONF_WHITE_ONLY,
     DEFAULT_BEDTIME,
     DEFAULT_GAMMA,
     DEFAULT_LAMP_KIND,
@@ -148,6 +149,7 @@ from .lamps import (
     attach_area_lights,
     attached_elsewhere,
     guess_values,
+    has_separate_colour_light,
     is_light_group,
     room_lamps,
 )
@@ -770,7 +772,9 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         return self.async_show_form(
             step_id="lamp",
             data_schema=_lamp_schema(
-                values, group=is_light_group(self.hass.states.get(self._light))
+                values,
+                group=is_light_group(self.hass.states.get(self._light)),
+                accent=has_separate_colour_light(self.hass, self._light),
             ),
             errors=errors,
             description_placeholders={
@@ -1011,7 +1015,9 @@ def group_conflict(hass: HomeAssistant, entity_id: str, configured: set[str]) ->
     return None
 
 
-def _lamp_schema(values: dict[str, Any], *, group: bool = False) -> vol.Schema:
+def _lamp_schema(
+    values: dict[str, Any], *, group: bool = False, accent: bool = False
+) -> vol.Schema:
     lumens = values.get(CONF_LUMENS)
     watts = values.get(CONF_WATTS)
     return vol.Schema(
@@ -1049,6 +1055,9 @@ def _lamp_schema(values: dict[str, Any], *, group: bool = False) -> vol.Schema:
             vol.Required(
                 CONF_SEPARATE_COMMANDS,
                 default=values.get(CONF_SEPARATE_COMMANDS, group),
+            ): BooleanSelector(),
+            vol.Required(
+                CONF_WHITE_ONLY, default=values.get(CONF_WHITE_ONLY, accent)
             ): BooleanSelector(),
         }
     )

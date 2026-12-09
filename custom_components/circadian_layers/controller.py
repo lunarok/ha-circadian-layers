@@ -66,7 +66,7 @@ from .engine.apply import OFF, LampCapabilities, LampCommand, lamp_command, visi
 from .engine.decision import Reason
 from .engine.defaults import Layer, Phase
 from .engine.scenes import TASK_SCENES
-from .lamps import separate_commands
+from .lamps import separate_commands, white_only_lamps
 
 if TYPE_CHECKING:
     from homeassistant.core import State
@@ -145,6 +145,7 @@ class LightController:
         self._last_off: dict[str, datetime] = {}
         self._rebounded: set[str] = set()
         self._separate = separate_commands(hass, coordinator.config_entry)
+        self._white_only = white_only_lamps(hass, coordinator.config_entry)
         self._lock = asyncio.Lock()
 
     @callback
@@ -364,10 +365,13 @@ class LightController:
             adopted = state.adopted_plan
             setting = adopted.distribution.settings.get(lamp.lamp_id) if adopted else None
             level = max(setting.level if setting else 0.0, lamp.min_level)
+        caps = capabilities(lamp_state, config.gammas.get(lamp.lamp_id, 1.0))
+        if lamp.lamp_id in self._white_only:
+            caps = caps.white_only()
         return lamp_command(
             level,
             state.plan.target.cct_kelvin,
-            capabilities(lamp_state, config.gammas.get(lamp.lamp_id, 1.0)),
+            caps,
             red=lamp.lamp_id in config.red_lamps and state.plan.target.phase is Phase.NIGHT,
         )
 

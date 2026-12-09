@@ -200,6 +200,12 @@ parpadean al encenderse: la opción de lámpara **Enviar brillo y color por
 separado** envía dos comandos, como la opción equivalente de Adaptive Lighting.
 Está activada por defecto para los grupos.
 
+**Lámparas con luz de acento** (un anillo RGB alrededor de un panel blanco de
+techo, por ejemplo AwoX): un color enciende el anillo en lugar del panel. La
+opción de lámpara **Solo blanco** solo les envía una temperatura de color,
+limitada a la más cálida, nunca un color (ni rojo de noche). Está activada por
+defecto para los fabricantes conocidos.
+
 Los cambios en los ajustes, las estancias o las lámparas se aplican 2 segundos
 después del último guardado: la integración se reinicia entonces una vez y sus
 entidades quedan brevemente no disponibles. Varios cambios seguidos provocan
