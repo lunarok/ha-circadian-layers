@@ -204,6 +204,12 @@ clignotent à l'allumage : l'option de lampe **Envoyer luminosité et couleur
 séparément** envoie deux commandes, comme l'option équivalente d'Adaptive
 Lighting. Elle est activée par défaut pour les groupes.
 
+**Lampes avec une lumière d'accent** (un anneau RGB autour d'un panneau blanc de
+plafonnier, par exemple AwoX) : une couleur allume l'anneau au lieu du panneau.
+L'option de lampe **Blanc uniquement** ne leur envoie qu'une température de
+couleur, limitée à leur plus chaude, jamais une couleur (ni du rouge la nuit).
+Elle est activée par défaut pour les fabricants connus.
+
 Les modifications des réglages, des pièces ou des lampes s'appliquent
 2 secondes après la dernière enregistrée : l'intégration redémarre alors une
 fois, et ses entités sont brièvement indisponibles. Plusieurs modifications à

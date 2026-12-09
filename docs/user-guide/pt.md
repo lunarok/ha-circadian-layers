@@ -198,6 +198,12 @@ piscam ao ligar: a opção de lâmpada **Enviar brilho e cor em separado** envia
 dois comandos, como a opção equivalente do Adaptive Lighting. Está ativada por
 omissão para os grupos.
 
+**Lâmpadas com luz de destaque** (um anel RGB à volta de um painel branco de
+teto, por exemplo AwoX): uma cor acende o anel em vez do painel. A opção de
+lâmpada **Só branco** só lhes envia uma temperatura de cor, limitada à mais
+quente, nunca uma cor (nem vermelho à noite). Está ativada por omissão para os
+fabricantes conhecidos.
+
 As alterações às definições, divisões ou lâmpadas aplicam-se 2 segundos após a
 última gravada: a integração reinicia então uma vez e as suas entidades ficam
 brevemente indisponíveis. Várias alterações seguidas provocam um só reinício.

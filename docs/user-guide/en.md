@@ -191,6 +191,11 @@ flash when switched: the lamp option **Send brightness and colour separately**
 sends two commands, as Adaptive Lighting's option of the same kind. It is on by
 default for groups.
 
+**Lamps with an accent light** (an RGB ring around a white ceiling panel, for
+example AwoX): a colour lights the ring instead of the panel. The lamp option
+**White only** sends them only a colour temperature, held at their warmest, and
+never a colour (nor red at night). It is on by default for known makers.
+
 Changes to the settings, rooms or lamps apply 2 seconds after the last one is
 saved: the integration then restarts once, and its entities are briefly
 unavailable. Several changes in a row cost a single restart.

@@ -199,6 +199,12 @@ Lampen beim Schalten flackern: Die Lampenoption **Helligkeit und Farbe getrennt
 senden** sendet zwei Befehle, wie die entsprechende Option von Adaptive
 Lighting. Für Gruppen ist sie standardmäßig aktiv.
 
+**Lampen mit Akzentlicht** (ein RGB-Ring um ein weißes Deckenpanel, zum Beispiel
+AwoX): Eine Farbe schaltet den Ring statt des Panels. Die Lampenoption **Nur
+Weiß** sendet ihnen nur eine Farbtemperatur, begrenzt auf ihre wärmste, nie eine
+Farbe (auch kein Rot in der Nacht). Für bekannte Hersteller ist sie
+standardmäßig aktiv.
+
 Änderungen an Einstellungen, Räumen oder Lampen gelten 2 Sekunden nach der
 letzten gespeicherten: Die Integration startet dann einmal neu, und ihre
 Entitäten sind kurz nicht verfügbar. Mehrere Änderungen hintereinander lösen

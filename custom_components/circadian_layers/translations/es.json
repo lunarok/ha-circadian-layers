@@ -408,7 +408,8 @@
             "onoff_min_need": "Necesidad mínima (lámparas de encendido/apagado)",
             "gamma": "Curva de regulación",
             "prefer_red": "Rojo en lugar de blanco cálido por la noche",
-            "separate_commands": "Enviar brillo y color por separado"
+            "separate_commands": "Enviar brillo y color por separado",
+            "white_only": "Solo blanco (el color enciende una fuente de acento)"
           },
           "data_description": {
             "enabled": "Desactivada: la luz sigue asociada a la estancia pero nunca se enciende, nunca se compara con Adaptive Lighting y no se vuelve a sugerir.",
@@ -422,7 +423,8 @@
             "onoff_min_need": "Solo para lámparas sin regulación (relé, módulo de interruptor): la lámpara solo se enciende, a plena potencia, si la estancia aún necesita al menos esta parte de su propio flujo una vez las lámparas regulables al máximo. Al 100 % (por defecto) nunca da más de lo necesario; al 80 %, hasta el 125 %; si no, se queda apagada y las demás lámparas toman el relevo.",
             "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo.",
             "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido.",
-            "separate_commands": "Para grupos de lámparas (Zigbee2MQTT, deCONZ, grupos de Home Assistant) que parpadean cuando brillo y color llegan en un solo comando: se envían dos comandos, como con la opción de Adaptive Lighting. Activado por defecto para los grupos."
+            "separate_commands": "Para grupos de lámparas (Zigbee2MQTT, deCONZ, grupos de Home Assistant) que parpadean cuando brillo y color llegan en un solo comando: se envían dos comandos, como con la opción de Adaptive Lighting. Activado por defecto para los grupos.",
+            "white_only": "Para lámparas cuyo color enciende una fuente aparte, como un anillo RGB alrededor de un panel blanco de techo (AwoX, por ejemplo): la lámpara solo recibe una temperatura de color, limitada a la más cálida, nunca un color, para que la luz principal siga encendida. Activado por defecto para los modelos conocidos."
           }
         },
         "calibrate": {

@@ -408,7 +408,8 @@
             "onoff_min_need": "Minimum need (on/off lamps)",
             "gamma": "Dimming curve",
             "prefer_red": "Use red instead of warm white at night",
-            "separate_commands": "Send brightness and colour separately"
+            "separate_commands": "Send brightness and colour separately",
+            "white_only": "White only (colour lights an accent source)"
           },
           "data_description": {
             "enabled": "Off: the light stays attached to the room but is never switched, never checked against Adaptive Lighting and never suggested again.",
@@ -422,7 +423,8 @@
             "onoff_min_need": "Only for lamps that cannot dim (a relay or wall switch module): the lamp goes on, at full output, only when the room still needs at least this share of its own output once the dimmable lamps are full. At 100 % (default) it never gives more than the need; at 80 %, up to 125 %; otherwise it stays off and the other lamps take over.",
             "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
             "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white.",
-            "separate_commands": "For lamp groups (Zigbee2MQTT, deCONZ, Home Assistant groups) whose lamps flash when brightness and colour come in one command: two commands are sent, as with Adaptive Lighting's option. On by default for groups."
+            "separate_commands": "For lamp groups (Zigbee2MQTT, deCONZ, Home Assistant groups) whose lamps flash when brightness and colour come in one command: two commands are sent, as with Adaptive Lighting's option. On by default for groups.",
+            "white_only": "For lamps whose colour lights a separate source, such as an RGB ring around a white ceiling panel (AwoX, for example): the lamp only receives a colour temperature, held at its warmest, never a colour, so the main light stays on. On by default for known models."
           }
         },
         "calibrate": {
