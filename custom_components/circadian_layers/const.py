@@ -128,3 +128,24 @@ DEFAULT_ONOFF_THRESHOLD_PCT: Final = 100.0
 # Why presence may not switch a room on (Decision attribute ``not_allowed_by``).
 NOT_ALLOWED_ENTITY: Final = "allow_entity"
 NOT_ALLOWED_SCHEDULE: Final = "schedule"
+
+# Commands to the lamps (household options): pacing for Zigbee networks, where a
+# command to a group is a network broadcast.
+CONF_ADAPT_TRANSITION: Final = "adapt_transition"
+DEFAULT_ADAPT_TRANSITION_S: Final = 30.0
+"""Transition of the gradual adaptation of a lit lamp (switching on keeps 1 s)."""
+CONF_SPLIT_DELAY: Final = "split_delay_ms"
+DEFAULT_SPLIT_DELAY_MS: Final = 0.0
+"""Extra wait between brightness and colour of a split command, after half the transition."""
+CONF_COMMAND_INTERVAL: Final = "command_interval_ms"
+DEFAULT_COMMAND_INTERVAL_MS: Final = 300.0
+"""Minimal interval between two commands, all rooms together."""
+CONF_GROUP_BUDGET: Final = "group_budget"
+DEFAULT_GROUP_BUDGET: Final = 4
+"""Group commands per 10 s sliding window (0: no limit)."""
+COMMAND_KEYS: Final = (
+    CONF_ADAPT_TRANSITION,
+    CONF_SPLIT_DELAY,
+    CONF_COMMAND_INTERVAL,
+    CONF_GROUP_BUDGET,
+)

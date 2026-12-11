@@ -192,7 +192,8 @@
         "title": "Réglages du foyer",
         "menu_options": {
           "settings": "Coucher, réveil et profil",
-          "fallbacks": "Capteurs de luminosité de repli"
+          "fallbacks": "Capteurs de luminosité de repli",
+          "commands": "Commandes aux lampes (Zigbee)"
         }
       },
       "settings": {
@@ -254,6 +255,22 @@
           "lux_at_100": "Niveau 0-100 % seulement.",
           "cloud_attenuation": "Couverture nuageuse seulement : part de la lumière du jour retirée par un ciel entièrement couvert (0,75 dans la formule usuelle, qui surestime les ciels d'hiver).",
           "cloud_exponent": "Couverture nuageuse seulement : 3,4 dans la formule usuelle."
+        }
+      },
+      "commands": {
+        "title": "Commandes aux lampes",
+        "description": "Le rythme d'envoi des commandes aux lampes. Une commande à un groupe Zigbee part en broadcast sur tout le réseau, et un coordinateur Zigbee n'en garde que quelques-uns en cours : trop à la fois, et certaines sont perdues. Ces réglages valent pour tout le foyer.",
+        "data": {
+          "adapt_transition": "Transition d'adaptation",
+          "split_delay_ms": "Délai supplémentaire entre luminosité et couleur",
+          "command_interval_ms": "Intervalle minimal entre deux commandes",
+          "group_budget": "Commandes de groupe par 10 secondes"
+        },
+        "data_description": {
+          "adapt_transition": "Durée des changements progressifs d'une lampe allumée, en secondes. Plus long, c'est plus doux et cela envoie moins de commandes : 30 à 45 s conviennent aux groupes Zigbee. L'allumage garde 1 s. Une lampe ne reçoit pas de nouvelle adaptation avant la fin de sa transition.",
+          "split_delay_ms": "Pour les groupes, luminosité et couleur partent en deux commandes : la couleur attend la moitié de la transition plus ce délai (comme le « send split delay » d'Adaptive Lighting).",
+          "command_interval_ms": "Toutes pièces confondues. 300 ms conviennent à la plupart des réseaux Zigbee ; 0 envoie aussitôt.",
+          "group_budget": "Au plus ce nombre de commandes vers des groupes sur 10 s glissantes ; les autres attendent quelques secondes. L'allumage n'est jamais retenu ; l'extinction passe en premier. 0 : pas de limite."
         }
       }
     }
@@ -424,7 +441,7 @@
             "onoff_min_need": "Besoin minimal (lampes tout ou rien)",
             "gamma": "Courbe de variation",
             "prefer_red": "Rouge plutôt que blanc chaud la nuit",
-            "separate_commands": "Envoyer luminosité et couleur séparément",
+            "separate_commands": "Groupe de lampes (une commande atteint plusieurs lampes)",
             "white_only": "Blanc uniquement (la couleur allume une source d'accent)"
           },
           "data_description": {
@@ -439,7 +456,7 @@
             "onoff_min_need": "Seulement pour les lampes sans variation (relais, module d'interrupteur) : la lampe ne s'allume, à pleine puissance, que si la pièce a encore besoin d'au moins cette part de son propre flux une fois les lampes variables au maximum. À 100 % (par défaut), elle ne donne jamais plus que le besoin ; à 80 %, jusqu'à 125 % ; sinon elle reste éteinte et les autres lampes prennent le relais.",
             "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité.",
             "prefer_red": "Pour les lampes couleur : la lumière rouge la nuit gêne encore moins le sommeil qu'un blanc très chaud.",
-            "separate_commands": "Pour les groupes de lampes (Zigbee2MQTT, deCONZ, groupes Home Assistant) qui clignotent quand luminosité et couleur arrivent dans une seule commande : deux commandes sont envoyées, comme avec l'option d'Adaptive Lighting. Activé par défaut pour les groupes.",
+            "separate_commands": "Pour les groupes de lampes (Zigbee2MQTT, deCONZ, groupes Home Assistant) : luminosité et couleur partent en deux commandes espacées, seulement quand le changement est bien visible, et dans le budget de groupes du foyer (voir Commandes aux lampes). Détecté par défaut.",
             "white_only": "Pour les lampes dont la couleur allume une source séparée, comme un anneau RGB autour d'un panneau blanc de plafonnier (AwoX, par exemple) : la lampe ne reçoit qu'une température de couleur, limitée à sa plus chaude, jamais une couleur, pour que la lumière principale reste allumée. Activé par défaut pour les modèles connus."
           }
         },

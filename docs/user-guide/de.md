@@ -199,10 +199,8 @@ neben einem belegten verbundenen Raum** (standardmäßig 20 % seines Ziels über
 seine Umgebungslampen; 0 schaltet es ab) und geht mit diesem Raum aus. Der
 Sensor **Entscheidung** zeigt dann „Verbundener Raum beleuchtet“.
 
-**Lampengruppen** (Zigbee2MQTT-, deCONZ- oder Home-Assistant-Gruppen), deren
-Lampen beim Schalten flackern: Die Lampenoption **Helligkeit und Farbe getrennt
-senden** sendet zwei Befehle, wie die entsprechende Option von Adaptive
-Lighting. Für Gruppen ist sie standardmäßig aktiv.
+**Lampengruppen** (Zigbee2MQTT-, deCONZ- oder Home-Assistant-Gruppen): siehe
+*Zigbee-Netze und Gruppen* unter *Lichtsteuerung*.
 
 **Lampen mit Akzentlicht** (ein RGB-Ring um ein weißes Deckenpanel, zum Beispiel
 AwoX): Eine Farbe schaltet den Ring statt des Panels. Die Lampenoption **Nur
@@ -285,7 +283,7 @@ kalibriert den Sensor selbst.
 - **Einschalten**: Wenn jemand da ist und der Raum dunkler als sein Ziel ist,
   gehen die Lampen mit geplanter Helligkeit und Farbe an (1 Sekunde Überblendung).
 - **Tagesverlauf**: Solange der Raum beleuchtet ist, folgen die Lampen jede
-  Minute dem Plan mit langsamer Überblendung (5 Sekunden). Ein Befehl wird nur
+  Minute dem Plan mit langsamer Überblendung (standardmäßig 30 Sekunden). Ein Befehl wird nur
   gesendet, wenn die Änderung sichtbar ist.
 - **Anbleiben**: Einmal eingeschaltet, bleibt der Raum beleuchtet, solange jemand
   da ist, auch wenn der Lichtsensor genug Licht sieht, denn er sieht die Lampen
@@ -335,6 +333,41 @@ Schlafenszeit, und der Sensor **Zirkadiane Phase** zeigt die verwendete Zeit.
 Der Dienst **Schlafenszeit starten** ist etwas anderes: Er verschiebt die
 Schlafenszeit nicht, sondern schaltet den Schlafmodus (überall Nacht) jetzt oder
 zur angegebenen Zeit für eine Nacht ein.
+
+### Zigbee-Netze und Gruppen
+
+Ein Befehl an eine Zigbee-**Gruppe** (Zigbee2MQTT, deCONZ) ist ein Broadcast:
+Er läuft durch das ganze Netz, und der Zigbee-Koordinator hält nur wenige
+Broadcasts gleichzeitig, jeden für mehrere Sekunden. Zu viele auf einmal
+(mehrere Gruppen in derselben Sekunde angepasst, Helligkeit und Farbe
+zusammen gesendet), und der Koordinator verliert einige: Zigbee2MQTT meldet
+dann `dataRequestExt`-Fehler, und Lampen lassen einen Schritt aus.
+
+Circadian Layers taktet seine Befehle:
+
+- Gruppen werden an ihrer Mitgliederliste (`group_entities`, `entity_id`) oder
+  an ihrem Gerätemodell („Group“ in Zigbee2MQTT) erkannt; die Lampenoption
+  **Lampengruppe** erzwingt die Wahl in die eine oder andere Richtung;
+- eine Gruppe erhält die Helligkeit, dann die Farbe nach der Hälfte des
+  Übergangs, und nur die Eigenschaft, die sich sichtbar ändert (5/255 bei der
+  Helligkeit, 100 K bei der Farbe);
+- alle Befehle des Haushalts laufen durch eine Warteschlange: mindestens
+  300 ms zwischen zwei Befehlen, höchstens 4 Gruppenbefehle pro 10 Sekunden,
+  Ein- und Ausschalten zuerst;
+- die allmähliche Anpassung jedes Raums ist um einen festen Versatz (0 bis
+  45 s) verschoben, damit die Räume nicht in derselben Sekunde senden; eine
+  Lampe, deren Übergang noch läuft, erhält nichts Neues, außer die Entscheidung
+  ändert sich (Ein- oder Ausschalten, Szene, Schlafmodus).
+
+Einstellungen unter **Konfigurieren > Befehle an die Lampen**: Übergang der
+Anpassung (30 s; 30 bis 45 s passen zu Gruppen), zusätzliche Pause zwischen
+Helligkeit und Farbe (0 ms), Mindestabstand zwischen zwei Befehlen (300 ms) und
+Gruppenbefehle pro 10 Sekunden (4). Bleiben Fehler, verlängern Sie den
+Übergang, senken Sie das Gruppenbudget oder steuern Sie die Lampen einzeln
+statt der Gruppe (jeder Befehl erreicht dann nur eine Lampe, ohne Broadcast).
+Die Diagnosedaten der Integration (**Diagnosedaten herunterladen**) zeigen die
+gesendeten, zurückgehaltenen, ersetzten und abgelehnten Befehle und den
+größten Schwall innerhalb von 10 Sekunden.
 
 ## Standardwerte
 

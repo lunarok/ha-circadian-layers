@@ -196,10 +196,8 @@ ocupada** (20 % do seu objetivo por omissão, nas lâmpadas de ambiente; 0
 desliga), e apaga-se com essa divisão. O sensor **Decisão** mostra então
 «Divisão ligada acesa».
 
-**Grupos de lâmpadas** (grupos Zigbee2MQTT, deCONZ ou Home Assistant) que
-piscam ao ligar: a opção de lâmpada **Enviar brilho e cor em separado** envia
-dois comandos, como a opção equivalente do Adaptive Lighting. Está ativada por
-omissão para os grupos.
+**Grupos de lâmpadas** (grupos Zigbee2MQTT, deCONZ ou Home Assistant): ver
+*Redes Zigbee e grupos* em *Controlo das luzes*.
 
 **Lâmpadas com luz de destaque** (um anel RGB à volta de um painel branco de
 teto, por exemplo AwoX): uma cor acende o anel em vez do painel. A opção de
@@ -278,7 +276,7 @@ mantém a calibração feita nessa divisão, a menos que o calibre ela própria.
 - **Ligar**: quando há alguém e a divisão está mais escura do que o objetivo, as
   lâmpadas acendem ao nível e cor previstos (transição de 1 segundo).
 - **Acompanhar o dia**: enquanto a divisão está iluminada, as lâmpadas seguem o
-  plano a cada minuto com uma transição lenta (5 segundos). Só é enviado um
+  plano a cada minuto com uma transição lenta (30 segundos por omissão). Só é enviado um
   comando se a mudança for visível.
 - **Manter**: depois de acesa, a divisão fica iluminada enquanto houver alguém,
   mesmo que o sensor de luz veja luz suficiente, porque vê as próprias lâmpadas.
@@ -325,6 +323,39 @@ despertador do telemóvel): enquanto der uma hora, substitui a hora fixa, e o
 sensor **Fase circadiana** mostra a hora usada. O serviço **Iniciar a hora de
 deitar** é diferente: não muda a hora de deitar, liga o modo de sono (noite em
 todo o lado) agora ou à hora indicada, por uma noite.
+
+### Redes Zigbee e grupos
+
+Um comando a um **grupo** Zigbee (Zigbee2MQTT, deCONZ) é um broadcast:
+percorre toda a rede, e o coordenador Zigbee só mantém alguns broadcasts em
+curso, cada um durante vários segundos. Demasiados de uma vez (vários grupos
+adaptados no mesmo segundo, brilho e cor enviados juntos) e o coordenador
+perde alguns: o Zigbee2MQTT regista então erros `dataRequestExt` e algumas
+lâmpadas saltam um passo.
+
+O Circadian Layers ritma os seus comandos:
+
+- os grupos são reconhecidos pela lista de membros (`group_entities`,
+  `entity_id`) ou pelo modelo do dispositivo («Group» no Zigbee2MQTT); a opção
+  de lâmpada **Grupo de lâmpadas** força a escolha num sentido ou noutro;
+- um grupo recebe o brilho e depois a cor, passada metade da transição, e só a
+  propriedade que muda de forma visível (5/255 no brilho, 100 K na cor);
+- todos os comandos da casa passam por uma única fila: pelo menos 300 ms entre
+  dois comandos, no máximo 4 comandos de grupo por 10 segundos, acender e
+  apagar primeiro;
+- a adaptação gradual de cada divisão é desfasada por um tempo fixo (0 a
+  45 s), para que as divisões não enviem no mesmo segundo; uma lâmpada ainda
+  em transição não recebe nada de novo, salvo se a decisão mudar (acender,
+  apagar, cena, modo de sono).
+
+Definições, em **Configurar > Comandos às lâmpadas**: transição de adaptação
+(30 s; 30 a 45 s convêm aos grupos), atraso adicional entre brilho e cor
+(0 ms), intervalo mínimo entre dois comandos (300 ms) e comandos de grupo por
+10 segundos (4). Se os erros persistirem, alongue a transição, baixe o
+orçamento de grupos ou controle as lâmpadas uma a uma em vez do grupo (cada
+comando chega então a uma só lâmpada, sem broadcast). Os diagnósticos da
+integração (**Transferir diagnósticos**) mostram os comandos enviados,
+retidos, substituídos e recusados, e a maior rajada em 10 segundos.
 
 ## Valores predefinidos
 

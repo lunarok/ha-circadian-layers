@@ -192,7 +192,8 @@
         "title": "Household settings",
         "menu_options": {
           "settings": "Bedtime, wake time and profile",
-          "fallbacks": "Fallback light sensors"
+          "fallbacks": "Fallback light sensors",
+          "commands": "Commands to the lamps (Zigbee)"
         }
       },
       "settings": {
@@ -254,6 +255,22 @@
           "lux_at_100": "0-100 % level only.",
           "cloud_attenuation": "Cloud cover only: share of daylight a fully overcast sky removes (0.75 in the usual formula, which overestimates winter skies).",
           "cloud_exponent": "Cloud cover only: 3.4 in the usual formula."
+        }
+      },
+      "commands": {
+        "title": "Commands to the lamps",
+        "description": "How fast commands go out to the lamps. A command to a Zigbee group is a network broadcast, and a Zigbee coordinator only keeps a few broadcasts in flight: too many at once and some are lost. These settings apply to the whole household.",
+        "data": {
+          "adapt_transition": "Adaptation transition",
+          "split_delay_ms": "Extra delay between brightness and colour",
+          "command_interval_ms": "Minimal interval between two commands",
+          "group_budget": "Group commands per 10 seconds"
+        },
+        "data_description": {
+          "adapt_transition": "Length of the gradual changes of a lit lamp, in seconds. Longer is smoother and sends fewer commands: 30 to 45 s suits Zigbee groups. Switching on keeps 1 s. A lamp is not sent a new adaptation before its transition ends.",
+          "split_delay_ms": "For groups, brightness and colour go in two commands: the colour waits for half the transition plus this delay (as Adaptive Lighting's “send split delay”).",
+          "command_interval_ms": "All rooms together. 300 ms suits most Zigbee networks; 0 sends at once.",
+          "group_budget": "At most this many commands to groups in any 10 s; the others wait a few seconds. Switching on is never held back; switching off goes first. 0: no limit."
         }
       }
     }
@@ -424,7 +441,7 @@
             "onoff_min_need": "Minimum need (on/off lamps)",
             "gamma": "Dimming curve",
             "prefer_red": "Use red instead of warm white at night",
-            "separate_commands": "Send brightness and colour separately",
+            "separate_commands": "Group of lamps (one command reaches several lamps)",
             "white_only": "White only (colour lights an accent source)"
           },
           "data_description": {
@@ -439,7 +456,7 @@
             "onoff_min_need": "Only for lamps that cannot dim (a relay or wall switch module): the lamp goes on, at full output, only when the room still needs at least this share of its own output once the dimmable lamps are full. At 100 % (default) it never gives more than the need; at 80 %, up to 125 %; otherwise it stays off and the other lamps take over.",
             "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
             "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white.",
-            "separate_commands": "For lamp groups (Zigbee2MQTT, deCONZ, Home Assistant groups) whose lamps flash when brightness and colour come in one command: two commands are sent, as with Adaptive Lighting's option. On by default for groups.",
+            "separate_commands": "For lamp groups (Zigbee2MQTT, deCONZ, Home Assistant groups): brightness and colour are sent in two spaced commands, only when the change is clearly visible, and within the group budget of the household (see Commands to the lamps). Detected by default.",
             "white_only": "For lamps whose colour lights a separate source, such as an RGB ring around a white ceiling panel (AwoX, for example): the lamp only receives a colour temperature, held at its warmest, never a colour, so the main light stays on. On by default for known models."
           }
         },

@@ -204,10 +204,8 @@ d'une pièce liée occupée** (20 % de sa cible par défaut, sur ses lampes
 d'ambiance ; 0 la désactive), et s'éteint avec cette pièce. Le capteur
 **Décision** affiche alors « Pièce liée allumée ».
 
-**Groupes de lampes** (groupes Zigbee2MQTT, deCONZ ou Home Assistant) qui
-clignotent à l'allumage : l'option de lampe **Envoyer luminosité et couleur
-séparément** envoie deux commandes, comme l'option équivalente d'Adaptive
-Lighting. Elle est activée par défaut pour les groupes.
+**Groupes de lampes** (groupes Zigbee2MQTT, deCONZ ou Home Assistant) : voir
+*Réseaux Zigbee et groupes* dans *Pilotage des lumières*.
 
 **Lampes avec une lumière d'accent** (un anneau RGB autour d'un panneau blanc de
 plafonnier, par exemple AwoX) : une couleur allume l'anneau au lieu du panneau.
@@ -293,7 +291,7 @@ pièce, sauf si elle l'étalonne elle-même.
   sa cible, les lampes s'allument au niveau et à la couleur prévus (fondu d'une
   seconde).
 - **Suivi de la journée** : tant que la pièce est éclairée, les lampes suivent
-  le plan chaque minute avec un fondu lent (5 secondes). Une commande n'est
+  le plan chaque minute avec un fondu lent (30 secondes par défaut). Une commande n'est
   envoyée que si le changement se voit.
 - **Maintien** : une fois allumée, la pièce reste éclairée tant que quelqu'un est
   là, même si le capteur de luminosité voit assez de lumière, car il voit les
@@ -344,6 +342,41 @@ l'heure fixe, et le capteur **Phase circadienne** affiche l'heure retenue. Le
 service **Lancer le coucher** est différent : il ne déplace pas l'heure de
 coucher, il active le mode sommeil (nuit partout) maintenant ou à l'heure
 donnée, pour une nuit.
+
+### Réseaux Zigbee et groupes
+
+Une commande à un **groupe** Zigbee (Zigbee2MQTT, deCONZ) part en broadcast :
+elle parcourt tout le réseau, et le coordinateur Zigbee ne garde que quelques
+broadcasts en cours, chacun pendant plusieurs secondes. Trop à la fois
+(plusieurs groupes adaptés dans la même seconde, luminosité et couleur
+envoyées ensemble) et le coordinateur en perd : Zigbee2MQTT note alors des
+erreurs `dataRequestExt` et des lampes sautent une étape.
+
+Circadian Layers rythme ses commandes :
+
+- les groupes sont reconnus à leur liste de membres (`group_entities`,
+  `entity_id`) ou à leur modèle d'appareil (« Group » dans Zigbee2MQTT) ;
+  l'option de lampe **Groupe de lampes** force le choix dans un sens ou l'autre ;
+- un groupe reçoit la luminosité, puis la couleur une fois la moitié de la
+  transition passée, et seulement la propriété qui change de façon visible
+  (5/255 en luminosité, 100 K en couleur) ;
+- toutes les commandes du foyer passent par une seule file : au moins 300 ms
+  entre deux commandes, au plus 4 commandes de groupe par 10 secondes,
+  l'allumage et l'extinction en premier ;
+- l'adaptation progressive de chaque pièce est décalée d'une durée fixe (0 à
+  45 s), pour que les pièces n'envoient pas dans la même seconde ; une lampe
+  encore en transition ne reçoit rien de nouveau, sauf si la décision change
+  (allumage, extinction, scène, mode sommeil).
+
+Réglages, dans **Configurer > Commandes aux lampes** : transition d'adaptation
+(30 s ; 30 à 45 s conviennent aux groupes), délai supplémentaire entre
+luminosité et couleur (0 ms), intervalle minimal entre deux commandes (300 ms)
+et commandes de groupe par 10 secondes (4). Si des erreurs persistent,
+allongez la transition, baissez le budget de groupes, ou pilotez les ampoules
+une à une plutôt que le groupe (chaque commande n'atteint alors qu'une lampe,
+sans broadcast). Les diagnostics de l'intégration (**Télécharger les
+diagnostics**) montrent les commandes envoyées, retenues, remplacées et
+refusées, et la plus grosse rafale sur 10 secondes.
 
 ## Valeurs par défaut
 

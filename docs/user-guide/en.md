@@ -192,10 +192,8 @@ linked room is occupied and lit, an empty room of the space that is dark gets
 ambient lamps; 0 turns it off), and goes off with that room. The **Decision**
 sensor then shows "Linked room lit".
 
-**Lamp groups** (Zigbee2MQTT, deCONZ or Home Assistant groups) whose lamps
-flash when switched: the lamp option **Send brightness and colour separately**
-sends two commands, as Adaptive Lighting's option of the same kind. It is on by
-default for groups.
+**Lamp groups** (Zigbee2MQTT, deCONZ or Home Assistant groups): see
+*Zigbee networks and groups* in *Light control*.
 
 **Lamps with an accent light** (an RGB ring around a white ceiling panel, for
 example AwoX): a colour lights the ring instead of the panel. The lamp option
@@ -271,7 +269,7 @@ keeps the calibration made in that room unless it calibrates the sensor itself.
 - **Switching on**: when someone is present and the room is darker than its
   target, the lamps go on at the planned level and colour (1 second fade).
 - **Following the day**: while the room is lit, lamps follow the plan every
-  minute with a slow fade (5 seconds). A command is only sent when the change
+  minute with a slow fade (30 seconds by default). A command is only sent when the change
   is visible.
 - **Staying on**: once lit, the room stays lit while someone is there, even if
   the light sensor now sees enough light, because it sees the lamps themselves.
@@ -316,6 +314,40 @@ time, it replaces the fixed bedtime, and the **Circadian phase** sensor shows
 the bedtime in use. The **Start bedtime** service is different: it does not
 move bedtime, it switches sleep mode on (night everywhere) now or at the given
 time, for one night.
+
+### Zigbee networks and groups
+
+A command to a Zigbee **group** (Zigbee2MQTT, deCONZ) is a broadcast: it
+travels the whole network, and the Zigbee coordinator only keeps a few
+broadcasts in flight, for several seconds each. Too many at once (several
+groups adapted in the same second, brightness and colour sent together) and the
+coordinator drops some: Zigbee2MQTT then logs `dataRequestExt` errors and lamps
+miss a step.
+
+Circadian Layers paces its commands:
+
+- groups are recognised by their member list (`group_entities`, `entity_id`)
+  or their device model ("Group" in Zigbee2MQTT); the lamp option **Group of
+  lamps** forces the choice either way;
+- a group gets brightness, then colour once half the transition is over, and
+  only the property that changed visibly (5/255 in brightness, 100 K in
+  colour);
+- every command of the household goes through one queue: at least 300 ms
+  between two commands, at most 4 group commands per 10 seconds, switching on
+  and off first;
+- the gradual adaptation of each room is shifted by a fixed offset (0 to 45 s),
+  so rooms do not send in the same second; a lamp still in its transition gets
+  nothing new, unless the decision changes (switching on or off, scene, sleep
+  mode).
+
+Settings, in **Configure > Commands to the lamps**: adaptation transition
+(30 s; 30 to 45 s suit groups), extra delay between brightness and colour
+(0 ms), minimal interval between two commands (300 ms) and group commands per
+10 seconds (4). If errors remain, lengthen the transition, lower the group
+budget, or drive the bulbs one by one instead of the group (each command then
+reaches one lamp, without broadcast). The integration diagnostics (**Download
+diagnostics**) show the commands sent, held back, replaced and refused, and the
+largest burst within 10 seconds.
 
 ## Default values
 
