@@ -688,6 +688,20 @@
           "description": "Helligkeit, Farbe oder beides (Standard)."
         }
       }
+    },
+    "recalibrate": {
+      "name": "Lampen neu kalibrieren",
+      "description": "Misst, was jede Lampe der Räume zum eigenen Lichtsensor des Raums beiträgt: Alle Lampen gehen aus, dann geht jede allein kurz auf volle Leistung, und danach werden sie wiederhergestellt. Am besten nach Einbruch der Dunkelheit. Der Tageslichtausgleich kann sofort starten.",
+      "fields": {
+        "area": {
+          "name": "Bereiche",
+          "description": "Zu messende Räume (sie brauchen einen eigenen Lichtsensor)."
+        },
+        "forget": {
+          "name": "Vergessen",
+          "description": "Vergisst, was die Räume gelernt haben, statt zu messen (das Lernen beginnt von vorn)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -699,6 +713,15 @@
     },
     "no_lamp": {
       "message": "Keines dieser Lichter ist eine Lampe eines Circadian-Layers-Raums."
+    },
+    "no_own_sensor": {
+      "message": "{room} hat keinen eigenen Lichtsensor, um die Lampen zu messen."
+    },
+    "no_lamp_to_measure": {
+      "message": "{room} hat keine antwortende Lampe zum Messen."
+    },
+    "recalibration_failed": {
+      "message": "Der Lichtsensor von {room} hat nicht geantwortet: Die Lampen wurden wiederhergestellt."
     }
   },
   "issues": {

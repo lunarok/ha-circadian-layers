@@ -688,6 +688,20 @@
           "description": "Kecerahan, warna, atau keduanya (bawaan)."
         }
       }
+    },
+    "recalibrate": {
+      "name": "Kalibrasi ulang lampu",
+      "description": "Mengukur apa yang ditambahkan setiap lampu di ruangan ke sensor cahaya milik ruangan: semua lampu dimatikan, lalu masing-masing sendirian menyala penuh sebentar, kemudian dikembalikan seperti semula. Sebaiknya setelah gelap. Kompensasi cahaya siang dapat langsung dimulai.",
+      "fields": {
+        "area": {
+          "name": "Area",
+          "description": "Ruangan yang diukur (memerlukan sensor cahaya sendiri)."
+        },
+        "forget": {
+          "name": "Lupakan",
+          "description": "Melupakan apa yang telah dipelajari ruangan alih-alih mengukur (pembelajaran dimulai lagi)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -699,6 +713,15 @@
     },
     "no_lamp": {
       "message": "Tidak satu pun lampu ini adalah lampu ruangan Circadian Layers."
+    },
+    "no_own_sensor": {
+      "message": "{room} tidak memiliki sensor cahaya sendiri untuk mengukur lampu."
+    },
+    "no_lamp_to_measure": {
+      "message": "{room} tidak memiliki lampu yang merespons untuk diukur."
+    },
+    "recalibration_failed": {
+      "message": "Sensor cahaya {room} tidak merespons: lampu dikembalikan seperti semula."
     }
   },
   "issues": {

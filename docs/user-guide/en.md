@@ -345,6 +345,11 @@ Services:
 - **Leave lamps to the user** (`circadian_layers.set_manual`): puts lamps (or
   only their brightness or their colour) under manual control, as if changed by
   hand, or gives them back to automatic with **Manual** off.
+- **Recalibrate the lamps** (`circadian_layers.recalibrate`): measures what
+  each lamp of the rooms adds to the room's own light sensor. Every lamp goes
+  off, then each one alone goes to full output for a moment, and they are put
+  back as they were. Best done after dark. Daylight compensation can then start
+  at once. With **Forget**, the rooms forget what they learned instead.
 
 When a lamp comes under manual control, Home Assistant fires the
 `circadian_layers_manual_control` event, with `entity_id`, `room`, `area_id` and
@@ -377,7 +382,8 @@ room, or the fallback chain, still only decides when to switch on.
 Before it starts, the room learns what each of its lamps adds to the sensor.
 Once the sky is dark, every stable reading (lamps unchanged for 90 seconds) is
 a sample; compensation starts after 3 readings with different lamp outputs,
-usually after a few evenings. The room's diagnostic sensor shows
+usually after a few evenings, or at once with the
+**Recalibrate the lamps** service. The room's diagnostic sensor shows
 `daylight_compensation` (off, no_own_sensor, learning or active),
 `daylight_lux` (the daylight the lamps leave out) and, for each lamp,
 `sensor_lux_per_1000_lm`.

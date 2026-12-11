@@ -59,3 +59,16 @@ set_manual:
           options:
             - brightness
             - color
+
+recalibrate:
+  fields:
+    area:
+      required: true
+      selector:
+        area:
+          multiple: true
+    forget:
+      required: false
+      default: false
+      selector:
+        boolean:

@@ -688,6 +688,20 @@
           "description": "Brillo, color o ambos (por defecto)."
         }
       }
+    },
+    "recalibrate": {
+      "name": "Recalibrar las lámparas",
+      "description": "Mide lo que cada lámpara de las estancias añade al sensor de luz propio de la estancia: todas las lámparas se apagan, luego cada una sola pasa un momento a plena potencia, y se dejan como estaban. Mejor después de oscurecer. La compensación de la luz del día puede empezar enseguida.",
+      "fields": {
+        "area": {
+          "name": "Áreas",
+          "description": "Estancias que medir (necesitan su propio sensor de luz)."
+        },
+        "forget": {
+          "name": "Olvidar",
+          "description": "Olvida lo que las estancias aprendieron en lugar de medir (el aprendizaje vuelve a empezar)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -699,6 +713,15 @@
     },
     "no_lamp": {
       "message": "Ninguna de estas luces es una lámpara de una estancia de Circadian Layers."
+    },
+    "no_own_sensor": {
+      "message": "{room} no tiene sensor de luz propio para medir las lámparas."
+    },
+    "no_lamp_to_measure": {
+      "message": "{room} no tiene ninguna lámpara que responda para medir."
+    },
+    "recalibration_failed": {
+      "message": "El sensor de luz de {room} no respondió: las lámparas se dejaron como estaban."
     }
   },
   "issues": {

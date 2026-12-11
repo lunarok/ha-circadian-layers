@@ -364,6 +364,12 @@ Servicios:
 - **Dejar lámparas al usuario** (`circadian_layers.set_manual`): pone
   lámparas (o solo su brillo o su color) en control manual, como si se hubieran
   cambiado a mano, o las devuelve al automático con **Manual** desactivado.
+- **Recalibrar las lámparas** (`circadian_layers.recalibrate`): mide lo que
+  cada lámpara de las estancias añade al sensor de luz propio de la estancia.
+  Todas las lámparas se apagan, luego cada una sola pasa un momento a plena
+  potencia, y se dejan como estaban. Mejor después de oscurecer. La compensación
+  de la luz del día puede entonces empezar enseguida. Con **Olvidar**, las
+  estancias olvidan en su lugar lo que aprendieron.
 
 Cuando una lámpara pasa a control manual, Home Assistant emite el evento
 `circadian_layers_manual_control`, con `entity_id`, `room`, `area_id` y `parts`
@@ -399,7 +405,8 @@ encendido.
 Antes de empezar, la estancia aprende lo que cada una de sus lámparas añade al
 sensor. Una vez oscuro el cielo, cada lectura estable (lámparas sin cambios
 durante 90 segundos) es una muestra; la compensación empieza tras 3 lecturas con
-potencias de lámparas distintas, normalmente al cabo de unas cuantas noches. El
+potencias de lámparas distintas, normalmente al cabo de unas cuantas noches,
+o enseguida con el servicio **Recalibrar las lámparas**. El
 sensor de diagnóstico de la estancia muestra `daylight_compensation` (off,
 no_own_sensor, learning o active), `daylight_lux` (la luz del día que las
 lámparas no tienen que dar) y, para cada lámpara, `sensor_lux_per_1000_lm`.

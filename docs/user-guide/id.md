@@ -361,6 +361,12 @@ Layanan:
 - **Serahkan lampu ke pengguna** (`circadian_layers.set_manual`): menjadikan
   lampu (atau hanya kecerahan atau warnanya) kontrol manual, seolah diubah
   manual, atau mengembalikannya ke otomatis dengan **Manual** mati.
+- **Kalibrasi ulang lampu** (`circadian_layers.recalibrate`): mengukur apa
+  yang ditambahkan setiap lampu di ruangan ke sensor cahaya milik ruangan.
+  Semua lampu dimatikan, lalu masing-masing sendirian menyala penuh sebentar,
+  kemudian dikembalikan seperti semula. Sebaiknya setelah gelap. Kompensasi
+  cahaya siang lalu dapat langsung dimulai. Dengan **Lupakan**, ruangan justru
+  melupakan apa yang telah dipelajari.
 
 Saat lampu masuk kontrol manual, Home Assistant memicu peristiwa
 `circadian_layers_manual_control`, dengan `entity_id`, `room`, `area_id`, dan
@@ -396,7 +402,8 @@ menyala.
 Sebelum mulai, ruangan mempelajari apa yang ditambahkan setiap lampunya ke
 sensor. Setelah langit gelap, setiap pembacaan stabil (lampu tidak berubah
 selama 90 detik) adalah sampel; kompensasi mulai setelah 3 pembacaan dengan
-keluaran lampu yang berbeda, biasanya setelah beberapa malam. Sensor diagnostik
+keluaran lampu yang berbeda, biasanya setelah beberapa malam,
+atau langsung dengan layanan **Kalibrasi ulang lampu**. Sensor diagnostik
 ruangan menampilkan `daylight_compensation` (off, no_own_sensor, learning atau
 active), `daylight_lux` (cahaya siang yang tidak perlu diberikan lampu) dan,
 untuk setiap lampu, `sensor_lux_per_1000_lm`.

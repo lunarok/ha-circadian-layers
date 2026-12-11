@@ -688,6 +688,20 @@
           "description": "Brilho, cor ou ambos (predefinição)."
         }
       }
+    },
+    "recalibrate": {
+      "name": "Recalibrar as lâmpadas",
+      "description": "Mede o que cada lâmpada das divisões acrescenta ao sensor de luz próprio da divisão: todas as lâmpadas apagam, depois cada uma sozinha passa um momento à potência máxima, e voltam a ficar como estavam. De preferência depois de escurecer. A compensação da luz do dia pode começar de imediato.",
+      "fields": {
+        "area": {
+          "name": "Áreas",
+          "description": "Divisões a medir (precisam do seu próprio sensor de luz)."
+        },
+        "forget": {
+          "name": "Esquecer",
+          "description": "Esquece o que as divisões aprenderam em vez de medir (a aprendizagem recomeça)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -699,6 +713,15 @@
     },
     "no_lamp": {
       "message": "Nenhuma destas luzes é uma lâmpada de uma divisão do Circadian Layers."
+    },
+    "no_own_sensor": {
+      "message": "{room} não tem sensor de luz próprio para medir as lâmpadas."
+    },
+    "no_lamp_to_measure": {
+      "message": "{room} não tem nenhuma lâmpada que responda para medir."
+    },
+    "recalibration_failed": {
+      "message": "O sensor de luz de {room} não respondeu: as lâmpadas voltaram a ficar como estavam."
     }
   },
   "issues": {

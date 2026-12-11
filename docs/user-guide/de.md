@@ -368,6 +368,12 @@ Dienste:
   Lampen (oder nur ihre Helligkeit oder Farbe) auf manuelle Steuerung, als wären
   sie von Hand geändert worden, oder gibt sie mit **Manuell** aus an die
   Automatik zurück.
+- **Lampen neu kalibrieren** (`circadian_layers.recalibrate`): misst, was
+  jede Lampe der Räume zum eigenen Lichtsensor des Raums beiträgt. Alle Lampen
+  gehen aus, dann geht jede allein kurz auf volle Leistung, und danach werden
+  sie wiederhergestellt. Am besten nach Einbruch der Dunkelheit. Der
+  Tageslichtausgleich kann dann sofort starten. Mit **Vergessen** vergessen die
+  Räume stattdessen, was sie gelernt haben.
 
 Kommt eine Lampe unter manuelle Steuerung, löst Home Assistant das Ereignis
 `circadian_layers_manual_control` aus, mit `entity_id`, `room`, `area_id` und
@@ -405,7 +411,8 @@ Einschalten.
 Bevor er startet, lernt der Raum, was jede seiner Lampen zum Sensor beiträgt.
 Sobald der Himmel dunkel ist, ist jede stabile Messung (Lampen seit 90 Sekunden
 unverändert) eine Probe; der Ausgleich startet nach 3 Messungen mit
-unterschiedlichen Lampenleistungen, meist nach einigen Abenden. Der
+unterschiedlichen Lampenleistungen, meist nach einigen Abenden, oder sofort mit dem
+Dienst **Lampen neu kalibrieren**. Der
 Diagnosesensor des Raums zeigt `daylight_compensation` (off, no_own_sensor,
 learning oder active), `daylight_lux` (das Tageslicht, das die Lampen auslassen)
 und für jede Lampe `sensor_lux_per_1000_lm`.
