@@ -178,6 +178,12 @@
         "brightness": "Helligkeit",
         "color": "Farbe"
       }
+    },
+    "daylight_compensation": {
+      "options": {
+        "on": "An",
+        "off": "Aus"
+      }
     }
   },
   "config": {
@@ -246,6 +252,7 @@
         "title": "Haushaltseinstellungen",
         "menu_options": {
           "settings": "Schlafenszeit, Weckzeit und Profil",
+          "daylight": "Tageslichtausgleich (geschlossener Regelkreis)",
           "fallbacks": "Ersatz-Lichtsensoren",
           "commands": "Befehle an die Lampen (Zigbee)"
         }
@@ -358,6 +365,18 @@
           "custom_night_kelvin": "Moderat und streng: 2200 K. Die Farbverschiebung am Abend des Haushalts gilt weiterhin.",
           "custom_task_exempt": "An: Die Ebene Arbeit wird abends nicht begrenzt (wie im moderaten Profil)."
         }
+      },
+      "daylight": {
+        "title": "Tageslichtausgleich",
+        "description": "Mit dem Tageslichtausgleich liefern die Lampen eines beleuchteten Raums nur, was das Tageslicht nicht bringt: Sie gehen hoch, wenn das Tageslicht nachlässt, und wieder herunter, wenn es zurückkommt. Er verwendet nur den eigenen Lichtsensor des Raums (nie einen von einem anderen Raum geliehenen Sensor oder die Ersatzkette) und startet, sobald der Raum gelernt hat, was jede seiner Lampen zu diesem Sensor beiträgt (einige Abende nach Einbruch der Dunkelheit oder sofort mit der Neukalibrierung).",
+        "data": {
+          "daylight_compensation": "Tageslichtausgleich",
+          "cloud_delay": "Wolkenverzögerung"
+        },
+        "data_description": {
+          "daylight_compensation": "Standardmäßig aus. Ein Raum kann ihn in seinen Einstellungen für sich ein- oder ausschalten.",
+          "cloud_delay": "Minuten, die das Tageslicht höher bleiben muss, bevor die Lampen heruntergehen, damit eine vorbeiziehende Wolke sie nicht pumpen lässt. Sie gehen sofort hoch, wenn das Tageslicht nachlässt."
+        }
       }
     }
   },
@@ -400,7 +419,8 @@
             "bedtime": "Schlafenszeit des Raums",
             "morning_level": "Morgenintensität",
             "day_level": "Tagesintensität",
-            "profile": "Profil des Raums"
+            "profile": "Profil des Raums",
+            "daylight_compensation": "Tageslichtausgleich"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -423,7 +443,8 @@
             "bedtime": "Optional. Der Abend dieses Raums folgt dieser Uhrzeit statt der Schlafenszeit des Haushalts (zum Beispiel ein Kinderzimmer). Leer lassen, um die des Haushalts zu verwenden.",
             "morning_level": "Optional. Ersetzt in diesem Raum die Morgenintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
-            "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts."
+            "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts.",
+            "daylight_compensation": "Optional. Schaltet den Tageslichtausgleich in diesem Raum ein oder aus (er braucht den eigenen Lichtsensor des Raums). Leer: die Einstellung des Haushalts."
           }
         },
         "reconfigure": {
@@ -459,7 +480,8 @@
             "bedtime": "Schlafenszeit des Raums",
             "morning_level": "Morgenintensität",
             "day_level": "Tagesintensität",
-            "profile": "Profil des Raums"
+            "profile": "Profil des Raums",
+            "daylight_compensation": "Tageslichtausgleich"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -482,7 +504,8 @@
             "bedtime": "Optional. Der Abend dieses Raums folgt dieser Uhrzeit statt der Schlafenszeit des Haushalts (zum Beispiel ein Kinderzimmer). Leer lassen, um die des Haushalts zu verwenden.",
             "morning_level": "Optional. Ersetzt in diesem Raum die Morgenintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
-            "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts."
+            "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts.",
+            "daylight_compensation": "Optional. Schaltet den Tageslichtausgleich in diesem Raum ein oder aus (er braucht den eigenen Lichtsensor des Raums). Leer: die Einstellung des Haushalts."
           }
         },
         "outdoor": {

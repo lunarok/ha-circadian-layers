@@ -370,6 +370,31 @@ sensor **Fase circadiana** mostra a hora usada. O serviço **Iniciar a hora de
 deitar** é diferente: não muda a hora de deitar, liga o modo de sono (noite em
 todo o lado) agora ou à hora indicada, por uma noite.
 
+### Compensação da luz do dia
+
+Desligada por predefinição. Em **Configurar > Compensação da luz do dia (ciclo
+fechado)**, ligue-a para a casa e ajuste o **atraso para as nuvens** (5 min por
+predefinição). Uma divisão pode ligá-la ou desligá-la para si nas suas
+definições (vazio: a definição da casa).
+
+Quando está ligada, as lâmpadas de uma divisão acesa só dão o que a luz do dia
+não dá: sobem assim que a luz do dia baixa, e só descem quando a luz do dia se
+manteve mais alta durante o atraso para as nuvens, para que uma nuvem que passa
+não as faça oscilar. Enquanto a divisão está acesa nunca descem abaixo de 10 %
+do objetivo. A noite e as cenas Cinema, Limpeza e Dormir não são compensadas.
+
+Usa apenas o sensor de luz **próprio** da divisão. Um sensor emprestado de outra
+divisão, ou a cadeia de recurso, continua a servir só para decidir quando
+acender.
+
+Antes de começar, a divisão aprende o que cada uma das suas lâmpadas acrescenta
+ao sensor. Depois de o céu escurecer, cada leitura estável (lâmpadas sem
+alterações há 90 segundos) é uma amostra; a compensação começa após 3 leituras
+com potências de lâmpadas diferentes, normalmente ao fim de algumas noites. O
+sensor de diagnóstico da divisão mostra `daylight_compensation` (off,
+no_own_sensor, learning ou active), `daylight_lux` (a luz do dia que as lâmpadas
+não têm de dar) e, para cada lâmpada, `sensor_lux_per_1000_lm`.
+
 ### Redes Zigbee e grupos
 
 Um comando a um **grupo** Zigbee (Zigbee2MQTT, deCONZ) é um broadcast:

@@ -48,6 +48,20 @@ async def async_get_config_entry_diagnostics(
             }
             for room_id, controls in coordinator.controls.items()
         },
+        "daylight": {
+            room_id: {
+                "status": coordinator.daylight_status.get(room_id),
+                "enabled": config.daylight,
+                "samples": len(coordinator.daylight_samples.get(room_id, ())),
+                "learned": coordinator.learned(room_id),
+                "lux_per_1000_lm": {
+                    lamp: round(share * 1000, 2)
+                    for lamp, share in coordinator.lamp_shares(room_id).items()
+                },
+            }
+            for room_id, config in coordinator.rooms.items()
+            if config.outdoor is None
+        },
         "lamps": {
             lamp: _lamp(hass, coordinator, lamp) for lamp in sorted(coordinator.room_of_lamp)
         },

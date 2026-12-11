@@ -1,7 +1,8 @@
 """Whether a room needs light now, with a reason that can be shown to the user.
 
 V1 decides only when the room is dark: once our lamps are on, the light sensor
-sees them, so the measured level is not re-evaluated (closed loop is V2).
+sees them, so the switch-on decision does not re-evaluate it. The optional
+daylight compensation (``daylight``) adjusts the levels of a lit room instead.
 """
 
 from __future__ import annotations

@@ -378,6 +378,32 @@ y el sensor **Fase circadiana** muestra la hora usada. El servicio **Iniciar la
 hora de dormir** es distinto: no mueve la hora de acostarse, activa el modo
 sueño (noche en todas partes) ahora o a la hora indicada, para una noche.
 
+### Compensación de la luz del día
+
+Desactivada por defecto. En **Configurar > Compensación de la luz del día (bucle
+cerrado)**, actívela para el hogar y ajuste el **retardo para las nubes** (5 min
+por defecto). Una estancia puede activarla o desactivarla para sí misma en sus
+ajustes (vacío: el ajuste del hogar).
+
+Cuando está activada, las lámparas de una estancia encendida solo aportan lo que
+la luz del día no da: suben en cuanto la luz del día baja, y solo bajan cuando la
+luz del día ha seguido más alta durante el retardo para las nubes, para que una
+nube pasajera no las haga oscilar. Mientras la estancia está encendida nunca
+bajan del 10 % del objetivo. La noche y las escenas Cine, Limpieza y Dormir no se
+compensan.
+
+Usa solo el sensor de luz **propio** de la estancia. Un sensor prestado de otra
+estancia, o la cadena de respaldo, sigue sirviendo solo para decidir el
+encendido.
+
+Antes de empezar, la estancia aprende lo que cada una de sus lámparas añade al
+sensor. Una vez oscuro el cielo, cada lectura estable (lámparas sin cambios
+durante 90 segundos) es una muestra; la compensación empieza tras 3 lecturas con
+potencias de lámparas distintas, normalmente al cabo de unas cuantas noches. El
+sensor de diagnóstico de la estancia muestra `daylight_compensation` (off,
+no_own_sensor, learning o active), `daylight_lux` (la luz del día que las
+lámparas no tienen que dar) y, para cada lámpara, `sensor_lux_per_1000_lm`.
+
 ### Redes Zigbee y grupos
 
 Una orden a un **grupo** Zigbee (Zigbee2MQTT, deCONZ) es un broadcast: recorre

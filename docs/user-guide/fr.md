@@ -392,6 +392,32 @@ service **Lancer le coucher** est différent : il ne déplace pas l'heure de
 coucher, il active le mode sommeil (nuit partout) maintenant ou à l'heure
 donnée, pour une nuit.
 
+### Compensation de la lumière du jour
+
+Coupée par défaut. Dans **Configurer > Compensation de la lumière du jour
+(boucle fermée)**, activez-la pour le foyer et réglez le **délai pour les
+nuages** (5 min par défaut). Une pièce peut l'activer ou la couper pour
+elle-même dans ses réglages (vide : le réglage du foyer).
+
+Quand elle est activée, les lampes d'une pièce allumée n'apportent que ce que le
+jour ne donne pas : elles montent dès que le jour baisse, et ne redescendent
+qu'une fois le jour resté plus fort pendant le délai pour les nuages, pour qu'un
+nuage qui passe ne les fasse pas pomper. Tant que la pièce est allumée, elles ne
+descendent jamais sous 10 % de la cible. La nuit et les scènes Cinéma, Ménage et
+Sommeil ne sont pas compensées.
+
+Elle n'utilise que le capteur de lumière **propre** de la pièce. Un capteur
+emprunté à une autre pièce, ou la chaîne de secours, ne sert toujours qu'à
+décider l'allumage.
+
+Avant de démarrer, la pièce apprend ce que chacune de ses lampes ajoute au
+capteur. Une fois la nuit tombée, chaque mesure stable (lampes inchangées
+depuis 90 secondes) est un échantillon ; la compensation démarre après 3 mesures
+avec des puissances de lampes différentes, en général au bout de quelques
+soirées. Le capteur de diagnostic de la pièce affiche `daylight_compensation`
+(off, no_own_sensor, learning ou active), `daylight_lux` (la lumière du jour que
+les lampes n'ont pas à fournir) et, pour chaque lampe, `sensor_lux_per_1000_lm`.
+
 ### Réseaux Zigbee et groupes
 
 Une commande à un **groupe** Zigbee (Zigbee2MQTT, deCONZ) part en broadcast :
