@@ -375,6 +375,32 @@ menampilkan waktu yang dipakai. Layanan **Mulai waktu tidur** berbeda: layanan
 ini tidak menggeser waktu tidur, melainkan menyalakan mode tidur (malam di
 mana-mana) sekarang atau pada jam yang diberikan, untuk satu malam.
 
+### Kompensasi cahaya siang
+
+Mati secara bawaan. Di **Konfigurasi > Kompensasi cahaya siang (loop
+tertutup)**, nyalakan untuk rumah dan atur **jeda awan** (bawaan 5 menit).
+Sebuah ruangan dapat menyalakan atau mematikannya untuk dirinya sendiri di
+pengaturannya (kosong: pengaturan rumah).
+
+Saat aktif, lampu di ruangan yang menyala hanya menambah apa yang tidak
+diberikan cahaya siang: langsung naik saat cahaya siang berkurang, dan baru
+turun setelah cahaya siang tetap lebih tinggi selama jeda awan, agar awan yang
+lewat tidak membuatnya naik-turun. Selama ruangan menyala, lampu tidak pernah
+turun di bawah 10 % dari target. Malam serta adegan Bioskop, Bersih-bersih dan
+Tidur tidak dikompensasi.
+
+Hanya memakai sensor cahaya **milik** ruangan itu sendiri. Sensor pinjaman dari
+ruangan lain, atau rantai cadangan, tetap hanya dipakai untuk memutuskan kapan
+menyala.
+
+Sebelum mulai, ruangan mempelajari apa yang ditambahkan setiap lampunya ke
+sensor. Setelah langit gelap, setiap pembacaan stabil (lampu tidak berubah
+selama 90 detik) adalah sampel; kompensasi mulai setelah 3 pembacaan dengan
+keluaran lampu yang berbeda, biasanya setelah beberapa malam. Sensor diagnostik
+ruangan menampilkan `daylight_compensation` (off, no_own_sensor, learning atau
+active), `daylight_lux` (cahaya siang yang tidak perlu diberikan lampu) dan,
+untuk setiap lampu, `sensor_lux_per_1000_lm`.
+
 ### Jaringan Zigbee dan grup
 
 Perintah ke **grup** Zigbee (Zigbee2MQTT, deCONZ) adalah broadcast: perintah

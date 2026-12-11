@@ -61,6 +61,7 @@ from .const import (
     CONF_BEDTIME,
     CONF_BEDTIME_ENTITY,
     CONF_CLOUD_ATTENUATION,
+    CONF_CLOUD_DELAY,
     CONF_CLOUD_EXPONENT,
     CONF_COMMAND_INTERVAL,
     CONF_CUSTOM_EVENING_EDI,
@@ -71,6 +72,7 @@ from .const import (
     CONF_CUSTOM_NIGHT_EDI_OTHER,
     CONF_CUSTOM_NIGHT_KELVIN,
     CONF_CUSTOM_TASK_EXEMPT,
+    CONF_DAYLIGHT,
     CONF_DETECT_OUTSIDE,
     CONF_ENABLED,
     CONF_ENTITY,
@@ -123,9 +125,11 @@ from .const import (
     CONF_WATTS,
     CONF_WHITE_ONLY,
     CUSTOM_PROFILE_DEFAULTS,
+    DAYLIGHT_CHOICES,
     DEFAULT_ADAPT_TRANSITION_S,
     DEFAULT_BEDTIME,
     DEFAULT_COMMAND_INTERVAL_MS,
+    DEFAULT_DAYLIGHT,
     DEFAULT_DETECT_OUTSIDE,
     DEFAULT_GAMMA,
     DEFAULT_GROUP_BUDGET,
@@ -164,6 +168,7 @@ from .const import (
 )
 from .engine import outdoor
 from .engine.curves import MIN_SHIFTED_CCT
+from .engine.daylight import DEFAULT_CLOUD_DELAY_MIN
 from .engine.defaults import UNCAPPED_EDI, RoomUsage
 from .engine.illuminance import (
     DEFAULT_CLOUD_ATTENUATION,
@@ -290,6 +295,19 @@ def _custom_profile_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_CUSTOM_TASK_EXEMPT, default=default(CONF_CUSTOM_TASK_EXEMPT)
             ): BooleanSelector(),
+        }
+    )
+
+
+def _daylight_schema(values: dict[str, Any]) -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_DAYLIGHT, default=values.get(CONF_DAYLIGHT, DEFAULT_DAYLIGHT)
+            ): BooleanSelector(),
+            vol.Required(
+                CONF_CLOUD_DELAY, default=values.get(CONF_CLOUD_DELAY, DEFAULT_CLOUD_DELAY_MIN)
+            ): _number(min=0, max=60, step=0.5, unit="min"),
         }
     )
 
@@ -465,7 +483,7 @@ class CircadianLayersOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Choose what to change."""
         return self.async_show_menu(
-            step_id="init", menu_options=["settings", "fallbacks", "commands"]
+            step_id="init", menu_options=["settings", "daylight", "fallbacks", "commands"]
         )
 
     async def async_step_settings(
@@ -493,6 +511,15 @@ class CircadianLayersOptionsFlow(OptionsFlow):
             step_id="custom_profile",
             data_schema=_custom_profile_schema(dict(self.config_entry.options)),
         )
+
+    async def async_step_daylight(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Daylight compensation with each room's own light sensor (closed loop)."""
+        options = dict(self.config_entry.options)
+        if user_input is not None:
+            return self.async_create_entry(data={**options, **user_input})
+        return self.async_show_form(step_id="daylight", data_schema=_daylight_schema(options))
 
     async def async_step_commands(
         self, user_input: dict[str, Any] | None = None
@@ -651,6 +678,10 @@ def _room_schema(
             vol.Optional(
                 CONF_BEDTIME, description=_suggested(values, CONF_BEDTIME)
             ): TimeSelector(),
+            # Empty: the household's daylight compensation.
+            vol.Optional(CONF_DAYLIGHT, description=_suggested(values, CONF_DAYLIGHT)): _select(
+                DAYLIGHT_CHOICES, "daylight_compensation"
+            ),
             # Empty: the household's profile.
             vol.Optional(CONF_PROFILE, description=_suggested(values, CONF_PROFILE)): _select(
                 PROFILES, "profile"

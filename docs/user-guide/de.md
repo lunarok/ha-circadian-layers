@@ -383,6 +383,33 @@ Der Dienst **Schlafenszeit starten** ist etwas anderes: Er verschiebt die
 Schlafenszeit nicht, sondern schaltet den Schlafmodus (überall Nacht) jetzt oder
 zur angegebenen Zeit für eine Nacht ein.
 
+### Tageslichtausgleich
+
+Standardmäßig aus. Schalten Sie ihn unter **Konfigurieren > Tageslichtausgleich
+(geschlossener Regelkreis)** für den Haushalt ein und stellen Sie die
+**Wolkenverzögerung** ein (standardmäßig 5 min). Ein Raum kann ihn in seinen
+Einstellungen für sich ein- oder ausschalten (leer: die Einstellung des
+Haushalts).
+
+Ist er an, liefern die Lampen eines beleuchteten Raums nur, was das Tageslicht
+nicht bringt: Sie gehen hoch, sobald das Tageslicht nachlässt, und erst wieder
+herunter, wenn das Tageslicht während der Wolkenverzögerung höher geblieben ist,
+damit eine vorbeiziehende Wolke sie nicht pumpen lässt. Solange der Raum
+beleuchtet ist, gehen sie nie unter 10 % des Ziels. Die Nacht und die Szenen
+Kino, Putzen und Schlafen werden nicht ausgeglichen.
+
+Er verwendet nur den **eigenen** Lichtsensor des Raums. Ein von einem anderen
+Raum geliehener Sensor oder die Ersatzkette entscheidet weiterhin nur über das
+Einschalten.
+
+Bevor er startet, lernt der Raum, was jede seiner Lampen zum Sensor beiträgt.
+Sobald der Himmel dunkel ist, ist jede stabile Messung (Lampen seit 90 Sekunden
+unverändert) eine Probe; der Ausgleich startet nach 3 Messungen mit
+unterschiedlichen Lampenleistungen, meist nach einigen Abenden. Der
+Diagnosesensor des Raums zeigt `daylight_compensation` (off, no_own_sensor,
+learning oder active), `daylight_lux` (das Tageslicht, das die Lampen auslassen)
+und für jede Lampe `sensor_lux_per_1000_lm`.
+
 ### Zigbee-Netze und Gruppen
 
 Ein Befehl an eine Zigbee-**Gruppe** (Zigbee2MQTT, deCONZ) ist ein Broadcast:

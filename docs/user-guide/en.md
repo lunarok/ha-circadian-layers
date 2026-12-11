@@ -359,6 +359,29 @@ the bedtime in use. The **Start bedtime** service is different: it does not
 move bedtime, it switches sleep mode on (night everywhere) now or at the given
 time, for one night.
 
+### Daylight compensation
+
+Off by default. In **Configure > Daylight compensation (closed loop)**, turn it
+on for the household and set the **cloud delay** (5 min by default). A room can
+turn it on or off for itself in its settings (empty: the household setting).
+
+When it is on, the lamps of a lit room only make up what daylight does not
+bring: they go up as soon as daylight drops, and go down only once daylight has
+stayed higher for the cloud delay, so a passing cloud does not make them pump.
+While the room is lit they never go below 10 % of the target. Night, the
+cinema, cleaning and sleep scenes are not compensated.
+
+It uses only the room's **own** light sensor. A sensor borrowed from another
+room, or the fallback chain, still only decides when to switch on.
+
+Before it starts, the room learns what each of its lamps adds to the sensor.
+Once the sky is dark, every stable reading (lamps unchanged for 90 seconds) is
+a sample; compensation starts after 3 readings with different lamp outputs,
+usually after a few evenings. The room's diagnostic sensor shows
+`daylight_compensation` (off, no_own_sensor, learning or active),
+`daylight_lux` (the daylight the lamps leave out) and, for each lamp,
+`sensor_lux_per_1000_lm`.
+
 ### Zigbee networks and groups
 
 A command to a Zigbee **group** (Zigbee2MQTT, deCONZ) is a broadcast: it

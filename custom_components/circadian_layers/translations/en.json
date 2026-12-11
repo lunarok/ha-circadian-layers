@@ -178,6 +178,12 @@
         "brightness": "Brightness",
         "color": "Colour"
       }
+    },
+    "daylight_compensation": {
+      "options": {
+        "on": "On",
+        "off": "Off"
+      }
     }
   },
   "config": {
@@ -246,6 +252,7 @@
         "title": "Household settings",
         "menu_options": {
           "settings": "Bedtime, wake time and profile",
+          "daylight": "Daylight compensation (closed loop)",
           "fallbacks": "Fallback light sensors",
           "commands": "Commands to the lamps (Zigbee)"
         }
@@ -358,6 +365,18 @@
           "custom_night_kelvin": "Moderate and strict: 2200 K. The household evening colour shift still applies.",
           "custom_task_exempt": "On: the Task layer is not limited in the evening (as in the moderate profile)."
         }
+      },
+      "daylight": {
+        "title": "Daylight compensation",
+        "description": "With daylight compensation, the lamps of a lit room only make up what daylight does not bring: they go up when daylight drops and down when it comes back. It uses only the room's own light sensor (never a sensor borrowed from another room or the fallback chain), and starts once the room has learned what each of its lamps adds to that sensor (a few evenings after dark, or at once with the recalibration).",
+        "data": {
+          "daylight_compensation": "Daylight compensation",
+          "cloud_delay": "Cloud delay"
+        },
+        "data_description": {
+          "daylight_compensation": "Off by default. A room can turn it on or off for itself in its settings.",
+          "cloud_delay": "Minutes daylight must stay higher before the lamps go down, so a passing cloud does not make them pump. They go up at once when daylight drops."
+        }
       }
     }
   },
@@ -400,7 +419,8 @@
             "bedtime": "Room bedtime",
             "morning_level": "Morning intensity",
             "day_level": "Day intensity",
-            "profile": "Room profile"
+            "profile": "Room profile",
+            "daylight_compensation": "Daylight compensation"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -423,7 +443,8 @@
             "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one.",
             "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
             "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one.",
-            "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's."
+            "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's.",
+            "daylight_compensation": "Optional. Turns the daylight compensation on or off in this room (it needs the room's own light sensor). Empty: the household setting."
           }
         },
         "reconfigure": {
@@ -459,7 +480,8 @@
             "bedtime": "Room bedtime",
             "morning_level": "Morning intensity",
             "day_level": "Day intensity",
-            "profile": "Room profile"
+            "profile": "Room profile",
+            "daylight_compensation": "Daylight compensation"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -482,7 +504,8 @@
             "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one.",
             "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
             "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one.",
-            "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's."
+            "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's.",
+            "daylight_compensation": "Optional. Turns the daylight compensation on or off in this room (it needs the room's own light sensor). Empty: the household setting."
           }
         },
         "outdoor": {

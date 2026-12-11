@@ -178,6 +178,12 @@
         "brightness": "Brilho",
         "color": "Cor"
       }
+    },
+    "daylight_compensation": {
+      "options": {
+        "on": "Ligada",
+        "off": "Desligada"
+      }
     }
   },
   "config": {
@@ -246,6 +252,7 @@
         "title": "Definições da casa",
         "menu_options": {
           "settings": "Hora de deitar, acordar e perfil",
+          "daylight": "Compensação da luz do dia (ciclo fechado)",
           "fallbacks": "Sensores de luz de recurso",
           "commands": "Comandos às lâmpadas (Zigbee)"
         }
@@ -358,6 +365,18 @@
           "custom_night_kelvin": "Moderado e estrito: 2200 K. O desvio de cor da noite da casa continua a aplicar-se.",
           "custom_task_exempt": "Ligado: a camada Tarefa não é limitada à noite (como no perfil moderado)."
         }
+      },
+      "daylight": {
+        "title": "Compensação da luz do dia",
+        "description": "Com a compensação da luz do dia, as lâmpadas de uma divisão acesa só dão o que a luz do dia não dá: sobem quando a luz do dia baixa e descem quando ela volta. Usa apenas o sensor de luz próprio da divisão (nunca um sensor emprestado de outra divisão nem a cadeia de recurso) e começa quando a divisão aprendeu o que cada uma das suas lâmpadas acrescenta a esse sensor (algumas noites depois de escurecer, ou de imediato com a recalibração).",
+        "data": {
+          "daylight_compensation": "Compensação da luz do dia",
+          "cloud_delay": "Atraso para as nuvens"
+        },
+        "data_description": {
+          "daylight_compensation": "Desligada por predefinição. Uma divisão pode ligá-la ou desligá-la para si nas suas definições.",
+          "cloud_delay": "Minutos que a luz do dia deve continuar mais alta antes de as lâmpadas descerem, para que uma nuvem que passa não as faça oscilar. Sobem de imediato quando a luz do dia baixa."
+        }
       }
     }
   },
@@ -400,7 +419,8 @@
             "bedtime": "Hora de deitar da divisão",
             "morning_level": "Intensidade da manhã",
             "day_level": "Intensidade do dia",
-            "profile": "Perfil da divisão"
+            "profile": "Perfil da divisão",
+            "daylight_compensation": "Compensação da luz do dia"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -423,7 +443,8 @@
             "bedtime": "Opcional. A noite desta divisão segue esta hora em vez da hora de deitar da casa (por exemplo, um quarto de criança). Deixe vazio para usar a da casa.",
             "morning_level": "Opcional. Substitui a intensidade da manhã da casa nesta divisão. Deixe vazio para usar a da casa.",
             "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa.",
-            "profile": "Opcional. Esta divisão usa este perfil circadiano em vez do da casa. Vazio: o da casa."
+            "profile": "Opcional. Esta divisão usa este perfil circadiano em vez do da casa. Vazio: o da casa.",
+            "daylight_compensation": "Opcional. Liga ou desliga a compensação da luz do dia nesta divisão (precisa do sensor de luz próprio da divisão). Vazio: a definição da casa."
           }
         },
         "reconfigure": {
@@ -459,7 +480,8 @@
             "bedtime": "Hora de deitar da divisão",
             "morning_level": "Intensidade da manhã",
             "day_level": "Intensidade do dia",
-            "profile": "Perfil da divisão"
+            "profile": "Perfil da divisão",
+            "daylight_compensation": "Compensação da luz do dia"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -482,7 +504,8 @@
             "bedtime": "Opcional. A noite desta divisão segue esta hora em vez da hora de deitar da casa (por exemplo, um quarto de criança). Deixe vazio para usar a da casa.",
             "morning_level": "Opcional. Substitui a intensidade da manhã da casa nesta divisão. Deixe vazio para usar a da casa.",
             "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa.",
-            "profile": "Opcional. Esta divisão usa este perfil circadiano em vez do da casa. Vazio: o da casa."
+            "profile": "Opcional. Esta divisão usa este perfil circadiano em vez do da casa. Vazio: o da casa.",
+            "daylight_compensation": "Opcional. Liga ou desliga a compensação da luz do dia nesta divisão (precisa do sensor de luz próprio da divisão). Vazio: a definição da casa."
           }
         },
         "outdoor": {

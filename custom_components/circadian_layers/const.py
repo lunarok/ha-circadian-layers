@@ -214,3 +214,20 @@ MAX_INTENSITY_PCT: Final = 200.0
 
 EVENT_MANUAL_CONTROL: Final = f"{DOMAIN}_manual_control"
 """Fired when a lamp comes under manual control (entity_id, room, area_id, parts)."""
+
+# Daylight compensation (closed loop, V2): the room's own sensor keeps the lamps
+# making up only what daylight does not bring. Household switch (off by default,
+# Cédric 2026-12-11), optional room override ("on" / "off").
+CONF_DAYLIGHT: Final = "daylight_compensation"
+DEFAULT_DAYLIGHT: Final = False
+DAYLIGHT_ON: Final = "on"
+DAYLIGHT_OFF: Final = "off"
+DAYLIGHT_CHOICES: Final = (DAYLIGHT_ON, DAYLIGHT_OFF)
+CONF_CLOUD_DELAY: Final = "cloud_delay"
+"""Minutes daylight must stay higher before the lamps go down (household)."""
+
+# Status of the daylight compensation of a room (diagnostic attribute).
+DAYLIGHT_STATUS_OFF: Final = "off"
+DAYLIGHT_STATUS_NO_SENSOR: Final = "no_own_sensor"
+DAYLIGHT_STATUS_LEARNING: Final = "learning"
+DAYLIGHT_STATUS_ACTIVE: Final = "active"

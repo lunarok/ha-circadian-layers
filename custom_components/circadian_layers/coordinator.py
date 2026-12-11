@@ -35,6 +35,7 @@ from .const import (
     CONF_BEDTIME,
     CONF_BEDTIME_ENTITY,
     CONF_CLOUD_ATTENUATION,
+    CONF_CLOUD_DELAY,
     CONF_CLOUD_EXPONENT,
     CONF_CUSTOM_EVENING_EDI,
     CONF_CUSTOM_EVENING_KELVIN,
@@ -45,6 +46,7 @@ from .const import (
     CONF_CUSTOM_NIGHT_KELVIN,
     CONF_CUSTOM_TASK_EXEMPT,
     CONF_DAY_LEVEL,
+    CONF_DAYLIGHT,
     CONF_ENTITY,
     CONF_EVENING_KELVIN_SHIFT,
     CONF_EVENING_LEVEL,
@@ -88,7 +90,13 @@ from .const import (
     CONF_USE_GLOBAL_FALLBACK,
     CONF_WAKE_TIME,
     CUSTOM_PROFILE_DEFAULTS,
+    DAYLIGHT_ON,
+    DAYLIGHT_STATUS_ACTIVE,
+    DAYLIGHT_STATUS_LEARNING,
+    DAYLIGHT_STATUS_NO_SENSOR,
+    DAYLIGHT_STATUS_OFF,
     DEFAULT_BEDTIME,
+    DEFAULT_DAYLIGHT,
     DEFAULT_GAMMA,
     DEFAULT_LAYER,
     DEFAULT_LEVEL_PCT,
@@ -117,6 +125,7 @@ from .const import (
     SUBENTRY_ROOM,
 )
 from .engine import curves, outdoor
+from .engine import daylight as dl
 from .engine.apply import LampCapabilities
 from .engine.decision import Decision, Reason, decide, decide_outdoor
 from .engine.defaults import (
@@ -129,6 +138,7 @@ from .engine.defaults import (
 )
 from .engine.distribution import Lamp
 from .engine.illuminance import Conversion, ConversionMode, to_lux
+from .engine.photometry import brightness_to_level, lux_for_lumens
 from .engine.plan import Room, RoomPlan, plan_fixed_level, plan_room
 from .engine.scenes import TASK_SCENES, Scene
 from .engine.schedule import CircadianClock, circadian_clock
@@ -145,6 +155,8 @@ STORAGE_VERSION = 1
 SAVE_DELAY = 5  # seconds
 RISING_PROBE = timedelta(minutes=5)
 IGNORED_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN)
+DAYLIGHT_MAX_AGE = 3600.0
+"""Seconds a daylight estimate is used while the lamps keep changing."""
 UNAVAILABLE_LAMP_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 
 
@@ -185,6 +197,8 @@ class RoomConfig:
     """The room's own bedtime (None: the household's)."""
     profile: str | None = None
     """The room's own circadian profile (None: the household's)."""
+    daylight: bool = DEFAULT_DAYLIGHT
+    """Daylight compensation with the room's own sensor (closed loop)."""
 
 
 @dataclass
@@ -411,6 +425,9 @@ def _room_config(
         linked_ambient=float(data.get(CONF_LINKED_AMBIENT, DEFAULT_LINKED_AMBIENT_PCT)) / 100,
         bedtime=_optional_time(data.get(CONF_BEDTIME)),
         profile=data.get(CONF_PROFILE) or None,
+        daylight=data.get(CONF_DAYLIGHT) == DAYLIGHT_ON
+        if data.get(CONF_DAYLIGHT)
+        else bool(household.get(CONF_DAYLIGHT, DEFAULT_DAYLIGHT)),
     )
 
 
@@ -556,6 +573,13 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self._fallback_since: dict[str, datetime] = {}
         """Outdoor rooms: whether it was dark at the last computation (hysteresis)."""
         self._presence_timers: dict[str, Any] = {}
+        cloud = float(options.get(CONF_CLOUD_DELAY, dl.DEFAULT_CLOUD_DELAY_MIN))
+        self.cloud_delay = max(0.0, cloud) * 60
+        self.daylight_samples: dict[str, list[dl.Sample]] = {}
+        """Stable readings of each room's own sensor with its lamps' output (learning)."""
+        self._shares: dict[str, dict[str, float]] = {}
+        self._daylight_filters: dict[str, dl.DaylightFilter] = {}
+        self.daylight_status: dict[str, str] = {}
         self._observer = get_astral_observer(hass)
         self.controller: Any = None
         """The light controller, once started (for the diagnostics)."""
@@ -810,6 +834,11 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             "sleep_at": iso(self._sleep_at),
             "dark": sorted(r for r, dark in self._dark.items() if dark),
             "fallback_since": {r: iso(t) for r, t in sorted(self._fallback_since.items())},
+            "daylight_samples": {
+                room: [sample.as_dict() for sample in samples]
+                for room, samples in sorted(self.daylight_samples.items())
+                if samples
+            },
         }
 
     async def async_load(self) -> None:
@@ -840,6 +869,14 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             for room, value in (data.get("fallback_since") or {}).items()
             if room in self.rooms and (since := moment(value)) is not None
         }
+        self.daylight_samples = {}
+        for room, samples in (data.get("daylight_samples") or {}).items():
+            if room not in self.rooms:
+                continue
+            try:
+                self.daylight_samples[room] = [dl.Sample.from_dict(item) for item in samples]
+            except (KeyError, TypeError, ValueError):
+                _LOGGER.warning("Learned lamp shares of %s could not be read", room)
         if since := moment(data.get("sleep_since")):
             self._sleep_mode = True
             self._sleep_since = since
@@ -984,6 +1021,112 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             lamps.append(replace(lamp, switch_only=switch_only))
         return tuple(lamps), tuple(unavailable)
 
+    # --- daylight compensation (closed loop) -------------------------------
+
+    def _lamp_output(self, config: RoomConfig) -> tuple[dict[str, float], datetime | None]:
+        """Return the lumens each lamp of the room gives now, and its latest change."""
+        lumens: dict[str, float] = {}
+        latest: datetime | None = None
+        for lamp in config.room.lamps:
+            state = self.hass.states.get(lamp.lamp_id)
+            if state is None:
+                continue
+            if latest is None or state.last_updated > latest:
+                latest = state.last_updated
+            if state.state != STATE_ON:
+                lumens[lamp.lamp_id] = 0.0
+                continue
+            brightness = state.attributes.get("brightness")
+            gamma = config.gammas.get(lamp.lamp_id, 1.0)
+            level = 1.0 if brightness is None else brightness_to_level(int(brightness), gamma)
+            lumens[lamp.lamp_id] = lamp.max_lumens * level
+        return lumens, latest
+
+    def lamp_prior(self, config: RoomConfig) -> dict[str, float]:
+        """Return the photometric estimate of each lamp's lux at the sensor per lumen."""
+        room = config.room
+        if room.area_m2 <= 0:
+            return {}
+        per_lumen = lux_for_lumens(1.0, room.area_m2, room.utilisation)
+        return {lamp.lamp_id: per_lumen for lamp in room.lamps}
+
+    def lamp_shares(self, room_id: str) -> dict[str, float]:
+        """Return each lamp's lux at the room's sensor per lumen (learned or estimated)."""
+        if room_id not in self._shares:
+            self._shares[room_id] = dl.learn_shares(
+                self.daylight_samples.get(room_id, ()), self.lamp_prior(self.rooms[room_id])
+            )
+        return self._shares[room_id]
+
+    def set_samples(self, room_id: str, samples: list[dl.Sample]) -> None:
+        """Replace the learning samples of a room."""
+        self.daylight_samples[room_id] = samples
+        self._shares.pop(room_id, None)
+
+    def learned(self, room_id: str) -> bool:
+        """Return True once the room knows its lamps well enough to compensate."""
+        samples = self.daylight_samples.get(room_id, ())
+        lamps = {lamp.lamp_id for lamp in self.rooms[room_id].room.lamps}
+        measured = {next(iter(s.lumens)) for s in samples if s.measured and len(s.lumens) == 1}
+        if lamps and lamps <= measured:
+            return True
+        return dl.distinct_samples(s for s in samples if not s.measured) >= dl.MIN_SAMPLES
+
+    def _update_daylight(self, config: RoomConfig, now: datetime, elevation: float) -> None:
+        """Learn from the room's own sensor and estimate the daylight it sees."""
+        room_id = config.subentry_id
+        reading = self._readings.get(room_id)
+        own = (
+            config.outdoor is None
+            and config.illuminance_sensor is not None
+            and reading is not None
+            and reading.rank == 0
+            and not reading.held
+        )
+        if not own or reading is None:
+            self.daylight_status[room_id] = DAYLIGHT_STATUS_NO_SENSOR
+            self._daylight_filters.pop(room_id, None)
+            return
+        if self.daylight_status.get(room_id) == DAYLIGHT_STATUS_NO_SENSOR:
+            del self.daylight_status[room_id]
+        if room_id in self.calibrating:
+            return
+        lumens, latest = self._lamp_output(config)
+        if latest is not None and (now - latest).total_seconds() < dl.SETTLE_SECONDS:
+            return  # the lamps are changing: the sensor may not have caught up
+        at = now.timestamp()
+        if elevation < dl.LEARN_MAX_ELEVATION and sum(lumens.values()) > 0:
+            self.set_samples(
+                room_id,
+                dl.add_sample(
+                    self.daylight_samples.get(room_id, ()),
+                    dl.Sample(
+                        lumens={k: v for k, v in lumens.items() if v > 0}, lux=reading.lux, at=at
+                    ),
+                ),
+            )
+        estimate = dl.daylight_lux(reading.lux, self.lamp_shares(room_id), lumens)
+        self._daylight_filters.setdefault(room_id, dl.DaylightFilter()).add(
+            at, estimate, self.cloud_delay
+        )
+
+    def daylight(self, config: RoomConfig, now: datetime) -> float | None:
+        """Return the daylight the room's lamps may leave out (None: no compensation)."""
+        room_id = config.subentry_id
+        if self.daylight_status.get(room_id) == DAYLIGHT_STATUS_NO_SENSOR:
+            return None
+        if not config.daylight:
+            self.daylight_status[room_id] = DAYLIGHT_STATUS_OFF
+            return None
+        if not self.learned(room_id):
+            self.daylight_status[room_id] = DAYLIGHT_STATUS_LEARNING
+            return None
+        self.daylight_status[room_id] = DAYLIGHT_STATUS_ACTIVE
+        found = self._daylight_filters.get(room_id)
+        if found is None:
+            return None
+        return found.value(now.timestamp(), self.cloud_delay, DAYLIGHT_MAX_AGE)
+
     def profile_for(self, config: RoomConfig) -> curves.CircadianProfile:
         """Return the room's circadian profile: its own, else the household's."""
         return self.profiles.get(config.profile or "", self.profile)
@@ -1125,6 +1268,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self._readings = {
             room_id: self._measure(config, now, elevation) for room_id, config in self.rooms.items()
         }
+        for config in self.rooms.values():
+            self._update_daylight(config, now, elevation)
         local = dt_util.as_local(now).time()
         outdoors = {
             room_id: self._outdoor_inputs(config, local, elevation, presences[room_id])
@@ -1172,6 +1317,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 outdoor_inputs=outdoors.get(room_id),
                 local_time=local,
                 glow=glow.get(room_id, False),
+                now=now,
             )
             for room_id, config in self.rooms.items()
         }
@@ -1325,6 +1471,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         outdoor_inputs: tuple[bool, bool, bool] | None = None,
         local_time: time | None = None,
         glow: bool = False,
+        now: datetime | None = None,
     ) -> RoomState:
         controls = self.controls[config.subentry_id]
         if config.outdoor is not None and outdoor_inputs is not None:
@@ -1345,6 +1492,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             if lamp.lamp_id in self.adopted and lamp.lamp_id not in manual
         )
         room = self._intensity_room(config)
+        daylight = self.daylight(config, now or dt_util.utcnow())
 
         def plan_for(lamps: list) -> RoomPlan:
             return plan_room(
@@ -1355,6 +1503,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 profile=self.profile_for(config),
                 lamps=lamps,
                 scene=controls.scene,
+                daylight_lux=daylight,
             )
 
         # Presence never switches task lamps on: they join the plan once someone

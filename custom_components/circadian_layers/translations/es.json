@@ -178,6 +178,12 @@
         "brightness": "Brillo",
         "color": "Color"
       }
+    },
+    "daylight_compensation": {
+      "options": {
+        "on": "Activada",
+        "off": "Desactivada"
+      }
     }
   },
   "config": {
@@ -246,6 +252,7 @@
         "title": "Ajustes del hogar",
         "menu_options": {
           "settings": "Hora de acostarse, despertar y perfil",
+          "daylight": "Compensación de la luz del día (bucle cerrado)",
           "fallbacks": "Sensores de luz de respaldo",
           "commands": "Órdenes a las lámparas (Zigbee)"
         }
@@ -358,6 +365,18 @@
           "custom_night_kelvin": "Moderado y estricto: 2200 K. El desplazamiento de color de la noche del hogar sigue aplicándose.",
           "custom_task_exempt": "Activado: la capa Tarea no se limita por la noche (como en el perfil moderado)."
         }
+      },
+      "daylight": {
+        "title": "Compensación de la luz del día",
+        "description": "Con la compensación de la luz del día, las lámparas de una estancia encendida solo aportan lo que la luz del día no da: suben cuando la luz del día baja y bajan cuando vuelve. Usa solo el sensor de luz propio de la estancia (nunca un sensor prestado de otra estancia ni la cadena de respaldo) y empieza cuando la estancia ha aprendido lo que cada una de sus lámparas añade a ese sensor (unas cuantas noches después de oscurecer, o enseguida con la recalibración).",
+        "data": {
+          "daylight_compensation": "Compensación de la luz del día",
+          "cloud_delay": "Retardo para las nubes"
+        },
+        "data_description": {
+          "daylight_compensation": "Desactivada por defecto. Una estancia puede activarla o desactivarla para sí misma en sus ajustes.",
+          "cloud_delay": "Minutos que la luz del día debe seguir más alta antes de que las lámparas bajen, para que una nube pasajera no las haga oscilar. Suben enseguida cuando la luz del día baja."
+        }
       }
     }
   },
@@ -400,7 +419,8 @@
             "bedtime": "Hora de dormir de la estancia",
             "morning_level": "Intensidad de la mañana",
             "day_level": "Intensidad del día",
-            "profile": "Perfil de la estancia"
+            "profile": "Perfil de la estancia",
+            "daylight_compensation": "Compensación de la luz del día"
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
@@ -423,7 +443,8 @@
             "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar.",
             "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
-            "profile": "Opcional. Esta estancia usa este perfil circadiano en lugar del del hogar. Vacío: el del hogar."
+            "profile": "Opcional. Esta estancia usa este perfil circadiano en lugar del del hogar. Vacío: el del hogar.",
+            "daylight_compensation": "Opcional. Activa o desactiva la compensación de la luz del día en esta estancia (necesita el sensor de luz propio de la estancia). Vacío: el ajuste del hogar."
           }
         },
         "reconfigure": {
@@ -459,7 +480,8 @@
             "bedtime": "Hora de dormir de la estancia",
             "morning_level": "Intensidad de la mañana",
             "day_level": "Intensidad del día",
-            "profile": "Perfil de la estancia"
+            "profile": "Perfil de la estancia",
+            "daylight_compensation": "Compensación de la luz del día"
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
@@ -482,7 +504,8 @@
             "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar.",
             "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
-            "profile": "Opcional. Esta estancia usa este perfil circadiano en lugar del del hogar. Vacío: el del hogar."
+            "profile": "Opcional. Esta estancia usa este perfil circadiano en lugar del del hogar. Vacío: el del hogar.",
+            "daylight_compensation": "Opcional. Activa o desactiva la compensación de la luz del día en esta estancia (necesita el sensor de luz propio de la estancia). Vacío: el ajuste del hogar."
           }
         },
         "outdoor": {

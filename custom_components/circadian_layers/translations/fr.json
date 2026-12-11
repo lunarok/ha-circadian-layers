@@ -178,6 +178,12 @@
         "brightness": "Luminosité",
         "color": "Couleur"
       }
+    },
+    "daylight_compensation": {
+      "options": {
+        "on": "Activée",
+        "off": "Coupée"
+      }
     }
   },
   "config": {
@@ -246,6 +252,7 @@
         "title": "Réglages du foyer",
         "menu_options": {
           "settings": "Coucher, réveil et profil",
+          "daylight": "Compensation de la lumière du jour (boucle fermée)",
           "fallbacks": "Capteurs de luminosité de repli",
           "commands": "Commandes aux lampes (Zigbee)"
         }
@@ -358,6 +365,18 @@
           "custom_night_kelvin": "Modéré et strict : 2200 K. Le décalage de couleur du soir du foyer s'applique toujours.",
           "custom_task_exempt": "Activé : la couche Tâche n'est pas limitée le soir (comme dans le profil modéré)."
         }
+      },
+      "daylight": {
+        "title": "Compensation de la lumière du jour",
+        "description": "Avec la compensation de la lumière du jour, les lampes d'une pièce allumée n'apportent que ce que le jour ne donne pas : elles montent quand le jour baisse et redescendent quand il revient. Elle n'utilise que le capteur de lumière propre de la pièce (jamais un capteur emprunté à une autre pièce ni la chaîne de secours), et démarre une fois que la pièce a appris ce que chacune de ses lampes ajoute à ce capteur (quelques soirées après la nuit tombée, ou tout de suite avec le réétalonnage).",
+        "data": {
+          "daylight_compensation": "Compensation de la lumière du jour",
+          "cloud_delay": "Délai pour les nuages"
+        },
+        "data_description": {
+          "daylight_compensation": "Coupée par défaut. Une pièce peut l'activer ou la couper pour elle-même dans ses réglages.",
+          "cloud_delay": "Minutes pendant lesquelles le jour doit rester plus fort avant que les lampes baissent, pour qu'un nuage qui passe ne les fasse pas pomper. Elles montent tout de suite quand le jour baisse."
+        }
       }
     }
   },
@@ -400,7 +419,8 @@
             "bedtime": "Heure de coucher de la pièce",
             "morning_level": "Intensité du matin",
             "day_level": "Intensité du jour",
-            "profile": "Profil de la pièce"
+            "profile": "Profil de la pièce",
+            "daylight_compensation": "Compensation de la lumière du jour"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -423,7 +443,8 @@
             "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer.",
             "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
-            "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer."
+            "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer.",
+            "daylight_compensation": "Facultatif. Active ou coupe la compensation de la lumière du jour dans cette pièce (il faut le capteur de lumière propre de la pièce). Vide : le réglage du foyer."
           }
         },
         "reconfigure": {
@@ -459,7 +480,8 @@
             "bedtime": "Heure de coucher de la pièce",
             "morning_level": "Intensité du matin",
             "day_level": "Intensité du jour",
-            "profile": "Profil de la pièce"
+            "profile": "Profil de la pièce",
+            "daylight_compensation": "Compensation de la lumière du jour"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -482,7 +504,8 @@
             "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer.",
             "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
-            "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer."
+            "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer.",
+            "daylight_compensation": "Facultatif. Active ou coupe la compensation de la lumière du jour dans cette pièce (il faut le capteur de lumière propre de la pièce). Vide : le réglage du foyer."
           }
         },
         "outdoor": {

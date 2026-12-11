@@ -178,6 +178,12 @@
         "brightness": "Kecerahan",
         "color": "Warna"
       }
+    },
+    "daylight_compensation": {
+      "options": {
+        "on": "Aktif",
+        "off": "Mati"
+      }
     }
   },
   "config": {
@@ -246,6 +252,7 @@
         "title": "Pengaturan rumah",
         "menu_options": {
           "settings": "Waktu tidur, bangun, dan profil",
+          "daylight": "Kompensasi cahaya siang (loop tertutup)",
           "fallbacks": "Sensor cahaya cadangan",
           "commands": "Perintah ke lampu (Zigbee)"
         }
@@ -358,6 +365,18 @@
           "custom_night_kelvin": "Moderat dan ketat: 2200 K. Pergeseran warna malam rumah tetap berlaku.",
           "custom_task_exempt": "Aktif: lapisan Tugas tidak dibatasi di malam hari (seperti pada profil moderat)."
         }
+      },
+      "daylight": {
+        "title": "Kompensasi cahaya siang",
+        "description": "Dengan kompensasi cahaya siang, lampu di ruangan yang menyala hanya menambah apa yang tidak diberikan cahaya siang: naik saat cahaya siang berkurang dan turun saat kembali. Hanya memakai sensor cahaya milik ruangan itu sendiri (tidak pernah sensor pinjaman dari ruangan lain atau rantai cadangan), dan mulai bekerja setelah ruangan mempelajari apa yang ditambahkan setiap lampunya ke sensor itu (beberapa malam setelah gelap, atau langsung dengan kalibrasi ulang).",
+        "data": {
+          "daylight_compensation": "Kompensasi cahaya siang",
+          "cloud_delay": "Jeda awan"
+        },
+        "data_description": {
+          "daylight_compensation": "Mati secara bawaan. Sebuah ruangan dapat menyalakan atau mematikannya untuk dirinya sendiri di pengaturannya.",
+          "cloud_delay": "Menit cahaya siang harus tetap lebih tinggi sebelum lampu turun, agar awan yang lewat tidak membuatnya naik-turun. Lampu langsung naik saat cahaya siang berkurang."
+        }
       }
     }
   },
@@ -400,7 +419,8 @@
             "bedtime": "Waktu tidur ruangan",
             "morning_level": "Intensitas pagi",
             "day_level": "Intensitas siang",
-            "profile": "Profil ruangan"
+            "profile": "Profil ruangan",
+            "daylight_compensation": "Kompensasi cahaya siang"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -423,7 +443,8 @@
             "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah.",
             "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
-            "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah."
+            "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah.",
+            "daylight_compensation": "Opsional. Menyalakan atau mematikan kompensasi cahaya siang di ruangan ini (memerlukan sensor cahaya milik ruangan). Kosong: pengaturan rumah."
           }
         },
         "reconfigure": {
@@ -459,7 +480,8 @@
             "bedtime": "Waktu tidur ruangan",
             "morning_level": "Intensitas pagi",
             "day_level": "Intensitas siang",
-            "profile": "Profil ruangan"
+            "profile": "Profil ruangan",
+            "daylight_compensation": "Kompensasi cahaya siang"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -482,7 +504,8 @@
             "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah.",
             "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
-            "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah."
+            "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah.",
+            "daylight_compensation": "Opsional. Menyalakan atau mematikan kompensasi cahaya siang di ruangan ini (memerlukan sensor cahaya milik ruangan). Kosong: pengaturan rumah."
           }
         },
         "outdoor": {

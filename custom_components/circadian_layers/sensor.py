@@ -201,6 +201,7 @@ class DecisionSensor(RoomEntity, SensorEntity):
         decision = state.decision
         reading = state.reading
         settings = state.plan.distribution.settings
+        shares = self.coordinator.lamp_shares(self.room_id)
         lamps = {
             lamp.lamp_id: {
                 "layer": lamp.layer.value,
@@ -209,6 +210,8 @@ class DecisionSensor(RoomEntity, SensorEntity):
                 "level_pct": round(settings[lamp.lamp_id].level * 100, 1)
                 if lamp.lamp_id in settings
                 else 0,
+                # Lux the lamp adds at the room's sensor, per 1000 lm (learned or estimated).
+                "sensor_lux_per_1000_lm": round(shares.get(lamp.lamp_id, 0.0) * 1000, 2),
             }
             for lamp in self.room.room.lamps
         }
@@ -230,6 +233,8 @@ class DecisionSensor(RoomEntity, SensorEntity):
             else None,
             "scene": self.coordinator.controls[self.room_id].scene.value,
             "profile": self.coordinator.profile_for(self.room).name,
+            "daylight_compensation": self.coordinator.daylight_status.get(self.room_id),
+            "daylight_lux": round(state.plan.daylight_lux, 1),
             "edi_capped": state.plan.capped,
             "not_allowed_by": state.not_allowed_by,
             "manual_lamps": list(state.manual_lamps),

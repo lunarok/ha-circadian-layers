@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 
 from ._math import smoothstep
 from .curves import CircadianProfile, RoomTarget, VisualTargets, apply_edi_cap, room_target
+from .daylight import lamp_lux_needed
 from .defaults import (
     CEILING_SPILL_END_HOURS,
     DEFAULT_UTILISATION_FACTOR,
@@ -70,6 +71,8 @@ class RoomPlan:
     distribution: Distribution
     area_m2: float
     utilisation: float
+    daylight_lux: float = 0.0
+    """Daylight the lamps did not have to make up (closed loop; 0 when off)."""
 
     @property
     def unmet_lumens(self) -> float:
@@ -96,11 +99,15 @@ def plan_room(
     lamps: Sequence[Lamp] | None = None,
     scene: Scene = Scene.NORMAL,
     sun_rising: bool = True,
+    daylight_lux: float | None = None,
 ) -> RoomPlan:
     """Compute target, layer shares, circadian cap and lamp settings.
 
     ``lamps`` overrides ``room.lamps`` (for example to leave out lamps under
     manual control). ``scene`` changes the plan as described in ``scenes``.
+    ``daylight_lux`` (closed loop) is the daylight measured in the room: the
+    lamps only make up the rest of the target, in the normal and work scenes
+    and outside the night. The target itself is unchanged.
     """
     lamps = tuple(room.lamps if lamps is None else lamps)
     if scene is Scene.CLEANING:
@@ -150,8 +157,13 @@ def plan_room(
         {lamp.layer for lamp in lamps},
         no_fallback=() if room.night_fallback_to_ambient else (Layer.NIGHT,),
     )
+    lamp_lux = target.visual_lux
+    daylight = 0.0
+    if daylight_lux and clock.phase is not Phase.NIGHT and scene in (Scene.NORMAL, Scene.WORK):
+        lamp_lux = lamp_lux_needed(target.visual_lux, daylight_lux)
+        daylight = target.visual_lux - lamp_lux
     capped = apply_edi_cap(
-        {layer: target.visual_lux * share for layer, share in weights.items()},
+        {layer: lamp_lux * share for layer, share in weights.items()},
         target.cct_kelvin,
         target.edi_cap,
         task_exempt=profile.task_exempt,
@@ -171,6 +183,7 @@ def plan_room(
         ),
         area_m2=room.area_m2,
         utilisation=room.utilisation,
+        daylight_lux=daylight,
     )
 
 
