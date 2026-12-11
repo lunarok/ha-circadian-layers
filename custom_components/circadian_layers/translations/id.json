@@ -122,7 +122,8 @@
     "profile": {
       "options": {
         "strict": "Rekomendasi ketat",
-        "moderate": "Sedang"
+        "moderate": "Sedang",
+        "custom": "Kustom"
       }
     },
     "night_without_night_lamp": {
@@ -202,7 +203,7 @@
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
           "bedtime_entity": "Opsional: input_datetime atau sensor waktu untuk waktu tidur yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu tidur di atas.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
-          "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
+          "profile": "Moderat lebih nyaman di malam hari; ketat mengikuti rekomendasi apa adanya; kustom memakai nilai Anda sendiri (ditanyakan di halaman berikutnya).",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong.",
           "manual_scope": "Hanya yang berubah: lampu yang diredupkan manual tetap mengikuti warna ruangan, lampu yang diberi warna lain tetap mendapat bagian kecerahannya. Seluruh lampu: setiap perubahan menyerahkan seluruh lampu ke pengguna, seperti sebelumnya.",
           "day_level": "Kecerahan target siang semua ruangan, dalam % dari nilai bawaan (di atas 100 % untuk cahaya lebih terang). Ruangan dapat memiliki nilainya sendiri.",
@@ -211,6 +212,30 @@
           "max_kelvin": "Batas opsional suhu warna, dalam kelvin, untuk semua ruangan (siang hari cahaya naik hingga 5000 K). Ruangan dapat memiliki batasnya sendiri. Kosongkan jika tanpa batas.",
           "morning_level": "Kecerahan target pagi semua ruangan (setelah bangun, selama matahari masih rendah), dalam % dari target siang bawaan. Ruangan dapat memiliki nilainya sendiri.",
           "off_delay": "Menit tanpa kehadiran sebelum lampu padam, di semua ruangan. Ruangan dapat memiliki nilainya sendiri."
+        }
+      },
+      "custom_profile": {
+        "title": "Profil kustom",
+        "description": "Batas profil kustom. Melanopic EDI adalah bagian cahaya yang mencapai mata dan memengaruhi tidur (lux di mata). Batas mulai berlaku tepat sebelum waktu tidur −3 jam, bergerak dari nilai pertama ke nilai kedua antara −3 jam dan −1 jam, lalu bertahan hingga waktu tidur.",
+        "data": {
+          "custom_evening_edi": "Batas cahaya 3 jam sebelum tidur",
+          "custom_late_edi": "Batas cahaya mulai 1 jam sebelum tidur",
+          "custom_evening_kelvin": "Putih terdingin 3 jam sebelum tidur",
+          "custom_late_kelvin": "Warna mulai 1 jam sebelum tidur",
+          "custom_night_edi_bedroom": "Batas malam di kamar tidur",
+          "custom_night_edi_other": "Batas malam di ruangan lain",
+          "custom_night_kelvin": "Warna malam",
+          "custom_task_exempt": "Lampu tugas dikecualikan"
+        },
+        "data_description": {
+          "custom_evening_edi": "Melanopic EDI dalam lux. Moderat: 30, ketat: 10. 1000: tanpa batas.",
+          "custom_late_edi": "Melanopic EDI dalam lux. Moderat dan ketat: 10.",
+          "custom_evening_kelvin": "Suhu warna tertinggi yang diizinkan 3 jam sebelum tidur. Moderat: 2400 K, ketat: 2200 K.",
+          "custom_late_kelvin": "Suhu warna tertinggi mulai 1 jam sebelum tidur (tidak pernah lebih dingin dari nilai di atas). Moderat dan ketat: 2200 K.",
+          "custom_night_edi_bedroom": "Melanopic EDI dalam lux antara waktu tidur dan bangun. Moderat: 3, ketat: 1.",
+          "custom_night_edi_other": "Melanopic EDI dalam lux. Moderat dan ketat: 10.",
+          "custom_night_kelvin": "Moderat dan ketat: 2200 K. Pergeseran warna malam rumah tetap berlaku.",
+          "custom_task_exempt": "Aktif: lapisan Tugas tidak dibatasi di malam hari (seperti pada profil moderat)."
         }
       }
     }
@@ -245,7 +270,7 @@
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
           "bedtime_entity": "Opsional: input_datetime atau sensor waktu untuk waktu tidur yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu tidur di atas.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
-          "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
+          "profile": "Moderat lebih nyaman di malam hari; ketat mengikuti rekomendasi apa adanya; kustom memakai nilai Anda sendiri (ditanyakan di halaman berikutnya).",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong.",
           "manual_scope": "Hanya yang berubah: lampu yang diredupkan manual tetap mengikuti warna ruangan, lampu yang diberi warna lain tetap mendapat bagian kecerahannya. Seluruh lampu: setiap perubahan menyerahkan seluruh lampu ke pengguna, seperti sebelumnya.",
           "day_level": "Kecerahan target siang semua ruangan, dalam % dari nilai bawaan (di atas 100 % untuk cahaya lebih terang). Ruangan dapat memiliki nilainya sendiri.",
@@ -309,6 +334,30 @@
           "intercept": "Lampu yang dinyalakan lewat Home Assistant (aplikasi, asisten suara, tombol) langsung menyala dengan kecerahan dan warna ruangan, dalam satu perintah, bukan dengan pengaturan terakhirnya yang dikoreksi sesaat kemudian.",
           "detect_outside_changes": "Perubahan kecerahan atau warna yang dilaporkan lampu yang menyala, yang tidak diminta siapa pun lewat Home Assistant (peredup, aplikasi pabrikan), dianggap kontrol manual setelah transisi lampu selesai."
         }
+      },
+      "custom_profile": {
+        "title": "Profil kustom",
+        "description": "Batas profil kustom. Melanopic EDI adalah bagian cahaya yang mencapai mata dan memengaruhi tidur (lux di mata). Batas mulai berlaku tepat sebelum waktu tidur −3 jam, bergerak dari nilai pertama ke nilai kedua antara −3 jam dan −1 jam, lalu bertahan hingga waktu tidur.",
+        "data": {
+          "custom_evening_edi": "Batas cahaya 3 jam sebelum tidur",
+          "custom_late_edi": "Batas cahaya mulai 1 jam sebelum tidur",
+          "custom_evening_kelvin": "Putih terdingin 3 jam sebelum tidur",
+          "custom_late_kelvin": "Warna mulai 1 jam sebelum tidur",
+          "custom_night_edi_bedroom": "Batas malam di kamar tidur",
+          "custom_night_edi_other": "Batas malam di ruangan lain",
+          "custom_night_kelvin": "Warna malam",
+          "custom_task_exempt": "Lampu tugas dikecualikan"
+        },
+        "data_description": {
+          "custom_evening_edi": "Melanopic EDI dalam lux. Moderat: 30, ketat: 10. 1000: tanpa batas.",
+          "custom_late_edi": "Melanopic EDI dalam lux. Moderat dan ketat: 10.",
+          "custom_evening_kelvin": "Suhu warna tertinggi yang diizinkan 3 jam sebelum tidur. Moderat: 2400 K, ketat: 2200 K.",
+          "custom_late_kelvin": "Suhu warna tertinggi mulai 1 jam sebelum tidur (tidak pernah lebih dingin dari nilai di atas). Moderat dan ketat: 2200 K.",
+          "custom_night_edi_bedroom": "Melanopic EDI dalam lux antara waktu tidur dan bangun. Moderat: 3, ketat: 1.",
+          "custom_night_edi_other": "Melanopic EDI dalam lux. Moderat dan ketat: 10.",
+          "custom_night_kelvin": "Moderat dan ketat: 2200 K. Pergeseran warna malam rumah tetap berlaku.",
+          "custom_task_exempt": "Aktif: lapisan Tugas tidak dibatasi di malam hari (seperti pada profil moderat)."
+        }
       }
     }
   },
@@ -350,7 +399,8 @@
             "max_kelvin": "Putih paling dingin",
             "bedtime": "Waktu tidur ruangan",
             "morning_level": "Intensitas pagi",
-            "day_level": "Intensitas siang"
+            "day_level": "Intensitas siang",
+            "profile": "Profil ruangan"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -372,7 +422,8 @@
             "max_kelvin": "Opsional. Menggantikan putih paling dingin rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah.",
             "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
-            "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah."
+            "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
+            "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah."
           }
         },
         "reconfigure": {
@@ -407,7 +458,8 @@
             "max_kelvin": "Putih paling dingin",
             "bedtime": "Waktu tidur ruangan",
             "morning_level": "Intensitas pagi",
-            "day_level": "Intensitas siang"
+            "day_level": "Intensitas siang",
+            "profile": "Profil ruangan"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -429,7 +481,8 @@
             "max_kelvin": "Opsional. Menggantikan putih paling dingin rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah.",
             "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
-            "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah."
+            "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
+            "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah."
           }
         },
         "outdoor": {

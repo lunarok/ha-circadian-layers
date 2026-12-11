@@ -122,7 +122,8 @@
     "profile": {
       "options": {
         "strict": "Recomendaciones estrictas",
-        "moderate": "Moderado"
+        "moderate": "Moderado",
+        "custom": "Personalizado"
       }
     },
     "night_without_night_lamp": {
@@ -202,7 +203,7 @@
           "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
           "bedtime_entity": "Opcional: un input_datetime o un sensor de hora, para una hora de acostarse que cambia cada día. Mientras dé una hora, sustituye a la hora de arriba.",
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
-          "profile": "Moderado es más cómodo por la noche-noche; estricto sigue las recomendaciones al pie de la letra.",
+          "profile": "Moderado es más cómodo por la noche; estricto sigue las recomendaciones al pie de la letra; personalizado usa sus propios valores (se piden en la página siguiente).",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía.",
           "manual_scope": "Solo lo que cambió: una lámpara atenuada a mano sigue el color de la estancia, una lámpara con otro color conserva su parte del brillo. La lámpara entera: cualquier cambio deja toda la lámpara al usuario, como antes.",
           "day_level": "Luminosidad de los objetivos de día de todas las estancias, en % de los valores por defecto (más de 100 % para más luz). Una estancia puede tener la suya.",
@@ -211,6 +212,30 @@
           "max_kelvin": "Límite opcional de la temperatura de color, en kelvin, para todas las estancias (de día la luz sube hasta 5000 K). Una estancia puede tener el suyo. Déjelo vacío para no poner límite.",
           "morning_level": "Luminosidad de los objetivos de la mañana de todas las estancias (tras despertar, mientras el sol sigue bajo), en % de los objetivos de día por defecto. Una estancia puede tener la suya.",
           "off_delay": "Minutos sin presencia antes de que se apague la luz, en todas las estancias. Una estancia puede tener el suyo."
+        }
+      },
+      "custom_profile": {
+        "title": "Perfil personalizado",
+        "description": "Límites del perfil personalizado. El melanopic EDI es la parte de la luz que llega a los ojos y afecta al sueño (lux en el ojo). Los límites entran justo antes de la hora de dormir −3 h, pasan del primer valor al segundo entre −3 h y −1 h y se mantienen hasta la hora de dormir.",
+        "data": {
+          "custom_evening_edi": "Límite de luz 3 h antes de dormir",
+          "custom_late_edi": "Límite de luz desde 1 h antes de dormir",
+          "custom_evening_kelvin": "Blanco más frío 3 h antes de dormir",
+          "custom_late_kelvin": "Color desde 1 h antes de dormir",
+          "custom_night_edi_bedroom": "Límite nocturno en dormitorios",
+          "custom_night_edi_other": "Límite nocturno en otras estancias",
+          "custom_night_kelvin": "Color nocturno",
+          "custom_task_exempt": "Lámparas de tarea exentas"
+        },
+        "data_description": {
+          "custom_evening_edi": "Melanopic EDI en lux. Moderado: 30, estricto: 10. 1000: sin límite.",
+          "custom_late_edi": "Melanopic EDI en lux. Moderado y estricto: 10.",
+          "custom_evening_kelvin": "Temperatura de color más alta permitida 3 h antes de dormir. Moderado: 2400 K, estricto: 2200 K.",
+          "custom_late_kelvin": "Temperatura de color más alta desde 1 h antes de dormir (nunca más fría que el valor anterior). Moderado y estricto: 2200 K.",
+          "custom_night_edi_bedroom": "Melanopic EDI en lux entre la hora de dormir y el despertar. Moderado: 3, estricto: 1.",
+          "custom_night_edi_other": "Melanopic EDI en lux. Moderado y estricto: 10.",
+          "custom_night_kelvin": "Moderado y estricto: 2200 K. El desplazamiento de color de la noche del hogar sigue aplicándose.",
+          "custom_task_exempt": "Activado: la capa Tarea no se limita por la noche (como en el perfil moderado)."
         }
       }
     }
@@ -245,7 +270,7 @@
           "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
           "bedtime_entity": "Opcional: un input_datetime o un sensor de hora, para una hora de acostarse que cambia cada día. Mientras dé una hora, sustituye a la hora de arriba.",
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
-          "profile": "Moderado es más cómodo por la noche-noche; estricto sigue las recomendaciones al pie de la letra.",
+          "profile": "Moderado es más cómodo por la noche; estricto sigue las recomendaciones al pie de la letra; personalizado usa sus propios valores (se piden en la página siguiente).",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía.",
           "manual_scope": "Solo lo que cambió: una lámpara atenuada a mano sigue el color de la estancia, una lámpara con otro color conserva su parte del brillo. La lámpara entera: cualquier cambio deja toda la lámpara al usuario, como antes.",
           "day_level": "Luminosidad de los objetivos de día de todas las estancias, en % de los valores por defecto (más de 100 % para más luz). Una estancia puede tener la suya.",
@@ -309,6 +334,30 @@
           "intercept": "Una lámpara encendida desde Home Assistant (app, asistente de voz, botón) se enciende directamente con el brillo y el color de la estancia, en una sola orden, en lugar de su último ajuste corregido un momento después.",
           "detect_outside_changes": "Un cambio de brillo o de color indicado por una lámpara encendida que nadie pidió desde Home Assistant (regulador, app del fabricante) cuenta como control manual, una vez terminada la transición de la lámpara."
         }
+      },
+      "custom_profile": {
+        "title": "Perfil personalizado",
+        "description": "Límites del perfil personalizado. El melanopic EDI es la parte de la luz que llega a los ojos y afecta al sueño (lux en el ojo). Los límites entran justo antes de la hora de dormir −3 h, pasan del primer valor al segundo entre −3 h y −1 h y se mantienen hasta la hora de dormir.",
+        "data": {
+          "custom_evening_edi": "Límite de luz 3 h antes de dormir",
+          "custom_late_edi": "Límite de luz desde 1 h antes de dormir",
+          "custom_evening_kelvin": "Blanco más frío 3 h antes de dormir",
+          "custom_late_kelvin": "Color desde 1 h antes de dormir",
+          "custom_night_edi_bedroom": "Límite nocturno en dormitorios",
+          "custom_night_edi_other": "Límite nocturno en otras estancias",
+          "custom_night_kelvin": "Color nocturno",
+          "custom_task_exempt": "Lámparas de tarea exentas"
+        },
+        "data_description": {
+          "custom_evening_edi": "Melanopic EDI en lux. Moderado: 30, estricto: 10. 1000: sin límite.",
+          "custom_late_edi": "Melanopic EDI en lux. Moderado y estricto: 10.",
+          "custom_evening_kelvin": "Temperatura de color más alta permitida 3 h antes de dormir. Moderado: 2400 K, estricto: 2200 K.",
+          "custom_late_kelvin": "Temperatura de color más alta desde 1 h antes de dormir (nunca más fría que el valor anterior). Moderado y estricto: 2200 K.",
+          "custom_night_edi_bedroom": "Melanopic EDI en lux entre la hora de dormir y el despertar. Moderado: 3, estricto: 1.",
+          "custom_night_edi_other": "Melanopic EDI en lux. Moderado y estricto: 10.",
+          "custom_night_kelvin": "Moderado y estricto: 2200 K. El desplazamiento de color de la noche del hogar sigue aplicándose.",
+          "custom_task_exempt": "Activado: la capa Tarea no se limita por la noche (como en el perfil moderado)."
+        }
       }
     }
   },
@@ -350,7 +399,8 @@
             "max_kelvin": "Blanco más frío",
             "bedtime": "Hora de dormir de la estancia",
             "morning_level": "Intensidad de la mañana",
-            "day_level": "Intensidad del día"
+            "day_level": "Intensidad del día",
+            "profile": "Perfil de la estancia"
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
@@ -372,7 +422,8 @@
             "max_kelvin": "Opcional. Sustituye el blanco más frío del hogar en esta estancia. Déjelo vacío para usar el del hogar.",
             "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar.",
             "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
-            "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar."
+            "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
+            "profile": "Opcional. Esta estancia usa este perfil circadiano en lugar del del hogar. Vacío: el del hogar."
           }
         },
         "reconfigure": {
@@ -407,7 +458,8 @@
             "max_kelvin": "Blanco más frío",
             "bedtime": "Hora de dormir de la estancia",
             "morning_level": "Intensidad de la mañana",
-            "day_level": "Intensidad del día"
+            "day_level": "Intensidad del día",
+            "profile": "Perfil de la estancia"
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
@@ -429,7 +481,8 @@
             "max_kelvin": "Opcional. Sustituye el blanco más frío del hogar en esta estancia. Déjelo vacío para usar el del hogar.",
             "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar.",
             "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
-            "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar."
+            "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
+            "profile": "Opcional. Esta estancia usa este perfil circadiano en lugar del del hogar. Vacío: el del hogar."
           }
         },
         "outdoor": {

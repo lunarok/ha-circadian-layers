@@ -22,6 +22,7 @@ from .defaults import (
     STRICT_EVENING_CCT_CAP,
     STRICT_EVENING_EDI_CAP,
     STRICT_NIGHT_EDI_CAP,
+    UNCAPPED_EDI,
     Layer,
     Phase,
 )
@@ -84,6 +85,43 @@ PROFILE_MODERATE = CircadianProfile(
     night_edi_cap_other_room=MODERATE_NIGHT_EDI_CAP[1],
     task_exempt=True,
 )
+
+
+def custom_profile(
+    *,
+    evening_edi: float,
+    late_edi: float,
+    evening_cct: float,
+    late_cct: float,
+    night_edi_sleeping_room: float,
+    night_edi_other_room: float,
+    night_cct: float,
+    task_exempt: bool,
+) -> CircadianProfile:
+    """Build a profile from the user's own values, on the moderate profile's shape.
+
+    The cap fades in before bedtime -3 h as in the other profiles, holds
+    ``evening_*`` at -3 h, moves to ``late_*`` at -1 h and keeps it until bedtime.
+    The colour ceiling never goes below the late value (a warmer evening point
+    than the late one would make the light get colder towards bedtime).
+    """
+    start, evening, late, end = (point[0] for point in MODERATE_EVENING_EDI_CAP)
+    first_cct = MODERATE_EVENING_CCT_CAP[0]
+    late_cct = min(late_cct, evening_cct)
+    return CircadianProfile(
+        name="custom",
+        evening_edi_cap=(
+            (start, UNCAPPED_EDI),
+            (evening, evening_edi),
+            (late, late_edi),
+            (end, late_edi),
+        ),
+        evening_cct_cap=(first_cct, (evening, evening_cct), (late, late_cct), (end, late_cct)),
+        night_edi_cap_sleeping_room=night_edi_sleeping_room,
+        night_edi_cap_other_room=night_edi_other_room,
+        task_exempt=task_exempt,
+        night_cct=night_cct,
+    )
 
 
 @dataclass(frozen=True)

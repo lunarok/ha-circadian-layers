@@ -92,6 +92,14 @@ Anwesenheit schaltet Arbeitslicht-Lampen nie ein: Eine Schreibtischlampe
 leuchtet nur, wenn jemand sie einschaltet (sie folgt dann Helligkeit und Farbe
 des Raums und geht mit ihm aus), oder in den Szenen Arbeiten und Putzen.
 
+Ein drittes Profil, **Benutzerdefiniert**, verwendet Ihre eigenen Werte: die
+Lichtgrenze 3 Stunden und 1 Stunde vor Schlafenszeit, das kälteste Weiß zu diesen
+beiden Zeitpunkten, die Nachtgrenzen (Schlafzimmer und andere Räume), die
+Nachtfarbe und ob Arbeitslampen ausgenommen sind. Wählen Sie es in den
+Haushaltseinstellungen; seine Werte werden auf der nächsten Seite abgefragt und
+starten bei denen des moderaten Profils. Ein Raum kann in seinen Einstellungen
+ein anderes Profil als der Haushalt verwenden (leer: das des Haushalts).
+
 ### Tagesphasen
 
 - **Nacht**: von der Schlafenszeit bis zur ersten erkannten Anwesenheit nach der

@@ -38,8 +38,31 @@ DEFAULT_MANUAL_TIMEOUT_MIN: Final = 60.0
 
 PROFILE_STRICT: Final = "strict"
 PROFILE_MODERATE: Final = "moderate"
-PROFILES: Final = (PROFILE_MODERATE, PROFILE_STRICT)
+PROFILE_CUSTOM: Final = "custom"
+PROFILES: Final = (PROFILE_MODERATE, PROFILE_STRICT, PROFILE_CUSTOM)
 DEFAULT_PROFILE: Final = PROFILE_MODERATE
+
+# Custom profile (household options): the moderate profile's shape with the
+# user's own values. Defaults are the moderate profile's.
+CONF_CUSTOM_EVENING_EDI: Final = "custom_evening_edi"
+CONF_CUSTOM_LATE_EDI: Final = "custom_late_edi"
+CONF_CUSTOM_EVENING_KELVIN: Final = "custom_evening_kelvin"
+CONF_CUSTOM_LATE_KELVIN: Final = "custom_late_kelvin"
+CONF_CUSTOM_NIGHT_EDI_BEDROOM: Final = "custom_night_edi_bedroom"
+CONF_CUSTOM_NIGHT_EDI_OTHER: Final = "custom_night_edi_other"
+CONF_CUSTOM_NIGHT_KELVIN: Final = "custom_night_kelvin"
+CONF_CUSTOM_TASK_EXEMPT: Final = "custom_task_exempt"
+CUSTOM_PROFILE_DEFAULTS: Final = {
+    CONF_CUSTOM_EVENING_EDI: 30.0,
+    CONF_CUSTOM_LATE_EDI: 10.0,
+    CONF_CUSTOM_EVENING_KELVIN: 2400.0,
+    CONF_CUSTOM_LATE_KELVIN: 2200.0,
+    CONF_CUSTOM_NIGHT_EDI_BEDROOM: 3.0,
+    CONF_CUSTOM_NIGHT_EDI_OTHER: 10.0,
+    CONF_CUSTOM_NIGHT_KELVIN: 2200.0,
+    CONF_CUSTOM_TASK_EXEMPT: True,
+}
+CUSTOM_PROFILE_KEYS: Final = tuple(CUSTOM_PROFILE_DEFAULTS)
 
 # Room subentry
 CONF_AREA: Final = "area"

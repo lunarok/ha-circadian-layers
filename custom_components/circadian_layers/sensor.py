@@ -136,6 +136,7 @@ class PhaseSensor(CircadianEntity, SensorEntity):
         )
         return {
             "bedtime": self.coordinator.bedtime.isoformat(),
+            "profile": self.coordinator.profile.name,
             "hours_to_bedtime": round(data.clock.hours_to_bedtime, 2),
             "sun_elevation": round(data.sun_elevation, 1),
             "sun_rising": data.sun_rising,
@@ -228,6 +229,7 @@ class DecisionSensor(RoomEntity, SensorEntity):
             if decision.threshold_lux is not None
             else None,
             "scene": self.coordinator.controls[self.room_id].scene.value,
+            "profile": self.coordinator.profile_for(self.room).name,
             "edi_capped": state.plan.capped,
             "not_allowed_by": state.not_allowed_by,
             "manual_lamps": list(state.manual_lamps),

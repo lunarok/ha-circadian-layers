@@ -122,7 +122,8 @@
     "profile": {
       "options": {
         "strict": "Strict recommendations",
-        "moderate": "Moderate"
+        "moderate": "Moderate",
+        "custom": "Custom"
       }
     },
     "night_without_night_lamp": {
@@ -202,7 +203,7 @@
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
           "bedtime_entity": "Optional: an input_datetime or a time sensor for a bedtime that changes every day. While it gives a time, it replaces the bedtime above.",
           "wake_time": "The night ends at the first presence detected after this time.",
-          "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
+          "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter; custom uses your own values (asked on the next page).",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties.",
           "manual_scope": "Only what changed: a lamp dimmed by hand keeps following the room's colour, a lamp given another colour keeps its share of the brightness. Everything: any change leaves the whole lamp alone, as before.",
           "day_level": "Brightness of the day targets of every room, in % of the defaults (above 100 % for more light). A room can set its own.",
@@ -211,6 +212,30 @@
           "max_kelvin": "Optional ceiling on the colour temperature, in kelvin, for every room (during the day the light goes up to 5000 K). A room can set its own. Leave empty for no ceiling.",
           "morning_level": "Brightness of the morning targets of every room (after the wake-up, while the sun is still low), in % of the default day targets. A room can set its own.",
           "off_delay": "Minutes without presence before the light goes off, in every room. A room can set its own."
+        }
+      },
+      "custom_profile": {
+        "title": "Custom profile",
+        "description": "Limits of the custom profile. Melanopic EDI is the part of the light that reaches the eyes and affects sleep (lux at the eye). The limits fade in just before bedtime −3 h, move from the first value to the second between −3 h and −1 h, then hold until bedtime.",
+        "data": {
+          "custom_evening_edi": "Light limit 3 h before bedtime",
+          "custom_late_edi": "Light limit from 1 h before bedtime",
+          "custom_evening_kelvin": "Coldest white 3 h before bedtime",
+          "custom_late_kelvin": "Colour from 1 h before bedtime",
+          "custom_night_edi_bedroom": "Night limit in bedrooms",
+          "custom_night_edi_other": "Night limit in other rooms",
+          "custom_night_kelvin": "Night colour",
+          "custom_task_exempt": "Task lamps exempt"
+        },
+        "data_description": {
+          "custom_evening_edi": "Melanopic EDI in lux. Moderate: 30, strict: 10. 1000: no limit.",
+          "custom_late_edi": "Melanopic EDI in lux. Moderate and strict: 10.",
+          "custom_evening_kelvin": "Highest colour temperature allowed 3 h before bedtime. Moderate: 2400 K, strict: 2200 K.",
+          "custom_late_kelvin": "Highest colour temperature from 1 h before bedtime (never colder than the value above). Moderate and strict: 2200 K.",
+          "custom_night_edi_bedroom": "Melanopic EDI in lux between bedtime and waking. Moderate: 3, strict: 1.",
+          "custom_night_edi_other": "Melanopic EDI in lux. Moderate and strict: 10.",
+          "custom_night_kelvin": "Moderate and strict: 2200 K. The household evening colour shift still applies.",
+          "custom_task_exempt": "On: the Task layer is not limited in the evening (as in the moderate profile)."
         }
       }
     }
@@ -245,7 +270,7 @@
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
           "bedtime_entity": "Optional: an input_datetime or a time sensor for a bedtime that changes every day. While it gives a time, it replaces the bedtime above.",
           "wake_time": "The night ends at the first presence detected after this time.",
-          "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
+          "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter; custom uses your own values (asked on the next page).",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties.",
           "manual_scope": "Only what changed: a lamp dimmed by hand keeps following the room's colour, a lamp given another colour keeps its share of the brightness. Everything: any change leaves the whole lamp alone, as before.",
           "day_level": "Brightness of the day targets of every room, in % of the defaults (above 100 % for more light). A room can set its own.",
@@ -309,6 +334,30 @@
           "intercept": "A lamp switched on through Home Assistant (app, voice assistant, button) lights up straight at the room's brightness and colour, in one command, instead of its last setting corrected a moment later.",
           "detect_outside_changes": "A brightness or colour change reported by a lit lamp that nobody asked for through Home Assistant (a dimmer, the maker's app) counts as manual control, once the lamp's own transition is over."
         }
+      },
+      "custom_profile": {
+        "title": "Custom profile",
+        "description": "Limits of the custom profile. Melanopic EDI is the part of the light that reaches the eyes and affects sleep (lux at the eye). The limits fade in just before bedtime −3 h, move from the first value to the second between −3 h and −1 h, then hold until bedtime.",
+        "data": {
+          "custom_evening_edi": "Light limit 3 h before bedtime",
+          "custom_late_edi": "Light limit from 1 h before bedtime",
+          "custom_evening_kelvin": "Coldest white 3 h before bedtime",
+          "custom_late_kelvin": "Colour from 1 h before bedtime",
+          "custom_night_edi_bedroom": "Night limit in bedrooms",
+          "custom_night_edi_other": "Night limit in other rooms",
+          "custom_night_kelvin": "Night colour",
+          "custom_task_exempt": "Task lamps exempt"
+        },
+        "data_description": {
+          "custom_evening_edi": "Melanopic EDI in lux. Moderate: 30, strict: 10. 1000: no limit.",
+          "custom_late_edi": "Melanopic EDI in lux. Moderate and strict: 10.",
+          "custom_evening_kelvin": "Highest colour temperature allowed 3 h before bedtime. Moderate: 2400 K, strict: 2200 K.",
+          "custom_late_kelvin": "Highest colour temperature from 1 h before bedtime (never colder than the value above). Moderate and strict: 2200 K.",
+          "custom_night_edi_bedroom": "Melanopic EDI in lux between bedtime and waking. Moderate: 3, strict: 1.",
+          "custom_night_edi_other": "Melanopic EDI in lux. Moderate and strict: 10.",
+          "custom_night_kelvin": "Moderate and strict: 2200 K. The household evening colour shift still applies.",
+          "custom_task_exempt": "On: the Task layer is not limited in the evening (as in the moderate profile)."
+        }
       }
     }
   },
@@ -350,7 +399,8 @@
             "max_kelvin": "Coldest white",
             "bedtime": "Room bedtime",
             "morning_level": "Morning intensity",
-            "day_level": "Day intensity"
+            "day_level": "Day intensity",
+            "profile": "Room profile"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -372,7 +422,8 @@
             "max_kelvin": "Optional. Replaces the household coldest white in this room. Leave empty to use the household one.",
             "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one.",
             "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
-            "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one."
+            "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one.",
+            "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's."
           }
         },
         "reconfigure": {
@@ -407,7 +458,8 @@
             "max_kelvin": "Coldest white",
             "bedtime": "Room bedtime",
             "morning_level": "Morning intensity",
-            "day_level": "Day intensity"
+            "day_level": "Day intensity",
+            "profile": "Room profile"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -429,7 +481,8 @@
             "max_kelvin": "Optional. Replaces the household coldest white in this room. Leave empty to use the household one.",
             "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one.",
             "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
-            "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one."
+            "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one.",
+            "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's."
           }
         },
         "outdoor": {
