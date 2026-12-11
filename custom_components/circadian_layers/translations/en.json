@@ -688,6 +688,20 @@
           "description": "Brightness, colour or both (default)."
         }
       }
+    },
+    "recalibrate": {
+      "name": "Recalibrate the lamps",
+      "description": "Measures what each lamp of the rooms adds to the room's own light sensor: every lamp is switched off, then each one alone goes to full output for a moment, and they are put back as they were. Best done after dark. Daylight compensation can start at once.",
+      "fields": {
+        "area": {
+          "name": "Areas",
+          "description": "Rooms to measure (they need their own light sensor)."
+        },
+        "forget": {
+          "name": "Forget",
+          "description": "Forget what the rooms learned instead of measuring (learning starts again)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -699,6 +713,15 @@
     },
     "no_lamp": {
       "message": "None of these lights is a lamp of a Circadian Layers room."
+    },
+    "no_own_sensor": {
+      "message": "{room} has no light sensor of its own to measure the lamps with."
+    },
+    "no_lamp_to_measure": {
+      "message": "{room} has no lamp that answers to measure."
+    },
+    "recalibration_failed": {
+      "message": "The light sensor of {room} did not answer: the lamps were put back as they were."
     }
   },
   "issues": {

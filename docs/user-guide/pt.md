@@ -356,6 +356,12 @@ Serviços:
   lâmpadas (ou só o seu brilho ou a sua cor) em controlo manual, como se
   tivessem sido alteradas à mão, ou devolve-as ao automático com **Manual**
   desligado.
+- **Recalibrar as lâmpadas** (`circadian_layers.recalibrate`): mede o que
+  cada lâmpada das divisões acrescenta ao sensor de luz próprio da divisão.
+  Todas as lâmpadas apagam, depois cada uma sozinha passa um momento à potência
+  máxima, e voltam a ficar como estavam. De preferência depois de escurecer. A
+  compensação da luz do dia pode então começar de imediato. Com **Esquecer**,
+  as divisões esquecem antes o que aprenderam.
 
 Quando uma lâmpada passa a controlo manual, o Home Assistant emite o evento
 `circadian_layers_manual_control`, com `entity_id`, `room`, `area_id` e `parts`
@@ -390,7 +396,8 @@ acender.
 Antes de começar, a divisão aprende o que cada uma das suas lâmpadas acrescenta
 ao sensor. Depois de o céu escurecer, cada leitura estável (lâmpadas sem
 alterações há 90 segundos) é uma amostra; a compensação começa após 3 leituras
-com potências de lâmpadas diferentes, normalmente ao fim de algumas noites. O
+com potências de lâmpadas diferentes, normalmente ao fim de algumas noites,
+ou de imediato com o serviço **Recalibrar as lâmpadas**. O
 sensor de diagnóstico da divisão mostra `daylight_compensation` (off,
 no_own_sensor, learning ou active), `daylight_lux` (a luz do dia que as lâmpadas
 não têm de dar) e, para cada lâmpada, `sensor_lux_per_1000_lm`.

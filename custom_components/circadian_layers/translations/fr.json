@@ -688,6 +688,20 @@
           "description": "Luminosité, couleur ou les deux (par défaut)."
         }
       }
+    },
+    "recalibrate": {
+      "name": "Réétalonner les lampes",
+      "description": "Mesure ce que chaque lampe des pièces ajoute au capteur de lumière propre de la pièce : toutes les lampes s'éteignent, puis chacune seule passe un instant à pleine puissance, et elles sont remises comme avant. De préférence après la nuit tombée. La compensation de la lumière du jour peut démarrer tout de suite.",
+      "fields": {
+        "area": {
+          "name": "Zones",
+          "description": "Pièces à mesurer (il leur faut leur propre capteur de lumière)."
+        },
+        "forget": {
+          "name": "Oublier",
+          "description": "Oublie ce que les pièces ont appris au lieu de mesurer (l'apprentissage recommence)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -699,6 +713,15 @@
     },
     "no_lamp": {
       "message": "Aucune de ces lumières n'est une lampe d'une pièce de Circadian Layers."
+    },
+    "no_own_sensor": {
+      "message": "{room} n'a pas de capteur de lumière propre pour mesurer les lampes."
+    },
+    "no_lamp_to_measure": {
+      "message": "{room} n'a aucune lampe qui répond à mesurer."
+    },
+    "recalibration_failed": {
+      "message": "Le capteur de lumière de {room} n'a pas répondu : les lampes ont été remises comme avant."
     }
   },
   "issues": {

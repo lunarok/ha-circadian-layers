@@ -377,6 +377,12 @@ Services :
   met des lampes (ou seulement leur luminosité ou leur couleur) en contrôle
   manuel, comme si on les avait changées à la main, ou les rend à l'automatique
   avec **Manuel** désactivé.
+- **Réétalonner les lampes** (`circadian_layers.recalibrate`) : mesure ce que
+  chaque lampe des pièces ajoute au capteur de lumière propre de la pièce.
+  Toutes les lampes s'éteignent, puis chacune seule passe un instant à pleine
+  puissance, et elles sont remises comme avant. De préférence après la nuit
+  tombée. La compensation de la lumière du jour peut alors démarrer tout de
+  suite. Avec **Oublier**, les pièces oublient plutôt ce qu'elles ont appris.
 
 Quand une lampe passe en contrôle manuel, Home Assistant émet l'événement
 `circadian_layers_manual_control`, avec `entity_id`, `room`, `area_id` et
@@ -414,7 +420,7 @@ Avant de démarrer, la pièce apprend ce que chacune de ses lampes ajoute au
 capteur. Une fois la nuit tombée, chaque mesure stable (lampes inchangées
 depuis 90 secondes) est un échantillon ; la compensation démarre après 3 mesures
 avec des puissances de lampes différentes, en général au bout de quelques
-soirées. Le capteur de diagnostic de la pièce affiche `daylight_compensation`
+soirées, ou tout de suite avec le service **Réétalonner les lampes**. Le capteur de diagnostic de la pièce affiche `daylight_compensation`
 (off, no_own_sensor, learning ou active), `daylight_lux` (la lumière du jour que
 les lampes n'ont pas à fournir) et, pour chaque lampe, `sensor_lux_per_1000_lm`.
 
