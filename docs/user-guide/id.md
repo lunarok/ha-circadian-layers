@@ -197,10 +197,8 @@ tertaut yang berpenghuni** (20 % dari targetnya secara bawaan, pada lampu
 ambien; 0 mematikannya), dan mati bersama ruangan itu. Sensor **Keputusan**
 lalu menampilkan "Ruangan tertaut menyala".
 
-**Grup lampu** (grup Zigbee2MQTT, deCONZ, atau Home Assistant) yang berkedip
-saat dinyalakan: opsi lampu **Kirim kecerahan dan warna terpisah** mengirim dua
-perintah, seperti opsi serupa di Adaptive Lighting. Opsi ini aktif secara
-bawaan untuk grup.
+**Grup lampu** (grup Zigbee2MQTT, deCONZ, atau Home Assistant): lihat
+*Jaringan Zigbee dan grup* di *Kendali lampu*.
 
 **Lampu dengan cahaya aksen** (cincin RGB di sekitar panel putih lampu
 langit-langit, misalnya AwoX): warna menyalakan cincin, bukan panelnya. Opsi
@@ -282,7 +280,7 @@ mengkalibrasinya sendiri.
 - **Menyalakan**: saat ada orang dan ruangan lebih gelap dari targetnya, lampu
   menyala pada tingkat dan warna yang direncanakan (transisi 1 detik).
 - **Mengikuti hari**: selama ruangan terang, lampu mengikuti rencana setiap
-  menit dengan transisi lambat (5 detik). Perintah hanya dikirim jika
+  menit dengan transisi lambat (bawaan 30 detik). Perintah hanya dikirim jika
   perubahannya terlihat.
 - **Tetap menyala**: setelah dinyalakan, ruangan tetap terang selama ada orang,
   walaupun sensor cahaya melihat cukup cahaya, karena sensor melihat lampu itu
@@ -331,6 +329,40 @@ nilainya menggantikan waktu tidur tetap, dan sensor **Fase sirkadian**
 menampilkan waktu yang dipakai. Layanan **Mulai waktu tidur** berbeda: layanan
 ini tidak menggeser waktu tidur, melainkan menyalakan mode tidur (malam di
 mana-mana) sekarang atau pada jam yang diberikan, untuk satu malam.
+
+### Jaringan Zigbee dan grup
+
+Perintah ke **grup** Zigbee (Zigbee2MQTT, deCONZ) adalah broadcast: perintah
+itu melintasi seluruh jaringan, dan koordinator Zigbee hanya menampung sedikit
+broadcast sekaligus, masing-masing selama beberapa detik. Terlalu banyak
+sekaligus (beberapa grup disesuaikan pada detik yang sama, kecerahan dan warna
+dikirim bersamaan) dan koordinator kehilangan sebagian: Zigbee2MQTT lalu
+mencatat galat `dataRequestExt` dan lampu melewatkan satu langkah.
+
+Circadian Layers mengatur ritme perintahnya:
+
+- grup dikenali dari daftar anggotanya (`group_entities`, `entity_id`) atau
+  dari model perangkatnya ("Group" di Zigbee2MQTT); opsi lampu **Grup lampu**
+  memaksa pilihan ke salah satu arah;
+- grup menerima kecerahan, lalu warna setelah setengah transisi berlalu, dan
+  hanya properti yang berubah secara terlihat (5/255 untuk kecerahan, 100 K
+  untuk warna);
+- semua perintah rumah melewati satu antrean: minimal 300 ms antara dua
+  perintah, paling banyak 4 perintah grup per 10 detik, menyalakan dan
+  mematikan lebih dulu;
+- penyesuaian bertahap tiap ruangan digeser dengan jeda tetap (0 sampai 45
+  detik), agar ruangan tidak mengirim pada detik yang sama; lampu yang masih
+  dalam transisi tidak menerima perintah baru, kecuali keputusannya berubah
+  (menyalakan, mematikan, adegan, mode tidur).
+
+Pengaturan, di **Konfigurasi > Perintah ke lampu**: transisi penyesuaian
+(30 detik; 30 sampai 45 detik cocok untuk grup), jeda tambahan antara
+kecerahan dan warna (0 ms), selang minimal antara dua perintah (300 ms), dan
+perintah grup per 10 detik (4). Jika galat masih muncul, perpanjang transisi,
+turunkan batas grup, atau kendalikan bohlam satu per satu alih-alih grupnya
+(setiap perintah lalu hanya mencapai satu lampu, tanpa broadcast). Diagnostik
+integrasi (**Unduh diagnostik**) menampilkan perintah yang dikirim, ditahan,
+diganti, dan ditolak, serta lonjakan terbesar dalam 10 detik.
 
 ## Nilai bawaan
 

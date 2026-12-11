@@ -192,7 +192,8 @@
         "title": "Definições da casa",
         "menu_options": {
           "settings": "Hora de deitar, acordar e perfil",
-          "fallbacks": "Sensores de luz de recurso"
+          "fallbacks": "Sensores de luz de recurso",
+          "commands": "Comandos às lâmpadas (Zigbee)"
         }
       },
       "settings": {
@@ -254,6 +255,22 @@
           "lux_at_100": "Só nível 0-100 %.",
           "cloud_attenuation": "Só nebulosidade: parte da luz do dia que um céu totalmente encoberto retira (0,75 na fórmula habitual, que sobrestima os céus de inverno).",
           "cloud_exponent": "Só nebulosidade: 3,4 na fórmula habitual."
+        }
+      },
+      "commands": {
+        "title": "Comandos às lâmpadas",
+        "description": "O ritmo de envio dos comandos às lâmpadas. Um comando a um grupo Zigbee é um broadcast em toda a rede, e um coordenador Zigbee só mantém alguns em curso: demasiados de uma vez e alguns perdem-se. Estas definições valem para toda a casa.",
+        "data": {
+          "adapt_transition": "Transição de adaptação",
+          "split_delay_ms": "Atraso adicional entre brilho e cor",
+          "command_interval_ms": "Intervalo mínimo entre dois comandos",
+          "group_budget": "Comandos de grupo por 10 segundos"
+        },
+        "data_description": {
+          "adapt_transition": "Duração das mudanças graduais de uma lâmpada acesa, em segundos. Mais longa é mais suave e envia menos comandos: 30 a 45 s convêm aos grupos Zigbee. O acendimento mantém 1 s. Uma lâmpada não recebe nova adaptação antes do fim da sua transição.",
+          "split_delay_ms": "Para os grupos, brilho e cor seguem em dois comandos: a cor espera metade da transição mais este atraso (como o «send split delay» do Adaptive Lighting).",
+          "command_interval_ms": "Todas as divisões juntas. 300 ms convêm à maioria das redes Zigbee; 0 envia de imediato.",
+          "group_budget": "No máximo este número de comandos para grupos em 10 s deslizantes; os outros esperam alguns segundos. Acender nunca é retido; apagar vai primeiro. 0: sem limite."
         }
       }
     }
@@ -424,7 +441,7 @@
             "onoff_min_need": "Necessidade mínima (lâmpadas liga/desliga)",
             "gamma": "Curva de regulação",
             "prefer_red": "Vermelho em vez de branco quente à noite",
-            "separate_commands": "Enviar brilho e cor em separado",
+            "separate_commands": "Grupo de lâmpadas (um comando chega a várias lâmpadas)",
             "white_only": "Só branco (a cor acende uma fonte de destaque)"
           },
           "data_description": {
@@ -439,7 +456,7 @@
             "onoff_min_need": "Apenas para lâmpadas sem regulação (relé, módulo de interruptor): a lâmpada só acende, na potência máxima, se a divisão ainda precisar de pelo menos esta parte do seu próprio fluxo depois das lâmpadas reguláveis no máximo. A 100 % (por omissão) nunca dá mais do que a necessidade; a 80 %, até 125 %; caso contrário fica apagada e as outras lâmpadas assumem.",
             "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
             "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente.",
-            "separate_commands": "Para grupos de lâmpadas (Zigbee2MQTT, deCONZ, grupos do Home Assistant) que piscam quando brilho e cor chegam num só comando: são enviados dois comandos, como com a opção do Adaptive Lighting. Ativado por omissão para os grupos.",
+            "separate_commands": "Para grupos de lâmpadas (Zigbee2MQTT, deCONZ, grupos do Home Assistant): brilho e cor seguem em dois comandos espaçados, só quando a mudança é bem visível, e dentro do orçamento de grupos da casa (ver Comandos às lâmpadas). Detetado por omissão.",
             "white_only": "Para lâmpadas cuja cor acende uma fonte separada, como um anel RGB à volta de um painel branco de teto (AwoX, por exemplo): a lâmpada só recebe uma temperatura de cor, limitada à mais quente, nunca uma cor, para que a luz principal fique acesa. Ativado por omissão para os modelos conhecidos."
           }
         },

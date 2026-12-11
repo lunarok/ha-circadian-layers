@@ -192,7 +192,8 @@
         "title": "Ajustes del hogar",
         "menu_options": {
           "settings": "Hora de acostarse, despertar y perfil",
-          "fallbacks": "Sensores de luz de respaldo"
+          "fallbacks": "Sensores de luz de respaldo",
+          "commands": "Órdenes a las lámparas (Zigbee)"
         }
       },
       "settings": {
@@ -254,6 +255,22 @@
           "lux_at_100": "Solo nivel 0-100 %.",
           "cloud_attenuation": "Solo nubosidad: parte de la luz del día que quita un cielo totalmente cubierto (0,75 en la fórmula habitual, que sobrestima los cielos de invierno).",
           "cloud_exponent": "Solo nubosidad: 3,4 en la fórmula habitual."
+        }
+      },
+      "commands": {
+        "title": "Órdenes a las lámparas",
+        "description": "El ritmo de envío de órdenes a las lámparas. Una orden a un grupo Zigbee es un broadcast en toda la red, y un coordinador Zigbee solo mantiene unos pocos en curso: demasiados a la vez y algunos se pierden. Estos ajustes valen para todo el hogar.",
+        "data": {
+          "adapt_transition": "Transición de adaptación",
+          "split_delay_ms": "Retardo adicional entre brillo y color",
+          "command_interval_ms": "Intervalo mínimo entre dos órdenes",
+          "group_budget": "Órdenes de grupo cada 10 segundos"
+        },
+        "data_description": {
+          "adapt_transition": "Duración de los cambios progresivos de una lámpara encendida, en segundos. Más larga es más suave y envía menos órdenes: de 30 a 45 s convienen a los grupos Zigbee. El encendido mantiene 1 s. Una lámpara no recibe una nueva adaptación antes de que termine su transición.",
+          "split_delay_ms": "Para los grupos, brillo y color van en dos órdenes: el color espera la mitad de la transición más este retardo (como el «send split delay» de Adaptive Lighting).",
+          "command_interval_ms": "Todas las estancias juntas. 300 ms convienen a la mayoría de redes Zigbee; 0 envía enseguida.",
+          "group_budget": "Como mucho este número de órdenes a grupos en 10 s móviles; las demás esperan unos segundos. El encendido nunca se retiene; el apagado va primero. 0: sin límite."
         }
       }
     }
@@ -424,7 +441,7 @@
             "onoff_min_need": "Necesidad mínima (lámparas de encendido/apagado)",
             "gamma": "Curva de regulación",
             "prefer_red": "Rojo en lugar de blanco cálido por la noche",
-            "separate_commands": "Enviar brillo y color por separado",
+            "separate_commands": "Grupo de lámparas (una orden llega a varias lámparas)",
             "white_only": "Solo blanco (el color enciende una fuente de acento)"
           },
           "data_description": {
@@ -439,7 +456,7 @@
             "onoff_min_need": "Solo para lámparas sin regulación (relé, módulo de interruptor): la lámpara solo se enciende, a plena potencia, si la estancia aún necesita al menos esta parte de su propio flujo una vez las lámparas regulables al máximo. Al 100 % (por defecto) nunca da más de lo necesario; al 80 %, hasta el 125 %; si no, se queda apagada y las demás lámparas toman el relevo.",
             "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo.",
             "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido.",
-            "separate_commands": "Para grupos de lámparas (Zigbee2MQTT, deCONZ, grupos de Home Assistant) que parpadean cuando brillo y color llegan en un solo comando: se envían dos comandos, como con la opción de Adaptive Lighting. Activado por defecto para los grupos.",
+            "separate_commands": "Para grupos de lámparas (Zigbee2MQTT, deCONZ, grupos de Home Assistant): brillo y color van en dos órdenes espaciadas, solo cuando el cambio se ve claramente, y dentro del presupuesto de grupos del hogar (ver Órdenes a las lámparas). Detectado por defecto.",
             "white_only": "Para lámparas cuyo color enciende una fuente aparte, como un anillo RGB alrededor de un panel blanco de techo (AwoX, por ejemplo): la lámpara solo recibe una temperatura de color, limitada a la más cálida, nunca un color, para que la luz principal siga encendida. Activado por defecto para los modelos conocidos."
           }
         },

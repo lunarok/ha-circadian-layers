@@ -123,9 +123,10 @@ async def test_state_survives_a_restart(
 
 
 async def test_groups_get_brightness_then_colour(
-    hass: HomeAssistant, setup: MockConfigEntry, light_calls
+    hass: HomeAssistant, setup: MockConfigEntry, light_calls, freezer: FrozenDateTimeFactory
 ):
-    # A Zigbee2MQTT group: its lamps flash when both come in one command.
+    # A Zigbee2MQTT group: its lamps flash when both come in one command, and
+    # two broadcasts at once overload the coordinator.
     hass.states.async_set(
         CEILING,
         STATE_OFF,
@@ -137,13 +138,15 @@ async def test_groups_get_brightness_then_colour(
             "group_entities": ["light.spot_1", "light.spot_2"],
         },
     )
-    assert await hass.config_entries.async_reload(setup.entry_id)
-    await hass.async_block_till_done()
+    # No reload: the group is recognised from its current state.
     await set_state(hass, MOTION, STATE_ON, device_class="motion")
     ceiling = [c.data for c in light_calls["turn_on"] if c.data["entity_id"] == CEILING]
-    assert len(ceiling) == 2
+    assert len(ceiling) == 1
     assert "brightness" in ceiling[0]
     assert "color_temp_kelvin" not in ceiling[0]
+    await tick(hass, freezer, 1 / 60)  # the colour waits for the brightness
+    ceiling = [c.data for c in light_calls["turn_on"] if c.data["entity_id"] == CEILING]
+    assert len(ceiling) == 2
     assert "color_temp_kelvin" in ceiling[1]
     assert "brightness" not in ceiling[1]
     assert ceiling[0]["transition"] == ceiling[1]["transition"] == 0.5

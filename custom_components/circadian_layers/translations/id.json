@@ -192,7 +192,8 @@
         "title": "Pengaturan rumah",
         "menu_options": {
           "settings": "Waktu tidur, bangun, dan profil",
-          "fallbacks": "Sensor cahaya cadangan"
+          "fallbacks": "Sensor cahaya cadangan",
+          "commands": "Perintah ke lampu (Zigbee)"
         }
       },
       "settings": {
@@ -254,6 +255,22 @@
           "lux_at_100": "Hanya level 0-100 %.",
           "cloud_attenuation": "Hanya tutupan awan: bagian cahaya siang yang dihilangkan langit mendung penuh (0,75 pada rumus biasa, yang melebih-lebihkan langit musim dingin).",
           "cloud_exponent": "Hanya tutupan awan: 3,4 pada rumus biasa."
+        }
+      },
+      "commands": {
+        "title": "Perintah ke lampu",
+        "description": "Kecepatan pengiriman perintah ke lampu. Perintah ke grup Zigbee adalah broadcast ke seluruh jaringan, dan koordinator Zigbee hanya menampung sedikit broadcast sekaligus: terlalu banyak sekaligus dan sebagian hilang. Pengaturan ini berlaku untuk seluruh rumah.",
+        "data": {
+          "adapt_transition": "Transisi penyesuaian",
+          "split_delay_ms": "Jeda tambahan antara kecerahan dan warna",
+          "command_interval_ms": "Selang minimal antara dua perintah",
+          "group_budget": "Perintah grup per 10 detik"
+        },
+        "data_description": {
+          "adapt_transition": "Lama perubahan bertahap lampu yang menyala, dalam detik. Lebih lama lebih halus dan mengirim lebih sedikit perintah: 30 sampai 45 detik cocok untuk grup Zigbee. Menyalakan tetap 1 detik. Lampu tidak menerima penyesuaian baru sebelum transisinya selesai.",
+          "split_delay_ms": "Untuk grup, kecerahan dan warna dikirim dalam dua perintah: warna menunggu setengah transisi ditambah jeda ini (seperti “send split delay” Adaptive Lighting).",
+          "command_interval_ms": "Semua ruangan bersama. 300 ms cocok untuk sebagian besar jaringan Zigbee; 0 langsung mengirim.",
+          "group_budget": "Paling banyak sejumlah ini perintah ke grup dalam 10 detik bergulir; sisanya menunggu beberapa detik. Menyalakan tidak pernah ditahan; mematikan didahulukan. 0: tanpa batas."
         }
       }
     }
@@ -424,7 +441,7 @@
             "onoff_min_need": "Kebutuhan minimum (lampu nyala/mati)",
             "gamma": "Kurva peredupan",
             "prefer_red": "Merah, bukan putih hangat, di malam hari",
-            "separate_commands": "Kirim kecerahan dan warna terpisah",
+            "separate_commands": "Grup lampu (satu perintah mencapai beberapa lampu)",
             "white_only": "Hanya putih (warna menyalakan sumber aksen)"
           },
           "data_description": {
@@ -439,7 +456,7 @@
             "onoff_min_need": "Hanya untuk lampu yang tidak bisa diredupkan (relai, modul sakelar): lampu menyala penuh hanya jika ruangan masih membutuhkan setidaknya bagian ini dari keluarannya sendiri setelah lampu yang bisa diredupkan menyala penuh. Pada 100 % (bawaan) lampu tidak pernah memberi lebih dari kebutuhan; pada 80 %, hingga 125 %; jika tidak, lampu tetap mati dan lampu lain mengambil alih.",
             "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
             "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat.",
-            "separate_commands": "Untuk grup lampu (Zigbee2MQTT, deCONZ, grup Home Assistant) yang berkedip saat kecerahan dan warna datang dalam satu perintah: dua perintah dikirim, seperti opsi Adaptive Lighting. Aktif secara bawaan untuk grup.",
+            "separate_commands": "Untuk grup lampu (Zigbee2MQTT, deCONZ, grup Home Assistant): kecerahan dan warna dikirim dalam dua perintah berjeda, hanya jika perubahannya jelas terlihat, dan dalam batas grup rumah (lihat Perintah ke lampu). Terdeteksi secara bawaan.",
             "white_only": "Untuk lampu yang warnanya menyalakan sumber terpisah, seperti cincin RGB di sekitar panel putih lampu langit-langit (misalnya AwoX): lampu hanya menerima suhu warna, dibatasi pada yang paling hangat, tidak pernah warna, agar cahaya utama tetap menyala. Aktif secara bawaan untuk model yang dikenal."
           }
         },

@@ -1,10 +1,12 @@
 import pytest
 
 from custom_components.circadian_layers.engine.apply import (
+    GROUP_STEPS,
     NIGHT_RED_XY,
     OFF,
     LampCapabilities,
     LampCommand,
+    changed_parts,
     kelvin_to_xy,
     lamp_command,
     visible_change,
@@ -98,3 +100,17 @@ def test_brightness_only_lamp_never_gets_a_colour():
     assert command.brightness is not None
     assert command.kelvin is None
     assert command.xy is None
+
+
+def test_groups_need_larger_changes():
+    current = LampCommand(True, 100, kelvin=3000)
+    assert visible_change(current, LampCommand(True, 104, kelvin=3000))
+    assert not visible_change(current, LampCommand(True, 104, kelvin=3080), GROUP_STEPS)
+    assert changed_parts(current, LampCommand(True, 101, kelvin=3100), GROUP_STEPS) == (
+        False,
+        True,
+    )
+    assert changed_parts(current, LampCommand(True, 106, kelvin=3020), GROUP_STEPS) == (
+        True,
+        False,
+    )

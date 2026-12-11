@@ -53,6 +53,7 @@ from .calibration import (
 from .const import (
     ALLOW_ENTITY_DOMAINS,
     BEDTIME_ENTITY_DOMAINS,
+    CONF_ADAPT_TRANSITION,
     CONF_ALLOW_ENTITY,
     CONF_ALLOWED_FROM,
     CONF_ALLOWED_UNTIL,
@@ -61,11 +62,13 @@ from .const import (
     CONF_BEDTIME_ENTITY,
     CONF_CLOUD_ATTENUATION,
     CONF_CLOUD_EXPONENT,
+    CONF_COMMAND_INTERVAL,
     CONF_ENABLED,
     CONF_ENTITY,
     CONF_EVENING_KELVIN_SHIFT,
     CONF_FALLBACKS,
     CONF_GAMMA,
+    CONF_GROUP_BUDGET,
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_FALLBACK,
     CONF_ILLUMINANCE_SENSOR,
@@ -98,6 +101,7 @@ from .const import (
     CONF_SCHEDULE_FROM,
     CONF_SCHEDULE_UNTIL,
     CONF_SEPARATE_COMMANDS,
+    CONF_SPLIT_DELAY,
     CONF_STALE_MIN,
     CONF_SURFACE,
     CONF_TRANSMISSION,
@@ -106,8 +110,11 @@ from .const import (
     CONF_WAKE_TIME,
     CONF_WATTS,
     CONF_WHITE_ONLY,
+    DEFAULT_ADAPT_TRANSITION_S,
     DEFAULT_BEDTIME,
+    DEFAULT_COMMAND_INTERVAL_MS,
     DEFAULT_GAMMA,
+    DEFAULT_GROUP_BUDGET,
     DEFAULT_LAMP_KIND,
     DEFAULT_LAYER,
     DEFAULT_LEVEL_PCT,
@@ -117,6 +124,7 @@ from .const import (
     DEFAULT_OFF_DELAY_MIN,
     DEFAULT_ONOFF_THRESHOLD_PCT,
     DEFAULT_PROFILE,
+    DEFAULT_SPLIT_DELAY_MS,
     DEFAULT_STALE_MIN,
     DEFAULT_SURFACE,
     DEFAULT_USAGE,
@@ -150,9 +158,9 @@ from .lamps import (
     area_lights,
     attach_area_lights,
     attached_elsewhere,
+    detect_group,
     guess_values,
     has_separate_colour_light,
-    is_light_group,
     room_lamps,
 )
 from .lamps import enabled as lamp_enabled
@@ -220,6 +228,27 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_EVENING_KELVIN_SHIFT, default=values.get(CONF_EVENING_KELVIN_SHIFT, 0)
             ): _number(min=-600, max=600, step=50, unit="K"),
+        }
+    )
+
+
+def _commands_schema(values: dict[str, Any]) -> vol.Schema:
+    return vol.Schema(
+        {
+            vol.Required(
+                CONF_ADAPT_TRANSITION,
+                default=values.get(CONF_ADAPT_TRANSITION, DEFAULT_ADAPT_TRANSITION_S),
+            ): _number(min=0, max=120, step=1, unit="s"),
+            vol.Required(
+                CONF_SPLIT_DELAY, default=values.get(CONF_SPLIT_DELAY, DEFAULT_SPLIT_DELAY_MS)
+            ): _number(min=0, max=10000, step=50, unit="ms"),
+            vol.Required(
+                CONF_COMMAND_INTERVAL,
+                default=values.get(CONF_COMMAND_INTERVAL, DEFAULT_COMMAND_INTERVAL_MS),
+            ): _number(min=0, max=5000, step=50, unit="ms"),
+            vol.Required(
+                CONF_GROUP_BUDGET, default=values.get(CONF_GROUP_BUDGET, DEFAULT_GROUP_BUDGET)
+            ): _number(min=0, max=50, step=1),
         }
     )
 
@@ -348,7 +377,9 @@ class CircadianLayersOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Choose what to change."""
-        return self.async_show_menu(step_id="init", menu_options=["settings", "fallbacks"])
+        return self.async_show_menu(
+            step_id="init", menu_options=["settings", "fallbacks", "commands"]
+        )
 
     async def async_step_settings(
         self, user_input: dict[str, Any] | None = None
@@ -359,6 +390,15 @@ class CircadianLayersOptionsFlow(OptionsFlow):
             kept = {k: v for k, v in options.items() if k not in SETTINGS_KEYS}
             return self.async_create_entry(data={**kept, **user_input})
         return self.async_show_form(step_id="settings", data_schema=_settings_schema(options))
+
+    async def async_step_commands(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pace the commands sent to the lamps (Zigbee networks and groups)."""
+        options = dict(self.config_entry.options)
+        if user_input is not None:
+            return self.async_create_entry(data={**options, **user_input})
+        return self.async_show_form(step_id="commands", data_schema=_commands_schema(options))
 
     async def async_step_fallbacks(
         self, user_input: dict[str, Any] | None = None
@@ -788,7 +828,7 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             step_id="lamp",
             data_schema=_lamp_schema(
                 values,
-                group=is_light_group(self.hass.states.get(self._light)),
+                group=detect_group(self.hass, self._light),
                 accent=has_separate_colour_light(self.hass, self._light),
             ),
             errors=errors,

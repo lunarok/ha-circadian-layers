@@ -484,6 +484,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         """Outdoor rooms: whether it was dark at the last computation (hysteresis)."""
         self._presence_timers: dict[str, Any] = {}
         self._observer = get_astral_observer(hass)
+        self.controller: Any = None
+        """The light controller, once started (for the diagnostics)."""
 
     # --- lifecycle ---------------------------------------------------------
 

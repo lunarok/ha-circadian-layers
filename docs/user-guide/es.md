@@ -199,10 +199,8 @@ objetivo por defecto, en sus lámparas de ambiente; 0 la desactiva), y se apaga
 con esa estancia. El sensor **Decisión** muestra entonces «Estancia vinculada
 encendida».
 
-**Grupos de lámparas** (grupos de Zigbee2MQTT, deCONZ o Home Assistant) que
-parpadean al encenderse: la opción de lámpara **Enviar brillo y color por
-separado** envía dos comandos, como la opción equivalente de Adaptive Lighting.
-Está activada por defecto para los grupos.
+**Grupos de lámparas** (grupos de Zigbee2MQTT, deCONZ o Home Assistant): ver
+*Redes Zigbee y grupos* en *Control de las luces*.
 
 **Lámparas con luz de acento** (un anillo RGB alrededor de un panel blanco de
 techo, por ejemplo AwoX): un color enciende el anillo en lugar del panel. La
@@ -284,7 +282,7 @@ estancia salvo que lo calibre ella misma.
   objetivo, las lámparas se encienden al nivel y color previstos (fundido de 1
   segundo).
 - **Seguimiento del día**: mientras la estancia está iluminada, las lámparas
-  siguen el plan cada minuto con un fundido lento (5 segundos). Solo se envía
+  siguen el plan cada minuto con un fundido lento (30 segundos por defecto). Solo se envía
   una orden si el cambio se ve.
 - **Mantenimiento**: una vez encendida, la estancia sigue iluminada mientras haya
   alguien, aunque el sensor de luz vea luz suficiente, porque ve las propias
@@ -332,6 +330,42 @@ minutos, o la alarma del móvil): mientras dé una hora, sustituye a la hora fij
 y el sensor **Fase circadiana** muestra la hora usada. El servicio **Iniciar la
 hora de dormir** es distinto: no mueve la hora de acostarse, activa el modo
 sueño (noche en todas partes) ahora o a la hora indicada, para una noche.
+
+### Redes Zigbee y grupos
+
+Una orden a un **grupo** Zigbee (Zigbee2MQTT, deCONZ) es un broadcast: recorre
+toda la red, y el coordinador Zigbee solo mantiene unos pocos broadcasts en
+curso, cada uno durante varios segundos. Demasiados a la vez (varios grupos
+adaptados en el mismo segundo, brillo y color enviados juntos) y el
+coordinador pierde algunos: Zigbee2MQTT registra entonces errores
+`dataRequestExt` y algunas lámparas se saltan un paso.
+
+Circadian Layers marca el ritmo de sus órdenes:
+
+- los grupos se reconocen por su lista de miembros (`group_entities`,
+  `entity_id`) o por su modelo de dispositivo («Group» en Zigbee2MQTT); la
+  opción de lámpara **Grupo de lámparas** fuerza la elección en un sentido u
+  otro;
+- un grupo recibe el brillo y luego el color, pasada la mitad de la transición,
+  y solo la propiedad que cambia de forma visible (5/255 en brillo, 100 K en
+  color);
+- todas las órdenes del hogar pasan por una sola cola: al menos 300 ms entre
+  dos órdenes, como mucho 4 órdenes de grupo cada 10 segundos, el encendido y
+  el apagado primero;
+- la adaptación progresiva de cada estancia se desplaza un tiempo fijo (de 0 a
+  45 s), para que las estancias no envíen en el mismo segundo; una lámpara aún
+  en transición no recibe nada nuevo, salvo si la decisión cambia (encendido,
+  apagado, escena, modo sueño).
+
+Ajustes, en **Configurar > Órdenes a las lámparas**: transición de adaptación
+(30 s; de 30 a 45 s convienen a los grupos), retardo adicional entre brillo y
+color (0 ms), intervalo mínimo entre dos órdenes (300 ms) y órdenes de grupo
+cada 10 segundos (4). Si persisten errores, alargue la transición, baje el
+presupuesto de grupos o controle las bombillas una a una en lugar del grupo
+(cada orden llega entonces a una sola lámpara, sin broadcast). Los
+diagnósticos de la integración (**Descargar diagnósticos**) muestran las
+órdenes enviadas, retenidas, sustituidas y rechazadas, y la mayor ráfaga en
+10 segundos.
 
 ## Valores por defecto
 

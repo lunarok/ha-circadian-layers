@@ -9,6 +9,7 @@ from homeassistant.helpers import area_registry as ar
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components import circadian_layers
+from custom_components.circadian_layers import controller
 from custom_components.circadian_layers.const import (
     CONF_AREA,
     CONF_BEDTIME,
@@ -40,6 +41,13 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 def reload_at_once(monkeypatch):
     """Reload straight after a change, so tests need not wait for the grouping delay."""
     monkeypatch.setattr(circadian_layers, "RELOAD_DELAY", 0)
+
+
+@pytest.fixture(autouse=True)
+def send_at_once(monkeypatch):
+    """Send commands without spacing or room offset, unless a test sets them."""
+    monkeypatch.setattr(controller, "DEFAULT_COMMAND_INTERVAL_MS", 0)
+    monkeypatch.setattr(controller, "STAGGER_SPREAD", 0)
 
 
 @pytest.fixture

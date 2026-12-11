@@ -97,23 +97,48 @@ def white_only_lamps(hass: HomeAssistant, entry: ConfigEntry) -> frozenset[str]:
     return frozenset(lamps)
 
 
-def separate_commands(hass: HomeAssistant, entry: ConfigEntry) -> frozenset[str]:
-    """Return the lamps that get brightness and colour in two commands.
+GROUP_MODELS = ("group",)
+"""Device models of groups: Zigbee2MQTT creates a device of model "Group" for each group."""
 
-    Groups do by default (their lamps tend to flash when both come at once, as
-    with the same option of Adaptive Lighting); the lamp settings can say otherwise.
-    """
-    lamps: set[str] = set()
+
+def is_group_device(hass: HomeAssistant, light: str) -> bool:
+    """Return whether a light's device is a group (Zigbee2MQTT)."""
+    entry = er.async_get(hass).async_get(light)
+    device = dr.async_get(hass).async_get(entry.device_id) if entry and entry.device_id else None
+    model = (device.model or "").strip().lower() if device else ""
+    return model in GROUP_MODELS
+
+
+def lamp_choices(entry: ConfigEntry, key: str) -> dict[str, bool | None]:
+    """Return a lamp setting by light, None where the lamp leaves it to detection."""
+    choices: dict[str, bool | None] = {}
     for subentry in entry.subentries.values():
         if subentry.subentry_type != SUBENTRY_ROOM:
             continue
         for light, values in room_lamps(subentry.data).items():
-            choice = values.get(CONF_SEPARATE_COMMANDS)
-            if choice is None:
-                choice = is_light_group(hass.states.get(light))
-            if choice:
-                lamps.add(light)
-    return frozenset(lamps)
+            choice = values.get(key)
+            choices[light] = None if choice is None else bool(choice)
+    return choices
+
+
+def detect_group(hass: HomeAssistant, light: str) -> bool:
+    """Return whether a light drives several lamps with one command (a group)."""
+    return is_light_group(hass.states.get(light)) or is_group_device(hass, light)
+
+
+def separate_commands(hass: HomeAssistant, entry: ConfigEntry) -> frozenset[str]:
+    """Return the lamps handled as groups now: brightness and colour in two commands.
+
+    The lamp settings decide; by default groups do (their lamps tend to flash when
+    both come at once, as with the same option of Adaptive Lighting). Detection
+    runs on the current states: a group whose state is not there yet (Home
+    Assistant starting, MQTT not connected) is recognised at the next call.
+    """
+    return frozenset(
+        light
+        for light, choice in lamp_choices(entry, CONF_SEPARATE_COMMANDS).items()
+        if (detect_group(hass, light) if choice is None else choice)
+    )
 
 
 def guess_values(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:

@@ -150,22 +150,43 @@ def lamp_command(  # noqa: PLR0911 - one exit per lamp kind reads best
     return LampCommand(on=True, brightness=brightness)
 
 
-def visible_change(  # noqa: PLR0911 - one exit per case reads best
-    current: LampCommand, target: LampCommand
-) -> bool:
+@dataclass(frozen=True)
+class Steps:
+    """Smallest changes worth a command."""
+
+    brightness: int = BRIGHTNESS_STEP
+    kelvin: int = KELVIN_STEP
+    xy: float = XY_STEP
+
+
+STEPS = Steps()
+GROUP_STEPS = Steps(brightness=5, kelvin=100, xy=0.01)
+"""Groups: every command is a network broadcast, so only send larger changes. PROVISIONAL."""
+
+
+def changed_parts(
+    current: LampCommand, target: LampCommand, steps: Steps = STEPS
+) -> tuple[bool, bool]:
+    """Return whether the brightness and the colour of a lit lamp change visibly."""
+    brightness = target.brightness is not None and (
+        current.brightness is None
+        or abs(current.brightness - target.brightness) >= steps.brightness
+    )
+    if target.kelvin is not None:
+        colour = current.kelvin is None or abs(current.kelvin - target.kelvin) >= steps.kelvin
+    elif target.xy is not None:
+        colour = current.xy is None or (
+            max(abs(a - b) for a, b in zip(current.xy, target.xy, strict=True)) >= steps.xy
+        )
+    else:
+        colour = False
+    return brightness, colour
+
+
+def visible_change(current: LampCommand, target: LampCommand, steps: Steps = STEPS) -> bool:
     """Return True when going from ``current`` to ``target`` is worth a command."""
     if current.on != target.on:
         return True
     if not target.on:
         return False
-    if target.brightness is not None and (
-        current.brightness is None or abs(current.brightness - target.brightness) >= BRIGHTNESS_STEP
-    ):
-        return True
-    if target.kelvin is not None:
-        return current.kelvin is None or abs(current.kelvin - target.kelvin) >= KELVIN_STEP
-    if target.xy is not None:
-        if current.xy is None:
-            return True
-        return max(abs(a - b) for a, b in zip(current.xy, target.xy, strict=True)) >= XY_STEP
-    return False
+    return any(changed_parts(current, target, steps))
