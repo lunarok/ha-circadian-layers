@@ -7,6 +7,7 @@ The light controller (``controller.py``) applies the result to the lamps.
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING, Any
@@ -25,6 +26,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    ADAPT_BOTH,
+    ALL_PARTS,
     CONF_ALLOW_ENTITY,
     CONF_ALLOWED_FROM,
     CONF_ALLOWED_UNTIL,
@@ -49,7 +52,9 @@ from .const import (
     CONF_LUMENS,
     CONF_LUX_FACTOR,
     CONF_LUX_OFFSET,
+    CONF_MANUAL_SCOPE,
     CONF_MANUAL_TIMEOUT,
+    CONF_MAX_KELVIN,
     CONF_MIN_LEVEL,
     CONF_MODE,
     CONF_MORNING_LEVEL,
@@ -79,6 +84,7 @@ from .const import (
     DEFAULT_LAYER,
     DEFAULT_LEVEL_PCT,
     DEFAULT_LINKED_AMBIENT_PCT,
+    DEFAULT_MANUAL_SCOPE,
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
@@ -90,9 +96,12 @@ from .const import (
     DEFAULT_USAGE,
     DEFAULT_WAKE_TIME,
     DOMAIN,
+    EVENT_MANUAL_CONTROL,
+    MANUAL_SCOPE_ALL,
     NIGHT_OFF,
     NOT_ALLOWED_ENTITY,
     NOT_ALLOWED_SCHEDULE,
+    PART_BRIGHTNESS,
     PROFILE_STRICT,
     SUBENTRY_ROOM,
 )
@@ -116,8 +125,6 @@ from .lamps import enabled as lamp_enabled
 from .lamps import room_lamps
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
-
     from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 
 _LOGGER = logging.getLogger(__package__)
@@ -180,6 +187,10 @@ class RoomControls:
     """False: plain on/off, without computed brightness or colour."""
     scene: Scene = Scene.NORMAL
     ignored_sensors: set[str] = field(default_factory=set)
+    intensity: float = 100.0
+    """Room intensity entity, in % of the room's targets (changed without reloading)."""
+    adapt: str = ADAPT_BOTH
+    """What the room adapts: both, brightness only or colour only (Adaptation select)."""
 
 
 @dataclass(frozen=True)
@@ -191,7 +202,10 @@ class RoomState:
     plan: RoomPlan
     decision: Decision
     manual_lamps: tuple[str, ...] = ()
-    """Lamps changed by hand, left out of the plan."""
+    """Lamps changed by hand (brightness, colour or both)."""
+    manual_parts: Mapping[str, frozenset[str]] = field(default_factory=dict)
+    """What was changed by hand on each of them. A lamp whose brightness was is left
+    out of the plan; one whose colour only was keeps its brightness from the plan."""
     adopted_lamps: tuple[str, ...] = ()
     """Lamps switched on from outside and adopted by the room."""
     adopted_plan: RoomPlan | None = None
@@ -208,6 +222,17 @@ class RoomState:
     """Where the measured level comes from."""
     fallback_since: datetime | None = None
     """When the room left its first light source (None: it uses it)."""
+
+    def _with_manual(self, lamps: tuple[str, ...]) -> RoomState:
+        """Return the state listing every manual lamp, partly manual ones included."""
+        return replace(self, manual_lamps=lamps)
+
+    @property
+    def planned_out(self) -> frozenset[str]:
+        """Lamps whose brightness was changed by hand: not switched or dimmed."""
+        return frozenset(
+            lamp for lamp, parts in self.manual_parts.items() if PART_BRIGHTNESS in parts
+        )
 
 
 @dataclass(frozen=True)
@@ -345,6 +370,8 @@ def _room_config(
         sleeping_room=usage is RoomUsage.BEDROOM,
         need_factor=HIGHER_NEEDS_FACTOR if data.get(CONF_HIGHER_NEEDS) else 1.0,
         night_fallback_to_ambient=data.get(CONF_NIGHT_WITHOUT_NIGHT_LAMP) != NIGHT_OFF,
+        # Coldest white: the room's own, else the household's, else none.
+        max_cct=room_setting(data, household, CONF_MAX_KELVIN, 0.0) or None,
     )
     return RoomConfig(
         subentry_id=subentry.subentry_id,
@@ -417,7 +444,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
 
     config_entry: ConfigEntry
 
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:  # noqa: PLR0915 - one field per setting
         """Read the configuration; runtime controls start at their defaults."""
         super().__init__(
             hass,
@@ -438,6 +465,9 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         )
         timeout = float(options.get(CONF_MANUAL_TIMEOUT, DEFAULT_MANUAL_TIMEOUT_MIN))
         self.manual_timeout = timedelta(minutes=timeout) if timeout > 0 else None
+        self.manual_scope_all = (
+            options.get(CONF_MANUAL_SCOPE, DEFAULT_MANUAL_SCOPE) == MANUAL_SCOPE_ALL
+        )
         self.rooms = build_rooms(entry)
         self.fallbacks: tuple[tuple[str, Conversion], ...] = tuple(
             (item[CONF_ENTITY], chain_conversion(item))
@@ -460,6 +490,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self.manual: dict[str, datetime | None] = {}
         """Lamps changed by hand, with the time they return to automatic (None: when the
         room empties)."""
+        self.manual_parts: dict[str, frozenset[str]] = {}
+        """What was changed by hand on a manual lamp, when not everything."""
         self._sleep_mode = False
         self._sleep_since: datetime | None = None
         self._sleep_timer: Any = None
@@ -560,6 +592,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
     def sleep_mode(self, value: bool) -> None:
         if value and not self._sleep_mode:
             self._sleep_since = dt_util.utcnow()
+            # Going to bed: lamps changed by hand during the evening follow the night.
+            self.clear_manual()
         self._sleep_mode = value
 
     @callback
@@ -614,23 +648,69 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         if (self._last_presence is not None and self._last_presence >= wake) or now >= latest:
             self._sleep_mode = False
 
+    def parts_of(self, lamp_id: str) -> frozenset[str]:
+        """Return what was changed by hand on a lamp (empty: nothing, automatic)."""
+        if lamp_id not in self.manual:
+            return frozenset()
+        return self.manual_parts.get(lamp_id, ALL_PARTS)
+
     @callback
-    def set_manual(self, lamp_id: str, now: datetime | None = None) -> None:
-        """Leave a lamp to the user until the timeout or until its room empties."""
+    def set_manual(
+        self,
+        lamp_id: str,
+        now: datetime | None = None,
+        parts: frozenset[str] = ALL_PARTS,
+    ) -> None:
+        """Leave a lamp (or only its brightness or colour) to the user.
+
+        Until the timeout or until its room empties. With the household option
+        "everything", any change takes the whole lamp. Fires an event when the
+        lamp, or a new part of it, comes under manual control.
+        """
         now = now or dt_util.utcnow()
+        if self.manual_scope_all:
+            parts = ALL_PARTS
+        before = self.parts_of(lamp_id)
+        merged = before | parts
         self.manual[lamp_id] = now + self.manual_timeout if self.manual_timeout else None
+        if merged == ALL_PARTS:
+            self.manual_parts.pop(lamp_id, None)
+        else:
+            self.manual_parts[lamp_id] = merged
+        if merged != before:
+            room_id = self.room_of_lamp.get(lamp_id)
+            config = self.rooms.get(room_id) if room_id else None
+            self.hass.bus.async_fire(
+                EVENT_MANUAL_CONTROL,
+                {
+                    "entity_id": lamp_id,
+                    "room": config.title if config else None,
+                    "area_id": config.area_id if config else None,
+                    "parts": sorted(merged),
+                },
+            )
+
+    def _forget_manual(self, lamp_id: str) -> None:
+        self.manual.pop(lamp_id, None)
+        self.manual_parts.pop(lamp_id, None)
 
     @callback
     def clear_manual(self, room_ids: set[str] | None = None) -> None:
         """Give the lamps of these rooms (all rooms when None) back to automatic."""
         for lamp_id in list(self.manual):
             if room_ids is None or self.room_of_lamp.get(lamp_id) in room_ids:
-                del self.manual[lamp_id]
+                self._forget_manual(lamp_id)
+
+    @callback
+    def clear_manual_lamps(self, lamp_ids: set[str]) -> None:
+        """Give these lamps back to automatic."""
+        for lamp_id in lamp_ids:
+            self._forget_manual(lamp_id)
 
     @callback
     def adopt(self, lamp_id: str) -> None:
         """Take a lamp switched on from outside under the room's control."""
-        self.manual.pop(lamp_id, None)
+        self._forget_manual(lamp_id)
         self.adopted.add(lamp_id)
 
     @callback
@@ -652,7 +732,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         """Drop lamps whose delay is over, and every lamp of rooms that just emptied."""
         for lamp_id, until in list(self.manual.items()):
             if (until is not None and until <= now) or self.room_of_lamp.get(lamp_id) in ended:
-                del self.manual[lamp_id]
+                self._forget_manual(lamp_id)
 
     def _presence_ended(self, presences: dict[str, bool]) -> set[str]:
         """Return the rooms that were occupied at the previous computation and are not now.
@@ -678,6 +758,9 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
 
         return {
             "manual": {lamp: iso(until) for lamp, until in sorted(self.manual.items())},
+            "manual_parts": {
+                lamp: sorted(parts) for lamp, parts in sorted(self.manual_parts.items())
+            },
             "adopted": sorted(self.adopted),
             "lit": sorted(self.lit),
             "was_present": sorted(r for r, present in self._was_present.items() if present),
@@ -698,6 +781,11 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         lamps = set(self.room_of_lamp)
         self.manual = {
             lamp: moment(until) for lamp, until in data.get("manual", {}).items() if lamp in lamps
+        }
+        self.manual_parts = {
+            lamp: frozenset(parts) & ALL_PARTS
+            for lamp, parts in (data.get("manual_parts") or {}).items()
+            if lamp in self.manual and frozenset(parts) & ALL_PARTS
         }
         self.adopted = {lamp for lamp in data.get("adopted", ()) if lamp in lamps}
         self.lit = {room for room in data.get("lit", ()) if room in self.rooms}
@@ -821,6 +909,26 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         # A window may cross midnight.
         inside = start <= current < end if start < end else current >= start or current < end
         return None if inside else NOT_ALLOWED_SCHEDULE
+
+    def _manual(
+        self, live: tuple[Lamp, ...]
+    ) -> tuple[tuple[str, ...], tuple[str, ...], dict[str, frozenset[str]]]:
+        """Return the manual lamps, those left out of the plan, and what each lost.
+
+        A lamp whose brightness was changed by hand is left out of the plan; one
+        whose colour only was changed keeps its share of the room's target.
+        """
+        manual = tuple(lamp.lamp_id for lamp in live if lamp.lamp_id in self.manual)
+        parts = {lamp: self.parts_of(lamp) for lamp in manual}
+        out = tuple(lamp for lamp in manual if PART_BRIGHTNESS in parts[lamp])
+        return manual, out, parts
+
+    def _intensity_room(self, config: RoomConfig) -> Room:
+        """Return the room with its intensity entity applied to its targets."""
+        intensity = self.controls[config.subentry_id].intensity / 100
+        if intensity == 1.0:
+            return config.room
+        return replace(config.room, need_factor=config.room.need_factor * intensity)
 
     def _live_lamps(self, config: RoomConfig) -> tuple[tuple[Lamp, ...], tuple[str, ...]]:
         """Return the lamps that answer, as on/off lamps when they cannot dim, and the others."""
@@ -1061,14 +1169,16 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         dark, scheduled, _wanted = inputs
         controls = self.controls[config.subentry_id]
         live, unavailable = self._live_lamps(config)
-        manual = tuple(lamp.lamp_id for lamp in live if lamp.lamp_id in self.manual)
+        manual_any, manual, parts = self._manual(live)
         adopted = tuple(
             lamp.lamp_id
             for lamp in live
             if lamp.lamp_id in self.adopted and lamp.lamp_id not in manual
         )
         detected = presence and settings.uses_presence and controls.motion
-        level = outdoor.outdoor_level(settings, now, presence=detected)
+        level = min(
+            1.0, outdoor.outdoor_level(settings, now, presence=detected) * controls.intensity / 100
+        )
 
         def plan_for(lamps: list[Lamp]) -> RoomPlan:
             return plan_fixed_level(
@@ -1111,7 +1221,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             schedule_active=scheduled if settings.uses_schedule else None,
             reading=self._readings.get(config.subentry_id),
             fallback_since=self._fallback_since.get(config.subentry_id),
-        )
+            manual_parts=parts,
+        )._with_manual(manual_any)
 
     def _linked_glow(self, room_id: str, presences: dict[str, bool]) -> bool:
         """Return True when nobody is here but a linked room is occupied and lit."""
@@ -1132,7 +1243,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         lamps = [lamp for lamp in free if lamp.layer is Layer.AMBIENT] or [
             lamp for lamp in free if lamp.layer in (Layer.CEILING, Layer.AMBIENT)
         ]
-        room = replace(config.room, need_factor=config.room.need_factor * config.linked_ambient)
+        room = self._intensity_room(config)
+        room = replace(room, need_factor=room.need_factor * config.linked_ambient)
         plan = plan_room(
             room,
             clock,
@@ -1181,16 +1293,17 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 not_allowed_by=not_allowed_by,
             )
         live, unavailable = self._live_lamps(config)
-        manual = tuple(lamp.lamp_id for lamp in live if lamp.lamp_id in self.manual)
+        manual_any, manual, parts = self._manual(live)
         adopted = tuple(
             lamp.lamp_id
             for lamp in live
             if lamp.lamp_id in self.adopted and lamp.lamp_id not in manual
         )
+        room = self._intensity_room(config)
 
         def plan_for(lamps: list) -> RoomPlan:
             return plan_room(
-                config.room,
+                room,
                 clock,
                 sun_elevation=elevation,
                 sun_rising=self._sun_rising,
@@ -1244,4 +1357,5 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             unavailable_lamps=unavailable,
             reading=self._readings.get(config.subentry_id),
             fallback_since=self._fallback_since.get(config.subentry_id),
-        )
+            manual_parts=parts,
+        )._with_manual(manual_any)

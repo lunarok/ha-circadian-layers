@@ -63,6 +63,7 @@ from .const import (
     CONF_CLOUD_ATTENUATION,
     CONF_CLOUD_EXPONENT,
     CONF_COMMAND_INTERVAL,
+    CONF_DETECT_OUTSIDE,
     CONF_ENABLED,
     CONF_ENTITY,
     CONF_EVENING_KELVIN_SHIFT,
@@ -72,6 +73,7 @@ from .const import (
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_FALLBACK,
     CONF_ILLUMINANCE_SENSOR,
+    CONF_INTERCEPT,
     CONF_LAMP_COUNT,
     CONF_LAMP_KIND,
     CONF_LAMPS,
@@ -82,7 +84,9 @@ from .const import (
     CONF_LUMENS,
     CONF_LUX_FACTOR,
     CONF_LUX_OFFSET,
+    CONF_MANUAL_SCOPE,
     CONF_MANUAL_TIMEOUT,
+    CONF_MAX_KELVIN,
     CONF_MIN_LEVEL,
     CONF_MODE,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
@@ -113,12 +117,15 @@ from .const import (
     DEFAULT_ADAPT_TRANSITION_S,
     DEFAULT_BEDTIME,
     DEFAULT_COMMAND_INTERVAL_MS,
+    DEFAULT_DETECT_OUTSIDE,
     DEFAULT_GAMMA,
     DEFAULT_GROUP_BUDGET,
+    DEFAULT_INTERCEPT,
     DEFAULT_LAMP_KIND,
     DEFAULT_LAYER,
     DEFAULT_LEVEL_PCT,
     DEFAULT_LINKED_AMBIENT_PCT,
+    DEFAULT_MANUAL_SCOPE,
     DEFAULT_MANUAL_TIMEOUT_MIN,
     DEFAULT_MIN_LEVEL_PCT,
     DEFAULT_OFF_DELAY_MIN,
@@ -133,8 +140,11 @@ from .const import (
     LAMP_KINDS,
     LAYERS,
     LEVEL_KEYS,
+    MANUAL_SCOPES,
     MAX_LEVEL_PCT,
+    MAX_MAX_KELVIN,
     MIN_LEVEL_PCT,
+    MIN_MAX_KELVIN,
     NIGHT_DIM_AMBIENT,
     NIGHT_OPTIONS,
     PRESENCE_DEVICE_CLASSES,
@@ -195,6 +205,10 @@ def _level() -> NumberSelector:
     return _number(min=MIN_LEVEL_PCT, max=MAX_LEVEL_PCT, step=5, unit="%")
 
 
+def _max_kelvin() -> NumberSelector:
+    return _number(min=MIN_MAX_KELVIN, max=MAX_MAX_KELVIN, step=100, unit="K")
+
+
 def _off_delay() -> NumberSelector:
     return _number(min=0.5, max=120, step=0.5, unit="min")
 
@@ -218,6 +232,9 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
                 CONF_MANUAL_TIMEOUT,
                 default=values.get(CONF_MANUAL_TIMEOUT, DEFAULT_MANUAL_TIMEOUT_MIN),
             ): _number(min=0, max=720, step=5, unit="min"),
+            vol.Required(
+                CONF_MANUAL_SCOPE, default=values.get(CONF_MANUAL_SCOPE, DEFAULT_MANUAL_SCOPE)
+            ): _select(MANUAL_SCOPES, "manual_scope"),
             **{
                 vol.Required(key, default=values.get(key, DEFAULT_LEVEL_PCT)): _level()
                 for key in LEVEL_KEYS
@@ -228,6 +245,10 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_EVENING_KELVIN_SHIFT, default=values.get(CONF_EVENING_KELVIN_SHIFT, 0)
             ): _number(min=-600, max=600, step=50, unit="K"),
+            # Empty: no ceiling on the coldest white.
+            vol.Optional(
+                CONF_MAX_KELVIN, description=_suggested(values, CONF_MAX_KELVIN)
+            ): _max_kelvin(),
         }
     )
 
@@ -249,6 +270,12 @@ def _commands_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(
                 CONF_GROUP_BUDGET, default=values.get(CONF_GROUP_BUDGET, DEFAULT_GROUP_BUDGET)
             ): _number(min=0, max=50, step=1),
+            vol.Required(
+                CONF_INTERCEPT, default=values.get(CONF_INTERCEPT, DEFAULT_INTERCEPT)
+            ): BooleanSelector(),
+            vol.Required(
+                CONF_DETECT_OUTSIDE, default=values.get(CONF_DETECT_OUTSIDE, DEFAULT_DETECT_OUTSIDE)
+            ): BooleanSelector(),
         }
     )
 
@@ -288,9 +315,11 @@ SETTINGS_KEYS = (
     CONF_WAKE_TIME,
     CONF_PROFILE,
     CONF_MANUAL_TIMEOUT,
+    CONF_MANUAL_SCOPE,
     *LEVEL_KEYS,
     CONF_OFF_DELAY,
     CONF_EVENING_KELVIN_SHIFT,
+    CONF_MAX_KELVIN,
 )
 CONVERSION_MODES = tuple(mode.value for mode in ConversionMode)
 CONF_LUX_AT_0 = "lux_at_0"
@@ -542,6 +571,9 @@ def _room_schema(
                 vol.Optional(key, description=_suggested(values, key)): _level()
                 for key in LEVEL_KEYS
             },
+            vol.Optional(
+                CONF_MAX_KELVIN, description=_suggested(values, CONF_MAX_KELVIN)
+            ): _max_kelvin(),
             vol.Optional(
                 CONF_BEDTIME, description=_suggested(values, CONF_BEDTIME)
             ): TimeSelector(),

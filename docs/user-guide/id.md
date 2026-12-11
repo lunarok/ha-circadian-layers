@@ -56,6 +56,11 @@ Opsi integrasi juga memiliki **Geseran warna malam** dalam kelvin: menggeser
 batas atas warna malam dan warna malam hari semua ruangan, sehingga −300 K
 membuat semua malam lebih hangat.
 
+**Putih paling dingin** (opsional, di opsi integrasi) membatasi suhu warna
+semua ruangan, misalnya 4000 K bagi yang merasa 5000 K di siang hari terlalu
+dingin; ruangan dapat memiliki batasnya sendiri di pengaturannya. Kosong: tanpa
+batas.
+
 Ruangan juga dapat memiliki **waktu tidur** sendiri (opsional, misalnya kamar
 anak). Jika diisi, malam, warna, dan mode malam ruangan mengikutinya; jika tidak,
 ruangan mengikuti waktu tidur rumah. Mode tidur, fase rumah, dan layanan waktu
@@ -245,8 +250,14 @@ tetapi membiarkan sakelar-sakelar ini seperti semula.
 - **Adegan**: normal, bersih-bersih (semua lampu penuh), bioskop (cahaya ambien
   redup), tidur (pencahayaan malam), atau kerja (tingkat siang tetap di malam
   hari, lebih banyak cahaya tugas).
+- **Intensitas** (10 hingga 200 %, bawaan 100 %): langsung menskalakan target
+  ruangan, tanpa memulai ulang integrasi, untuk skenario (tamu, sakit kepala)
+  atau kenop. Batas sirkadian tetap berlaku di malam hari.
+- **Penyesuaian** (konfigurasi): kecerahan dan warna (bawaan), hanya
+  kecerahan, atau hanya warna. Bagian yang tidak disertakan tidak pernah
+  dikirim, dan mengubahnya secara manual bukan kontrol manual.
 
-Hanya pemilih **Adegan** yang merupakan entitas biasa. Sensor (target, lumen,
+Hanya pemilih **Adegan** dan **Intensitas** yang merupakan entitas biasa. Sensor (target, lumen,
 kehadiran, keputusan) adalah entitas diagnostik dan sakelar adalah entitas
 konfigurasi: Home Assistant tidak menampilkannya di kartu area dan dasbor yang
 dibuat otomatis, sedangkan otomasi, skrip, dan halaman perangkat tetap
@@ -309,6 +320,26 @@ mengkalibrasinya sendiri.
   hari.
 - **Pelacakan sirkadian** mati: lampu hanya dinyalakan dan dimatikan, tanpa
   kecerahan atau warna yang dihitung.
+- **Menyalakan lewat Home Assistant**: perintah menyalakan biasa dari
+  aplikasi, asisten suara, atau tombol mendapat kecerahan dan warna ruangan
+  sebelum dikirim: lampu langsung menyala dengan benar, dalam satu perintah,
+  alih-alih sesaat menampilkan pengaturan terakhirnya. Grup mendapat kecerahan
+  dengan cara ini, lalu warnanya sesaat kemudian.
+- **Yang diambil alih perubahan manual**: hanya yang berubah (pengaturan rumah
+  **Perubahan manual mengambil alih**). Lampu yang diredupkan manual tetap
+  mengikuti warna ruangan; lampu yang diberi warna lain tetap mendapat bagian
+  kecerahannya dan padam bersama ruangan. Pilih **Seluruh lampu** untuk
+  menyerahkan seluruh lampu, seperti sebelumnya.
+- **Perubahan di luar Home Assistant** (peredup, aplikasi pabrikan) pada lampu
+  yang menyala juga dianggap kontrol manual, setelah transisi lampu selesai.
+  Lampu yang melaporkan warna yang sama dalam mode lain (suhu warna dibaca
+  ulang sebagai xy) tidak dianggap berubah.
+- **Mode tidur** mengembalikan lampu yang diubah manual ke otomatis: lampu
+  mengikuti malam.
+- **Lampu yang menyala sendiri lagi** setelah tidak tersedia (listrik padam,
+  jaringan putus) dimatikan di ruangan yang dinyalakan oleh kehadiran jika tidak
+  ada yang meminta cahaya di sana; di ruangan yang menyala, atau jika sudah
+  diadopsi, lampu mendapat cahaya ruangan.
 
 Layanan:
 
@@ -320,6 +351,13 @@ Layanan:
 - **Atur adegan** (`circadian_layers.set_scene`): menempatkan ruangan dari
   beberapa area ke adegan yang sama sekaligus, misalnya `cinema` untuk ruang
   keluarga dan meja makan bersama. `normal` kembali ke perilaku biasa.
+- **Serahkan lampu ke pengguna** (`circadian_layers.set_manual`): menjadikan
+  lampu (atau hanya kecerahan atau warnanya) kontrol manual, seolah diubah
+  manual, atau mengembalikannya ke otomatis dengan **Manual** mati.
+
+Saat lampu masuk kontrol manual, Home Assistant memicu peristiwa
+`circadian_layers_manual_control`, dengan `entity_id`, `room`, `area_id`, dan
+`parts` (brightness, color), untuk otomasi.
 
 **Waktu tidur yang berubah setiap hari.** Waktu tidur mengatur malam hari
 (cahaya diturunkan selama 3 jam sebelumnya) dan awal malam. Di pengaturan rumah,
@@ -363,6 +401,13 @@ turunkan batas grup, atau kendalikan bohlam satu per satu alih-alih grupnya
 (setiap perintah lalu hanya mencapai satu lampu, tanpa broadcast). Diagnostik
 integrasi (**Unduh diagnostik**) menampilkan perintah yang dikirim, ditahan,
 diganti, dan ditolak, serta lonjakan terbesar dalam 10 detik.
+
+Ada dua pengaturan lain di sana: **Lengkapi perintah menyalakan** (nyala
+secara bawaan, lihat Kendali lampu) dan **Deteksi perubahan di luar Home
+Assistant** (nyala secara bawaan). Matikan yang kedua jika lampu melaporkan
+nilai sendiri dan keliru dianggap kontrol manual. Diagnostik juga mencantumkan
+setiap lampu: apa yang dilaporkannya, apa yang terakhir diminta, dan apakah
+lampu itu manual atau diadopsi.
 
 ## Nilai bawaan
 

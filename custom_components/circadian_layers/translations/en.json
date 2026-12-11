@@ -82,6 +82,19 @@
           "sleep": "Sleep",
           "work": "Work"
         }
+      },
+      "adaptation": {
+        "name": "Adaptation",
+        "state": {
+          "both": "Brightness and colour",
+          "brightness": "Brightness only",
+          "color": "Colour only"
+        }
+      }
+    },
+    "number": {
+      "intensity": {
+        "name": "Intensity"
       }
     }
   },
@@ -152,6 +165,18 @@
         "cloud_cover": "Cloud cover (%) and sun",
         "sun_only": "Sun only"
       }
+    },
+    "manual_scope": {
+      "options": {
+        "changed": "Only what changed",
+        "all": "The whole lamp"
+      }
+    },
+    "manual_parts": {
+      "options": {
+        "brightness": "Brightness",
+        "color": "Colour"
+      }
     }
   },
   "config": {
@@ -165,9 +190,11 @@
           "wake_time": "Wake time",
           "profile": "Circadian profile",
           "manual_timeout": "Return to automatic after",
+          "manual_scope": "A change by hand takes over",
           "day_level": "Day intensity",
           "evening_level": "Evening intensity",
           "evening_kelvin_shift": "Evening colour shift",
+          "max_kelvin": "Coldest white",
           "morning_level": "Morning intensity",
           "off_delay": "Switch-off delay"
         },
@@ -177,9 +204,11 @@
           "wake_time": "The night ends at the first presence detected after this time.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties.",
+          "manual_scope": "Only what changed: a lamp dimmed by hand keeps following the room's colour, a lamp given another colour keeps its share of the brightness. Everything: any change leaves the whole lamp alone, as before.",
           "day_level": "Brightness of the day targets of every room, in % of the defaults (above 100 % for more light). A room can set its own.",
           "evening_level": "Brightness of the evening targets of every room, in % of the defaults. A room can set its own. The circadian ceiling still applies in the evening.",
           "evening_kelvin_shift": "Moves the evening colour temperature ceilings and the night colour of every room, in kelvin. Negative values make evenings and nights warmer (for example −300 K).",
+          "max_kelvin": "Optional ceiling on the colour temperature, in kelvin, for every room (during the day the light goes up to 5000 K). A room can set its own. Leave empty for no ceiling.",
           "morning_level": "Brightness of the morning targets of every room (after the wake-up, while the sun is still low), in % of the default day targets. A room can set its own.",
           "off_delay": "Minutes without presence before the light goes off, in every room. A room can set its own."
         }
@@ -204,9 +233,11 @@
           "wake_time": "Wake time",
           "profile": "Circadian profile",
           "manual_timeout": "Return to automatic after",
+          "manual_scope": "A change by hand takes over",
           "day_level": "Day intensity",
           "evening_level": "Evening intensity",
           "evening_kelvin_shift": "Evening colour shift",
+          "max_kelvin": "Coldest white",
           "morning_level": "Morning intensity",
           "off_delay": "Switch-off delay"
         },
@@ -216,9 +247,11 @@
           "wake_time": "The night ends at the first presence detected after this time.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter.",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties.",
+          "manual_scope": "Only what changed: a lamp dimmed by hand keeps following the room's colour, a lamp given another colour keeps its share of the brightness. Everything: any change leaves the whole lamp alone, as before.",
           "day_level": "Brightness of the day targets of every room, in % of the defaults (above 100 % for more light). A room can set its own.",
           "evening_level": "Brightness of the evening targets of every room, in % of the defaults. A room can set its own. The circadian ceiling still applies in the evening.",
           "evening_kelvin_shift": "Moves the evening colour temperature ceilings and the night colour of every room, in kelvin. Negative values make evenings and nights warmer (for example −300 K).",
+          "max_kelvin": "Optional ceiling on the colour temperature, in kelvin, for every room (during the day the light goes up to 5000 K). A room can set its own. Leave empty for no ceiling.",
           "morning_level": "Brightness of the morning targets of every room (after the wake-up, while the sun is still low), in % of the default day targets. A room can set its own.",
           "off_delay": "Minutes without presence before the light goes off, in every room. A room can set its own."
         }
@@ -264,13 +297,17 @@
           "adapt_transition": "Adaptation transition",
           "split_delay_ms": "Extra delay between brightness and colour",
           "command_interval_ms": "Minimal interval between two commands",
-          "group_budget": "Group commands per 10 seconds"
+          "group_budget": "Group commands per 10 seconds",
+          "intercept": "Complete switch-on commands",
+          "detect_outside_changes": "Detect changes made outside Home Assistant"
         },
         "data_description": {
           "adapt_transition": "Length of the gradual changes of a lit lamp, in seconds. Longer is smoother and sends fewer commands: 30 to 45 s suits Zigbee groups. Switching on keeps 1 s. A lamp is not sent a new adaptation before its transition ends.",
           "split_delay_ms": "For groups, brightness and colour go in two commands: the colour waits for half the transition plus this delay (as Adaptive Lighting's “send split delay”).",
           "command_interval_ms": "All rooms together. 300 ms suits most Zigbee networks; 0 sends at once.",
-          "group_budget": "At most this many commands to groups in any 10 s; the others wait a few seconds. Switching on is never held back; switching off goes first. 0: no limit."
+          "group_budget": "At most this many commands to groups in any 10 s; the others wait a few seconds. Switching on is never held back; switching off goes first. 0: no limit.",
+          "intercept": "A lamp switched on through Home Assistant (app, voice assistant, button) lights up straight at the room's brightness and colour, in one command, instead of its last setting corrected a moment later.",
+          "detect_outside_changes": "A brightness or colour change reported by a lit lamp that nobody asked for through Home Assistant (a dimmer, the maker's app) counts as manual control, once the lamp's own transition is over."
         }
       }
     }
@@ -310,6 +347,7 @@
             "linked_rooms": "Same open space as",
             "linked_ambient_pct": "Light next to an occupied linked room",
             "evening_level": "Evening intensity",
+            "max_kelvin": "Coldest white",
             "bedtime": "Room bedtime",
             "morning_level": "Morning intensity",
             "day_level": "Day intensity"
@@ -331,6 +369,7 @@
             "linked_rooms": "Rooms that form one space with this one (living room, dining table, veranda). Their lamps do not count as daylight on this room's sensor: while they are on, the earlier value is kept.",
             "linked_ambient_pct": "While a linked room is occupied and lit, this room, if nobody is in it and it is dark, gets this share of its target on its ambient lamps, so there is no black hole next to the lit area. 0: off.",
             "evening_level": "Optional. Replaces the household evening intensity in this room. Leave empty to use the household one.",
+            "max_kelvin": "Optional. Replaces the household coldest white in this room. Leave empty to use the household one.",
             "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one.",
             "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
             "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one."
@@ -365,6 +404,7 @@
             "linked_rooms": "Same open space as",
             "linked_ambient_pct": "Light next to an occupied linked room",
             "evening_level": "Evening intensity",
+            "max_kelvin": "Coldest white",
             "bedtime": "Room bedtime",
             "morning_level": "Morning intensity",
             "day_level": "Day intensity"
@@ -386,6 +426,7 @@
             "linked_rooms": "Rooms that form one space with this one (living room, dining table, veranda). Their lamps do not count as daylight on this room's sensor: while they are on, the earlier value is kept.",
             "linked_ambient_pct": "While a linked room is occupied and lit, this room, if nobody is in it and it is dark, gets this share of its target on its ambient lamps, so there is no black hole next to the lit area. 0: off.",
             "evening_level": "Optional. Replaces the household evening intensity in this room. Leave empty to use the household one.",
+            "max_kelvin": "Optional. Replaces the household coldest white in this room. Leave empty to use the household one.",
             "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one.",
             "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
             "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one."
@@ -553,6 +594,24 @@
           "description": "Normal returns to the usual behaviour."
         }
       }
+    },
+    "set_manual": {
+      "name": "Leave lamps to the user",
+      "description": "Lamps stop being adapted (or only their brightness or their colour) until the return-to-automatic delay or until their room empties, as if changed by hand. With Manual off, they go back to automatic right away.",
+      "fields": {
+        "entity_id": {
+          "name": "Lamps",
+          "description": "Lamps of Circadian Layers rooms."
+        },
+        "manual": {
+          "name": "Manual",
+          "description": "On: left to the user. Off: back to automatic."
+        },
+        "parts": {
+          "name": "What",
+          "description": "Brightness, colour or both (default)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -561,6 +620,9 @@
     },
     "no_room": {
       "message": "None of these areas is a Circadian Layers room."
+    },
+    "no_lamp": {
+      "message": "None of these lights is a lamp of a Circadian Layers room."
     }
   },
   "issues": {

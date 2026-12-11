@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import time
 
 import pytest
@@ -7,6 +8,7 @@ from custom_components.circadian_layers.engine.defaults import Layer, Phase
 from custom_components.circadian_layers.engine.distribution import Lamp
 from custom_components.circadian_layers.engine.melanopic import melanopic_edi
 from custom_components.circadian_layers.engine.plan import Room, plan_room
+from custom_components.circadian_layers.engine.scenes import Scene
 from custom_components.circadian_layers.engine.schedule import circadian_clock
 
 LIVING = Room(
@@ -106,3 +108,18 @@ def test_night_without_night_lamp_can_stay_dark():
 
 def test_daytime_plan_has_no_unmet_light():
     assert plan(13, elevation=35).unmet_lux == pytest.approx(0)
+
+
+def test_coldest_white_caps_the_day_and_cleaning():
+    capped = replace(LIVING, max_cct=3500)
+    assert plan(13, elevation=35).target.cct_kelvin > 3500
+    assert plan(13, elevation=35, room=capped).target.cct_kelvin == 3500
+    clock = circadian_clock(
+        time(13), bedtime=time(22, 30), wake_time=time(7), sun_elevation=35, sun_rising=False
+    )
+    cleaning = plan_room(
+        capped, clock, sun_elevation=35, profile=PROFILE_MODERATE, scene=Scene.CLEANING
+    )
+    assert cleaning.target.cct_kelvin == 3500
+    # Warmer targets are left alone.
+    assert plan(21, 30, room=capped).target.cct_kelvin < 3500

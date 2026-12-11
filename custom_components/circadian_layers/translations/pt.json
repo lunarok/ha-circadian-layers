@@ -82,6 +82,19 @@
           "sleep": "Dormir",
           "work": "Trabalho"
         }
+      },
+      "adaptation": {
+        "name": "Adaptação",
+        "state": {
+          "both": "Brilho e cor",
+          "brightness": "Só brilho",
+          "color": "Só cor"
+        }
+      }
+    },
+    "number": {
+      "intensity": {
+        "name": "Intensidade"
       }
     }
   },
@@ -152,6 +165,18 @@
         "cloud_cover": "Nebulosidade (%) e sol",
         "sun_only": "Só sol"
       }
+    },
+    "manual_scope": {
+      "options": {
+        "changed": "Só o que mudou",
+        "all": "A lâmpada inteira"
+      }
+    },
+    "manual_parts": {
+      "options": {
+        "brightness": "Brilho",
+        "color": "Cor"
+      }
     }
   },
   "config": {
@@ -165,9 +190,11 @@
           "wake_time": "Hora de acordar",
           "profile": "Perfil circadiano",
           "manual_timeout": "Voltar ao automático após",
+          "manual_scope": "Uma alteração à mão assume",
           "day_level": "Intensidade do dia",
           "evening_level": "Intensidade da noite",
           "evening_kelvin_shift": "Desvio de cor da noite",
+          "max_kelvin": "Branco mais frio",
           "morning_level": "Intensidade da manhã",
           "off_delay": "Atraso para desligar"
         },
@@ -177,9 +204,11 @@
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
           "profile": "Moderado é mais confortável à noite; estrito segue as recomendações à letra.",
           "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia.",
+          "manual_scope": "Só o que mudou: uma lâmpada regulada à mão continua a seguir a cor da divisão, uma lâmpada com outra cor mantém a sua parte do brilho. A lâmpada inteira: qualquer alteração deixa toda a lâmpada ao utilizador, como antes.",
           "day_level": "Luminosidade dos objetivos de dia de todas as divisões, em % dos valores predefinidos (acima de 100 % para mais luz). Uma divisão pode ter a sua.",
           "evening_level": "Luminosidade dos objetivos da noite de todas as divisões, em % dos valores predefinidos. Uma divisão pode ter a sua. O limite circadiano continua a aplicar-se à noite.",
           "evening_kelvin_shift": "Desloca os tetos de temperatura de cor da noite e a cor noturna de todas as divisões, em kelvin. Valores negativos tornam as noites mais quentes (por exemplo −300 K).",
+          "max_kelvin": "Limite opcional da temperatura de cor, em kelvin, para todas as divisões (de dia a luz sobe até 5000 K). Uma divisão pode ter o seu. Deixe vazio para não haver limite.",
           "morning_level": "Luminosidade dos objetivos da manhã de todas as divisões (depois de acordar, enquanto o sol ainda está baixo), em % dos objetivos de dia predefinidos. Uma divisão pode ter a sua.",
           "off_delay": "Minutos sem presença antes de a luz se desligar, em todas as divisões. Uma divisão pode ter o seu."
         }
@@ -204,9 +233,11 @@
           "wake_time": "Hora de acordar",
           "profile": "Perfil circadiano",
           "manual_timeout": "Voltar ao automático após",
+          "manual_scope": "Uma alteração à mão assume",
           "day_level": "Intensidade do dia",
           "evening_level": "Intensidade da noite",
           "evening_kelvin_shift": "Desvio de cor da noite",
+          "max_kelvin": "Branco mais frio",
           "morning_level": "Intensidade da manhã",
           "off_delay": "Atraso para desligar"
         },
@@ -216,9 +247,11 @@
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
           "profile": "Moderado é mais confortável à noite; estrito segue as recomendações à letra.",
           "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia.",
+          "manual_scope": "Só o que mudou: uma lâmpada regulada à mão continua a seguir a cor da divisão, uma lâmpada com outra cor mantém a sua parte do brilho. A lâmpada inteira: qualquer alteração deixa toda a lâmpada ao utilizador, como antes.",
           "day_level": "Luminosidade dos objetivos de dia de todas as divisões, em % dos valores predefinidos (acima de 100 % para mais luz). Uma divisão pode ter a sua.",
           "evening_level": "Luminosidade dos objetivos da noite de todas as divisões, em % dos valores predefinidos. Uma divisão pode ter a sua. O limite circadiano continua a aplicar-se à noite.",
           "evening_kelvin_shift": "Desloca os tetos de temperatura de cor da noite e a cor noturna de todas as divisões, em kelvin. Valores negativos tornam as noites mais quentes (por exemplo −300 K).",
+          "max_kelvin": "Limite opcional da temperatura de cor, em kelvin, para todas as divisões (de dia a luz sobe até 5000 K). Uma divisão pode ter o seu. Deixe vazio para não haver limite.",
           "morning_level": "Luminosidade dos objetivos da manhã de todas as divisões (depois de acordar, enquanto o sol ainda está baixo), em % dos objetivos de dia predefinidos. Uma divisão pode ter a sua.",
           "off_delay": "Minutos sem presença antes de a luz se desligar, em todas as divisões. Uma divisão pode ter o seu."
         }
@@ -264,13 +297,17 @@
           "adapt_transition": "Transição de adaptação",
           "split_delay_ms": "Atraso adicional entre brilho e cor",
           "command_interval_ms": "Intervalo mínimo entre dois comandos",
-          "group_budget": "Comandos de grupo por 10 segundos"
+          "group_budget": "Comandos de grupo por 10 segundos",
+          "intercept": "Completar os comandos de ligar",
+          "detect_outside_changes": "Detetar alterações feitas fora do Home Assistant"
         },
         "data_description": {
           "adapt_transition": "Duração das mudanças graduais de uma lâmpada acesa, em segundos. Mais longa é mais suave e envia menos comandos: 30 a 45 s convêm aos grupos Zigbee. O acendimento mantém 1 s. Uma lâmpada não recebe nova adaptação antes do fim da sua transição.",
           "split_delay_ms": "Para os grupos, brilho e cor seguem em dois comandos: a cor espera metade da transição mais este atraso (como o «send split delay» do Adaptive Lighting).",
           "command_interval_ms": "Todas as divisões juntas. 300 ms convêm à maioria das redes Zigbee; 0 envia de imediato.",
-          "group_budget": "No máximo este número de comandos para grupos em 10 s deslizantes; os outros esperam alguns segundos. Acender nunca é retido; apagar vai primeiro. 0: sem limite."
+          "group_budget": "No máximo este número de comandos para grupos em 10 s deslizantes; os outros esperam alguns segundos. Acender nunca é retido; apagar vai primeiro. 0: sem limite.",
+          "intercept": "Uma lâmpada ligada pelo Home Assistant (app, assistente de voz, botão) acende logo com o brilho e a cor da divisão, num só comando, em vez da sua última definição corrigida um instante depois.",
+          "detect_outside_changes": "Uma alteração de brilho ou de cor indicada por uma lâmpada acesa que ninguém pediu pelo Home Assistant (regulador, app do fabricante) conta como controlo manual, depois de terminada a transição da lâmpada."
         }
       }
     }
@@ -310,6 +347,7 @@
             "linked_rooms": "Mesmo espaço aberto que",
             "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada",
             "evening_level": "Intensidade da noite",
+            "max_kelvin": "Branco mais frio",
             "bedtime": "Hora de deitar da divisão",
             "morning_level": "Intensidade da manhã",
             "day_level": "Intensidade do dia"
@@ -331,6 +369,7 @@
             "linked_rooms": "Divisões que formam um só espaço com esta (sala, mesa, varanda). As suas lâmpadas não contam como luz do dia no sensor desta divisão: enquanto estão acesas, mantém-se o valor anterior.",
             "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado.",
             "evening_level": "Opcional. Substitui a intensidade da noite da casa nesta divisão. Deixe vazio para usar a da casa.",
+            "max_kelvin": "Opcional. Substitui o branco mais frio da casa nesta divisão. Deixe vazio para usar o da casa.",
             "bedtime": "Opcional. A noite desta divisão segue esta hora em vez da hora de deitar da casa (por exemplo, um quarto de criança). Deixe vazio para usar a da casa.",
             "morning_level": "Opcional. Substitui a intensidade da manhã da casa nesta divisão. Deixe vazio para usar a da casa.",
             "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa."
@@ -365,6 +404,7 @@
             "linked_rooms": "Mesmo espaço aberto que",
             "linked_ambient_pct": "Luz ao lado de uma divisão ligada ocupada",
             "evening_level": "Intensidade da noite",
+            "max_kelvin": "Branco mais frio",
             "bedtime": "Hora de deitar da divisão",
             "morning_level": "Intensidade da manhã",
             "day_level": "Intensidade do dia"
@@ -386,6 +426,7 @@
             "linked_rooms": "Divisões que formam um só espaço com esta (sala, mesa, varanda). As suas lâmpadas não contam como luz do dia no sensor desta divisão: enquanto estão acesas, mantém-se o valor anterior.",
             "linked_ambient_pct": "Enquanto uma divisão ligada está ocupada e iluminada, esta divisão, se não houver ninguém e estiver escuro, recebe esta parte do seu objetivo nas lâmpadas de ambiente, para evitar um buraco negro ao lado da zona iluminada. 0: desligado.",
             "evening_level": "Opcional. Substitui a intensidade da noite da casa nesta divisão. Deixe vazio para usar a da casa.",
+            "max_kelvin": "Opcional. Substitui o branco mais frio da casa nesta divisão. Deixe vazio para usar o da casa.",
             "bedtime": "Opcional. A noite desta divisão segue esta hora em vez da hora de deitar da casa (por exemplo, um quarto de criança). Deixe vazio para usar a da casa.",
             "morning_level": "Opcional. Substitui a intensidade da manhã da casa nesta divisão. Deixe vazio para usar a da casa.",
             "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa."
@@ -553,6 +594,24 @@
           "description": "Normal volta ao funcionamento habitual."
         }
       }
+    },
+    "set_manual": {
+      "name": "Deixar lâmpadas ao utilizador",
+      "description": "As lâmpadas deixam de ser adaptadas (ou só o seu brilho ou a sua cor) até ao regresso ao automático ou até a divisão ficar vazia, como se tivessem sido alteradas à mão. Com Manual desligado, voltam logo ao automático.",
+      "fields": {
+        "entity_id": {
+          "name": "Lâmpadas",
+          "description": "Lâmpadas de divisões do Circadian Layers."
+        },
+        "manual": {
+          "name": "Manual",
+          "description": "Ligado: deixadas ao utilizador. Desligado: regresso ao automático."
+        },
+        "parts": {
+          "name": "O quê",
+          "description": "Brilho, cor ou ambos (predefinição)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -561,6 +620,9 @@
     },
     "no_room": {
       "message": "Nenhuma destas áreas é uma divisão do Circadian Layers."
+    },
+    "no_lamp": {
+      "message": "Nenhuma destas luzes é uma lâmpada de uma divisão do Circadian Layers."
     }
   },
   "issues": {

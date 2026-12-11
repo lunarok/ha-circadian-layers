@@ -82,6 +82,19 @@
           "sleep": "Tidur",
           "work": "Bekerja"
         }
+      },
+      "adaptation": {
+        "name": "Penyesuaian",
+        "state": {
+          "both": "Kecerahan dan warna",
+          "brightness": "Hanya kecerahan",
+          "color": "Hanya warna"
+        }
+      }
+    },
+    "number": {
+      "intensity": {
+        "name": "Intensitas"
       }
     }
   },
@@ -152,6 +165,18 @@
         "cloud_cover": "Tutupan awan (%) dan matahari",
         "sun_only": "Hanya matahari"
       }
+    },
+    "manual_scope": {
+      "options": {
+        "changed": "Hanya yang berubah",
+        "all": "Seluruh lampu"
+      }
+    },
+    "manual_parts": {
+      "options": {
+        "brightness": "Kecerahan",
+        "color": "Warna"
+      }
     }
   },
   "config": {
@@ -165,9 +190,11 @@
           "wake_time": "Waktu bangun",
           "profile": "Profil sirkadian",
           "manual_timeout": "Kembali ke otomatis setelah",
+          "manual_scope": "Perubahan manual mengambil alih",
           "day_level": "Intensitas siang",
           "evening_level": "Intensitas malam",
           "evening_kelvin_shift": "Geseran warna malam",
+          "max_kelvin": "Putih paling dingin",
           "morning_level": "Intensitas pagi",
           "off_delay": "Jeda pemadaman"
         },
@@ -177,9 +204,11 @@
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong.",
+          "manual_scope": "Hanya yang berubah: lampu yang diredupkan manual tetap mengikuti warna ruangan, lampu yang diberi warna lain tetap mendapat bagian kecerahannya. Seluruh lampu: setiap perubahan menyerahkan seluruh lampu ke pengguna, seperti sebelumnya.",
           "day_level": "Kecerahan target siang semua ruangan, dalam % dari nilai bawaan (di atas 100 % untuk cahaya lebih terang). Ruangan dapat memiliki nilainya sendiri.",
           "evening_level": "Kecerahan target malam semua ruangan, dalam % dari nilai bawaan. Ruangan dapat memiliki nilainya sendiri. Batas sirkadian tetap berlaku pada malam hari.",
           "evening_kelvin_shift": "Menggeser batas atas suhu warna malam dan warna malam hari semua ruangan, dalam kelvin. Nilai negatif membuat malam lebih hangat (misalnya −300 K).",
+          "max_kelvin": "Batas opsional suhu warna, dalam kelvin, untuk semua ruangan (siang hari cahaya naik hingga 5000 K). Ruangan dapat memiliki batasnya sendiri. Kosongkan jika tanpa batas.",
           "morning_level": "Kecerahan target pagi semua ruangan (setelah bangun, selama matahari masih rendah), dalam % dari target siang bawaan. Ruangan dapat memiliki nilainya sendiri.",
           "off_delay": "Menit tanpa kehadiran sebelum lampu padam, di semua ruangan. Ruangan dapat memiliki nilainya sendiri."
         }
@@ -204,9 +233,11 @@
           "wake_time": "Waktu bangun",
           "profile": "Profil sirkadian",
           "manual_timeout": "Kembali ke otomatis setelah",
+          "manual_scope": "Perubahan manual mengambil alih",
           "day_level": "Intensitas siang",
           "evening_level": "Intensitas malam",
           "evening_kelvin_shift": "Geseran warna malam",
+          "max_kelvin": "Putih paling dingin",
           "morning_level": "Intensitas pagi",
           "off_delay": "Jeda pemadaman"
         },
@@ -216,9 +247,11 @@
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
           "profile": "Sedang lebih nyaman pada petang hari; ketat mengikuti rekomendasi secara persis.",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong.",
+          "manual_scope": "Hanya yang berubah: lampu yang diredupkan manual tetap mengikuti warna ruangan, lampu yang diberi warna lain tetap mendapat bagian kecerahannya. Seluruh lampu: setiap perubahan menyerahkan seluruh lampu ke pengguna, seperti sebelumnya.",
           "day_level": "Kecerahan target siang semua ruangan, dalam % dari nilai bawaan (di atas 100 % untuk cahaya lebih terang). Ruangan dapat memiliki nilainya sendiri.",
           "evening_level": "Kecerahan target malam semua ruangan, dalam % dari nilai bawaan. Ruangan dapat memiliki nilainya sendiri. Batas sirkadian tetap berlaku pada malam hari.",
           "evening_kelvin_shift": "Menggeser batas atas suhu warna malam dan warna malam hari semua ruangan, dalam kelvin. Nilai negatif membuat malam lebih hangat (misalnya −300 K).",
+          "max_kelvin": "Batas opsional suhu warna, dalam kelvin, untuk semua ruangan (siang hari cahaya naik hingga 5000 K). Ruangan dapat memiliki batasnya sendiri. Kosongkan jika tanpa batas.",
           "morning_level": "Kecerahan target pagi semua ruangan (setelah bangun, selama matahari masih rendah), dalam % dari target siang bawaan. Ruangan dapat memiliki nilainya sendiri.",
           "off_delay": "Menit tanpa kehadiran sebelum lampu padam, di semua ruangan. Ruangan dapat memiliki nilainya sendiri."
         }
@@ -264,13 +297,17 @@
           "adapt_transition": "Transisi penyesuaian",
           "split_delay_ms": "Jeda tambahan antara kecerahan dan warna",
           "command_interval_ms": "Selang minimal antara dua perintah",
-          "group_budget": "Perintah grup per 10 detik"
+          "group_budget": "Perintah grup per 10 detik",
+          "intercept": "Lengkapi perintah menyalakan",
+          "detect_outside_changes": "Deteksi perubahan di luar Home Assistant"
         },
         "data_description": {
           "adapt_transition": "Lama perubahan bertahap lampu yang menyala, dalam detik. Lebih lama lebih halus dan mengirim lebih sedikit perintah: 30 sampai 45 detik cocok untuk grup Zigbee. Menyalakan tetap 1 detik. Lampu tidak menerima penyesuaian baru sebelum transisinya selesai.",
           "split_delay_ms": "Untuk grup, kecerahan dan warna dikirim dalam dua perintah: warna menunggu setengah transisi ditambah jeda ini (seperti “send split delay” Adaptive Lighting).",
           "command_interval_ms": "Semua ruangan bersama. 300 ms cocok untuk sebagian besar jaringan Zigbee; 0 langsung mengirim.",
-          "group_budget": "Paling banyak sejumlah ini perintah ke grup dalam 10 detik bergulir; sisanya menunggu beberapa detik. Menyalakan tidak pernah ditahan; mematikan didahulukan. 0: tanpa batas."
+          "group_budget": "Paling banyak sejumlah ini perintah ke grup dalam 10 detik bergulir; sisanya menunggu beberapa detik. Menyalakan tidak pernah ditahan; mematikan didahulukan. 0: tanpa batas.",
+          "intercept": "Lampu yang dinyalakan lewat Home Assistant (aplikasi, asisten suara, tombol) langsung menyala dengan kecerahan dan warna ruangan, dalam satu perintah, bukan dengan pengaturan terakhirnya yang dikoreksi sesaat kemudian.",
+          "detect_outside_changes": "Perubahan kecerahan atau warna yang dilaporkan lampu yang menyala, yang tidak diminta siapa pun lewat Home Assistant (peredup, aplikasi pabrikan), dianggap kontrol manual setelah transisi lampu selesai."
         }
       }
     }
@@ -310,6 +347,7 @@
             "linked_rooms": "Ruang terbuka yang sama dengan",
             "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni",
             "evening_level": "Intensitas malam",
+            "max_kelvin": "Putih paling dingin",
             "bedtime": "Waktu tidur ruangan",
             "morning_level": "Intensitas pagi",
             "day_level": "Intensitas siang"
@@ -331,6 +369,7 @@
             "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
             "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati.",
             "evening_level": "Opsional. Menggantikan intensitas malam rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
+            "max_kelvin": "Opsional. Menggantikan putih paling dingin rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah.",
             "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah."
@@ -365,6 +404,7 @@
             "linked_rooms": "Ruang terbuka yang sama dengan",
             "linked_ambient_pct": "Cahaya di samping ruangan tertaut yang berpenghuni",
             "evening_level": "Intensitas malam",
+            "max_kelvin": "Putih paling dingin",
             "bedtime": "Waktu tidur ruangan",
             "morning_level": "Intensitas pagi",
             "day_level": "Intensitas siang"
@@ -386,6 +426,7 @@
             "linked_rooms": "Ruangan yang membentuk satu ruang dengan ruangan ini (ruang keluarga, meja makan, beranda). Lampunya tidak dihitung sebagai cahaya siang di sensor ruangan ini: selama menyala, nilai sebelumnya dipertahankan.",
             "linked_ambient_pct": "Selama ruangan tertaut berpenghuni dan menyala, ruangan ini, jika kosong dan gelap, mendapat bagian ini dari targetnya pada lampu ambien, agar tidak ada lubang gelap di samping area terang. 0: mati.",
             "evening_level": "Opsional. Menggantikan intensitas malam rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
+            "max_kelvin": "Opsional. Menggantikan putih paling dingin rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah.",
             "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah."
@@ -553,6 +594,24 @@
           "description": "Normal kembali ke perilaku biasa."
         }
       }
+    },
+    "set_manual": {
+      "name": "Serahkan lampu ke pengguna",
+      "description": "Lampu tidak lagi disesuaikan (atau hanya kecerahan atau warnanya) hingga waktu kembali ke otomatis atau hingga ruangannya kosong, seolah diubah manual. Dengan Manual mati, lampu langsung kembali ke otomatis.",
+      "fields": {
+        "entity_id": {
+          "name": "Lampu",
+          "description": "Lampu dari ruangan Circadian Layers."
+        },
+        "manual": {
+          "name": "Manual",
+          "description": "Nyala: diserahkan ke pengguna. Mati: kembali ke otomatis."
+        },
+        "parts": {
+          "name": "Apa",
+          "description": "Kecerahan, warna, atau keduanya (bawaan)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -561,6 +620,9 @@
     },
     "no_room": {
       "message": "Tidak ada area ini yang merupakan ruangan Circadian Layers."
+    },
+    "no_lamp": {
+      "message": "Tidak satu pun lampu ini adalah lampu ruangan Circadian Layers."
     }
   },
   "issues": {

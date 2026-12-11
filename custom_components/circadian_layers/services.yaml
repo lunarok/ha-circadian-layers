@@ -33,3 +33,29 @@ set_scene:
             - cinema
             - sleep
             - work
+
+set_manual:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    manual:
+      required: false
+      default: true
+      selector:
+        boolean:
+    parts:
+      required: false
+      default:
+        - brightness
+        - color
+      selector:
+        select:
+          translation_key: manual_parts
+          multiple: true
+          options:
+            - brightness
+            - color

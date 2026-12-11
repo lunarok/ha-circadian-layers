@@ -55,6 +55,11 @@ Les options de l'intégration ont aussi un **Décalage de couleur du soir** en
 kelvins : il décale les plafonds de couleur du soir et la couleur de nuit de
 toutes les pièces ; −300 K rend toutes les soirées et les nuits plus chaudes.
 
+Le **Blanc le plus froid** (facultatif, dans les options de l'intégration)
+plafonne la température de couleur de toutes les pièces, par exemple 4000 K si
+5000 K à midi vous paraît trop froid ; une pièce peut avoir le sien dans ses
+réglages. Vide : pas de plafond.
+
 Une pièce peut aussi avoir sa propre **heure de coucher** (facultative, par
 exemple une chambre d'enfant). Si elle est renseignée, la soirée, la couleur et
 la nuit de la pièce la suivent ; sinon la pièce suit l'heure de coucher du foyer.
@@ -253,8 +258,14 @@ bouton) éteint ses lumières mais laisse ces interrupteurs tels quels.
 - **Scène** : normal, ménage (toutes les lampes à fond), cinéma (lumière
   d'ambiance faible), sommeil (éclairage de nuit) ou travail (niveau de journée
   gardé le soir, plus de lumière de tâche).
+- **Intensité** (10 à 200 %, 100 % par défaut) : ajuste aussitôt les cibles
+  de la pièce, sans redémarrer l'intégration, pour des scénarios (invités, mal
+  de tête) ou un variateur. Le plafond circadien s'applique toujours le soir.
+- **Adaptation** (configuration) : luminosité et couleur (par défaut),
+  luminosité seule ou couleur seule. La partie laissée de côté n'est jamais
+  envoyée, et la changer à la main n'est pas un contrôle manuel.
 
-Seul le sélecteur **Scène** est une entité ordinaire. Les capteurs (cibles,
+Seuls le sélecteur **Scène** et l'**Intensité** sont des entités ordinaires. Les capteurs (cibles,
 lumens, présence, décision) sont des entités de diagnostic et les interrupteurs
 des entités de configuration : Home Assistant les écarte des cartes de zone et
 des tableaux de bord générés, mais les automatisations, les scripts et la page
@@ -320,6 +331,28 @@ pièce, sauf si elle l'étalonne elle-même.
   pièce. Les lampes déjà allumées le restent et continuent de suivre la journée.
 - **Suivi circadien** coupé : les lampes sont seulement allumées et éteintes,
   sans luminosité ni couleur calculées.
+- **Allumage par Home Assistant** : un simple allumage depuis une appli, un
+  assistant vocal ou un bouton reçoit la luminosité et la couleur de la pièce
+  avant de partir : la lampe s'allume tout de suite comme il faut, en une seule
+  commande, au lieu de montrer un instant son dernier réglage. Les groupes
+  reçoivent ainsi la luminosité, et la couleur juste après.
+- **Ce que reprend un changement à la main** : seulement ce qui a changé
+  (réglage du foyer **Un changement à la main reprend**). Une lampe dont on a
+  changé la luminosité continue de suivre la couleur de la pièce ; une lampe
+  dont on a changé la couleur garde sa part de luminosité et s'éteint avec la
+  pièce. Choisissez **Toute la lampe** pour laisser la lampe entière, comme
+  avant.
+- **Les changements faits hors de Home Assistant** (variateur, appli du
+  fabricant) sur une lampe allumée comptent aussi comme contrôle manuel, une
+  fois la transition de la lampe terminée. Une lampe qui signale la même
+  couleur dans un autre mode (une température de couleur relue en xy) n'est pas
+  prise pour un changement.
+- **Le mode sommeil** rend les lampes changées à la main à l'automatique :
+  elles suivent la nuit.
+- **Une lampe qui se rallume toute seule** après avoir été indisponible
+  (coupure de courant, perte du réseau) est éteinte dans une pièce éclairée par
+  la présence quand rien n'y demande de lumière ; dans une pièce éclairée, ou si
+  elle était adoptée, elle reçoit la lumière de la pièce.
 
 Services :
 
@@ -332,6 +365,14 @@ Services :
   plusieurs zones dans une même scène en un seul appel, par exemple `cinema`
   pour le salon et la table ensemble. `normal` revient au fonctionnement
   habituel.
+- **Laisser des lampes à l'utilisateur** (`circadian_layers.set_manual`) :
+  met des lampes (ou seulement leur luminosité ou leur couleur) en contrôle
+  manuel, comme si on les avait changées à la main, ou les rend à l'automatique
+  avec **Manuel** désactivé.
+
+Quand une lampe passe en contrôle manuel, Home Assistant émet l'événement
+`circadian_layers_manual_control`, avec `entity_id`, `room`, `area_id` et
+`parts` (brightness, color), pour les automatisations.
 
 **Heure de coucher qui change chaque jour.** L'heure de coucher pilote la
 soirée (lumière réduite pendant les 3 heures qui la précèdent) et le début de la
@@ -377,6 +418,13 @@ une à une plutôt que le groupe (chaque commande n'atteint alors qu'une lampe,
 sans broadcast). Les diagnostics de l'intégration (**Télécharger les
 diagnostics**) montrent les commandes envoyées, retenues, remplacées et
 refusées, et la plus grosse rafale sur 10 secondes.
+
+Deux autres réglages s'y trouvent : **Compléter les commandes d'allumage**
+(activé par défaut, voir Pilotage des lumières) et **Détecter les changements
+faits hors de Home Assistant** (activé par défaut). Désactivez le second si une
+lampe signale des valeurs d'elle-même et passe à tort en contrôle manuel. Les
+diagnostics listent aussi chaque lampe : ce qu'elle signale, ce qui lui a été
+demandé en dernier, et si elle est manuelle ou adoptée.
 
 ## Valeurs par défaut
 

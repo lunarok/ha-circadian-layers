@@ -190,3 +190,74 @@ def visible_change(current: LampCommand, target: LampCommand, steps: Steps = STE
     if not target.on:
         return False
     return any(changed_parts(current, target, steps))
+
+
+def without(command: LampCommand, *, brightness: bool = False, colour: bool = False) -> LampCommand:
+    """Return the command without its brightness and/or its colour.
+
+    Used for the parts a room does not adapt, or that someone took over by hand.
+    A lamp switched on without brightness comes back at its last level.
+    """
+    if not command.on:
+        return command
+    return replace(
+        command,
+        brightness=None if brightness else command.brightness,
+        kelvin=None if colour else command.kelvin,
+        xy=None if colour else command.xy,
+    )
+
+
+def colour_xy(command: LampCommand) -> tuple[float, float] | None:
+    """Return a command's colour as an xy point, whichever way the lamp reports it."""
+    if command.xy is not None:
+        return command.xy
+    if command.kelvin is not None:
+        return kelvin_to_xy(command.kelvin)
+    return None
+
+
+# Changes a lamp reports by itself that count as somebody's doing: about 4 % of
+# brightness, and a colour distance near 200 K around warm white. Smaller ones
+# are rounding, a lamp reporting in another colour mode (a colour temperature
+# read back as xy) or a lamp that stops at the end of its own range. PROVISIONAL.
+OUTSIDE_BRIGHTNESS_STEP = 10
+OUTSIDE_XY_STEP = 0.02
+
+
+def _xy_distance(a: tuple[float, float], b: tuple[float, float]) -> float:
+    return max(abs(x - y) for x, y in zip(a, b, strict=True))
+
+
+def outside_change(old: LampCommand, new: LampCommand, expected: LampCommand) -> tuple[bool, bool]:
+    """Return whether brightness and colour of a lit lamp were changed by someone else.
+
+    ``expected`` is what the integration last asked for. A part counts as
+    changed when the lamp's report moved away from the previous one and from
+    what was asked, and is no closer to what was asked than before (a lamp
+    stopping at its own warmest white moves towards the request, never away).
+    Colours are compared as xy points, so a lamp that reports a colour
+    temperature as xy (or the other way round) is not a change.
+    """
+    if not (old.on and new.on and expected.on):
+        return False, False
+    brightness = False
+    if None not in (old.brightness, new.brightness, expected.brightness):
+        assert old.brightness is not None and new.brightness is not None
+        assert expected.brightness is not None
+        moved = abs(new.brightness - old.brightness) >= OUTSIDE_BRIGHTNESS_STEP
+        away = abs(new.brightness - expected.brightness)
+        brightness = (
+            moved
+            and away >= OUTSIDE_BRIGHTNESS_STEP
+            and away > abs(old.brightness - expected.brightness)
+        )
+    colour = False
+    old_xy, new_xy, asked_xy = colour_xy(old), colour_xy(new), colour_xy(expected)
+    if old_xy is not None and new_xy is not None and asked_xy is not None:
+        moved_xy = _xy_distance(new_xy, old_xy) >= OUTSIDE_XY_STEP
+        away_xy = _xy_distance(new_xy, asked_xy)
+        colour = (
+            moved_xy and away_xy >= OUTSIDE_XY_STEP and away_xy > _xy_distance(old_xy, asked_xy)
+        )
+    return brightness, colour

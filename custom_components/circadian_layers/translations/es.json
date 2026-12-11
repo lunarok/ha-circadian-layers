@@ -82,6 +82,19 @@
           "sleep": "Dormir",
           "work": "Trabajo"
         }
+      },
+      "adaptation": {
+        "name": "Adaptación",
+        "state": {
+          "both": "Brillo y color",
+          "brightness": "Solo brillo",
+          "color": "Solo color"
+        }
+      }
+    },
+    "number": {
+      "intensity": {
+        "name": "Intensidad"
       }
     }
   },
@@ -152,6 +165,18 @@
         "cloud_cover": "Nubosidad (%) y sol",
         "sun_only": "Solo sol"
       }
+    },
+    "manual_scope": {
+      "options": {
+        "changed": "Solo lo que cambió",
+        "all": "La lámpara entera"
+      }
+    },
+    "manual_parts": {
+      "options": {
+        "brightness": "Brillo",
+        "color": "Color"
+      }
     }
   },
   "config": {
@@ -165,9 +190,11 @@
           "wake_time": "Hora de despertar",
           "profile": "Perfil circadiano",
           "manual_timeout": "Volver a automático tras",
+          "manual_scope": "Un cambio a mano toma",
           "day_level": "Intensidad del día",
           "evening_level": "Intensidad de la noche",
           "evening_kelvin_shift": "Desplazamiento de color de la noche",
+          "max_kelvin": "Blanco más frío",
           "morning_level": "Intensidad de la mañana",
           "off_delay": "Retardo de apagado"
         },
@@ -177,9 +204,11 @@
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
           "profile": "Moderado es más cómodo por la noche-noche; estricto sigue las recomendaciones al pie de la letra.",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía.",
+          "manual_scope": "Solo lo que cambió: una lámpara atenuada a mano sigue el color de la estancia, una lámpara con otro color conserva su parte del brillo. La lámpara entera: cualquier cambio deja toda la lámpara al usuario, como antes.",
           "day_level": "Luminosidad de los objetivos de día de todas las estancias, en % de los valores por defecto (más de 100 % para más luz). Una estancia puede tener la suya.",
           "evening_level": "Luminosidad de los objetivos de la noche de todas las estancias, en % de los valores por defecto. Una estancia puede tener la suya. El límite circadiano sigue aplicándose por la noche.",
           "evening_kelvin_shift": "Desplaza los techos de temperatura de color de la noche y el color nocturno de todas las estancias, en kelvin. Los valores negativos hacen las noches más cálidas (por ejemplo −300 K).",
+          "max_kelvin": "Límite opcional de la temperatura de color, en kelvin, para todas las estancias (de día la luz sube hasta 5000 K). Una estancia puede tener el suyo. Déjelo vacío para no poner límite.",
           "morning_level": "Luminosidad de los objetivos de la mañana de todas las estancias (tras despertar, mientras el sol sigue bajo), en % de los objetivos de día por defecto. Una estancia puede tener la suya.",
           "off_delay": "Minutos sin presencia antes de que se apague la luz, en todas las estancias. Una estancia puede tener el suyo."
         }
@@ -204,9 +233,11 @@
           "wake_time": "Hora de despertar",
           "profile": "Perfil circadiano",
           "manual_timeout": "Volver a automático tras",
+          "manual_scope": "Un cambio a mano toma",
           "day_level": "Intensidad del día",
           "evening_level": "Intensidad de la noche",
           "evening_kelvin_shift": "Desplazamiento de color de la noche",
+          "max_kelvin": "Blanco más frío",
           "morning_level": "Intensidad de la mañana",
           "off_delay": "Retardo de apagado"
         },
@@ -216,9 +247,11 @@
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
           "profile": "Moderado es más cómodo por la noche-noche; estricto sigue las recomendaciones al pie de la letra.",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía.",
+          "manual_scope": "Solo lo que cambió: una lámpara atenuada a mano sigue el color de la estancia, una lámpara con otro color conserva su parte del brillo. La lámpara entera: cualquier cambio deja toda la lámpara al usuario, como antes.",
           "day_level": "Luminosidad de los objetivos de día de todas las estancias, en % de los valores por defecto (más de 100 % para más luz). Una estancia puede tener la suya.",
           "evening_level": "Luminosidad de los objetivos de la noche de todas las estancias, en % de los valores por defecto. Una estancia puede tener la suya. El límite circadiano sigue aplicándose por la noche.",
           "evening_kelvin_shift": "Desplaza los techos de temperatura de color de la noche y el color nocturno de todas las estancias, en kelvin. Los valores negativos hacen las noches más cálidas (por ejemplo −300 K).",
+          "max_kelvin": "Límite opcional de la temperatura de color, en kelvin, para todas las estancias (de día la luz sube hasta 5000 K). Una estancia puede tener el suyo. Déjelo vacío para no poner límite.",
           "morning_level": "Luminosidad de los objetivos de la mañana de todas las estancias (tras despertar, mientras el sol sigue bajo), en % de los objetivos de día por defecto. Una estancia puede tener la suya.",
           "off_delay": "Minutos sin presencia antes de que se apague la luz, en todas las estancias. Una estancia puede tener el suyo."
         }
@@ -264,13 +297,17 @@
           "adapt_transition": "Transición de adaptación",
           "split_delay_ms": "Retardo adicional entre brillo y color",
           "command_interval_ms": "Intervalo mínimo entre dos órdenes",
-          "group_budget": "Órdenes de grupo cada 10 segundos"
+          "group_budget": "Órdenes de grupo cada 10 segundos",
+          "intercept": "Completar las órdenes de encendido",
+          "detect_outside_changes": "Detectar cambios hechos fuera de Home Assistant"
         },
         "data_description": {
           "adapt_transition": "Duración de los cambios progresivos de una lámpara encendida, en segundos. Más larga es más suave y envía menos órdenes: de 30 a 45 s convienen a los grupos Zigbee. El encendido mantiene 1 s. Una lámpara no recibe una nueva adaptación antes de que termine su transición.",
           "split_delay_ms": "Para los grupos, brillo y color van en dos órdenes: el color espera la mitad de la transición más este retardo (como el «send split delay» de Adaptive Lighting).",
           "command_interval_ms": "Todas las estancias juntas. 300 ms convienen a la mayoría de redes Zigbee; 0 envía enseguida.",
-          "group_budget": "Como mucho este número de órdenes a grupos en 10 s móviles; las demás esperan unos segundos. El encendido nunca se retiene; el apagado va primero. 0: sin límite."
+          "group_budget": "Como mucho este número de órdenes a grupos en 10 s móviles; las demás esperan unos segundos. El encendido nunca se retiene; el apagado va primero. 0: sin límite.",
+          "intercept": "Una lámpara encendida desde Home Assistant (app, asistente de voz, botón) se enciende directamente con el brillo y el color de la estancia, en una sola orden, en lugar de su último ajuste corregido un momento después.",
+          "detect_outside_changes": "Un cambio de brillo o de color indicado por una lámpara encendida que nadie pidió desde Home Assistant (regulador, app del fabricante) cuenta como control manual, una vez terminada la transición de la lámpara."
         }
       }
     }
@@ -310,6 +347,7 @@
             "linked_rooms": "Mismo espacio abierto que",
             "linked_ambient_pct": "Luz junto a una estancia vinculada ocupada",
             "evening_level": "Intensidad de la noche",
+            "max_kelvin": "Blanco más frío",
             "bedtime": "Hora de dormir de la estancia",
             "morning_level": "Intensidad de la mañana",
             "day_level": "Intensidad del día"
@@ -331,6 +369,7 @@
             "linked_rooms": "Estancias que forman un solo espacio con esta (salón, mesa, porche). Sus lámparas no cuentan como luz del día en el sensor de esta estancia: mientras están encendidas, se conserva el valor anterior.",
             "linked_ambient_pct": "Mientras una estancia vinculada está ocupada e iluminada, esta estancia, si no hay nadie y está oscuro, recibe esta parte de su objetivo en sus lámparas de ambiente, para evitar un agujero negro junto a la zona iluminada. 0: desactivado.",
             "evening_level": "Opcional. Sustituye la intensidad de la noche del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
+            "max_kelvin": "Opcional. Sustituye el blanco más frío del hogar en esta estancia. Déjelo vacío para usar el del hogar.",
             "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar.",
             "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar."
@@ -365,6 +404,7 @@
             "linked_rooms": "Mismo espacio abierto que",
             "linked_ambient_pct": "Luz junto a una estancia vinculada ocupada",
             "evening_level": "Intensidad de la noche",
+            "max_kelvin": "Blanco más frío",
             "bedtime": "Hora de dormir de la estancia",
             "morning_level": "Intensidad de la mañana",
             "day_level": "Intensidad del día"
@@ -386,6 +426,7 @@
             "linked_rooms": "Estancias que forman un solo espacio con esta (salón, mesa, porche). Sus lámparas no cuentan como luz del día en el sensor de esta estancia: mientras están encendidas, se conserva el valor anterior.",
             "linked_ambient_pct": "Mientras una estancia vinculada está ocupada e iluminada, esta estancia, si no hay nadie y está oscuro, recibe esta parte de su objetivo en sus lámparas de ambiente, para evitar un agujero negro junto a la zona iluminada. 0: desactivado.",
             "evening_level": "Opcional. Sustituye la intensidad de la noche del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
+            "max_kelvin": "Opcional. Sustituye el blanco más frío del hogar en esta estancia. Déjelo vacío para usar el del hogar.",
             "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar.",
             "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar."
@@ -553,6 +594,24 @@
           "description": "Normal vuelve al funcionamiento habitual."
         }
       }
+    },
+    "set_manual": {
+      "name": "Dejar lámparas al usuario",
+      "description": "Las lámparas dejan de adaptarse (o solo su brillo o su color) hasta el retorno al automático o hasta que su estancia se vacíe, como si se hubieran cambiado a mano. Con Manual desactivado, vuelven al automático de inmediato.",
+      "fields": {
+        "entity_id": {
+          "name": "Lámparas",
+          "description": "Lámparas de estancias de Circadian Layers."
+        },
+        "manual": {
+          "name": "Manual",
+          "description": "Activado: dejadas al usuario. Desactivado: vuelta al automático."
+        },
+        "parts": {
+          "name": "Qué",
+          "description": "Brillo, color o ambos (por defecto)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -561,6 +620,9 @@
     },
     "no_room": {
       "message": "Ninguna de estas áreas es una estancia de Circadian Layers."
+    },
+    "no_lamp": {
+      "message": "Ninguna de estas luces es una lámpara de una estancia de Circadian Layers."
     }
   },
   "issues": {

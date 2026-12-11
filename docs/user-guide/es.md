@@ -54,6 +54,11 @@ Las opciones de la integración también tienen un **Desplazamiento de color de 
 noche** en kelvin: desplaza los techos de color de la noche y el color nocturno
 de todas las estancias; −300 K hace todas las noches más cálidas.
 
+El **Blanco más frío** (opcional, en las opciones de la integración) limita la
+temperatura de color de todas las estancias, por ejemplo a 4000 K si 5000 K a
+mediodía le parece demasiado frío; una estancia puede tener el suyo en sus
+ajustes. Vacío: sin límite.
+
 Una estancia también puede tener su propia **hora de dormir** (opcional, por
 ejemplo un dormitorio infantil). Si está indicada, la noche, el color y el modo
 nocturno de la estancia la siguen; si no, la estancia sigue la hora de dormir
@@ -246,8 +251,15 @@ apaga sus luces pero deja estos interruptores como están.
 - **Escena**: normal, limpieza (todas las lámparas al máximo), cine (luz
   ambiental tenue), sueño (iluminación nocturna) o trabajo (nivel de día también
   por la tarde, más luz de tarea).
+- **Intensidad** (10 a 200 %, 100 % por defecto): ajusta al momento los
+  objetivos de la estancia, sin reiniciar la integración, para escenarios
+  (invitados, dolor de cabeza) o un regulador. El techo circadiano sigue
+  aplicándose por la noche.
+- **Adaptación** (configuración): brillo y color (por defecto), solo brillo o
+  solo color. La parte que queda fuera nunca se envía, y cambiarla a mano no es
+  control manual.
 
-Solo el selector **Escena** es una entidad normal. Los sensores (objetivos,
+Solo el selector **Escena** y la **Intensidad** son entidades normales. Los sensores (objetivos,
 lúmenes, presencia, decisión) son entidades de diagnóstico y los interruptores
 entidades de configuración: Home Assistant los deja fuera de las tarjetas de
 área y de los paneles generados, mientras que automatizaciones, scripts y la
@@ -310,6 +322,27 @@ estancia salvo que lo calibre ella misma.
   la estancia. Las lámparas ya encendidas siguen encendidas y siguen el día.
 - **Seguimiento circadiano** desactivado: las lámparas solo se encienden y
   apagan, sin brillo ni color calculados.
+- **Encendido desde Home Assistant**: un encendido simple desde una app, un
+  asistente de voz o un botón recibe el brillo y el color de la estancia antes
+  de salir: la lámpara se enciende bien de inmediato, en una sola orden, en
+  lugar de mostrar un momento su último ajuste. Los grupos reciben así el
+  brillo, y el color justo después.
+- **Lo que toma un cambio a mano**: solo lo que cambió (ajuste del hogar **Un
+  cambio a mano toma**). Una lámpara atenuada a mano sigue el color de la
+  estancia; una lámpara con otro color conserva su parte del brillo y se apaga
+  con la estancia. Elija **La lámpara entera** para dejar toda la lámpara, como
+  antes.
+- **Los cambios hechos fuera de Home Assistant** (regulador, app del
+  fabricante) en una lámpara encendida también cuentan como control manual,
+  una vez terminada la transición de la lámpara. Una lámpara que indica el
+  mismo color en otro modo (una temperatura de color leída como xy) no se toma
+  por un cambio.
+- **El modo sueño** devuelve al automático las lámparas cambiadas a mano:
+  siguen la noche.
+- **Una lámpara que se vuelve a encender sola** tras no estar disponible
+  (corte de luz, pérdida de red) se apaga en una estancia iluminada por
+  presencia si nada pide luz allí; en una estancia iluminada, o si estaba
+  adoptada, recibe la luz de la estancia.
 
 Servicios:
 
@@ -321,6 +354,13 @@ Servicios:
 - **Elegir la escena** (`circadian_layers.set_scene`): pone las estancias de
   varias áreas en la misma escena de una sola vez, por ejemplo `cinema` para el
   salón y la mesa juntos. `normal` vuelve al funcionamiento habitual.
+- **Dejar lámparas al usuario** (`circadian_layers.set_manual`): pone
+  lámparas (o solo su brillo o su color) en control manual, como si se hubieran
+  cambiado a mano, o las devuelve al automático con **Manual** desactivado.
+
+Cuando una lámpara pasa a control manual, Home Assistant emite el evento
+`circadian_layers_manual_control`, con `entity_id`, `room`, `area_id` y `parts`
+(brightness, color), para las automatizaciones.
 
 **Hora de acostarse que cambia cada día.** La hora de acostarse guía la tarde
 (luz reducida durante las 3 horas anteriores) y el comienzo de la noche. En los
@@ -366,6 +406,13 @@ presupuesto de grupos o controle las bombillas una a una en lugar del grupo
 diagnósticos de la integración (**Descargar diagnósticos**) muestran las
 órdenes enviadas, retenidas, sustituidas y rechazadas, y la mayor ráfaga en
 10 segundos.
+
+Allí hay dos ajustes más: **Completar las órdenes de encendido** (activado
+por defecto, véase Control de las luces) y **Detectar cambios hechos fuera de
+Home Assistant** (activado por defecto). Desactive el segundo si una lámpara
+indica valores por sí sola y pasa por error a control manual. El diagnóstico
+también lista cada lámpara: lo que indica, lo último que se le pidió y si es
+manual o adoptada.
 
 ## Valores por defecto
 

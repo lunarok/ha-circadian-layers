@@ -24,13 +24,20 @@ from tests.integration.common import (
 
 
 def targets(calls: list[ServiceCall]) -> list[str]:
-    return [c.data["entity_id"] for c in calls]
+    """Return the lamp of each call (a completed switch-on names its lamps in a list)."""
+    found: list[str] = []
+    for c in calls:
+        entity_id = c.data["entity_id"]
+        found.extend(entity_id if isinstance(entity_id, list) else [entity_id])
+    return found
 
 
 async def echo(hass: HomeAssistant, calls: list[ServiceCall]) -> None:
     """Make the fake lamps take the state they were asked for, as real ones would."""
     for c in calls:
         entity_id = c.data["entity_id"]
+        if isinstance(entity_id, list):
+            (entity_id,) = entity_id
         old = hass.states.get(entity_id)
         attrs = dict(old.attributes) if old else {}
         if c.service == "turn_on":

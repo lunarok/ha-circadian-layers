@@ -82,6 +82,19 @@
           "sleep": "Sommeil",
           "work": "Travail"
         }
+      },
+      "adaptation": {
+        "name": "Adaptation",
+        "state": {
+          "both": "Luminosité et couleur",
+          "brightness": "Luminosité seule",
+          "color": "Couleur seule"
+        }
+      }
+    },
+    "number": {
+      "intensity": {
+        "name": "Intensité"
       }
     }
   },
@@ -152,6 +165,18 @@
         "cloud_cover": "Couverture nuageuse (%) et soleil",
         "sun_only": "Soleil seul"
       }
+    },
+    "manual_scope": {
+      "options": {
+        "changed": "Seulement ce qui a changé",
+        "all": "Toute la lampe"
+      }
+    },
+    "manual_parts": {
+      "options": {
+        "brightness": "Luminosité",
+        "color": "Couleur"
+      }
     }
   },
   "config": {
@@ -165,9 +190,11 @@
           "wake_time": "Heure de réveil",
           "profile": "Profil circadien",
           "manual_timeout": "Retour en automatique après",
+          "manual_scope": "Un changement à la main reprend",
           "day_level": "Intensité du jour",
           "evening_level": "Intensité du soir",
           "evening_kelvin_shift": "Décalage de couleur du soir",
+          "max_kelvin": "Blanc le plus froid",
           "morning_level": "Intensité du matin",
           "off_delay": "Délai d'extinction"
         },
@@ -177,9 +204,11 @@
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide.",
+          "manual_scope": "Seulement ce qui a changé : une lampe dont on a changé la luminosité continue de suivre la couleur de la pièce, une lampe dont on a changé la couleur garde sa part de luminosité. Toute la lampe : tout changement laisse la lampe entière, comme avant.",
           "day_level": "Luminosité des cibles de jour de toutes les pièces, en % des valeurs par défaut (plus de 100 % pour davantage de lumière). Une pièce peut avoir la sienne.",
           "evening_level": "Luminosité des cibles du soir de toutes les pièces, en % des valeurs par défaut. Une pièce peut avoir la sienne. Le plafond circadien s'applique toujours le soir.",
           "evening_kelvin_shift": "Décale les plafonds de température de couleur du soir et la couleur de nuit de toutes les pièces, en kelvins. Une valeur négative rend les soirées et les nuits plus chaudes (par exemple −300 K).",
+          "max_kelvin": "Plafond facultatif de la température de couleur, en kelvins, pour toutes les pièces (en journée la lumière monte jusqu'à 5000 K). Une pièce peut avoir le sien. Laissez vide pour ne pas en mettre.",
           "morning_level": "Luminosité des cibles du matin de toutes les pièces (après le réveil, tant que le soleil est bas), en % des cibles de jour par défaut. Une pièce peut avoir la sienne.",
           "off_delay": "Minutes sans présence avant que la lumière s'éteigne, dans toutes les pièces. Une pièce peut avoir le sien."
         }
@@ -204,9 +233,11 @@
           "wake_time": "Heure de réveil",
           "profile": "Profil circadien",
           "manual_timeout": "Retour en automatique après",
+          "manual_scope": "Un changement à la main reprend",
           "day_level": "Intensité du jour",
           "evening_level": "Intensité du soir",
           "evening_kelvin_shift": "Décalage de couleur du soir",
+          "max_kelvin": "Blanc le plus froid",
           "morning_level": "Intensité du matin",
           "off_delay": "Délai d'extinction"
         },
@@ -216,9 +247,11 @@
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide.",
+          "manual_scope": "Seulement ce qui a changé : une lampe dont on a changé la luminosité continue de suivre la couleur de la pièce, une lampe dont on a changé la couleur garde sa part de luminosité. Toute la lampe : tout changement laisse la lampe entière, comme avant.",
           "day_level": "Luminosité des cibles de jour de toutes les pièces, en % des valeurs par défaut (plus de 100 % pour davantage de lumière). Une pièce peut avoir la sienne.",
           "evening_level": "Luminosité des cibles du soir de toutes les pièces, en % des valeurs par défaut. Une pièce peut avoir la sienne. Le plafond circadien s'applique toujours le soir.",
           "evening_kelvin_shift": "Décale les plafonds de température de couleur du soir et la couleur de nuit de toutes les pièces, en kelvins. Une valeur négative rend les soirées et les nuits plus chaudes (par exemple −300 K).",
+          "max_kelvin": "Plafond facultatif de la température de couleur, en kelvins, pour toutes les pièces (en journée la lumière monte jusqu'à 5000 K). Une pièce peut avoir le sien. Laissez vide pour ne pas en mettre.",
           "morning_level": "Luminosité des cibles du matin de toutes les pièces (après le réveil, tant que le soleil est bas), en % des cibles de jour par défaut. Une pièce peut avoir la sienne.",
           "off_delay": "Minutes sans présence avant que la lumière s'éteigne, dans toutes les pièces. Une pièce peut avoir le sien."
         }
@@ -264,13 +297,17 @@
           "adapt_transition": "Transition d'adaptation",
           "split_delay_ms": "Délai supplémentaire entre luminosité et couleur",
           "command_interval_ms": "Intervalle minimal entre deux commandes",
-          "group_budget": "Commandes de groupe par 10 secondes"
+          "group_budget": "Commandes de groupe par 10 secondes",
+          "intercept": "Compléter les commandes d'allumage",
+          "detect_outside_changes": "Détecter les changements faits hors de Home Assistant"
         },
         "data_description": {
           "adapt_transition": "Durée des changements progressifs d'une lampe allumée, en secondes. Plus long, c'est plus doux et cela envoie moins de commandes : 30 à 45 s conviennent aux groupes Zigbee. L'allumage garde 1 s. Une lampe ne reçoit pas de nouvelle adaptation avant la fin de sa transition.",
           "split_delay_ms": "Pour les groupes, luminosité et couleur partent en deux commandes : la couleur attend la moitié de la transition plus ce délai (comme le « send split delay » d'Adaptive Lighting).",
           "command_interval_ms": "Toutes pièces confondues. 300 ms conviennent à la plupart des réseaux Zigbee ; 0 envoie aussitôt.",
-          "group_budget": "Au plus ce nombre de commandes vers des groupes sur 10 s glissantes ; les autres attendent quelques secondes. L'allumage n'est jamais retenu ; l'extinction passe en premier. 0 : pas de limite."
+          "group_budget": "Au plus ce nombre de commandes vers des groupes sur 10 s glissantes ; les autres attendent quelques secondes. L'allumage n'est jamais retenu ; l'extinction passe en premier. 0 : pas de limite.",
+          "intercept": "Une lampe allumée par Home Assistant (appli, assistant vocal, bouton) s'allume directement à la luminosité et à la couleur de la pièce, en une seule commande, au lieu de son dernier réglage corrigé un instant après.",
+          "detect_outside_changes": "Un changement de luminosité ou de couleur signalé par une lampe allumée, que personne n'a demandé par Home Assistant (variateur, appli du fabricant), compte comme un contrôle manuel, une fois la transition de la lampe terminée."
         }
       }
     }
@@ -310,6 +347,7 @@
             "linked_rooms": "Même espace ouvert que",
             "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée",
             "evening_level": "Intensité du soir",
+            "max_kelvin": "Blanc le plus froid",
             "bedtime": "Heure de coucher de la pièce",
             "morning_level": "Intensité du matin",
             "day_level": "Intensité du jour"
@@ -331,6 +369,7 @@
             "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
             "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé.",
             "evening_level": "Facultatif. Remplace l'intensité du soir du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
+            "max_kelvin": "Facultatif. Remplace le blanc le plus froid du foyer dans cette pièce. Laissez vide pour utiliser celui du foyer.",
             "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer.",
             "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer."
@@ -365,6 +404,7 @@
             "linked_rooms": "Même espace ouvert que",
             "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée",
             "evening_level": "Intensité du soir",
+            "max_kelvin": "Blanc le plus froid",
             "bedtime": "Heure de coucher de la pièce",
             "morning_level": "Intensité du matin",
             "day_level": "Intensité du jour"
@@ -386,6 +426,7 @@
             "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
             "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé.",
             "evening_level": "Facultatif. Remplace l'intensité du soir du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
+            "max_kelvin": "Facultatif. Remplace le blanc le plus froid du foyer dans cette pièce. Laissez vide pour utiliser celui du foyer.",
             "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer.",
             "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer."
@@ -553,6 +594,24 @@
           "description": "Normal revient au fonctionnement habituel."
         }
       }
+    },
+    "set_manual": {
+      "name": "Laisser des lampes à l'utilisateur",
+      "description": "Les lampes ne sont plus adaptées (ou seulement leur luminosité ou leur couleur) jusqu'au délai de retour en automatique ou jusqu'à ce que leur pièce se vide, comme si on les avait changées à la main. Avec Manuel désactivé, elles reviennent tout de suite en automatique.",
+      "fields": {
+        "entity_id": {
+          "name": "Lampes",
+          "description": "Lampes des pièces de Circadian Layers."
+        },
+        "manual": {
+          "name": "Manuel",
+          "description": "Activé : laissées à l'utilisateur. Désactivé : retour en automatique."
+        },
+        "parts": {
+          "name": "Quoi",
+          "description": "Luminosité, couleur ou les deux (par défaut)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -561,6 +620,9 @@
     },
     "no_room": {
       "message": "Aucune de ces zones n'est une pièce Circadian Layers."
+    },
+    "no_lamp": {
+      "message": "Aucune de ces lumières n'est une lampe d'une pièce de Circadian Layers."
     }
   },
   "issues": {
