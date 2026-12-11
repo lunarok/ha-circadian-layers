@@ -82,6 +82,19 @@
           "sleep": "Schlafen",
           "work": "Arbeiten"
         }
+      },
+      "adaptation": {
+        "name": "Anpassung",
+        "state": {
+          "both": "Helligkeit und Farbe",
+          "brightness": "Nur Helligkeit",
+          "color": "Nur Farbe"
+        }
+      }
+    },
+    "number": {
+      "intensity": {
+        "name": "Intensität"
       }
     }
   },
@@ -152,6 +165,18 @@
         "cloud_cover": "Bewölkung (%) und Sonne",
         "sun_only": "Nur Sonne"
       }
+    },
+    "manual_scope": {
+      "options": {
+        "changed": "Nur das Geänderte",
+        "all": "Die ganze Lampe"
+      }
+    },
+    "manual_parts": {
+      "options": {
+        "brightness": "Helligkeit",
+        "color": "Farbe"
+      }
     }
   },
   "config": {
@@ -165,9 +190,11 @@
           "wake_time": "Weckzeit",
           "profile": "Zirkadianes Profil",
           "manual_timeout": "Zurück zur Automatik nach",
+          "manual_scope": "Eine Änderung von Hand übernimmt",
           "day_level": "Tagesintensität",
           "evening_level": "Abendintensität",
           "evening_kelvin_shift": "Farbverschiebung am Abend",
+          "max_kelvin": "Kältestes Weiß",
           "morning_level": "Morgenintensität",
           "off_delay": "Ausschaltverzögerung"
         },
@@ -177,9 +204,11 @@
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist.",
+          "manual_scope": "Nur das Geänderte: Eine von Hand gedimmte Lampe folgt weiter der Farbe des Raums, eine Lampe mit anderer Farbe behält ihren Anteil an der Helligkeit. Die ganze Lampe: Jede Änderung überlässt die ganze Lampe dem Nutzer, wie bisher.",
           "day_level": "Helligkeit der Tagesziele aller Räume, in % der Standardwerte (über 100 % für mehr Licht). Ein Raum kann einen eigenen Wert haben.",
           "evening_level": "Helligkeit der Abendziele aller Räume, in % der Standardwerte. Ein Raum kann einen eigenen Wert haben. Die zirkadiane Obergrenze gilt abends weiterhin.",
           "evening_kelvin_shift": "Verschiebt die abendlichen Farbtemperatur-Obergrenzen und die Nachtfarbe aller Räume, in Kelvin. Negative Werte machen Abende und Nächte wärmer (zum Beispiel −300 K).",
+          "max_kelvin": "Optionale Obergrenze der Farbtemperatur in Kelvin für alle Räume (tagsüber steigt das Licht bis 5000 K). Ein Raum kann seine eigene haben. Leer lassen für keine Obergrenze.",
           "morning_level": "Helligkeit der Morgenziele aller Räume (nach dem Aufwachen, solange die Sonne noch tief steht), in % der Standard-Tagesziele. Ein Raum kann einen eigenen Wert haben.",
           "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht, in allen Räumen. Ein Raum kann einen eigenen Wert haben."
         }
@@ -204,9 +233,11 @@
           "wake_time": "Weckzeit",
           "profile": "Zirkadianes Profil",
           "manual_timeout": "Zurück zur Automatik nach",
+          "manual_scope": "Eine Änderung von Hand übernimmt",
           "day_level": "Tagesintensität",
           "evening_level": "Abendintensität",
           "evening_kelvin_shift": "Farbverschiebung am Abend",
+          "max_kelvin": "Kältestes Weiß",
           "morning_level": "Morgenintensität",
           "off_delay": "Ausschaltverzögerung"
         },
@@ -216,9 +247,11 @@
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist.",
+          "manual_scope": "Nur das Geänderte: Eine von Hand gedimmte Lampe folgt weiter der Farbe des Raums, eine Lampe mit anderer Farbe behält ihren Anteil an der Helligkeit. Die ganze Lampe: Jede Änderung überlässt die ganze Lampe dem Nutzer, wie bisher.",
           "day_level": "Helligkeit der Tagesziele aller Räume, in % der Standardwerte (über 100 % für mehr Licht). Ein Raum kann einen eigenen Wert haben.",
           "evening_level": "Helligkeit der Abendziele aller Räume, in % der Standardwerte. Ein Raum kann einen eigenen Wert haben. Die zirkadiane Obergrenze gilt abends weiterhin.",
           "evening_kelvin_shift": "Verschiebt die abendlichen Farbtemperatur-Obergrenzen und die Nachtfarbe aller Räume, in Kelvin. Negative Werte machen Abende und Nächte wärmer (zum Beispiel −300 K).",
+          "max_kelvin": "Optionale Obergrenze der Farbtemperatur in Kelvin für alle Räume (tagsüber steigt das Licht bis 5000 K). Ein Raum kann seine eigene haben. Leer lassen für keine Obergrenze.",
           "morning_level": "Helligkeit der Morgenziele aller Räume (nach dem Aufwachen, solange die Sonne noch tief steht), in % der Standard-Tagesziele. Ein Raum kann einen eigenen Wert haben.",
           "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht, in allen Räumen. Ein Raum kann einen eigenen Wert haben."
         }
@@ -264,13 +297,17 @@
           "adapt_transition": "Übergang der Anpassung",
           "split_delay_ms": "Zusätzliche Pause zwischen Helligkeit und Farbe",
           "command_interval_ms": "Mindestabstand zwischen zwei Befehlen",
-          "group_budget": "Gruppenbefehle pro 10 Sekunden"
+          "group_budget": "Gruppenbefehle pro 10 Sekunden",
+          "intercept": "Einschaltbefehle ergänzen",
+          "detect_outside_changes": "Änderungen außerhalb von Home Assistant erkennen"
         },
         "data_description": {
           "adapt_transition": "Dauer der allmählichen Änderungen einer eingeschalteten Lampe, in Sekunden. Länger ist sanfter und sendet weniger Befehle: 30 bis 45 s passen zu Zigbee-Gruppen. Das Einschalten behält 1 s. Eine Lampe erhält keine neue Anpassung, bevor ihr Übergang endet.",
           "split_delay_ms": "Bei Gruppen gehen Helligkeit und Farbe in zwei Befehlen: die Farbe wartet die Hälfte des Übergangs plus diese Pause (wie „send split delay“ von Adaptive Lighting).",
           "command_interval_ms": "Alle Räume zusammen. 300 ms passen zu den meisten Zigbee-Netzen; 0 sendet sofort.",
-          "group_budget": "Höchstens so viele Befehle an Gruppen in beliebigen 10 s; die übrigen warten einige Sekunden. Einschalten wird nie zurückgehalten; Ausschalten geht zuerst. 0: keine Grenze."
+          "group_budget": "Höchstens so viele Befehle an Gruppen in beliebigen 10 s; die übrigen warten einige Sekunden. Einschalten wird nie zurückgehalten; Ausschalten geht zuerst. 0: keine Grenze.",
+          "intercept": "Eine über Home Assistant eingeschaltete Lampe (App, Sprachassistent, Taster) geht direkt mit der Helligkeit und Farbe des Raums an, in einem Befehl, statt mit ihrer letzten Einstellung, die kurz danach korrigiert wird.",
+          "detect_outside_changes": "Eine von einer eingeschalteten Lampe gemeldete Helligkeits- oder Farbänderung, die niemand über Home Assistant angefordert hat (Dimmer, Hersteller-App), gilt als manuelle Steuerung, sobald der Übergang der Lampe beendet ist."
         }
       }
     }
@@ -310,6 +347,7 @@
             "linked_rooms": "Gleicher offener Raum wie",
             "linked_ambient_pct": "Licht neben einem belegten verbundenen Raum",
             "evening_level": "Abendintensität",
+            "max_kelvin": "Kältestes Weiß",
             "bedtime": "Schlafenszeit des Raums",
             "morning_level": "Morgenintensität",
             "day_level": "Tagesintensität"
@@ -331,6 +369,7 @@
             "linked_rooms": "Räume, die mit diesem einen Raum bilden (Wohnzimmer, Esstisch, Veranda). Ihre Lampen zählen am Sensor dieses Raums nicht als Tageslicht: Solange sie an sind, bleibt der vorherige Wert.",
             "linked_ambient_pct": "Solange ein verbundener Raum belegt und beleuchtet ist, bekommt dieser Raum, wenn niemand darin ist und es dunkel ist, diesen Anteil seines Ziels über seine Umgebungslampen, damit neben dem hellen Bereich kein schwarzes Loch entsteht. 0: aus.",
             "evening_level": "Optional. Ersetzt in diesem Raum die Abendintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
+            "max_kelvin": "Optional. Ersetzt in diesem Raum das kälteste Weiß des Haushalts. Leer lassen, um das des Haushalts zu verwenden.",
             "bedtime": "Optional. Der Abend dieses Raums folgt dieser Uhrzeit statt der Schlafenszeit des Haushalts (zum Beispiel ein Kinderzimmer). Leer lassen, um die des Haushalts zu verwenden.",
             "morning_level": "Optional. Ersetzt in diesem Raum die Morgenintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden."
@@ -365,6 +404,7 @@
             "linked_rooms": "Gleicher offener Raum wie",
             "linked_ambient_pct": "Licht neben einem belegten verbundenen Raum",
             "evening_level": "Abendintensität",
+            "max_kelvin": "Kältestes Weiß",
             "bedtime": "Schlafenszeit des Raums",
             "morning_level": "Morgenintensität",
             "day_level": "Tagesintensität"
@@ -386,6 +426,7 @@
             "linked_rooms": "Räume, die mit diesem einen Raum bilden (Wohnzimmer, Esstisch, Veranda). Ihre Lampen zählen am Sensor dieses Raums nicht als Tageslicht: Solange sie an sind, bleibt der vorherige Wert.",
             "linked_ambient_pct": "Solange ein verbundener Raum belegt und beleuchtet ist, bekommt dieser Raum, wenn niemand darin ist und es dunkel ist, diesen Anteil seines Ziels über seine Umgebungslampen, damit neben dem hellen Bereich kein schwarzes Loch entsteht. 0: aus.",
             "evening_level": "Optional. Ersetzt in diesem Raum die Abendintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
+            "max_kelvin": "Optional. Ersetzt in diesem Raum das kälteste Weiß des Haushalts. Leer lassen, um das des Haushalts zu verwenden.",
             "bedtime": "Optional. Der Abend dieses Raums folgt dieser Uhrzeit statt der Schlafenszeit des Haushalts (zum Beispiel ein Kinderzimmer). Leer lassen, um die des Haushalts zu verwenden.",
             "morning_level": "Optional. Ersetzt in diesem Raum die Morgenintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden."
@@ -553,6 +594,24 @@
           "description": "Normal kehrt zum üblichen Verhalten zurück."
         }
       }
+    },
+    "set_manual": {
+      "name": "Lampen dem Nutzer überlassen",
+      "description": "Die Lampen werden nicht mehr angepasst (oder nur ihre Helligkeit oder Farbe nicht), bis zur Rückkehr zur Automatik oder bis ihr Raum leer ist, als wären sie von Hand geändert worden. Mit Manuell aus kehren sie sofort zur Automatik zurück.",
+      "fields": {
+        "entity_id": {
+          "name": "Lampen",
+          "description": "Lampen von Circadian-Layers-Räumen."
+        },
+        "manual": {
+          "name": "Manuell",
+          "description": "An: dem Nutzer überlassen. Aus: zurück zur Automatik."
+        },
+        "parts": {
+          "name": "Was",
+          "description": "Helligkeit, Farbe oder beides (Standard)."
+        }
+      }
     }
   },
   "exceptions": {
@@ -561,6 +620,9 @@
     },
     "no_room": {
       "message": "Keiner dieser Bereiche ist ein Circadian-Layers-Raum."
+    },
+    "no_lamp": {
+      "message": "Keines dieser Lichter ist eine Lampe eines Circadian-Layers-Raums."
     }
   },
   "issues": {

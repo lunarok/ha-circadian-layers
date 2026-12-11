@@ -148,4 +148,46 @@ COMMAND_KEYS: Final = (
     CONF_SPLIT_DELAY,
     CONF_COMMAND_INTERVAL,
     CONF_GROUP_BUDGET,
+    "intercept",
+    "detect_outside_changes",
 )
+
+# Coldest white (household value, optional room override); empty: no ceiling.
+CONF_MAX_KELVIN: Final = "max_kelvin"
+MIN_MAX_KELVIN: Final = 2700
+MAX_MAX_KELVIN: Final = 6500
+
+# What a change made by hand pauses: only the property changed (brightness or
+# colour), or everything (as before 1.2).
+CONF_MANUAL_SCOPE: Final = "manual_scope"
+MANUAL_SCOPE_CHANGED: Final = "changed"
+MANUAL_SCOPE_ALL: Final = "all"
+MANUAL_SCOPES: Final = (MANUAL_SCOPE_CHANGED, MANUAL_SCOPE_ALL)
+DEFAULT_MANUAL_SCOPE: Final = MANUAL_SCOPE_CHANGED
+
+# Switching on through Home Assistant: the command is completed with the room's
+# brightness and colour before it leaves (household option).
+CONF_INTERCEPT: Final = "intercept"
+DEFAULT_INTERCEPT: Final = True
+# Brightness or colour changed outside Home Assistant (dimmer, vendor app) on a
+# lamp already on: manual control (household option).
+CONF_DETECT_OUTSIDE: Final = "detect_outside_changes"
+DEFAULT_DETECT_OUTSIDE: Final = True
+
+# Parts of a lamp a change by hand can take over.
+PART_BRIGHTNESS: Final = "brightness"
+PART_COLOR: Final = "color"
+ALL_PARTS: Final = frozenset({PART_BRIGHTNESS, PART_COLOR})
+
+# What the room adapts (Adaptation select).
+ADAPT_BOTH: Final = "both"
+ADAPT_BRIGHTNESS: Final = "brightness"
+ADAPT_COLOR: Final = "color"
+ADAPT_MODES: Final = (ADAPT_BOTH, ADAPT_BRIGHTNESS, ADAPT_COLOR)
+
+# Room intensity (number entity), in % of the room's targets, changed at runtime.
+MIN_INTENSITY_PCT: Final = 10.0
+MAX_INTENSITY_PCT: Final = 200.0
+
+EVENT_MANUAL_CONTROL: Final = f"{DOMAIN}_manual_control"
+"""Fired when a lamp comes under manual control (entity_id, room, area_id, parts)."""

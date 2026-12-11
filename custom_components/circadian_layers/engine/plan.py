@@ -47,6 +47,12 @@ class Room:
     need_factor: float = 1.0
     night_fallback_to_ambient: bool = True
     """At night, without a Night lamp: dim ambient light (True) or nothing (False)."""
+    max_cct: float | None = None
+    """Coldest white the room may get, in kelvin (None: no ceiling)."""
+
+    def capped_cct(self, kelvin: float) -> float:
+        """Return ``kelvin`` held under the room's coldest white."""
+        return min(kelvin, self.max_cct) if self.max_cct else kelvin
 
 
 @dataclass(frozen=True)
@@ -129,6 +135,8 @@ def plan_room(
         need_factor=room.need_factor,
         sun_rising=sun_rising,
     )
+    if room.max_cct and target.cct_kelvin > room.max_cct:
+        target = replace(target, cct_kelvin=room.max_cct)
     raw = layer_weights(
         phase=clock.phase,
         sun_elevation=sun_elevation,
@@ -216,13 +224,12 @@ def _full_output(room: Room, lamps: Sequence[Lamp], clock: CircadianClock) -> Ro
         for layer, lumens in capacity.items()
     }
     visual = sum(layer_lux.values())
+    cct = room.capped_cct(CLEANING_CCT)
     return RoomPlan(
-        target=RoomTarget(
-            phase=clock.phase, visual_lux=visual, cct_kelvin=CLEANING_CCT, edi_cap=None
-        ),
+        target=RoomTarget(phase=clock.phase, visual_lux=visual, cct_kelvin=cct, edi_cap=None),
         weights={layer: lumens / total for layer, lumens in capacity.items()} if total else {},
         layer_lux=layer_lux,
-        edi=melanopic_edi(layer_lux, CLEANING_CCT, conservative=True),
+        edi=melanopic_edi(layer_lux, cct, conservative=True),
         capped=False,
         distribution=distribute(capacity, lamps),
         area_m2=room.area_m2,

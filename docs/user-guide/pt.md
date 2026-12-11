@@ -54,6 +54,11 @@ As opções da integração têm também um **Desvio de cor da noite** em kelvin
 desloca os tetos de cor da noite e a cor noturna de todas as divisões; −300 K
 torna todas as noites mais quentes.
 
+O **Branco mais frio** (opcional, nas opções da integração) limita a
+temperatura de cor de todas as divisões, por exemplo a 4000 K se 5000 K ao
+meio-dia lhe parecer demasiado frio; uma divisão pode ter o seu nas suas
+definições. Vazio: sem limite.
+
 Uma divisão também pode ter a sua própria **hora de deitar** (opcional, por
 exemplo um quarto de criança). Se estiver definida, a noite, a cor e o modo
 noturno da divisão seguem-na; caso contrário a divisão segue a hora de deitar da
@@ -242,8 +247,14 @@ luzes mas deixa estes interruptores como estão.
 - **Cena**: normal, limpeza (todas as lâmpadas no máximo), cinema (luz ambiente
   fraca), sono (iluminação noturna) ou trabalho (nível de dia mantido à noite,
   mais luz de tarefa).
+- **Intensidade** (10 a 200 %, 100 % por predefinição): ajusta logo os alvos
+  da divisão, sem reiniciar a integração, para cenários (convidados, dor de
+  cabeça) ou um regulador. O teto circadiano continua a aplicar-se à noite.
+- **Adaptação** (configuração): brilho e cor (predefinição), só brilho ou só
+  cor. A parte deixada de fora nunca é enviada, e alterá-la à mão não é
+  controlo manual.
 
-Só o seletor **Cena** é uma entidade normal. Os sensores (alvos, lúmens,
+Só o seletor **Cena** e a **Intensidade** são entidades normais. Os sensores (alvos, lúmens,
 presença, decisão) são entidades de diagnóstico e os interruptores entidades de
 configuração: o Home Assistant deixa-os fora dos cartões de área e dos painéis
 gerados, enquanto automatizações, scripts e a página do dispositivo os usam
@@ -303,6 +314,26 @@ mantém a calibração feita nessa divisão, a menos que o calibre ela própria.
   divisão. As lâmpadas já ligadas ficam ligadas e continuam a seguir o dia.
 - **Acompanhamento circadiano** desligado: as lâmpadas só são ligadas e
   desligadas, sem brilho nem cor calculados.
+- **Ligar pelo Home Assistant**: um simples ligar a partir de uma app, de um
+  assistente de voz ou de um botão recebe o brilho e a cor da divisão antes de
+  sair: a lâmpada acende logo como deve, num só comando, em vez de mostrar por
+  um instante a sua última definição. Os grupos recebem assim o brilho, e a
+  cor logo a seguir.
+- **O que uma alteração à mão assume**: só o que mudou (definição da casa
+  **Uma alteração à mão assume**). Uma lâmpada regulada à mão continua a seguir
+  a cor da divisão; uma lâmpada com outra cor mantém a sua parte do brilho e
+  apaga-se com a divisão. Escolha **A lâmpada inteira** para deixar toda a
+  lâmpada, como antes.
+- **As alterações feitas fora do Home Assistant** (regulador, app do
+  fabricante) numa lâmpada acesa também contam como controlo manual, depois de
+  terminada a transição da lâmpada. Uma lâmpada que indica a mesma cor noutro
+  modo (uma temperatura de cor lida como xy) não é tomada por uma alteração.
+- **O modo de sono** devolve ao automático as lâmpadas alteradas à mão:
+  seguem a noite.
+- **Uma lâmpada que volta a acender sozinha** depois de indisponível (falha de
+  energia, perda de rede) é apagada numa divisão iluminada por presença quando
+  nada lá pede luz; numa divisão iluminada, ou se estava adotada, recebe a luz
+  da divisão.
 
 Serviços:
 
@@ -314,6 +345,14 @@ Serviços:
 - **Escolher a cena** (`circadian_layers.set_scene`): coloca as divisões de
   várias áreas na mesma cena de uma só vez, por exemplo `cinema` para a sala e a
   mesa em conjunto. `normal` volta ao funcionamento habitual.
+- **Deixar lâmpadas ao utilizador** (`circadian_layers.set_manual`): põe
+  lâmpadas (ou só o seu brilho ou a sua cor) em controlo manual, como se
+  tivessem sido alteradas à mão, ou devolve-as ao automático com **Manual**
+  desligado.
+
+Quando uma lâmpada passa a controlo manual, o Home Assistant emite o evento
+`circadian_layers_manual_control`, com `entity_id`, `room`, `area_id` e `parts`
+(brightness, color), para as automatizações.
 
 **Hora de deitar que muda todos os dias.** A hora de deitar guia o fim do dia
 (luz reduzida nas 3 horas anteriores) e o início da noite. Nas definições da
@@ -356,6 +395,13 @@ orçamento de grupos ou controle as lâmpadas uma a uma em vez do grupo (cada
 comando chega então a uma só lâmpada, sem broadcast). Os diagnósticos da
 integração (**Transferir diagnósticos**) mostram os comandos enviados,
 retidos, substituídos e recusados, e a maior rajada em 10 segundos.
+
+Há lá mais duas definições: **Completar os comandos de ligar** (ligado por
+predefinição, ver Controlo das luzes) e **Detetar alterações feitas fora do
+Home Assistant** (ligado por predefinição). Desligue a segunda se uma lâmpada
+indicar valores por si só e passar por engano a controlo manual. O diagnóstico
+também lista cada lâmpada: o que indica, o que lhe foi pedido por último e se
+está manual ou adotada.
 
 ## Valores predefinidos
 

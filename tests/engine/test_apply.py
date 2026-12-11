@@ -9,7 +9,9 @@ from custom_components.circadian_layers.engine.apply import (
     changed_parts,
     kelvin_to_xy,
     lamp_command,
+    outside_change,
     visible_change,
+    without,
 )
 
 WHITE = LampCapabilities.from_modes(["color_temp"], 2200, 6500)
@@ -112,5 +114,32 @@ def test_groups_need_larger_changes():
     )
     assert changed_parts(current, LampCommand(True, 106, kelvin=3020), GROUP_STEPS) == (
         True,
+        False,
+    )
+
+
+def test_without_drops_parts_but_keeps_switching():
+    command = LampCommand(on=True, brightness=100, kelvin=3000)
+    assert without(command, brightness=True) == LampCommand(on=True, kelvin=3000)
+    assert without(command, colour=True) == LampCommand(on=True, brightness=100)
+    assert without(OFF, brightness=True) == OFF
+
+
+def test_outside_change_tells_a_dimmer_from_our_own_lamp():
+    asked = LampCommand(on=True, brightness=150, kelvin=3000)
+    at_target = LampCommand(on=True, brightness=150, kelvin=3000)
+    # A dimmer: brightness moves away from what was asked.
+    assert outside_change(at_target, LampCommand(True, 60, 3000), asked) == (True, False)
+    # Rounding: a step of a few units is not a change.
+    assert outside_change(at_target, LampCommand(True, 146, 3000), asked) == (False, False)
+    # Same colour reported as xy: not a change.
+    as_xy = LampCommand(True, 150, None, kelvin_to_xy(3000))
+    assert outside_change(at_target, as_xy, asked) == (False, False)
+    # Another colour from the maker's app.
+    assert outside_change(at_target, LampCommand(True, 150, 6000), asked) == (False, True)
+    # A lamp stopping at its own warmest white moves towards the request: not a change.
+    warm = LampCommand(on=True, brightness=150, kelvin=2200)
+    assert outside_change(LampCommand(True, 150, 4000), LampCommand(True, 150, 2700), warm) == (
+        False,
         False,
     )

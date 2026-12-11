@@ -56,6 +56,11 @@ Die Integrationsoptionen haben außerdem eine **Farbverschiebung am Abend** in
 Kelvin: Sie verschiebt die abendlichen Farbobergrenzen und die Nachtfarbe aller
 Räume, −300 K macht also alle Abende und Nächte wärmer.
 
+**Kältestes Weiß** (optional, in den Optionen der Integration) begrenzt die
+Farbtemperatur aller Räume, zum Beispiel auf 4000 K, wenn Ihnen 5000 K am
+Mittag zu kalt ist; ein Raum kann in seinen Einstellungen ein eigenes haben.
+Leer: keine Obergrenze.
+
 Ein Raum kann auch eine eigene **Schlafenszeit** haben (optional, zum Beispiel
 ein Kinderzimmer). Ist sie gesetzt, folgen Abend, Farbe und Nacht des Raums ihr;
 sonst folgt der Raum der Schlafenszeit des Haushalts. Schlafmodus, Phase des
@@ -247,8 +252,15 @@ seine Lichter aus, diese Schalter bleiben aber, wie sie sind.
 - **Szene**: normal, Putzen (alle Lampen voll), Kino (gedämpftes
   Umgebungslicht), Schlaf (Nachtlicht) oder Arbeit (Tageswert auch am Abend,
   mehr Arbeitslicht).
+- **Intensität** (10 bis 200 %, Standard 100 %): skaliert die Ziele des Raums
+  sofort, ohne die Integration neu zu starten, für Szenarien (Gäste,
+  Kopfschmerzen) oder einen Drehregler. Am Abend gilt weiter die zirkadiane
+  Obergrenze.
+- **Anpassung** (Konfiguration): Helligkeit und Farbe (Standard), nur
+  Helligkeit oder nur Farbe. Der ausgelassene Teil wird nie gesendet, und eine
+  Änderung daran von Hand ist keine manuelle Steuerung.
 
-Nur die Auswahl **Szene** ist eine normale Entität. Die Sensoren (Ziele, Lumen,
+Nur die Auswahl **Szene** und die **Intensität** sind normale Entitäten. Die Sensoren (Ziele, Lumen,
 Anwesenheit, Entscheidung) sind Diagnose-Entitäten und die Schalter
 Konfigurations-Entitäten: Home Assistant lässt sie in Bereichskarten und
 automatisch erzeugten Dashboards weg, Automationen, Skripte und die
@@ -312,6 +324,27 @@ kalibriert den Sensor selbst.
   aus. Bereits eingeschaltete Lampen bleiben an und folgen weiter dem Tag.
 - **Zirkadiane Steuerung** aus: Lampen werden nur ein- und ausgeschaltet, ohne
   berechnete Helligkeit oder Farbe.
+- **Einschalten über Home Assistant**: Ein einfaches Einschalten aus einer
+  App, einem Sprachassistenten oder über einen Taster erhält Helligkeit und
+  Farbe des Raums, bevor es losgeht: Die Lampe geht sofort richtig an, mit
+  einem Befehl, statt kurz ihre letzte Einstellung zu zeigen. Gruppen erhalten
+  so die Helligkeit und die Farbe gleich danach.
+- **Was eine Änderung von Hand übernimmt**: nur das Geänderte
+  (Haushaltseinstellung **Eine Änderung von Hand übernimmt**). Eine von Hand
+  gedimmte Lampe folgt weiter der Farbe des Raums; eine Lampe mit anderer Farbe
+  behält ihren Anteil an der Helligkeit und geht mit dem Raum aus. Wählen Sie
+  **Die ganze Lampe**, um die ganze Lampe dem Nutzer zu überlassen, wie bisher.
+- **Änderungen außerhalb von Home Assistant** (Dimmer, Hersteller-App) an
+  einer eingeschalteten Lampe gelten ebenfalls als manuelle Steuerung, sobald
+  der Übergang der Lampe beendet ist. Eine Lampe, die dieselbe Farbe in einem
+  anderen Modus meldet (eine Farbtemperatur als xy zurückgelesen), gilt nicht
+  als Änderung.
+- **Der Schlafmodus** gibt von Hand geänderte Lampen an die Automatik zurück:
+  Sie folgen der Nacht.
+- **Eine Lampe, die von selbst wieder angeht**, nachdem sie nicht erreichbar
+  war (Stromausfall, Netzverlust), wird in einem per Anwesenheit beleuchteten
+  Raum ausgeschaltet, wenn dort kein Licht gefragt ist; in einem beleuchteten
+  Raum oder wenn sie übernommen war, erhält sie das Licht des Raums.
 
 Dienste:
 
@@ -323,6 +356,14 @@ Dienste:
 - **Szene wählen** (`circadian_layers.set_scene`): setzt die Räume mehrerer
   Bereiche mit einem Aufruf in dieselbe Szene, etwa `cinema` für Wohnzimmer und
   Esstisch zusammen. `normal` kehrt zum üblichen Verhalten zurück.
+- **Lampen dem Nutzer überlassen** (`circadian_layers.set_manual`): stellt
+  Lampen (oder nur ihre Helligkeit oder Farbe) auf manuelle Steuerung, als wären
+  sie von Hand geändert worden, oder gibt sie mit **Manuell** aus an die
+  Automatik zurück.
+
+Kommt eine Lampe unter manuelle Steuerung, löst Home Assistant das Ereignis
+`circadian_layers_manual_control` aus, mit `entity_id`, `room`, `area_id` und
+`parts` (brightness, color), für Automatisierungen.
 
 **Schlafenszeit, die sich täglich ändert.** Die Schlafenszeit steuert den Abend
 (weniger Licht in den 3 Stunden davor) und den Beginn der Nacht. In den
@@ -368,6 +409,13 @@ statt der Gruppe (jeder Befehl erreicht dann nur eine Lampe, ohne Broadcast).
 Die Diagnosedaten der Integration (**Diagnosedaten herunterladen**) zeigen die
 gesendeten, zurückgehaltenen, ersetzten und abgelehnten Befehle und den
 größten Schwall innerhalb von 10 Sekunden.
+
+Dort gibt es zwei weitere Einstellungen: **Einschaltbefehle ergänzen**
+(standardmäßig an, siehe Lichtsteuerung) und **Änderungen außerhalb von Home
+Assistant erkennen** (standardmäßig an). Schalten Sie die zweite aus, wenn eine
+Lampe von sich aus Werte meldet und fälschlich als manuell gilt. Die Diagnose
+listet außerdem jede Lampe: was sie meldet, was zuletzt angefordert wurde und ob
+sie manuell oder übernommen ist.
 
 ## Standardwerte
 

@@ -46,6 +46,7 @@ SETTINGS = {
     "evening_kelvin_shift": -200,
     "morning_level": 90,
     CONF_OFF_DELAY: 3,
+    "manual_scope": "changed",
 }
 ROOM_INPUT = {
     CONF_USAGE: "living",

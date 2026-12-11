@@ -37,9 +37,7 @@ async def test_task_lamp_switched_on_follows_the_room(
     await hass.services.async_call("light", "turn_on", {"entity_id": FLOOR}, blocking=True)
     await hass.async_block_till_done()
     assert hass.states.get(DECISION).attributes["adopted_lamps"] == [FLOOR]
-    ours = [
-        c for c in light_calls["turn_on"] if c.data["entity_id"] == FLOOR and "brightness" in c.data
-    ]
+    ours = [c for c in light_calls["turn_on"] if targets([c]) == [FLOOR] and "brightness" in c.data]
     assert ours[-1].data["brightness"] > 0
     assert hass.states.get(DECISION).attributes["lamps"][FLOOR]["level_pct"] > 0
 

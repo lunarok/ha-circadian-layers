@@ -55,6 +55,10 @@ The integration options also have an **Evening colour shift** in kelvin: it
 moves the evening colour ceilings and the night colour of every room, so −300 K
 makes all evenings and nights warmer.
 
+**Coldest white** (optional, in the integration options) caps the colour
+temperature of every room, for example 4000 K for whoever finds 5000 K at noon
+too cold; a room can set its own in its settings. Empty: no ceiling.
+
 A room can also have its own **bedtime** (optional, for example a child's room).
 When set, that room's evening, colour and night follow it; otherwise the room
 follows the household bedtime. Sleep mode, the household phase and the bedtime
@@ -236,8 +240,14 @@ lights off but leaves these switches as they are.
 - **Scene**: normal, cleaning (every lamp at full output), cinema (dim ambient
   light), sleep (night lighting) or work (day level kept in the evening, more
   task light).
+- **Intensity** (10 to 200 %, 100 % by default): scales the room's targets at
+  once, without restarting the integration, for scenarios (guests, a headache)
+  or a dial. The circadian ceiling still applies in the evening.
+- **Adaptation** (configuration): brightness and colour (default), brightness
+  only or colour only. The part left out is never sent, and a change by hand to
+  it is not manual control.
 
-Only the **Scene** selector is a regular entity. The sensors (targets, lumens,
+Only the **Scene** selector and the **Intensity** are regular entities. The sensors (targets, lumens,
 presence, decision) are diagnostic entities and the switches configuration
 entities: Home Assistant leaves both out of area cards and generated dashboards,
 while automations, scripts and the device page use them as usual.
@@ -295,6 +305,26 @@ keeps the calibration made in that room unless it calibrates the sensor itself.
   already on stay on and keep following the day.
 - **Circadian tracking** off: lamps are only switched on and off, without
   computed brightness or colour.
+- **Switching on through Home Assistant**: a plain switch-on from an app, a
+  voice assistant or a button gets the room's brightness and colour before it
+  leaves, so the lamp lights up right away, in one command, instead of showing
+  its last setting for a moment. Groups get the brightness this way and the
+  colour just after.
+- **What a change by hand takes over**: only what changed (household setting
+  **A change by hand takes over**). A lamp dimmed by hand keeps following the
+  room's colour; a lamp given another colour keeps its share of the room's
+  brightness and goes off with the room. Choose **The whole lamp** to leave the
+  whole lamp alone, as before.
+- **Changes made outside Home Assistant** (a dimmer, the maker's app) on a lit
+  lamp count as manual control too, once the lamp's own transition is over. A
+  lamp that reports the same colour in another mode (a colour temperature read
+  back as xy) is not taken for a change.
+- **Sleep mode** gives the lamps changed by hand back to automatic: they follow
+  the night.
+- **A lamp that comes back on by itself** after being unavailable (a power cut,
+  a network loss) is switched off in a room lit by presence when nothing asks
+  for light there; in a lit room, or when it was adopted, it gets the room's
+  light.
 
 Services:
 
@@ -305,6 +335,13 @@ Services:
 - **Set the scene** (`circadian_layers.set_scene`): puts the rooms of several
   areas in one scene at once, for example `cinema` for the living room and the
   dining table together. `normal` returns to the usual behaviour.
+- **Leave lamps to the user** (`circadian_layers.set_manual`): puts lamps (or
+  only their brightness or their colour) under manual control, as if changed by
+  hand, or gives them back to automatic with **Manual** off.
+
+When a lamp comes under manual control, Home Assistant fires the
+`circadian_layers_manual_control` event, with `entity_id`, `room`, `area_id` and
+`parts` (brightness, color), for automations.
 
 **Bedtime that changes every day.** Bedtime drives the evening (light lowered
 during the 3 hours before it) and the start of the night. In the household
@@ -348,6 +385,12 @@ budget, or drive the bulbs one by one instead of the group (each command then
 reaches one lamp, without broadcast). The integration diagnostics (**Download
 diagnostics**) show the commands sent, held back, replaced and refused, and the
 largest burst within 10 seconds.
+
+Two more settings there: **Complete switch-on commands** (on by default, see
+Light control) and **Detect changes made outside Home Assistant** (on by
+default). Turn the second off if a lamp reports values on its own and is wrongly
+taken for manual control. The diagnostics also list each lamp: what it reports,
+what it was last asked for, and whether it is manual or adopted.
 
 ## Default values
 

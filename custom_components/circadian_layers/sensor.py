@@ -14,6 +14,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import LIGHT_LUX, EntityCategory, UnitOfTemperature
 
+from .const import ALL_PARTS
 from .controller import capabilities
 from .engine.decision import Reason
 from .engine.defaults import Phase
@@ -230,6 +231,14 @@ class DecisionSensor(RoomEntity, SensorEntity):
             "edi_capped": state.plan.capped,
             "not_allowed_by": state.not_allowed_by,
             "manual_lamps": list(state.manual_lamps),
+            # Lamps where only the brightness or only the colour was changed by hand.
+            "manual_parts": {
+                lamp: sorted(parts)
+                for lamp, parts in state.manual_parts.items()
+                if parts != ALL_PARTS
+            },
+            "intensity_pct": self.coordinator.controls[self.room_id].intensity,
+            "adaptation": self.coordinator.controls[self.room_id].adapt,
             "unavailable_lamps": list(state.unavailable_lamps),
             "adopted_lamps": list(state.adopted_lamps),
             "lamps": lamps,
