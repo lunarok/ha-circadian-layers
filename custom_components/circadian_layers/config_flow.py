@@ -63,6 +63,14 @@ from .const import (
     CONF_CLOUD_ATTENUATION,
     CONF_CLOUD_EXPONENT,
     CONF_COMMAND_INTERVAL,
+    CONF_CUSTOM_EVENING_EDI,
+    CONF_CUSTOM_EVENING_KELVIN,
+    CONF_CUSTOM_LATE_EDI,
+    CONF_CUSTOM_LATE_KELVIN,
+    CONF_CUSTOM_NIGHT_EDI_BEDROOM,
+    CONF_CUSTOM_NIGHT_EDI_OTHER,
+    CONF_CUSTOM_NIGHT_KELVIN,
+    CONF_CUSTOM_TASK_EXEMPT,
     CONF_DETECT_OUTSIDE,
     CONF_ENABLED,
     CONF_ENTITY,
@@ -114,6 +122,7 @@ from .const import (
     CONF_WAKE_TIME,
     CONF_WATTS,
     CONF_WHITE_ONLY,
+    CUSTOM_PROFILE_DEFAULTS,
     DEFAULT_ADAPT_TRANSITION_S,
     DEFAULT_BEDTIME,
     DEFAULT_COMMAND_INTERVAL_MS,
@@ -148,12 +157,14 @@ from .const import (
     NIGHT_DIM_AMBIENT,
     NIGHT_OPTIONS,
     PRESENCE_DEVICE_CLASSES,
+    PROFILE_CUSTOM,
     PROFILES,
     ROOM_USAGES,
     SUBENTRY_ROOM,
 )
 from .engine import outdoor
-from .engine.defaults import RoomUsage
+from .engine.curves import MIN_SHIFTED_CCT
+from .engine.defaults import UNCAPPED_EDI, RoomUsage
 from .engine.illuminance import (
     DEFAULT_CLOUD_ATTENUATION,
     DEFAULT_CLOUD_EXPONENT,
@@ -253,6 +264,36 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
     )
 
 
+def _custom_profile_schema(values: dict[str, Any]) -> vol.Schema:
+    def default(key: str) -> Any:
+        return values.get(key, CUSTOM_PROFILE_DEFAULTS[key])
+
+    edi = _number(min=0, max=UNCAPPED_EDI, step=0.5, unit="lx")
+    kelvin = _number(min=MIN_SHIFTED_CCT, max=6500, step=50, unit="K")
+    return vol.Schema(
+        {
+            vol.Required(CONF_CUSTOM_EVENING_EDI, default=default(CONF_CUSTOM_EVENING_EDI)): edi,
+            vol.Required(CONF_CUSTOM_LATE_EDI, default=default(CONF_CUSTOM_LATE_EDI)): edi,
+            vol.Required(
+                CONF_CUSTOM_EVENING_KELVIN, default=default(CONF_CUSTOM_EVENING_KELVIN)
+            ): kelvin,
+            vol.Required(CONF_CUSTOM_LATE_KELVIN, default=default(CONF_CUSTOM_LATE_KELVIN)): kelvin,
+            vol.Required(
+                CONF_CUSTOM_NIGHT_EDI_BEDROOM, default=default(CONF_CUSTOM_NIGHT_EDI_BEDROOM)
+            ): edi,
+            vol.Required(
+                CONF_CUSTOM_NIGHT_EDI_OTHER, default=default(CONF_CUSTOM_NIGHT_EDI_OTHER)
+            ): edi,
+            vol.Required(
+                CONF_CUSTOM_NIGHT_KELVIN, default=default(CONF_CUSTOM_NIGHT_KELVIN)
+            ): kelvin,
+            vol.Required(
+                CONF_CUSTOM_TASK_EXEMPT, default=default(CONF_CUSTOM_TASK_EXEMPT)
+            ): BooleanSelector(),
+        }
+    )
+
+
 def _commands_schema(values: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
@@ -288,11 +329,28 @@ class CircadianLayersConfigFlow(ConfigFlow, domain=DOMAIN):
     """1.2: lamps moved from their own subentries into their room.
     1.3: room intensities and switch-off delay became optional overrides."""
 
+    _settings: dict[str, Any]
+
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for the household settings."""
         if user_input is not None:
+            if user_input.get(CONF_PROFILE) == PROFILE_CUSTOM:
+                self._settings = user_input
+                return await self.async_step_custom_profile()
             return self.async_create_entry(title=TITLE, data={}, options=user_input)
         return self.async_show_form(step_id="user", data_schema=_settings_schema({}))
+
+    async def async_step_custom_profile(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the values of the custom profile."""
+        if user_input is not None:
+            return self.async_create_entry(
+                title=TITLE, data={}, options={**self._settings, **user_input}
+            )
+        return self.async_show_form(
+            step_id="custom_profile", data_schema=_custom_profile_schema({})
+        )
 
     @staticmethod
     @callback
@@ -417,8 +475,24 @@ class CircadianLayersOptionsFlow(OptionsFlow):
         options = dict(self.config_entry.options)
         if user_input is not None:
             kept = {k: v for k, v in options.items() if k not in SETTINGS_KEYS}
-            return self.async_create_entry(data={**kept, **user_input})
+            self._settings = {**kept, **user_input}
+            if user_input.get(CONF_PROFILE) == PROFILE_CUSTOM:
+                return await self.async_step_custom_profile()
+            return self.async_create_entry(data=self._settings)
         return self.async_show_form(step_id="settings", data_schema=_settings_schema(options))
+
+    _settings: dict[str, Any]
+
+    async def async_step_custom_profile(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Change the values of the custom profile."""
+        if user_input is not None:
+            return self.async_create_entry(data={**self._settings, **user_input})
+        return self.async_show_form(
+            step_id="custom_profile",
+            data_schema=_custom_profile_schema(dict(self.config_entry.options)),
+        )
 
     async def async_step_commands(
         self, user_input: dict[str, Any] | None = None
@@ -577,6 +651,10 @@ def _room_schema(
             vol.Optional(
                 CONF_BEDTIME, description=_suggested(values, CONF_BEDTIME)
             ): TimeSelector(),
+            # Empty: the household's profile.
+            vol.Optional(CONF_PROFILE, description=_suggested(values, CONF_PROFILE)): _select(
+                PROFILES, "profile"
+            ),
             vol.Required(
                 CONF_NIGHT_WITHOUT_NIGHT_LAMP,
                 default=values.get(CONF_NIGHT_WITHOUT_NIGHT_LAMP, NIGHT_DIM_AMBIENT),

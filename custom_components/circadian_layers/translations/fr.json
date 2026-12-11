@@ -122,7 +122,8 @@
     "profile": {
       "options": {
         "strict": "Recommandations strictes",
-        "moderate": "Modéré"
+        "moderate": "Modéré",
+        "custom": "Personnalisé"
       }
     },
     "night_without_night_lamp": {
@@ -202,7 +203,7 @@
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
           "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de coucher qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de coucher ci-dessus.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
-          "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
+          "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre ; personnalisé utilise vos propres valeurs (demandées à la page suivante).",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide.",
           "manual_scope": "Seulement ce qui a changé : une lampe dont on a changé la luminosité continue de suivre la couleur de la pièce, une lampe dont on a changé la couleur garde sa part de luminosité. Toute la lampe : tout changement laisse la lampe entière, comme avant.",
           "day_level": "Luminosité des cibles de jour de toutes les pièces, en % des valeurs par défaut (plus de 100 % pour davantage de lumière). Une pièce peut avoir la sienne.",
@@ -211,6 +212,30 @@
           "max_kelvin": "Plafond facultatif de la température de couleur, en kelvins, pour toutes les pièces (en journée la lumière monte jusqu'à 5000 K). Une pièce peut avoir le sien. Laissez vide pour ne pas en mettre.",
           "morning_level": "Luminosité des cibles du matin de toutes les pièces (après le réveil, tant que le soleil est bas), en % des cibles de jour par défaut. Une pièce peut avoir la sienne.",
           "off_delay": "Minutes sans présence avant que la lumière s'éteigne, dans toutes les pièces. Une pièce peut avoir le sien."
+        }
+      },
+      "custom_profile": {
+        "title": "Profil personnalisé",
+        "description": "Limites du profil personnalisé. Le melanopic EDI est la part de la lumière qui atteint les yeux et agit sur le sommeil (lux à l'œil). Les limites s'installent juste avant le coucher −3 h, passent de la première valeur à la seconde entre −3 h et −1 h, puis restent jusqu'au coucher.",
+        "data": {
+          "custom_evening_edi": "Limite de lumière 3 h avant le coucher",
+          "custom_late_edi": "Limite de lumière dès 1 h avant le coucher",
+          "custom_evening_kelvin": "Blanc le plus froid 3 h avant le coucher",
+          "custom_late_kelvin": "Couleur dès 1 h avant le coucher",
+          "custom_night_edi_bedroom": "Limite de nuit dans les chambres",
+          "custom_night_edi_other": "Limite de nuit dans les autres pièces",
+          "custom_night_kelvin": "Couleur de nuit",
+          "custom_task_exempt": "Lampes de tâche exemptées"
+        },
+        "data_description": {
+          "custom_evening_edi": "Melanopic EDI en lux. Modéré : 30, strict : 10. 1000 : pas de limite.",
+          "custom_late_edi": "Melanopic EDI en lux. Modéré et strict : 10.",
+          "custom_evening_kelvin": "Température de couleur la plus haute permise 3 h avant le coucher. Modéré : 2400 K, strict : 2200 K.",
+          "custom_late_kelvin": "Température de couleur la plus haute dès 1 h avant le coucher (jamais plus froide que la valeur ci-dessus). Modéré et strict : 2200 K.",
+          "custom_night_edi_bedroom": "Melanopic EDI en lux entre le coucher et le réveil. Modéré : 3, strict : 1.",
+          "custom_night_edi_other": "Melanopic EDI en lux. Modéré et strict : 10.",
+          "custom_night_kelvin": "Modéré et strict : 2200 K. Le décalage de couleur du soir du foyer s'applique toujours.",
+          "custom_task_exempt": "Activé : la couche Tâche n'est pas limitée le soir (comme dans le profil modéré)."
         }
       }
     }
@@ -245,7 +270,7 @@
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
           "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de coucher qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de coucher ci-dessus.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
-          "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre.",
+          "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre ; personnalisé utilise vos propres valeurs (demandées à la page suivante).",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide.",
           "manual_scope": "Seulement ce qui a changé : une lampe dont on a changé la luminosité continue de suivre la couleur de la pièce, une lampe dont on a changé la couleur garde sa part de luminosité. Toute la lampe : tout changement laisse la lampe entière, comme avant.",
           "day_level": "Luminosité des cibles de jour de toutes les pièces, en % des valeurs par défaut (plus de 100 % pour davantage de lumière). Une pièce peut avoir la sienne.",
@@ -309,6 +334,30 @@
           "intercept": "Une lampe allumée par Home Assistant (appli, assistant vocal, bouton) s'allume directement à la luminosité et à la couleur de la pièce, en une seule commande, au lieu de son dernier réglage corrigé un instant après.",
           "detect_outside_changes": "Un changement de luminosité ou de couleur signalé par une lampe allumée, que personne n'a demandé par Home Assistant (variateur, appli du fabricant), compte comme un contrôle manuel, une fois la transition de la lampe terminée."
         }
+      },
+      "custom_profile": {
+        "title": "Profil personnalisé",
+        "description": "Limites du profil personnalisé. Le melanopic EDI est la part de la lumière qui atteint les yeux et agit sur le sommeil (lux à l'œil). Les limites s'installent juste avant le coucher −3 h, passent de la première valeur à la seconde entre −3 h et −1 h, puis restent jusqu'au coucher.",
+        "data": {
+          "custom_evening_edi": "Limite de lumière 3 h avant le coucher",
+          "custom_late_edi": "Limite de lumière dès 1 h avant le coucher",
+          "custom_evening_kelvin": "Blanc le plus froid 3 h avant le coucher",
+          "custom_late_kelvin": "Couleur dès 1 h avant le coucher",
+          "custom_night_edi_bedroom": "Limite de nuit dans les chambres",
+          "custom_night_edi_other": "Limite de nuit dans les autres pièces",
+          "custom_night_kelvin": "Couleur de nuit",
+          "custom_task_exempt": "Lampes de tâche exemptées"
+        },
+        "data_description": {
+          "custom_evening_edi": "Melanopic EDI en lux. Modéré : 30, strict : 10. 1000 : pas de limite.",
+          "custom_late_edi": "Melanopic EDI en lux. Modéré et strict : 10.",
+          "custom_evening_kelvin": "Température de couleur la plus haute permise 3 h avant le coucher. Modéré : 2400 K, strict : 2200 K.",
+          "custom_late_kelvin": "Température de couleur la plus haute dès 1 h avant le coucher (jamais plus froide que la valeur ci-dessus). Modéré et strict : 2200 K.",
+          "custom_night_edi_bedroom": "Melanopic EDI en lux entre le coucher et le réveil. Modéré : 3, strict : 1.",
+          "custom_night_edi_other": "Melanopic EDI en lux. Modéré et strict : 10.",
+          "custom_night_kelvin": "Modéré et strict : 2200 K. Le décalage de couleur du soir du foyer s'applique toujours.",
+          "custom_task_exempt": "Activé : la couche Tâche n'est pas limitée le soir (comme dans le profil modéré)."
+        }
       }
     }
   },
@@ -350,7 +399,8 @@
             "max_kelvin": "Blanc le plus froid",
             "bedtime": "Heure de coucher de la pièce",
             "morning_level": "Intensité du matin",
-            "day_level": "Intensité du jour"
+            "day_level": "Intensité du jour",
+            "profile": "Profil de la pièce"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -372,7 +422,8 @@
             "max_kelvin": "Facultatif. Remplace le blanc le plus froid du foyer dans cette pièce. Laissez vide pour utiliser celui du foyer.",
             "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer.",
             "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
-            "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer."
+            "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
+            "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer."
           }
         },
         "reconfigure": {
@@ -407,7 +458,8 @@
             "max_kelvin": "Blanc le plus froid",
             "bedtime": "Heure de coucher de la pièce",
             "morning_level": "Intensité du matin",
-            "day_level": "Intensité du jour"
+            "day_level": "Intensité du jour",
+            "profile": "Profil de la pièce"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -429,7 +481,8 @@
             "max_kelvin": "Facultatif. Remplace le blanc le plus froid du foyer dans cette pièce. Laissez vide pour utiliser celui du foyer.",
             "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer.",
             "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
-            "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer."
+            "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
+            "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer."
           }
         },
         "outdoor": {

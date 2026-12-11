@@ -91,6 +91,13 @@ La presencia nunca enciende las lámparas de Tarea: una lámpara de escritorio
 solo se enciende cuando alguien la enciende (entonces sigue el brillo y el color
 de la estancia y se apaga con ella), o en las escenas Trabajo y Limpieza.
 
+Un tercer perfil, **Personalizado**, usa sus propios valores: el límite de luz
+3 horas y 1 hora antes de dormir, el blanco más frío en esos dos momentos, los
+límites nocturnos (dormitorios y otras estancias), el color nocturno y si las
+lámparas de tarea quedan exentas. Elíjalo en los ajustes del hogar; sus valores
+se piden en la página siguiente y parten de los del perfil moderado. Una estancia
+puede usar otro perfil que el del hogar en sus ajustes (vacío: el del hogar).
+
 ### Fases del día
 
 - **Noche**: desde la hora de acostarse hasta la primera presencia detectada

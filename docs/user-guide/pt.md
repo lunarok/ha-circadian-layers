@@ -90,6 +90,13 @@ A presença nunca liga os candeeiros de Tarefa: um candeeiro de secretária só
 acende quando alguém o liga (segue então o brilho e a cor da divisão e apaga-se
 com ela), ou nas cenas Trabalho e Limpeza.
 
+Um terceiro perfil, **Personalizado**, usa os seus próprios valores: o limite
+de luz 3 horas e 1 hora antes de dormir, o branco mais frio nesses dois momentos,
+os limites noturnos (quartos e outras divisões), a cor noturna e se as lâmpadas
+de tarefa ficam isentas. Escolha-o nas definições da casa; os seus valores são
+pedidos na página seguinte e partem dos do perfil moderado. Uma divisão pode usar
+outro perfil que o da casa nas suas definições (vazio: o da casa).
+
 ### Fases do dia
 
 - **Noite**: da hora de deitar até à primeira presença detetada depois da hora de

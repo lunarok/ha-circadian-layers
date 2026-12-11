@@ -6,6 +6,7 @@ from custom_components.circadian_layers.engine.curves import (
     PROFILE_STRICT,
     VisualTargets,
     apply_edi_cap,
+    custom_profile,
     day_cct,
     room_target,
     visual_lux,
@@ -169,3 +170,18 @@ def test_morning_target_fades_into_the_day():
     assert day == 150
     # Without a morning target, the morning is the day.
     assert visual_lux(Phase.MORNING, 15, LIVING, sun_elevation=0) == LIVING.day
+
+
+def test_custom_profile_never_gets_colder_towards_bedtime():
+    profile = custom_profile(
+        evening_edi=40,
+        late_edi=10,
+        evening_cct=2300,
+        late_cct=2700,
+        night_edi_sleeping_room=1,
+        night_edi_other_room=10,
+        night_cct=2200,
+        task_exempt=True,
+    )
+    assert dict(profile.evening_cct_cap)[1.0] == 2300
+    assert profile.evening_edi_cap[0][0] == 3.5  # fades in like the other profiles

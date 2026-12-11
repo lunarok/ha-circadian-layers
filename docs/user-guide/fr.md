@@ -92,6 +92,14 @@ La présence n'allume jamais les lampes Tâche : une lampe de bureau s'allume
 seulement quand quelqu'un l'allume (elle suit alors la luminosité et la couleur
 de la pièce et s'éteint avec elle), ou en scènes Travail et Ménage.
 
+Un troisième profil, **Personnalisé**, utilise vos propres valeurs : la limite
+de lumière 3 heures et 1 heure avant le coucher, le blanc le plus froid à ces deux
+moments, les limites de nuit (chambres et autres pièces), la couleur de nuit, et
+si les lampes de tâche sont exemptées. Choisissez-le dans les réglages du foyer ;
+ses valeurs sont demandées à la page suivante et partent de celles du profil
+modéré. Une pièce peut utiliser un autre profil que celui du foyer dans ses
+réglages (vide : celui du foyer).
+
 ### Phases de la journée
 
 - **Nuit** : du coucher jusqu'à la première présence détectée après l'heure de

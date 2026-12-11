@@ -90,6 +90,13 @@ Presence never switches task lamps on: a desk lamp lights only when someone
 switches it on (it then follows the room's brightness and colour and goes off
 with the room), or in the Work and Cleaning scenes.
 
+A third profile, **Custom**, uses your own values: the light limit 3 hours
+and 1 hour before bedtime, the coldest white allowed at those two moments, the night
+limits (bedrooms and other rooms), the night colour, and whether task lamps are
+exempt. Choose it in the household settings; its values are asked on the next
+page and start from the moderate profile's. A room can use another profile than
+the household's in its settings (empty: the household's).
+
 ### Day phases
 
 - **Night**: from bedtime until the first presence detected after the wake time

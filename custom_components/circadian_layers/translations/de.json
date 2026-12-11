@@ -122,7 +122,8 @@
     "profile": {
       "options": {
         "strict": "Strenge Empfehlungen",
-        "moderate": "Moderat"
+        "moderate": "Moderat",
+        "custom": "Benutzerdefiniert"
       }
     },
     "night_without_night_lamp": {
@@ -202,7 +203,7 @@
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
           "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Schlafenszeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit oben.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
-          "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
+          "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau; benutzerdefiniert verwendet Ihre eigenen Werte (auf der nächsten Seite abgefragt).",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist.",
           "manual_scope": "Nur das Geänderte: Eine von Hand gedimmte Lampe folgt weiter der Farbe des Raums, eine Lampe mit anderer Farbe behält ihren Anteil an der Helligkeit. Die ganze Lampe: Jede Änderung überlässt die ganze Lampe dem Nutzer, wie bisher.",
           "day_level": "Helligkeit der Tagesziele aller Räume, in % der Standardwerte (über 100 % für mehr Licht). Ein Raum kann einen eigenen Wert haben.",
@@ -211,6 +212,30 @@
           "max_kelvin": "Optionale Obergrenze der Farbtemperatur in Kelvin für alle Räume (tagsüber steigt das Licht bis 5000 K). Ein Raum kann seine eigene haben. Leer lassen für keine Obergrenze.",
           "morning_level": "Helligkeit der Morgenziele aller Räume (nach dem Aufwachen, solange die Sonne noch tief steht), in % der Standard-Tagesziele. Ein Raum kann einen eigenen Wert haben.",
           "off_delay": "Minuten ohne Anwesenheit, bevor das Licht ausgeht, in allen Räumen. Ein Raum kann einen eigenen Wert haben."
+        }
+      },
+      "custom_profile": {
+        "title": "Benutzerdefiniertes Profil",
+        "description": "Grenzen des benutzerdefinierten Profils. Melanopic EDI ist der Teil des Lichts, der die Augen erreicht und den Schlaf beeinflusst (Lux am Auge). Die Grenzen setzen kurz vor Schlafenszeit −3 h ein, gehen zwischen −3 h und −1 h vom ersten zum zweiten Wert über und gelten dann bis zur Schlafenszeit.",
+        "data": {
+          "custom_evening_edi": "Lichtgrenze 3 h vor Schlafenszeit",
+          "custom_late_edi": "Lichtgrenze ab 1 h vor Schlafenszeit",
+          "custom_evening_kelvin": "Kältestes Weiß 3 h vor Schlafenszeit",
+          "custom_late_kelvin": "Farbe ab 1 h vor Schlafenszeit",
+          "custom_night_edi_bedroom": "Nachtgrenze in Schlafzimmern",
+          "custom_night_edi_other": "Nachtgrenze in anderen Räumen",
+          "custom_night_kelvin": "Nachtfarbe",
+          "custom_task_exempt": "Arbeitslampen ausgenommen"
+        },
+        "data_description": {
+          "custom_evening_edi": "Melanopic EDI in Lux. Moderat: 30, streng: 10. 1000: keine Grenze.",
+          "custom_late_edi": "Melanopic EDI in Lux. Moderat und streng: 10.",
+          "custom_evening_kelvin": "Höchste erlaubte Farbtemperatur 3 h vor Schlafenszeit. Moderat: 2400 K, streng: 2200 K.",
+          "custom_late_kelvin": "Höchste Farbtemperatur ab 1 h vor Schlafenszeit (nie kälter als der Wert darüber). Moderat und streng: 2200 K.",
+          "custom_night_edi_bedroom": "Melanopic EDI in Lux zwischen Schlafenszeit und Aufwachen. Moderat: 3, streng: 1.",
+          "custom_night_edi_other": "Melanopic EDI in Lux. Moderat und streng: 10.",
+          "custom_night_kelvin": "Moderat und streng: 2200 K. Die Farbverschiebung am Abend des Haushalts gilt weiterhin.",
+          "custom_task_exempt": "An: Die Ebene Arbeit wird abends nicht begrenzt (wie im moderaten Profil)."
         }
       }
     }
@@ -245,7 +270,7 @@
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
           "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Schlafenszeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit oben.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
-          "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau.",
+          "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau; benutzerdefiniert verwendet Ihre eigenen Werte (auf der nächsten Seite abgefragt).",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist.",
           "manual_scope": "Nur das Geänderte: Eine von Hand gedimmte Lampe folgt weiter der Farbe des Raums, eine Lampe mit anderer Farbe behält ihren Anteil an der Helligkeit. Die ganze Lampe: Jede Änderung überlässt die ganze Lampe dem Nutzer, wie bisher.",
           "day_level": "Helligkeit der Tagesziele aller Räume, in % der Standardwerte (über 100 % für mehr Licht). Ein Raum kann einen eigenen Wert haben.",
@@ -309,6 +334,30 @@
           "intercept": "Eine über Home Assistant eingeschaltete Lampe (App, Sprachassistent, Taster) geht direkt mit der Helligkeit und Farbe des Raums an, in einem Befehl, statt mit ihrer letzten Einstellung, die kurz danach korrigiert wird.",
           "detect_outside_changes": "Eine von einer eingeschalteten Lampe gemeldete Helligkeits- oder Farbänderung, die niemand über Home Assistant angefordert hat (Dimmer, Hersteller-App), gilt als manuelle Steuerung, sobald der Übergang der Lampe beendet ist."
         }
+      },
+      "custom_profile": {
+        "title": "Benutzerdefiniertes Profil",
+        "description": "Grenzen des benutzerdefinierten Profils. Melanopic EDI ist der Teil des Lichts, der die Augen erreicht und den Schlaf beeinflusst (Lux am Auge). Die Grenzen setzen kurz vor Schlafenszeit −3 h ein, gehen zwischen −3 h und −1 h vom ersten zum zweiten Wert über und gelten dann bis zur Schlafenszeit.",
+        "data": {
+          "custom_evening_edi": "Lichtgrenze 3 h vor Schlafenszeit",
+          "custom_late_edi": "Lichtgrenze ab 1 h vor Schlafenszeit",
+          "custom_evening_kelvin": "Kältestes Weiß 3 h vor Schlafenszeit",
+          "custom_late_kelvin": "Farbe ab 1 h vor Schlafenszeit",
+          "custom_night_edi_bedroom": "Nachtgrenze in Schlafzimmern",
+          "custom_night_edi_other": "Nachtgrenze in anderen Räumen",
+          "custom_night_kelvin": "Nachtfarbe",
+          "custom_task_exempt": "Arbeitslampen ausgenommen"
+        },
+        "data_description": {
+          "custom_evening_edi": "Melanopic EDI in Lux. Moderat: 30, streng: 10. 1000: keine Grenze.",
+          "custom_late_edi": "Melanopic EDI in Lux. Moderat und streng: 10.",
+          "custom_evening_kelvin": "Höchste erlaubte Farbtemperatur 3 h vor Schlafenszeit. Moderat: 2400 K, streng: 2200 K.",
+          "custom_late_kelvin": "Höchste Farbtemperatur ab 1 h vor Schlafenszeit (nie kälter als der Wert darüber). Moderat und streng: 2200 K.",
+          "custom_night_edi_bedroom": "Melanopic EDI in Lux zwischen Schlafenszeit und Aufwachen. Moderat: 3, streng: 1.",
+          "custom_night_edi_other": "Melanopic EDI in Lux. Moderat und streng: 10.",
+          "custom_night_kelvin": "Moderat und streng: 2200 K. Die Farbverschiebung am Abend des Haushalts gilt weiterhin.",
+          "custom_task_exempt": "An: Die Ebene Arbeit wird abends nicht begrenzt (wie im moderaten Profil)."
+        }
       }
     }
   },
@@ -350,7 +399,8 @@
             "max_kelvin": "Kältestes Weiß",
             "bedtime": "Schlafenszeit des Raums",
             "morning_level": "Morgenintensität",
-            "day_level": "Tagesintensität"
+            "day_level": "Tagesintensität",
+            "profile": "Profil des Raums"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -372,7 +422,8 @@
             "max_kelvin": "Optional. Ersetzt in diesem Raum das kälteste Weiß des Haushalts. Leer lassen, um das des Haushalts zu verwenden.",
             "bedtime": "Optional. Der Abend dieses Raums folgt dieser Uhrzeit statt der Schlafenszeit des Haushalts (zum Beispiel ein Kinderzimmer). Leer lassen, um die des Haushalts zu verwenden.",
             "morning_level": "Optional. Ersetzt in diesem Raum die Morgenintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
-            "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden."
+            "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
+            "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts."
           }
         },
         "reconfigure": {
@@ -407,7 +458,8 @@
             "max_kelvin": "Kältestes Weiß",
             "bedtime": "Schlafenszeit des Raums",
             "morning_level": "Morgenintensität",
-            "day_level": "Tagesintensität"
+            "day_level": "Tagesintensität",
+            "profile": "Profil des Raums"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -429,7 +481,8 @@
             "max_kelvin": "Optional. Ersetzt in diesem Raum das kälteste Weiß des Haushalts. Leer lassen, um das des Haushalts zu verwenden.",
             "bedtime": "Optional. Der Abend dieses Raums folgt dieser Uhrzeit statt der Schlafenszeit des Haushalts (zum Beispiel ein Kinderzimmer). Leer lassen, um die des Haushalts zu verwenden.",
             "morning_level": "Optional. Ersetzt in diesem Raum die Morgenintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
-            "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden."
+            "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
+            "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts."
           }
         },
         "outdoor": {

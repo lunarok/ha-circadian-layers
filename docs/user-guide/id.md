@@ -92,6 +92,13 @@ Kehadiran tidak pernah menyalakan lampu Tugas: lampu meja kerja hanya menyala
 saat seseorang menyalakannya (lampu lalu mengikuti kecerahan dan warna ruangan
 dan padam bersamanya), atau di adegan Bekerja dan Bersih-bersih.
 
+Profil ketiga, **Kustom**, memakai nilai Anda sendiri: batas cahaya 3 jam dan
+1 jam sebelum tidur, putih terdingin pada kedua saat itu, batas malam (kamar
+tidur dan ruangan lain), warna malam, dan apakah lampu tugas dikecualikan.
+Pilih di pengaturan rumah; nilainya ditanyakan di halaman berikutnya dan dimulai
+dari nilai profil moderat. Sebuah ruangan dapat memakai profil lain dari profil
+rumah di pengaturannya (kosong: milik rumah).
+
 ### Fase hari
 
 - **Malam**: dari waktu tidur sampai kehadiran pertama yang terdeteksi setelah

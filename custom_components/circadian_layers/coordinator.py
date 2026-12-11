@@ -36,6 +36,14 @@ from .const import (
     CONF_BEDTIME_ENTITY,
     CONF_CLOUD_ATTENUATION,
     CONF_CLOUD_EXPONENT,
+    CONF_CUSTOM_EVENING_EDI,
+    CONF_CUSTOM_EVENING_KELVIN,
+    CONF_CUSTOM_LATE_EDI,
+    CONF_CUSTOM_LATE_KELVIN,
+    CONF_CUSTOM_NIGHT_EDI_BEDROOM,
+    CONF_CUSTOM_NIGHT_EDI_OTHER,
+    CONF_CUSTOM_NIGHT_KELVIN,
+    CONF_CUSTOM_TASK_EXEMPT,
     CONF_DAY_LEVEL,
     CONF_ENTITY,
     CONF_EVENING_KELVIN_SHIFT,
@@ -79,6 +87,7 @@ from .const import (
     CONF_USAGE,
     CONF_USE_GLOBAL_FALLBACK,
     CONF_WAKE_TIME,
+    CUSTOM_PROFILE_DEFAULTS,
     DEFAULT_BEDTIME,
     DEFAULT_GAMMA,
     DEFAULT_LAYER,
@@ -102,6 +111,8 @@ from .const import (
     NOT_ALLOWED_ENTITY,
     NOT_ALLOWED_SCHEDULE,
     PART_BRIGHTNESS,
+    PROFILE_CUSTOM,
+    PROFILE_MODERATE,
     PROFILE_STRICT,
     SUBENTRY_ROOM,
 )
@@ -172,6 +183,8 @@ class RoomConfig:
     linked_ambient: float = DEFAULT_LINKED_AMBIENT_PCT / 100
     bedtime: time | None = None
     """The room's own bedtime (None: the household's)."""
+    profile: str | None = None
+    """The room's own circadian profile (None: the household's)."""
 
 
 @dataclass
@@ -397,7 +410,31 @@ def _room_config(
         linked_rooms=frozenset(data.get(CONF_LINKED_ROOMS) or ()),
         linked_ambient=float(data.get(CONF_LINKED_AMBIENT, DEFAULT_LINKED_AMBIENT_PCT)) / 100,
         bedtime=_optional_time(data.get(CONF_BEDTIME)),
+        profile=data.get(CONF_PROFILE) or None,
     )
+
+
+def build_profiles(options: Mapping[str, Any]) -> dict[str, curves.CircadianProfile]:
+    """Return the circadian profiles by name, the custom one built from the options."""
+
+    def value(key: str) -> Any:
+        found = options.get(key)
+        return CUSTOM_PROFILE_DEFAULTS[key] if found is None or found == "" else found
+
+    return {
+        PROFILE_MODERATE: curves.PROFILE_MODERATE,
+        PROFILE_STRICT: curves.PROFILE_STRICT,
+        PROFILE_CUSTOM: curves.custom_profile(
+            evening_edi=float(value(CONF_CUSTOM_EVENING_EDI)),
+            late_edi=float(value(CONF_CUSTOM_LATE_EDI)),
+            evening_cct=float(value(CONF_CUSTOM_EVENING_KELVIN)),
+            late_cct=float(value(CONF_CUSTOM_LATE_KELVIN)),
+            night_edi_sleeping_room=float(value(CONF_CUSTOM_NIGHT_EDI_BEDROOM)),
+            night_edi_other_room=float(value(CONF_CUSTOM_NIGHT_EDI_OTHER)),
+            night_cct=float(value(CONF_CUSTOM_NIGHT_KELVIN)),
+            task_exempt=bool(value(CONF_CUSTOM_TASK_EXEMPT)),
+        ),
+    }
 
 
 def chain_conversion(item: dict[str, Any]) -> Conversion:
@@ -458,11 +495,15 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self.fixed_bedtime = _parse_time(options.get(CONF_BEDTIME, DEFAULT_BEDTIME))
         self.bedtime_entity: str | None = options.get(CONF_BEDTIME_ENTITY) or None
         self.wake_time = _parse_time(options.get(CONF_WAKE_TIME, DEFAULT_WAKE_TIME))
-        profile = options.get(CONF_PROFILE, DEFAULT_PROFILE)
-        self.profile = curves.shifted(
-            curves.PROFILE_STRICT if profile == PROFILE_STRICT else curves.PROFILE_MODERATE,
-            float(options.get(CONF_EVENING_KELVIN_SHIFT, 0)),
-        )
+        shift = float(options.get(CONF_EVENING_KELVIN_SHIFT, 0))
+        self.profiles = {
+            name: curves.shifted(profile, shift)
+            for name, profile in build_profiles(options).items()
+        }
+        self.profile_name = options.get(CONF_PROFILE) or DEFAULT_PROFILE
+        if self.profile_name not in self.profiles:
+            self.profile_name = DEFAULT_PROFILE
+        self.profile = self.profiles[self.profile_name]
         timeout = float(options.get(CONF_MANUAL_TIMEOUT, DEFAULT_MANUAL_TIMEOUT_MIN))
         self.manual_timeout = timedelta(minutes=timeout) if timeout > 0 else None
         self.manual_scope_all = (
@@ -943,6 +984,10 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             lamps.append(replace(lamp, switch_only=switch_only))
         return tuple(lamps), tuple(unavailable)
 
+    def profile_for(self, config: RoomConfig) -> curves.CircadianProfile:
+        """Return the room's circadian profile: its own, else the household's."""
+        return self.profiles.get(config.profile or "", self.profile)
+
     @property
     def bedtime(self) -> time:
         """Bedtime of the day: from the bedtime entity when it gives a time, else the fixed one."""
@@ -1250,7 +1295,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             clock,
             sun_elevation=elevation,
             sun_rising=self._sun_rising,
-            profile=self.profile,
+            profile=self.profile_for(config),
             lamps=lamps,
         )
         measured = self._illuminance(config)
@@ -1307,7 +1352,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 clock,
                 sun_elevation=elevation,
                 sun_rising=self._sun_rising,
-                profile=self.profile,
+                profile=self.profile_for(config),
                 lamps=lamps,
                 scene=controls.scene,
             )
