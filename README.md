@@ -70,8 +70,11 @@ languages; the tests fail otherwise.
 
 1. In a pull request, bump `version` in `custom_components/circadian_layers/manifest.json`
    (semantic versioning; `0.x` while in development).
-2. Once merged, go to **Actions → Release → Run workflow** on `main`. Tick
-   *pre-release* for a beta, and optionally add a short text above the notes.
+2. Once merged, the **Release** workflow starts on its own (it runs on every
+   push to `main` that changes `manifest.json`). If the tag `v<version>` already
+   exists, it does nothing. You can still start it by hand from
+   **Actions → Release → Run workflow** on `main`, for example to tick
+   *pre-release* for a beta or to add a short text above the notes.
 3. The workflow tags `v<version>`, publishes the GitHub release with notes
    generated from the merged pull requests (grouped by label, see
    `.github/release.yml`) and attaches `circadian_layers.zip`, which HACS installs.
