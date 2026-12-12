@@ -6,6 +6,7 @@ name: Release
 #   1. reads "version" from manifest.json (bumped beforehand in a pull request),
 #   2. if tag vX.Y.Z does not exist yet, tags it and publishes a GitHub release
 #      with generated notes (an automatic run with an existing tag does nothing),
+#      below docs/release-notes/X.Y.Z.md when that file exists,
 #   3. attaches circadian_layers.zip, which HACS installs.
 # The workflow never commits: main only changes through reviewed pull requests.
 
@@ -82,6 +83,11 @@ jobs:
           NOTES: ${{ inputs.notes }}
         run: |
           args=(--title "v$VERSION" --generate-notes --target "$GITHUB_SHA")
-          if [ -n "$NOTES" ]; then args+=(--notes "$NOTES"); fi
+          text="$NOTES"
+          file="docs/release-notes/$VERSION.md"
+          if [ -f "$file" ]; then
+            text="${text:+$text$'\n\n'}$(cat "$file")"
+          fi
+          if [ -n "$text" ]; then args+=(--notes "$text"); fi
           if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
           gh release create "v$VERSION" circadian_layers.zip "${args[@]}"

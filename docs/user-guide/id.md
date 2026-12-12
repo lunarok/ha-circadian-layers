@@ -293,6 +293,36 @@ Ruangan yang memakai sensor ruangan lain, sebagai sensor utama atau cadangan,
 memakai kalibrasi yang dibuat di ruangan itu, kecuali ruangan ini
 mengkalibrasinya sendiri.
 
+## Kartu dasbor
+
+Integrasi ini menyertakan kartu untuk dasbor. Kartu dimuat sendiri: tidak ada
+sumber daya yang perlu ditambahkan. Edit dasbor, pilih **Tambah kartu** lalu
+**Circadian Layers**, atau tulis `type: custom:circadian-layers-card` di kartu
+manual. Jika kartu tidak muncul setelah pemasangan atau pembaruan, muat ulang
+halaman (di aplikasi pendamping: Pengaturan > Aplikasi pendamping > Debugging >
+Reset cache frontend).
+
+Kartu menampilkan:
+
+- di bagian atas, **Fase sirkadian** dan waktu tidur, dengan sakelar
+  **Mode tidur** dan **Jeda saat tidak di rumah**;
+- untuk setiap ruangan: bohlam yang menyala saat integrasi menerangi ruangan,
+  **Keputusan**, ikon kehadiran, target iluminansi dan suhu warna (dengan titik
+  berwarna putih tersebut), sakelar **Otomasi** dan **Nyala saat ada gerakan**,
+  penggeser **Intensitas**, dan **Adegan**.
+
+Ketuk nama ruangan untuk membuka **Keputusan**-nya, dengan keluaran yang
+direncanakan untuk setiap lampu, atau ketuk fase untuk melihat jam menuju waktu
+tidur dan porsi setiap lapisan. Label mengikuti bahasa pengguna Home Assistant.
+
+Opsi, di YAML kartu:
+
+| Opsi | Bawaan | Kegunaan |
+|---|---|---|
+| `title` | tidak ada | Judul di atas kartu |
+| `rooms` | semua ruangan | Id area atau nama ruangan yang ditampilkan, dalam urutan ini |
+| `show_household` | `true` | Tampilkan fase, waktu tidur, dan sakelar rumah |
+
 ## Kendali lampu
 
 - **Menyalakan**: saat ada orang dan ruangan lebih gelap dari targetnya, lampu

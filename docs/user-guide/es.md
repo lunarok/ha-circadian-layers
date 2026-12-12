@@ -295,6 +295,38 @@ ajustes de la estancia borra su calibración. Una estancia que usa el sensor de
 otra, como sensor principal o de respaldo, conserva la calibración hecha en esa
 estancia salvo que lo calibre ella misma.
 
+## Tarjeta para paneles
+
+La integración incluye una tarjeta para los paneles. Se carga sola: no hay
+ningún recurso que añadir. Edita un panel, elige **Añadir tarjeta** y luego
+**Circadian Layers**, o escribe `type: custom:circadian-layers-card` en una
+tarjeta manual. Si la tarjeta no aparece tras una instalación o una
+actualización, recarga la página (en la aplicación complementaria: Ajustes >
+Aplicación complementaria > Depuración > Restablecer la caché del frontend).
+
+La tarjeta muestra:
+
+- arriba, la **Fase circadiana** y la hora de acostarse, con los interruptores
+  **Modo sueño** y **Pausa en ausencia**;
+- para cada estancia: una bombilla encendida cuando la integración ilumina la
+  estancia, la **Decisión**, un icono de presencia, la iluminancia y la
+  temperatura de color objetivo (con un punto de ese blanco), los interruptores
+  **Automatización** y **Encendido por movimiento**, el control deslizante
+  **Intensidad** y la **Escena**.
+
+Toca el nombre de una estancia para abrir su **Decisión**, con la potencia
+prevista de cada lámpara, o la fase para ver las horas que faltan para acostarse y
+la parte de cada capa. Las etiquetas siguen el idioma del usuario de Home
+Assistant.
+
+Opciones, en el YAML de la tarjeta:
+
+| Opción | Por defecto | Uso |
+|---|---|---|
+| `title` | ninguno | Título encima de la tarjeta |
+| `rooms` | todas las estancias | Ids de área o nombres de las estancias que se muestran, en este orden |
+| `show_household` | `true` | Mostrar la fase, la hora de acostarse y los interruptores del hogar |
+
 ## Control de las luces
 
 - **Encendido**: cuando hay alguien y la estancia está más oscura que su

@@ -289,6 +289,37 @@ sensor **Decisão** mostra o valor bruto `sensor_value` e o valor corrigido
 Uma divisão que usa o sensor de outra, como sensor principal ou de recurso,
 mantém a calibração feita nessa divisão, a menos que o calibre ela própria.
 
+## Cartão para painéis
+
+A integração inclui um cartão para os painéis. É carregado sozinho: não há
+nenhum recurso a adicionar. Edite um painel, escolha **Adicionar cartão** e
+depois **Circadian Layers**, ou escreva `type: custom:circadian-layers-card`
+num cartão manual. Se o cartão não aparecer depois de uma instalação ou de uma
+atualização, recarregue a página (na aplicação complementar: Definições >
+Aplicação complementar > Depuração > Repor a cache do frontend).
+
+O cartão mostra:
+
+- no topo, a **Fase circadiana** e a hora de deitar, com os interruptores
+  **Modo de sono** e **Pausa na ausência**;
+- para cada divisão: uma lâmpada acesa quando a integração ilumina a divisão, a
+  **Decisão**, um ícone de presença, a iluminância e a temperatura de cor alvo
+  (com um ponto desse branco), os interruptores **Automação** e
+  **Ligar por movimento**, o controlo deslizante **Intensidade** e a **Cena**.
+
+Toque no nome de uma divisão para abrir a sua **Decisão**, com a potência
+prevista de cada lâmpada, ou na fase para ver as horas até à hora de deitar e a
+parte de cada camada. As etiquetas seguem o idioma do utilizador do Home
+Assistant.
+
+Opções, no YAML do cartão:
+
+| Opção | Predefinição | Uso |
+|---|---|---|
+| `title` | nenhum | Título acima do cartão |
+| `rooms` | todas as divisões | Ids de área ou nomes das divisões a mostrar, por esta ordem |
+| `show_household` | `true` | Mostrar a fase, a hora de deitar e os interruptores da casa |
+
 ## Controlo das luzes
 
 - **Ligar**: quando há alguém e a divisão está mais escura do que o objetivo, as

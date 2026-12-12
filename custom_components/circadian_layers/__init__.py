@@ -17,6 +17,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.event import async_call_later
 
+from .card import async_register_card
 from .const import (
     CONF_DAY_LEVEL,
     CONF_EVENING_LEVEL,
@@ -54,8 +55,9 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the services once, whatever the entries."""
+    """Register the services and the dashboard card once, whatever the entries."""
     async_setup_services(hass)
+    await async_register_card(hass)
     return True
 
 

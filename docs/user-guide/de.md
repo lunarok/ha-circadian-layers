@@ -298,6 +298,39 @@ verwirft die Kalibrierung. Ein Raum, der den Sensor eines anderen Raums als
 eigenen Sensor oder als Ersatz nutzt, übernimmt dessen Kalibrierung, außer er
 kalibriert den Sensor selbst.
 
+## Dashboard-Karte
+
+Die Integration bringt eine Karte für Dashboards mit. Sie wird von selbst
+geladen: Es muss keine Ressource hinzugefügt werden. Bearbeite ein Dashboard,
+wähle **Karte hinzufügen** und dann **Circadian Layers**, oder schreibe
+`type: custom:circadian-layers-card` in eine manuelle Karte. Fehlt die Karte
+nach einer Installation oder einem Update, lade die Seite neu (in der Companion
+App: Einstellungen > Companion App > Fehlerbehebung > Frontend-Cache
+zurücksetzen).
+
+Die Karte zeigt:
+
+- oben die **Zirkadiane Phase** und die Schlafenszeit, mit den Schaltern
+  **Schlafmodus** und **Pause bei Abwesenheit**;
+- für jeden Raum: eine Glühbirne, die leuchtet, wenn die Integration den Raum
+  beleuchtet, die **Entscheidung**, ein Anwesenheitssymbol, die Ziel-
+  Beleuchtungsstärke und -Farbtemperatur (mit einem Punkt in diesem Weiß), die
+  Schalter **Automatik** und **Licht bei Bewegung**, den Regler **Intensität**
+  und die **Szene**.
+
+Tippe auf einen Raumnamen, um seine **Entscheidung** mit der geplanten Leistung
+jeder Lampe zu öffnen, oder auf die Phase, um die Stunden bis zur Schlafenszeit
+und die Anteile der Ebenen zu sehen. Die Beschriftungen folgen der Sprache des
+Home-Assistant-Benutzers.
+
+Optionen im YAML der Karte:
+
+| Option | Standard | Zweck |
+|---|---|---|
+| `title` | keiner | Titel über der Karte |
+| `rooms` | alle Räume | Bereichs-IDs oder Raumnamen, die angezeigt werden, in dieser Reihenfolge |
+| `show_household` | `true` | Phase, Schlafenszeit und die Schalter des Haushalts anzeigen |
+
 ## Lichtsteuerung
 
 - **Einschalten**: Wenn jemand da ist und der Raum dunkler als sein Ziel ist,
