@@ -1,12 +1,19 @@
 name: Release
 
-# Actions > Release > Run workflow (on main):
+# Runs automatically on every push to main that touches manifest.json
+# (in practice: a merged pull request that bumps the version), and can still
+# be started by hand from Actions > Release > Run workflow (on main):
 #   1. reads "version" from manifest.json (bumped beforehand in a pull request),
-#   2. tags vX.Y.Z and publishes a GitHub release with generated notes,
+#   2. if tag vX.Y.Z does not exist yet, tags it and publishes a GitHub release
+#      with generated notes (an automatic run with an existing tag does nothing),
 #   3. attaches circadian_layers.zip, which HACS installs.
 # The workflow never commits: main only changes through reviewed pull requests.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - custom_components/circadian_layers/manifest.json
   workflow_dispatch:
     inputs:
       prerelease:
@@ -49,17 +56,25 @@ jobs:
             exit 1
           fi
           if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+              echo "::notice::v$version is already released, nothing to publish."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "::error::v$version is already released. Bump the version in manifest.json first."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
 
       - name: Build zip
+        if: steps.version.outputs.skip != 'true'
         run: |
           cd custom_components/circadian_layers
           zip -r "$GITHUB_WORKSPACE/circadian_layers.zip" . -x '*__pycache__*'
 
       - name: Publish release
+        if: steps.version.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
