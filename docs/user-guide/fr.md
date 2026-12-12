@@ -304,6 +304,39 @@ pièce supprime son étalonnage. Une pièce qui utilise le capteur d'une autre
 pièce, comme capteur principal ou de repli, reprend l'étalonnage fait dans cette
 pièce, sauf si elle l'étalonne elle-même.
 
+## Carte pour tableau de bord
+
+L'intégration fournit une carte pour les tableaux de bord. Elle se charge
+toute seule : aucune ressource à ajouter. Modifiez un tableau de bord, choisissez
+**Ajouter une carte** puis **Circadian Layers**, ou écrivez
+`type: custom:circadian-layers-card` dans une carte manuelle. Si la carte
+n'apparaît pas après une installation ou une mise à jour, rechargez la page (dans
+l'application compagnon : Paramètres > Application compagnon > Débogage >
+Réinitialiser le cache de l'interface).
+
+La carte affiche :
+
+- en haut, la **Phase circadienne** et l'heure du coucher, avec les
+  interrupteurs **Mode sommeil** et **Pause en absence** ;
+- pour chaque pièce : une ampoule allumée quand l'intégration éclaire la pièce,
+  la **Décision**, une icône de présence, l'éclairement et la température de
+  couleur visés (avec une pastille de ce blanc), les interrupteurs
+  **Automatisation** et **Allumage sur mouvement**, le curseur **Intensité** et
+  la **Scène**.
+
+Touchez le nom d'une pièce pour ouvrir sa **Décision**, avec la puissance prévue
+pour chaque lampe, ou la phase pour voir les heures avant le coucher et la part
+de chaque couche. Les libellés suivent la langue de l'utilisateur de Home
+Assistant.
+
+Options, dans le YAML de la carte :
+
+| Option | Par défaut | Rôle |
+|---|---|---|
+| `title` | aucun | Titre au-dessus de la carte |
+| `rooms` | toutes les pièces | Identifiants de zone ou noms des pièces à afficher, dans cet ordre |
+| `show_household` | `true` | Afficher la phase, l'heure du coucher et les interrupteurs du foyer |
+
 ## Pilotage des lumières
 
 - **Allumage** : quand quelqu'un est présent et que la pièce est plus sombre que

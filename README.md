@@ -2,10 +2,11 @@
 
 # Circadian Layers
 
-> **Version 1.0.** Rooms and lamps are configured from the UI; each room
+> **Version 2.0.** Rooms and lamps are configured from the UI; each room
 > exposes its target and decision as entities and its lamps are driven, with
-> manual control detection. Default values follow the cited references and can
-> be adjusted per household and per room.
+> manual control detection, daylight compensation and a dashboard card. Default
+> values follow the cited references and can be adjusted per household and per
+> room.
 
 Circadian Layers is a Home Assistant integration that lights each room **just
 enough, in the right white, at the right time**. It computes a light target that
@@ -41,7 +42,8 @@ The interface is translated into the same six languages.
 1. **Target of the moment**: comfort lux for the room usage, colour temperature
    from the sun, then a circadian cap on melanopic EDI before bedtime
    (*moderate* profile by default: 30 lx EDI three hours before bedtime, down to
-   10 lx one hour before; *strict* profile: 10 lx from three hours before).
+   10 lx one hour before; *strict* profile: 10 lx from three hours before; or a
+   *custom* profile with your own values).
 2. **Layer weights** from sun elevation, the evening window and the night.
 3. **Lumens to produce** = lux × area ÷ utilisation factor.
 4. **Distribution**: per layer, then per lamp in proportion to its lumens (even
@@ -78,6 +80,9 @@ languages; the tests fail otherwise.
 3. The workflow tags `v<version>`, publishes the GitHub release with notes
    generated from the merged pull requests (grouped by label, see
    `.github/release.yml`) and attaches `circadian_layers.zip`, which HACS installs.
+   If `docs/release-notes/<version>.md` exists (written in the same pull request),
+   its text is shown above the generated notes: use it for a major version or
+   whenever the pull request titles are not enough for users.
 
 ## Credits
 

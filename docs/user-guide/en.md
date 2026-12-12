@@ -281,6 +281,36 @@ The **Decision** sensor shows the raw `sensor_value` and the corrected
 A room that uses another room's sensor, as its own sensor or as a fallback,
 keeps the calibration made in that room unless it calibrates the sensor itself.
 
+## Dashboard card
+
+The integration comes with a card for dashboards. It is loaded on its own:
+there is no resource to add. Edit a dashboard, choose **Add card** and pick
+**Circadian Layers**, or write `type: custom:circadian-layers-card` in a manual
+card. If the card is missing after an installation or an update, reload the
+page (in the companion app: Settings > Companion app > Debugging > Reset
+frontend cache).
+
+The card shows:
+
+- at the top, the **Circadian phase** and the bedtime, with the **Sleep mode**
+  and **Pause while away** switches;
+- for each room: a bulb lit when the integration lights the room, the
+  **Decision**, a presence icon, the target illuminance and colour temperature
+  (with a dot of that white), the **Automation** and **Motion lighting**
+  switches, the **Intensity** slider and the **Scene**.
+
+Tap a room name to open its **Decision** with the planned output of each lamp,
+or the phase to see the hours to bedtime and the layer shares. The labels follow
+the language of the Home Assistant user.
+
+Options, in the card's YAML:
+
+| Option | Default | Use |
+|---|---|---|
+| `title` | none | Title above the card |
+| `rooms` | every room | Area ids or room names to show, in this order |
+| `show_household` | `true` | Show the phase, the bedtime and the household switches |
+
 ## Light control
 
 - **Switching on**: when someone is present and the room is darker than its

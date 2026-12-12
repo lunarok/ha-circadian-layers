@@ -162,7 +162,7 @@
       "options": {
         "lux": "Lux",
         "irradiance": "Iradiansi (W/m²)",
-        "percent": "Level 0-100 %",
+        "percent": "Tingkat 0-100 %",
         "cloud_cover": "Tutupan awan (%) dan matahari",
         "sun_only": "Hanya matahari"
       }
