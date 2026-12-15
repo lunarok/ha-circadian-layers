@@ -92,6 +92,18 @@ Anwesenheit schaltet Arbeitslicht-Lampen nie ein: Eine Schreibtischlampe
 leuchtet nur, wenn jemand sie einschaltet (sie folgt dann Helligkeit und Farbe
 des Raums und geht mit ihm aus), oder in den Szenen Arbeiten und Putzen.
 
+Eine Ausnahme: In einem Raum mit Decken- und Arbeitslicht-Lampen, aber ohne
+Ambiente-Lampe, vertreten die Arbeitslicht-Lampen abends die fehlenden
+Ambiente-Lampen. Anwesenheit schaltet sie dann ebenfalls ein, sanft: vor dem
+Abend gar nicht, dann mit einem immer größeren Teil des Lichts, je näher die
+Schlafenszeit rückt, während die Decke ausblendet (zum Beispiel
+Unterbauleuchten, die die Einbaustrahler einer Küche ablösen). Dasselbe gilt
+für das gedämpfte Licht eines verbundenen Raums und nachts ohne Nachtlicht.
+Dieses Licht bleibt unter der Abendgrenze, auch im moderaten Profil. Im
+Entscheidungssensor des Raums zeigt `share_from` für jede Lampe den Anteil des
+Lichts, den sie für eine im Raum fehlende Ebene trägt (zum Beispiel
+`ambient: 0.4`).
+
 Ein drittes Profil, **Benutzerdefiniert**, verwendet Ihre eigenen Werte: die
 Lichtgrenze 3 Stunden und 1 Stunde vor Schlafenszeit, das kälteste Weiß zu diesen
 beiden Zeitpunkten, die Nachtgrenzen (Schlafzimmer und andere Räume), die

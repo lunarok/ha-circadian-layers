@@ -90,6 +90,17 @@ A presença nunca liga os candeeiros de Tarefa: um candeeiro de secretária só
 acende quando alguém o liga (segue então o brilho e a cor da divisão e apaga-se
 com ela), ou nas cenas Trabalho e Limpeza.
 
+Uma exceção: numa divisão com candeeiros de Teto e de Tarefa mas sem candeeiro
+de Ambiente, os candeeiros de Tarefa substituem ao fim do dia os de Ambiente em
+falta. A presença também os liga então, com suavidade: nada antes do serão,
+depois uma parte cada vez maior da luz à medida que a hora de deitar se
+aproxima, enquanto o teto se apaga aos poucos (por exemplo, as luzes sob os
+armários que substituem os focos de uma cozinha). Fazem o mesmo na luz suave de
+uma divisão ligada e à noite sem luz de presença. Esta luz fica abaixo do
+limite do serão, mesmo com o perfil moderado. No sensor de decisão da divisão,
+`share_from` indica para cada candeeiro a parte da luz que leva por uma camada
+que falta na divisão (por exemplo `ambient: 0.4`).
+
 Um terceiro perfil, **Personalizado**, usa os seus próprios valores: o limite
 de luz 3 horas e 1 hora antes de dormir, o branco mais frio nesses dois momentos,
 os limites noturnos (quartos e outras divisões), a cor noturna e se as lâmpadas

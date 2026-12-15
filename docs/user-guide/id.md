@@ -92,6 +92,17 @@ Kehadiran tidak pernah menyalakan lampu Tugas: lampu meja kerja hanya menyala
 saat seseorang menyalakannya (lampu lalu mengikuti kecerahan dan warna ruangan
 dan padam bersamanya), atau di adegan Bekerja dan Bersih-bersih.
 
+Satu pengecualian: di ruangan dengan lampu Plafon dan Tugas tetapi tanpa lampu
+Suasana, lampu Tugas menggantikan lampu Suasana yang tidak ada pada malam hari.
+Kehadiran lalu ikut menyalakannya, secara perlahan: tidak sama sekali sebelum
+malam, lalu bagian cahaya yang makin besar menjelang waktu tidur, sementara
+plafon meredup (misalnya lampu bawah kabinet yang menggantikan lampu sorot
+dapur). Hal yang sama berlaku untuk cahaya redup ruangan yang terhubung dan
+pada malam hari tanpa lampu tidur. Cahaya ini tetap di bawah batas malam,
+bahkan dengan profil sedang. Di sensor keputusan ruangan, `share_from`
+menunjukkan untuk setiap lampu bagian cahaya yang dibawanya untuk lapisan yang
+tidak ada di ruangan (misalnya `ambient: 0.4`).
+
 Profil ketiga, **Kustom**, memakai nilai Anda sendiri: batas cahaya 3 jam dan
 1 jam sebelum tidur, putih terdingin pada kedua saat itu, batas malam (kamar
 tidur dan ruangan lain), warna malam, dan apakah lampu tugas dikecualikan.

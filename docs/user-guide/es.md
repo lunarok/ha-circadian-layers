@@ -91,6 +91,18 @@ La presencia nunca enciende las lámparas de Tarea: una lámpara de escritorio
 solo se enciende cuando alguien la enciende (entonces sigue el brillo y el color
 de la estancia y se apaga con ella), o en las escenas Trabajo y Limpieza.
 
+Una excepción: en una estancia con lámparas de Techo y de Tarea pero sin
+lámpara de Ambiente, las lámparas de Tarea sustituyen por la tarde-noche a las de
+Ambiente que faltan. La presencia también las enciende entonces, con suavidad:
+nada antes de la tarde-noche, luego una parte cada vez mayor de la luz a medida
+que se acerca la hora de dormir, mientras el techo se apaga poco a poco (por
+ejemplo, las luces bajo los muebles que toman el relevo de los focos de una
+cocina). Hacen lo mismo con la luz tenue de una estancia vinculada y por la
+noche sin luz nocturna. Esta luz sigue bajo el límite de la tarde-noche, incluso con
+el perfil moderado. En el sensor de decisión de la estancia, `share_from`
+indica para cada lámpara la parte de la luz que lleva por una capa que falta en
+la estancia (por ejemplo `ambient: 0.4`).
+
 Un tercer perfil, **Personalizado**, usa sus propios valores: el límite de luz
 3 horas y 1 hora antes de dormir, el blanco más frío en esos dos momentos, los
 límites nocturnos (dormitorios y otras estancias), el color nocturno y si las

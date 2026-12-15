@@ -24,6 +24,13 @@ from .defaults import (
 )
 
 
+def evening_factor(phase: Phase, hours_to_bedtime: float) -> float:
+    """Return the circadian evening ramp: 0 before bedtime -3 h, 1 at bedtime and at night."""
+    if phase is Phase.NIGHT:
+        return 1.0
+    return smoothstep(EVENING_WINDOW_HOURS, 0.0, hours_to_bedtime)
+
+
 def layer_weights(
     *,
     phase: Phase,
@@ -37,7 +44,7 @@ def layer_weights(
 
     task_share = clamp(task_share)
     daylight = smoothstep(LAYER_SUN_LOW, LAYER_SUN_HIGH, sun_elevation)
-    evening = smoothstep(EVENING_WINDOW_HOURS, 0.0, hours_to_bedtime)
+    evening = evening_factor(phase, hours_to_bedtime)
     night = smoothstep(NIGHT_LAYER_FADE_IN_HOURS, 0.0, hours_to_bedtime)
 
     ceiling = (CEILING_MIN_SHARE + (1 - CEILING_MIN_SHARE) * daylight) * (1 - evening)

@@ -82,3 +82,30 @@ async def test_linked_room_lamps_do_not_count_as_daylight(
     assert attrs["measured_lux_source"]["held"] is True
     # The living room's own decision reads the sensor as it is.
     assert hass.states.get(DECISION).attributes["measured_lux"] == 300
+
+
+async def test_glow_uses_task_before_ceiling_in_the_evening(
+    hass: HomeAssistant, setup: MockConfigEntry, light_calls, freezer: FrozenDateTimeFactory
+):
+    # A linked room without Ambient lamps: in the evening its Task lamps glow first.
+    spot, strip = "light.table_spot", "light.table_strip"
+    for lamp in (spot, strip):
+        hass.states.async_set(lamp, STATE_OFF, {"supported_color_modes": ["brightness"]})
+    await add_table(
+        hass,
+        setup,
+        **{
+            CONF_LAMPS: {
+                spot: {CONF_LAYER: "ceiling", CONF_LUMENS: 400},
+                strip: {CONF_LAYER: "task", CONF_LUMENS: 400},
+            }
+        },
+    )
+    freezer.move_to("2026-06-15 20:15:00+00:00")  # 22:15 in Paris, bedtime 22:30
+    await set_state(hass, MOTION, STATE_ON, device_class="motion")
+    await hass.async_block_till_done()
+    assert hass.states.get(TABLE_DECISION).state == "linked_room"
+    lamps = hass.states.get(TABLE_DECISION).attributes["lamps"]
+    assert lamps[strip]["level_pct"] > 0
+    assert lamps[strip]["lumens"] > lamps[spot]["lumens"]
+    assert strip in targets(light_calls["turn_on"])

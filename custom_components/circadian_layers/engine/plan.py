@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from ._math import smoothstep
 from .curves import CircadianProfile, RoomTarget, VisualTargets, apply_edi_cap, room_target
@@ -15,8 +15,14 @@ from .defaults import (
     Layer,
     Phase,
 )
-from .distribution import Distribution, Lamp, distribute, distribute_level, resolve_weights
-from .layers import layer_weights
+from .distribution import (
+    Distribution,
+    Lamp,
+    distribute,
+    distribute_level,
+    resolve_shares,
+)
+from .layers import evening_factor, layer_weights
 from .melanopic import melanopic_edi
 from .photometry import lumens_for_lux, lux_for_lumens
 from .scenes import CINEMA_LUX, CLEANING_CCT, WORK_TASK_SHARE, Scene
@@ -30,6 +36,18 @@ def ceiling_spill(hours_to_bedtime: float) -> float:
     ``CEILING_SPILL_END_HOURS`` before bedtime.
     """
     return 1.0 - smoothstep(EVENING_WINDOW_HOURS, CEILING_SPILL_END_HOURS, hours_to_bedtime)
+
+
+def task_stands_in(lamps: Sequence[Lamp]) -> bool:
+    """Return True when the room's Task lamps stand in for missing Ambient lamps.
+
+    A room with Ceiling and Task lamps but no Ambient lamp would otherwise keep
+    lighting from the ceiling until bedtime. Presence then lights its Task lamps
+    too, but they only get the evening part of the shares (``plan_room``'s
+    ``task_stand_in``): nothing during the day, more and more along the evening.
+    """
+    layers = {lamp.layer for lamp in lamps}
+    return Layer.CEILING in layers and Layer.TASK in layers and Layer.AMBIENT not in layers
 
 
 NIGHT_CLOCK = CircadianClock(phase=Phase.NIGHT, hours_to_bedtime=0.0, hours_since_bedtime=0.0)
@@ -73,6 +91,16 @@ class RoomPlan:
     utilisation: float
     daylight_lux: float = 0.0
     """Daylight the lamps did not have to make up (closed loop; 0 when off)."""
+    share_origins: dict[Layer, dict[Layer, float]] = field(default_factory=dict)
+    """For each layer, its share split by the layer it was meant for (fallbacks)."""
+
+    def share_from(self, layer: Layer) -> dict[Layer, float]:
+        """Return the shares ``layer`` received on behalf of other, absent layers."""
+        return {
+            origin: share
+            for origin, share in self.share_origins.get(layer, {}).items()
+            if origin is not layer and share > 0
+        }
 
     @property
     def unmet_lumens(self) -> float:
@@ -100,6 +128,7 @@ def plan_room(
     scene: Scene = Scene.NORMAL,
     sun_rising: bool = True,
     daylight_lux: float | None = None,
+    task_stand_in: bool = False,
 ) -> RoomPlan:
     """Compute target, layer shares, circadian cap and lamp settings.
 
@@ -108,6 +137,9 @@ def plan_room(
     ``daylight_lux`` (closed loop) is the daylight measured in the room: the
     lamps only make up the rest of the target, in the normal and work scenes
     and outside the night. The target itself is unchanged.
+    ``task_stand_in`` marks the Task lamps of ``lamps`` as lit by presence only
+    to stand in for lower layers in the evening (a room without Ambient lamps):
+    they get the evening part of the shares, along the evening ramp.
     """
     lamps = tuple(room.lamps if lamps is None else lamps)
     if scene is Scene.CLEANING:
@@ -152,11 +184,15 @@ def plan_room(
     )
     if scene is Scene.CINEMA and clock.phase is not Phase.NIGHT:
         raw = {Layer.AMBIENT: 1.0}
-    weights = resolve_weights(
+    present = {lamp.layer for lamp in lamps}
+    shares = resolve_shares(
         raw,
-        {lamp.layer for lamp in lamps},
+        present - {Layer.TASK} if task_stand_in else present,
         no_fallback=() if room.night_fallback_to_ambient else (Layer.NIGHT,),
+        evening=evening_factor(clock.phase, clock.hours_to_bedtime),
+        stand_in=(Layer.TASK,) if task_stand_in and Layer.TASK in present else (),
     )
+    weights = shares.weights
     lamp_lux = target.visual_lux
     daylight = 0.0
     if daylight_lux and clock.phase is not Phase.NIGHT and scene in (Scene.NORMAL, Scene.WORK):
@@ -167,6 +203,9 @@ def plan_room(
         target.cct_kelvin,
         target.edi_cap,
         task_exempt=profile.task_exempt,
+        task_own_share=shares.own_share(Layer.TASK) / weights[Layer.TASK]
+        if weights.get(Layer.TASK)
+        else 1.0,
     )
     budgets = {
         layer: lumens_for_lux(lux, room.area_m2, room.utilisation)
@@ -184,6 +223,7 @@ def plan_room(
         area_m2=room.area_m2,
         utilisation=room.utilisation,
         daylight_lux=daylight,
+        share_origins=shares.origins,
     )
 
 

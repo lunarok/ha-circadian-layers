@@ -139,7 +139,7 @@ from .engine.defaults import (
 from .engine.distribution import Lamp
 from .engine.illuminance import Conversion, ConversionMode, to_lux
 from .engine.photometry import brightness_to_level, lux_for_lumens
-from .engine.plan import Room, RoomPlan, plan_fixed_level, plan_room
+from .engine.plan import Room, RoomPlan, plan_fixed_level, plan_room, task_stands_in
 from .engine.scenes import TASK_SCENES, Scene
 from .engine.schedule import CircadianClock, circadian_clock
 from .lamps import enabled as lamp_enabled
@@ -249,6 +249,8 @@ class RoomState:
     """Where the measured level comes from."""
     fallback_since: datetime | None = None
     """When the room left its first light source (None: it uses it)."""
+    task_on_presence: bool = False
+    """Presence also drives the Task lamps (they stand in for missing Ambient lamps)."""
 
     def _with_manual(self, lamps: tuple[str, ...]) -> RoomState:
         """Return the state listing every manual lamp, partly manual ones included."""
@@ -1431,8 +1433,12 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
     ) -> tuple[RoomPlan, Decision] | None:
         """Plan dim ambient light next to an occupied room of the same open space."""
         free = [lamp for lamp in live if lamp.lamp_id not in manual]
+        # Without Ambient lamps, the Task lamps come before the ceiling in the evening.
+        glow_layers = (
+            (Layer.CEILING, Layer.TASK) if task_stands_in(config.room.lamps) else (Layer.CEILING,)
+        )
         lamps = [lamp for lamp in free if lamp.layer is Layer.AMBIENT] or [
-            lamp for lamp in free if lamp.layer in (Layer.CEILING, Layer.AMBIENT)
+            lamp for lamp in free if lamp.layer in glow_layers
         ]
         room = self._intensity_room(config)
         room = replace(room, need_factor=room.need_factor * config.linked_ambient)
@@ -1443,6 +1449,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             sun_rising=self._sun_rising,
             profile=self.profile_for(config),
             lamps=lamps,
+            task_stand_in=True,
         )
         measured = self._illuminance(config)
         dark = decide(
@@ -1494,7 +1501,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         room = self._intensity_room(config)
         daylight = self.daylight(config, now or dt_util.utcnow())
 
-        def plan_for(lamps: list) -> RoomPlan:
+        def plan_for(lamps: list, *, stand_in: bool = False) -> RoomPlan:
             return plan_room(
                 room,
                 clock,
@@ -1504,18 +1511,28 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 lamps=lamps,
                 scene=controls.scene,
                 daylight_lux=daylight,
+                task_stand_in=stand_in,
             )
 
         # Presence never switches task lamps on: they join the plan once someone
-        # switches them on (adopted), or in the scenes that need them.
+        # switches them on (adopted), or in the scenes that need them. In a room
+        # without Ambient lamps they stand in for them along the evening.
         task_scene = controls.scene in TASK_SCENES
+        task_on_presence = task_stands_in(config.room.lamps)
+        task_adopted = any(lamp.layer is Layer.TASK for lamp in live if lamp.lamp_id in adopted)
         plan = plan_for(
             [
                 lamp
                 for lamp in live
                 if lamp.lamp_id not in manual
-                and (lamp.layer is not Layer.TASK or task_scene or lamp.lamp_id in adopted)
-            ]
+                and (
+                    lamp.layer is not Layer.TASK
+                    or task_scene
+                    or task_on_presence
+                    or lamp.lamp_id in adopted
+                )
+            ],
+            stand_in=task_on_presence and not task_scene and not task_adopted,
         )
         adopted_plan = (
             plan_for([lamp for lamp in live if lamp.lamp_id in adopted]) if adopted else None
@@ -1552,4 +1569,5 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             reading=self._readings.get(config.subentry_id),
             fallback_since=self._fallback_since.get(config.subentry_id),
             manual_parts=parts,
+            task_on_presence=task_on_presence,
         )._with_manual(manual_any)
