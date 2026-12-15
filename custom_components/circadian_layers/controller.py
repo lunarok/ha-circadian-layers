@@ -687,8 +687,9 @@ class LightController:
             self._switch_off([lamp for lamp in free if lamp.lamp_id not in adopted])
 
         if by_presence:
-            # Presence never switches task lamps on (see the coordinator's plan).
-            task_scene = controls.scene in TASK_SCENES
+            # Presence never switches task lamps on (see the coordinator's plan),
+            # unless they stand in for missing Ambient lamps in the evening.
+            task_scene = controls.scene in TASK_SCENES or state.task_on_presence
             driven = [
                 lamp
                 for lamp in free

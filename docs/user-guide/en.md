@@ -90,6 +90,16 @@ Presence never switches task lamps on: a desk lamp lights only when someone
 switches it on (it then follows the room's brightness and colour and goes off
 with the room), or in the Work and Cleaning scenes.
 
+One exception: in a room with ceiling and task lamps but no ambient lamp,
+the task lamps stand in for the missing ambient lamps in the evening. Presence
+then lights them too, gently: they get nothing before the evening, then more
+and more of the light as bedtime nears, while the ceiling fades out (for
+example under-cabinet lights taking over from kitchen downlights). They do the
+same in a linked room's dim light and at night without a night light. This
+light stays under the evening limit, even with the moderate profile. In the
+room's decision sensor, `share_from` shows for each lamp the share of the light
+it carries for a layer the room lacks (for example `ambient: 0.4`).
+
 A third profile, **Custom**, uses your own values: the light limit 3 hours
 and 1 hour before bedtime, the coldest white allowed at those two moments, the night
 limits (bedrooms and other rooms), the night colour, and whether task lamps are

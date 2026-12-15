@@ -212,6 +212,11 @@ class DecisionSensor(RoomEntity, SensorEntity):
                 else 0,
                 # Lux the lamp adds at the room's sensor, per 1000 lm (learned or estimated).
                 "sensor_lux_per_1000_lm": round(shares.get(lamp.lamp_id, 0.0) * 1000, 2),
+                # Shares of the room's light the lamp's layer carries for absent layers.
+                "share_from": {
+                    origin.value: round(share, 3)
+                    for origin, share in state.plan.share_from(lamp.layer).items()
+                },
             }
             for lamp in self.room.room.lamps
         }

@@ -2,7 +2,9 @@
 
 Rule "B" of the specification:
 
-1. a layer with a share but no lamp gives its share to a fallback layer;
+1. a layer with a share but no lamp gives its share to a fallback layer; in
+   the evening the fallback moves progressively to a lower layer (Task before
+   Ceiling for a room without Ambient lamps);
 2. each layer gets its lumen budget; a layer that cannot produce its budget
    (all lamps at 100 %) passes the excess to the other active layers;
 3. inside a layer, lamps get lumens **in proportion to their maximum lumens**
@@ -22,7 +24,14 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
-from .defaults import DEFAULT_MIN_LEVEL, DEFAULT_ONOFF_THRESHOLD, LAYER_FALLBACK, Layer
+from ._math import clamp
+from .defaults import (
+    DEFAULT_MIN_LEVEL,
+    DEFAULT_ONOFF_THRESHOLD,
+    LAYER_EVENING_FALLBACK,
+    LAYER_FALLBACK,
+    Layer,
+)
 
 _EPSILON = 1e-9
 
@@ -82,36 +91,93 @@ class Distribution:
         return max(0.0, self.requested_lumens - self.delivered_lumens)
 
 
+@dataclass(frozen=True)
+class ResolvedShares:
+    """Layer shares after fallback, with where each share comes from."""
+
+    weights: dict[Layer, float]
+    """Share of each layer present in the room; sums to 1 (or empty)."""
+    origins: dict[Layer, dict[Layer, float]]
+    """For each present layer, its share split by the layer it was meant for."""
+
+    def own_share(self, layer: Layer) -> float:
+        """Return the part of ``layer``'s share that was meant for ``layer`` itself."""
+        return self.origins.get(layer, {}).get(layer, 0.0)
+
+
+def _fallback_target(layer: Layer, order: Iterable[Layer], present: set[Layer]) -> Layer | None:
+    if layer in present:
+        return layer
+    return next((fb for fb in order if fb in present), None)
+
+
+def resolve_shares(
+    weights: Mapping[Layer, float],
+    present_layers: Iterable[Layer],
+    *,
+    no_fallback: Iterable[Layer] = (),
+    evening: float = 0.0,
+    stand_in: Iterable[Layer] = (),
+) -> ResolvedShares:
+    """Move the share of absent layers to their fallback and renormalise.
+
+    Layers listed in ``no_fallback`` lose their share when they have no lamp
+    instead of passing it on. ``evening`` (0-1, the circadian evening ramp)
+    moves that part of every share to the evening fallback order
+    (``LAYER_EVENING_FALLBACK``): without Ambient lamps, the Ambient share goes
+    to the Task layer rather than to the Ceiling as bedtime nears.
+
+    Layers in ``stand_in`` have lamps that only stand in for lower layers in the
+    evening: they take part in the evening part of the shares only, their own
+    share included, and count as absent for the rest.
+    """
+    stand_in = set(stand_in)
+    full = set(present_layers) - stand_in
+    evening_present = full | stand_in
+    no_fallback = set(no_fallback)
+    evening = clamp(evening)
+    origins: dict[Layer, dict[Layer, float]] = {}
+
+    def give(layer: Layer, weight: float, order: Iterable[Layer], present: set[Layer]) -> None:
+        if weight <= _EPSILON:
+            return
+        if layer not in present and layer in no_fallback:
+            return
+        target = _fallback_target(layer, order, present)
+        if target is not None:
+            bucket = origins.setdefault(target, {})
+            bucket[layer] = bucket.get(layer, 0.0) + weight
+
+    for layer, weight in weights.items():
+        if weight <= 0:
+            continue
+        give(layer, weight * (1 - evening), LAYER_FALLBACK[layer], full)
+        give(layer, weight * evening, LAYER_EVENING_FALLBACK[layer], evening_present)
+    total = sum(sum(parts.values()) for parts in origins.values())
+    if total <= _EPSILON:
+        return ResolvedShares({}, {})
+    origins = {
+        target: {layer: w / total for layer, w in parts.items()}
+        for target, parts in origins.items()
+    }
+    return ResolvedShares(
+        weights={target: sum(parts.values()) for target, parts in origins.items()},
+        origins=origins,
+    )
+
+
 def resolve_weights(
     weights: Mapping[Layer, float],
     present_layers: Iterable[Layer],
     *,
     no_fallback: Iterable[Layer] = (),
+    evening: float = 0.0,
+    stand_in: Iterable[Layer] = (),
 ) -> dict[Layer, float]:
-    """Move the share of absent layers to their fallback and renormalise.
-
-    Layers listed in ``no_fallback`` lose their share when they have no lamp
-    instead of passing it on. Returns shares over ``present_layers`` only,
-    summing to 1, or an empty dict when no present layer has a share.
-    """
-    present = set(present_layers)
-    no_fallback = set(no_fallback)
-    resolved = dict.fromkeys(present, 0.0)
-    for layer, weight in weights.items():
-        if weight <= 0:
-            continue
-        if layer in present:
-            resolved[layer] += weight
-            continue
-        if layer in no_fallback:
-            continue
-        target = next((fb for fb in LAYER_FALLBACK[layer] if fb in present), None)
-        if target is not None:
-            resolved[target] += weight
-    total = sum(resolved.values())
-    if total <= _EPSILON:
-        return {}
-    return {layer: weight / total for layer, weight in resolved.items() if weight > 0}
+    """Return only the layer shares of :func:`resolve_shares`."""
+    return resolve_shares(
+        weights, present_layers, no_fallback=no_fallback, evening=evening, stand_in=stand_in
+    ).weights
 
 
 def _spill_saturated(

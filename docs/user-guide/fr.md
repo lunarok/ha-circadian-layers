@@ -92,6 +92,17 @@ La présence n'allume jamais les lampes Tâche : une lampe de bureau s'allume
 seulement quand quelqu'un l'allume (elle suit alors la luminosité et la couleur
 de la pièce et s'éteint avec elle), ou en scènes Travail et Ménage.
 
+Une exception : dans une pièce qui a des lampes Plafond et Tâche mais aucune
+lampe d'Ambiance, les lampes Tâche remplacent les lampes d'Ambiance absentes le
+soir. La présence les allume alors aussi, en douceur : rien avant la soirée,
+puis une part de plus en plus grande de la lumière à l'approche du coucher,
+pendant que le plafond s'efface (par exemple des réglettes sous les meubles qui
+prennent le relais des spots d'une cuisine). Elles font de même pour la lueur
+d'une pièce liée et la nuit sans veilleuse. Cette lumière reste sous la limite
+du soir, même avec le profil modéré. Dans le capteur de décision de la pièce,
+`share_from` indique pour chaque lampe la part de la lumière qu'elle porte pour
+une couche absente de la pièce (par exemple `ambient: 0.4`).
+
 Un troisième profil, **Personnalisé**, utilise vos propres valeurs : la limite
 de lumière 3 heures et 1 heure avant le coucher, le blanc le plus froid à ces deux
 moments, les limites de nuit (chambres et autres pièces), la couleur de nuit, et
