@@ -297,7 +297,7 @@
         },
         "data_description": {
           "illuminance_fallbacks": "First the most reliable. sun.sun can close the list: it is always available.",
-          "fallback_stale_minutes": "A sensor that has not reported for this long counts as broken; the next one is used until it reports again. 0: never."
+          "fallback_stale_minutes": "A sensor counts as frozen when neither it nor another sensor of its device (presence, last seen…) has reported for this long; the next one is used until it reports again. 0: never. Each room can set its own delay."
         }
       },
       "fallback_sensor": {
@@ -420,7 +420,8 @@
             "morning_level": "Morning intensity",
             "day_level": "Day intensity",
             "profile": "Room profile",
-            "daylight_compensation": "Daylight compensation"
+            "daylight_compensation": "Daylight compensation",
+            "fallback_stale_minutes": "Light sensor frozen after"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -444,7 +445,8 @@
             "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
             "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one.",
             "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's.",
-            "daylight_compensation": "Optional. Turns the daylight compensation on or off in this room (it needs the room's own light sensor). Empty: the household setting."
+            "daylight_compensation": "Optional. Turns the daylight compensation on or off in this room (it needs the room's own light sensor). Empty: the household setting.",
+            "fallback_stale_minutes": "Empty: the household value (light sensor fallbacks). The sensor counts as frozen only when neither it nor another sensor of its device (presence, last seen…) has reported for this long. 0: never frozen, only unavailability sends the room to its fallbacks. Useful for presence sensors that only send their light level when it changes."
           }
         },
         "reconfigure": {
@@ -481,7 +483,8 @@
             "morning_level": "Morning intensity",
             "day_level": "Day intensity",
             "profile": "Room profile",
-            "daylight_compensation": "Daylight compensation"
+            "daylight_compensation": "Daylight compensation",
+            "fallback_stale_minutes": "Light sensor frozen after"
           },
           "data_description": {
             "usage": "Sets the default light targets.",
@@ -505,7 +508,8 @@
             "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
             "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one.",
             "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's.",
-            "daylight_compensation": "Optional. Turns the daylight compensation on or off in this room (it needs the room's own light sensor). Empty: the household setting."
+            "daylight_compensation": "Optional. Turns the daylight compensation on or off in this room (it needs the room's own light sensor). Empty: the household setting.",
+            "fallback_stale_minutes": "Empty: the household value (light sensor fallbacks). The sensor counts as frozen only when neither it nor another sensor of its device (presence, last seen…) has reported for this long. 0: never frozen, only unavailability sends the room to its fallbacks. Useful for presence sensors that only send their light level when it changes."
           }
         },
         "outdoor": {
@@ -559,7 +563,9 @@
             "gamma": "Dimming curve",
             "prefer_red": "Use red instead of warm white at night",
             "separate_commands": "Group of lamps (one command reaches several lamps)",
-            "white_only": "White only (colour lights an accent source)"
+            "white_only": "White only (colour lights an accent source)",
+            "instant_on": "Switch on without transition",
+            "start_level": "Start level"
           },
           "data_description": {
             "enabled": "Off: the light stays attached to the room but is never switched, never checked against Adaptive Lighting and never suggested again.",
@@ -574,7 +580,9 @@
             "gamma": "1 if the output is proportional to the brightness; 2 if the lamp gives a quarter of its light at half brightness.",
             "prefer_red": "For colour lamps: red light at night disturbs sleep even less than very warm white.",
             "separate_commands": "For lamp groups (Zigbee2MQTT, deCONZ, Home Assistant groups): brightness and colour are sent in two spaced commands, only when the change is clearly visible, and within the group budget of the household (see Commands to the lamps). Detected by default.",
-            "white_only": "For lamps whose colour lights a separate source, such as an RGB ring around a white ceiling panel (AwoX, for example): the lamp only receives a colour temperature, held at its warmest, never a colour, so the main light stays on. On by default for known models."
+            "white_only": "For lamps whose colour lights a separate source, such as an RGB ring around a white ceiling panel (AwoX, for example): the lamp only receives a colour temperature, held at its warmest, never a colour, so the main light stays on. On by default for known models.",
+            "instant_on": "For LED strip controllers that stay dark when switched on from off with a transition, while Home Assistant shows them on. Only the command that switches the lamp on goes without transition (also when switched on from an app, a button or a voice assistant); the adaptation and the switch-off keep theirs.",
+            "start_level": "Empty: none. For lamps that do not light up directly at a low level: switched on to a lower brightness, the lamp lights at this level first, without transition, then goes down to its target. Once on, it goes down to its minimum level as usual."
           }
         },
         "calibrate": {
@@ -764,6 +772,14 @@
     "bedtime_entity_missing": {
       "title": "Bedtime entity not found",
       "description": "The bedtime entity {entity} does not exist (any more): the fixed bedtime is used. Choose another entity in the integration options, or clear the field."
+    },
+    "lamp_without_effect": {
+      "title": "Lamp on without measurable effect in {room}",
+      "description": "After {lights} were switched on, the light sensor of {room} rose by {rise} lx instead of about {expected_rise} lx. A lamp may report itself on while staying dark (some LED strip controllers do when switched on with a transition). Try the lamp setting \"Switch on without transition\", or a start level. This notice goes away at the next switch-on that gives the expected rise."
+    },
+    "light_without_lamp": {
+      "title": "Light measured with every lamp off in {room}",
+      "description": "Every lamp of {room} reports itself off and the room is empty, but its light sensor reads {measured} lx instead of about {expected} lx. The switch-off was sent again twice, without effect. A lamp of a group may have missed the command, or another light source lights the sensor. Check the lamps of the room. This notice goes away once the reading drops or the room is lit again."
     }
   }
 }

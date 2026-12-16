@@ -232,6 +232,26 @@ opción de lámpara **Solo blanco** solo les envía una temperatura de color,
 limitada a la más cálida, nunca un color (ni rojo de noche). Está activada por
 defecto para los fabricantes conocidos.
 
+**Tiras LED que no se encienden.** Algunos controladores de tira LED no se
+encienden cuando se encienden desde apagado con una transición hacia un nivel
+bajo: Home Assistant los muestra encendidos, con el brillo correcto, pero siguen
+apagados. La opción de lámpara **Encender sin transición** envía la orden que
+enciende la lámpara sin ninguna transición, también cuando se enciende desde una
+aplicación, un botón o un asistente de voz; la adaptación progresiva y el
+apagado conservan la suya. Para una lámpara que no se enciende directamente a
+un nivel bajo ni siquiera sin transición, el **nivel de arranque** (vacío por
+defecto) la enciende primero a ese nivel y la baja a su objetivo 1,5 s después.
+Una vez encendida, baja hasta su nivel mínimo como siempre.
+
+**Sensores que solo informan de cambios.** Muchos sensores de presencia solo
+envían su luminosidad cuando cambia: en una estancia oscura y vacía pueden
+pasar horas sin informar aunque funcionen. Un sensor de luz solo se considera
+congelado si ni él ni otro sensor del mismo dispositivo (ocupación, última vez
+visto…) ha informado durante el plazo. Cada estancia puede fijar su propio plazo
+(**Sensor de luz congelado tras**, vacío: el del hogar); 0 significa nunca
+congelado: solo un sensor no disponible pasa la estancia a sus sensores de
+respaldo.
+
 Los cambios en los ajustes, las estancias o las lámparas se aplican 2 segundos
 después del último guardado: la integración se reinicia entonces una vez y sus
 entidades quedan brevemente no disponibles. Varios cambios seguidos provocan
@@ -539,6 +559,25 @@ un sensor de luz no disponible desde hace más de una hora, una lámpara no
 disponible desde hace más de 24 horas y una entidad de hora de dormir que ya no
 existe. Cada aviso desaparece solo una vez corregido; ignora los que describen
 lo que quieres (una estancia sin sensor de presencia a propósito, por ejemplo).
+
+**Luz medida con las lámparas apagadas, o lámpara encendida sin efecto.**
+Cuando una estancia tiene su propio sensor de luz y la integración ha aprendido
+lo que cada lámpara le añade (véase *Compensación de la luz del día*), compara,
+con el cielo ya oscuro, la luz medida con la que deberían dar las lámparas. Si
+la estancia está vacía, todas las lámparas indican que están apagadas y el
+sensor sigue midiendo bastante más que la luz vista antes (más de 3 veces y más
+de 20 lx, durante al menos 2 minutos), puede que una lámpara de un grupo no
+recibiera el apagado: se reenvía a todas las lámparas de la estancia, dos veces
+como máximo, con unos minutos de intervalo. Si la luz sigue, Reparaciones
+muestra **Luz medida con todas las lámparas apagadas**, y no se envía nada más
+hasta que la estancia se vuelva a encender. Tras un encendido desde la
+oscuridad, una subida muy inferior a la esperada muestra **Lámpara encendida
+sin efecto medible** (pruebe **Encender sin transición** en esa lámpara).
+Ninguna comprobación se hace de día, con un sensor prestado o del hogar,
+mientras esté encendida una lámpara de la zona que la estancia no controla, ni
+mientras esté encendida una estancia vinculada u otra estancia que ilumine el
+sensor. El sensor **Decisión** muestra `anomaly`, `anomaly_lamps`,
+`anomaly_details` y `switch_off_retries`.
 
 ## Referencias
 

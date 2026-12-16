@@ -233,6 +233,27 @@ Weiß** sendet ihnen nur eine Farbtemperatur, begrenzt auf ihre wärmste, nie ei
 Farbe (auch kein Rot in der Nacht). Für bekannte Hersteller ist sie
 standardmäßig aktiv.
 
+**LED-Streifen, die beim Einschalten dunkel bleiben.** Manche
+LED-Streifen-Controller leuchten nicht, wenn sie aus dem ausgeschalteten Zustand
+mit Übergang auf eine niedrige Stufe eingeschaltet werden: Home Assistant zeigt
+sie eingeschaltet, mit der richtigen Helligkeit, aber sie bleiben dunkel. Die
+Lampenoption **Ohne Übergang einschalten** sendet den Einschaltbefehl ohne
+jeden Übergang, auch beim Einschalten über eine App, einen Taster oder einen
+Sprachassistenten; die schrittweise Anpassung und das Ausschalten behalten
+ihren. Für eine Lampe, die selbst ohne Übergang nicht direkt auf niedriger
+Stufe angeht, schaltet die **Startstufe** (standardmäßig leer) sie zuerst auf
+diese Stufe und senkt sie 1,5 s später auf ihr Ziel. Einmal an, sinkt sie wie
+gewohnt bis zu ihrer Mindeststufe.
+
+**Sensoren, die nur Änderungen melden.** Viele Präsenzsensoren senden ihre
+Helligkeit nur, wenn sie sich ändert: In einem dunklen, leeren Raum können sie
+stundenlang schweigen und trotzdem funktionieren. Ein Lichtsensor gilt nur als
+eingefroren, wenn weder er noch ein anderer Sensor desselben Geräts (Belegung,
+zuletzt gesehen…) innerhalb der Frist etwas gemeldet hat. Jeder Raum kann eine
+eigene Frist setzen (**Lichtsensor eingefroren nach**, leer: die des Haushalts);
+0 heißt nie eingefroren: Nur ein nicht verfügbarer Sensor schaltet den Raum auf
+seine Ersatzsensoren.
+
 Änderungen an Einstellungen, Räumen oder Lampen gelten 2 Sekunden nach der
 letzten gespeicherten: Die Integration startet dann einmal neu, und ihre
 Entitäten sind kurz nicht verfügbar. Mehrere Änderungen hintereinander lösen
@@ -546,6 +567,25 @@ verfügbar ist, eine Lampe, die seit mehr als 24 Stunden nicht verfügbar ist, u
 eine Schlafenszeit-Entität, die es nicht mehr gibt. Jede Meldung verschwindet
 von selbst, sobald sie behoben ist; ignorieren Sie die, die Gewolltes
 beschreiben (etwa einen Raum absichtlich ohne Präsenzsensor).
+
+**Licht bei ausgeschalteten Lampen, oder Lampe ohne Wirkung.** Hat ein Raum
+einen eigenen Lichtsensor und hat die Integration gelernt, was jede Lampe dort
+beiträgt (siehe *Tageslichtausgleich*), vergleicht sie bei dunklem Himmel das
+gemessene Licht mit dem, was die Lampen liefern sollten. Ist der Raum leer,
+melden sich alle Lampen als ausgeschaltet und misst der Sensor trotzdem deutlich
+mehr als das zuvor gesehene Licht (mehr als das 3-Fache und mehr als 20 lx,
+mindestens 2 Minuten lang), hat eine Lampe einer Gruppe das Ausschalten
+vielleicht verpasst: Es wird an alle Lampen des Raums erneut gesendet, höchstens
+zweimal, einige Minuten auseinander. Bleibt das Licht, zeigen die Reparaturen
+**Licht gemessen, obwohl alle Lampen aus sind**, und nichts wird mehr gesendet,
+bis der Raum wieder eingeschaltet wird. Nach einem Einschalten aus dem Dunkeln
+zeigt ein Anstieg weit unter dem erwarteten **Lampe ohne messbare Wirkung
+eingeschaltet** (versuchen Sie **Ohne Übergang einschalten** für diese Lampe).
+Keine der Prüfungen läuft tagsüber, mit einem geliehenen oder Haushaltssensor,
+solange eine Lampe des Bereichs an ist, die der Raum nicht steuert, oder
+solange ein verbundener Raum oder ein anderer Raum, der den Sensor beleuchtet,
+an ist. Der Sensor **Entscheidung** zeigt `anomaly`, `anomaly_lamps`,
+`anomaly_details` und `switch_off_retries`.
 
 ## Quellen
 

@@ -297,7 +297,7 @@
         },
         "data_description": {
           "illuminance_fallbacks": "Den zuverlässigsten zuerst. sun.sun kann die Liste abschließen: er ist immer verfügbar.",
-          "fallback_stale_minutes": "Ein Sensor, der so lange nichts gemeldet hat, gilt als defekt; der nächste wird genutzt, bis er wieder meldet. 0: nie."
+          "fallback_stale_minutes": "Ein Sensor gilt als eingefroren, wenn weder er noch ein anderer Sensor desselben Geräts (Präsenz, zuletzt gesehen…) so lange etwas gemeldet hat; der nächste wird genutzt, bis er wieder meldet. 0: nie. Jeder Raum kann eine eigene Frist setzen."
         }
       },
       "fallback_sensor": {
@@ -420,7 +420,8 @@
             "morning_level": "Morgenintensität",
             "day_level": "Tagesintensität",
             "profile": "Profil des Raums",
-            "daylight_compensation": "Tageslichtausgleich"
+            "daylight_compensation": "Tageslichtausgleich",
+            "fallback_stale_minutes": "Lichtsensor eingefroren nach"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -444,7 +445,8 @@
             "morning_level": "Optional. Ersetzt in diesem Raum die Morgenintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts.",
-            "daylight_compensation": "Optional. Schaltet den Tageslichtausgleich in diesem Raum ein oder aus (er braucht den eigenen Lichtsensor des Raums). Leer: die Einstellung des Haushalts."
+            "daylight_compensation": "Optional. Schaltet den Tageslichtausgleich in diesem Raum ein oder aus (er braucht den eigenen Lichtsensor des Raums). Leer: die Einstellung des Haushalts.",
+            "fallback_stale_minutes": "Leer: der Wert des Haushalts (Ersatz-Lichtsensoren). Der Sensor gilt nur als eingefroren, wenn weder er noch ein anderer Sensor desselben Geräts (Präsenz, zuletzt gesehen…) so lange etwas gemeldet hat. 0: nie eingefroren, nur die Nichtverfügbarkeit schaltet den Raum auf seine Ersatzsensoren. Nützlich für Präsenzsensoren, die ihre Helligkeit nur bei Änderung senden."
           }
         },
         "reconfigure": {
@@ -481,7 +483,8 @@
             "morning_level": "Morgenintensität",
             "day_level": "Tagesintensität",
             "profile": "Profil des Raums",
-            "daylight_compensation": "Tageslichtausgleich"
+            "daylight_compensation": "Tageslichtausgleich",
+            "fallback_stale_minutes": "Lichtsensor eingefroren nach"
           },
           "data_description": {
             "usage": "Legt die Standard-Lichtziele fest.",
@@ -505,7 +508,8 @@
             "morning_level": "Optional. Ersetzt in diesem Raum die Morgenintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts.",
-            "daylight_compensation": "Optional. Schaltet den Tageslichtausgleich in diesem Raum ein oder aus (er braucht den eigenen Lichtsensor des Raums). Leer: die Einstellung des Haushalts."
+            "daylight_compensation": "Optional. Schaltet den Tageslichtausgleich in diesem Raum ein oder aus (er braucht den eigenen Lichtsensor des Raums). Leer: die Einstellung des Haushalts.",
+            "fallback_stale_minutes": "Leer: der Wert des Haushalts (Ersatz-Lichtsensoren). Der Sensor gilt nur als eingefroren, wenn weder er noch ein anderer Sensor desselben Geräts (Präsenz, zuletzt gesehen…) so lange etwas gemeldet hat. 0: nie eingefroren, nur die Nichtverfügbarkeit schaltet den Raum auf seine Ersatzsensoren. Nützlich für Präsenzsensoren, die ihre Helligkeit nur bei Änderung senden."
           }
         },
         "outdoor": {
@@ -559,7 +563,9 @@
             "gamma": "Dimmkurve",
             "prefer_red": "Nachts Rot statt Warmweiß",
             "separate_commands": "Lampengruppe (ein Befehl erreicht mehrere Lampen)",
-            "white_only": "Nur Weiß (Farbe schaltet eine Akzentquelle)"
+            "white_only": "Nur Weiß (Farbe schaltet eine Akzentquelle)",
+            "instant_on": "Ohne Übergang einschalten",
+            "start_level": "Startstufe"
           },
           "data_description": {
             "enabled": "Aus: Das Licht bleibt dem Raum zugeordnet, wird aber nie geschaltet, nie mit Adaptive Lighting verglichen und nie wieder vorgeschlagen.",
@@ -574,7 +580,9 @@
             "gamma": "1, wenn der Lichtstrom der Helligkeit folgt; 2, wenn die Lampe bei halber Helligkeit ein Viertel ihres Lichts gibt.",
             "prefer_red": "Für Farblampen: rotes Licht stört den Schlaf nachts noch weniger als sehr warmes Weiß.",
             "separate_commands": "Für Lampengruppen (Zigbee2MQTT, deCONZ, Home-Assistant-Gruppen): Helligkeit und Farbe gehen in zwei zeitversetzten Befehlen, nur bei deutlich sichtbarer Änderung und im Gruppenbudget des Haushalts (siehe Befehle an die Lampen). Standardmäßig erkannt.",
-            "white_only": "Für Lampen, deren Farbe eine eigene Quelle schaltet, etwa einen RGB-Ring um ein weißes Deckenpanel (zum Beispiel AwoX): Die Lampe erhält nur eine Farbtemperatur, begrenzt auf ihre wärmste, nie eine Farbe, damit das Hauptlicht an bleibt. Für bekannte Modelle standardmäßig an."
+            "white_only": "Für Lampen, deren Farbe eine eigene Quelle schaltet, etwa einen RGB-Ring um ein weißes Deckenpanel (zum Beispiel AwoX): Die Lampe erhält nur eine Farbtemperatur, begrenzt auf ihre wärmste, nie eine Farbe, damit das Hauptlicht an bleibt. Für bekannte Modelle standardmäßig an.",
+            "instant_on": "Für LED-Streifen-Controller, die dunkel bleiben, wenn sie aus dem ausgeschalteten Zustand mit Übergang eingeschaltet werden, obwohl Home Assistant sie als eingeschaltet zeigt. Nur der Befehl, der die Lampe einschaltet, geht ohne Übergang (auch über eine App, einen Taster oder einen Sprachassistenten); Anpassung und Ausschalten behalten ihren.",
+            "start_level": "Leer: keine. Für Lampen, die nicht direkt auf niedriger Stufe angehen: Auf eine geringere Helligkeit eingeschaltet, geht die Lampe zuerst auf diese Stufe, ohne Übergang, und sinkt dann auf ihr Ziel. Einmal an, sinkt sie wie gewohnt bis zu ihrer Mindeststufe."
           }
         },
         "calibrate": {
@@ -764,6 +772,14 @@
     "bedtime_entity_missing": {
       "title": "Schlafenszeit-Entität nicht gefunden",
       "description": "Die Schlafenszeit-Entität {entity} existiert nicht (mehr): Die feste Schlafenszeit wird verwendet. Wählen Sie in den Integrationsoptionen eine andere Entität oder leeren Sie das Feld."
+    },
+    "lamp_without_effect": {
+      "title": "Lampe ohne messbare Wirkung eingeschaltet in {room}",
+      "description": "Nach dem Einschalten von {lights} stieg der Lichtsensor von {room} um {rise} lx statt um etwa {expected_rise} lx. Eine Lampe kann sich als eingeschaltet melden und trotzdem dunkel bleiben (manche LED-Streifen-Controller beim Einschalten mit Übergang). Versuchen Sie die Lampeneinstellung „Ohne Übergang einschalten“ oder eine Startstufe. Dieser Hinweis verschwindet beim nächsten Einschalten mit dem erwarteten Anstieg."
+    },
+    "light_without_lamp": {
+      "title": "Licht gemessen, obwohl alle Lampen aus sind, in {room}",
+      "description": "Alle Lampen von {room} melden sich als ausgeschaltet und der Raum ist leer, aber sein Lichtsensor misst {measured} lx statt etwa {expected} lx. Das Ausschalten wurde zweimal erneut gesendet, ohne Wirkung. Eine Lampe einer Gruppe hat den Befehl vielleicht verpasst, oder eine andere Quelle beleuchtet den Sensor. Prüfen Sie die Lampen des Raums. Dieser Hinweis verschwindet, sobald der Messwert sinkt oder der Raum wieder eingeschaltet wird."
     }
   }
 }

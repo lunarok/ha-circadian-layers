@@ -83,6 +83,7 @@ from .const import (
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_FALLBACK,
     CONF_ILLUMINANCE_SENSOR,
+    CONF_INSTANT_ON,
     CONF_INTERCEPT,
     CONF_LAMP_COUNT,
     CONF_LAMP_KIND,
@@ -117,6 +118,7 @@ from .const import (
     CONF_SEPARATE_COMMANDS,
     CONF_SPLIT_DELAY,
     CONF_STALE_MIN,
+    CONF_START_LEVEL,
     CONF_SURFACE,
     CONF_TRANSMISSION,
     CONF_USAGE,
@@ -602,6 +604,12 @@ def _suggested(values: dict[str, Any], key: str) -> dict[str, Any] | None:
     return {"suggested_value": value} if value else None
 
 
+def _suggested_number(values: dict[str, Any], key: str) -> dict[str, Any] | None:
+    """Suggest a stored number, 0 included."""
+    value = values.get(key)
+    return None if value is None or value == "" else {"suggested_value": value}
+
+
 def _other_rooms(entry: ConfigEntry, room_id: str | None) -> list[SelectOptionDict]:
     return [
         SelectOptionDict(value=subentry_id, label=subentry.title)
@@ -660,6 +668,10 @@ def _room_schema(
             vol.Required(
                 CONF_USE_GLOBAL_FALLBACK, default=values.get(CONF_USE_GLOBAL_FALLBACK, True)
             ): BooleanSelector(),
+            # Empty: the household's delay; 0: the room's sensor is never taken as frozen.
+            vol.Optional(
+                CONF_STALE_MIN, description=_suggested_number(values, CONF_STALE_MIN)
+            ): _number(min=0, max=1440, step=5, unit="min"),
             vol.Required(
                 CONF_TRANSMISSION,
                 default=values.get(CONF_TRANSMISSION, DEFAULT_TRANSMISSION * 100),
@@ -1255,6 +1267,13 @@ def _lamp_schema(
             vol.Required(
                 CONF_WHITE_ONLY, default=values.get(CONF_WHITE_ONLY, accent)
             ): BooleanSelector(),
+            vol.Required(
+                CONF_INSTANT_ON, default=values.get(CONF_INSTANT_ON, False)
+            ): BooleanSelector(),
+            # Empty: none (the lamp is switched on straight at its target).
+            vol.Optional(
+                CONF_START_LEVEL, description=_suggested(values, CONF_START_LEVEL)
+            ): _number(min=1, max=100, step=1, unit="%"),
         }
     )
 

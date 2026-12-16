@@ -297,7 +297,7 @@
         },
         "data_description": {
           "illuminance_fallbacks": "Le plus fiable d'abord. sun.sun peut fermer la liste : il est toujours disponible.",
-          "fallback_stale_minutes": "Un capteur qui n'a rien envoyé depuis ce délai compte comme en panne ; le suivant prend le relais jusqu'à ce qu'il renvoie des valeurs. 0 : jamais."
+          "fallback_stale_minutes": "Un capteur est jugé figé quand ni lui ni un autre capteur du même appareil (présence, dernière apparition…) n'a rien envoyé depuis ce délai ; le suivant prend le relais jusqu'à ce qu'il renvoie des valeurs. 0 : jamais. Chaque pièce peut fixer son propre délai."
         }
       },
       "fallback_sensor": {
@@ -420,7 +420,8 @@
             "morning_level": "Intensité du matin",
             "day_level": "Intensité du jour",
             "profile": "Profil de la pièce",
-            "daylight_compensation": "Compensation de la lumière du jour"
+            "daylight_compensation": "Compensation de la lumière du jour",
+            "fallback_stale_minutes": "Capteur de luminosité figé après"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -444,7 +445,8 @@
             "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer.",
-            "daylight_compensation": "Facultatif. Active ou coupe la compensation de la lumière du jour dans cette pièce (il faut le capteur de lumière propre de la pièce). Vide : le réglage du foyer."
+            "daylight_compensation": "Facultatif. Active ou coupe la compensation de la lumière du jour dans cette pièce (il faut le capteur de lumière propre de la pièce). Vide : le réglage du foyer.",
+            "fallback_stale_minutes": "Vide : la valeur du foyer (capteurs de repli). Le capteur n'est jugé figé que si ni lui ni un autre capteur du même appareil (présence, dernière apparition…) n'a rien envoyé depuis ce délai. 0 : jamais figé, seule l'indisponibilité fait passer la pièce sur ses capteurs de repli. Utile pour les capteurs de présence qui n'envoient leur luminosité que lorsqu'elle change."
           }
         },
         "reconfigure": {
@@ -481,7 +483,8 @@
             "morning_level": "Intensité du matin",
             "day_level": "Intensité du jour",
             "profile": "Profil de la pièce",
-            "daylight_compensation": "Compensation de la lumière du jour"
+            "daylight_compensation": "Compensation de la lumière du jour",
+            "fallback_stale_minutes": "Capteur de luminosité figé après"
           },
           "data_description": {
             "usage": "Fixe les cibles de lumière par défaut.",
@@ -505,7 +508,8 @@
             "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer.",
-            "daylight_compensation": "Facultatif. Active ou coupe la compensation de la lumière du jour dans cette pièce (il faut le capteur de lumière propre de la pièce). Vide : le réglage du foyer."
+            "daylight_compensation": "Facultatif. Active ou coupe la compensation de la lumière du jour dans cette pièce (il faut le capteur de lumière propre de la pièce). Vide : le réglage du foyer.",
+            "fallback_stale_minutes": "Vide : la valeur du foyer (capteurs de repli). Le capteur n'est jugé figé que si ni lui ni un autre capteur du même appareil (présence, dernière apparition…) n'a rien envoyé depuis ce délai. 0 : jamais figé, seule l'indisponibilité fait passer la pièce sur ses capteurs de repli. Utile pour les capteurs de présence qui n'envoient leur luminosité que lorsqu'elle change."
           }
         },
         "outdoor": {
@@ -559,7 +563,9 @@
             "gamma": "Courbe de variation",
             "prefer_red": "Rouge plutôt que blanc chaud la nuit",
             "separate_commands": "Groupe de lampes (une commande atteint plusieurs lampes)",
-            "white_only": "Blanc uniquement (la couleur allume une source d'accent)"
+            "white_only": "Blanc uniquement (la couleur allume une source d'accent)",
+            "instant_on": "Allumer sans transition",
+            "start_level": "Niveau de démarrage"
           },
           "data_description": {
             "enabled": "Désactivée : la lumière reste rattachée à la pièce mais n'est jamais pilotée, jamais comparée à Adaptive Lighting et plus jamais suggérée.",
@@ -574,7 +580,9 @@
             "gamma": "1 si le flux suit la luminosité ; 2 si la lampe donne un quart de sa lumière à mi-luminosité.",
             "prefer_red": "Pour les lampes couleur : la lumière rouge la nuit gêne encore moins le sommeil qu'un blanc très chaud.",
             "separate_commands": "Pour les groupes de lampes (Zigbee2MQTT, deCONZ, groupes Home Assistant) : luminosité et couleur partent en deux commandes espacées, seulement quand le changement est bien visible, et dans le budget de groupes du foyer (voir Commandes aux lampes). Détecté par défaut.",
-            "white_only": "Pour les lampes dont la couleur allume une source séparée, comme un anneau RGB autour d'un panneau blanc de plafonnier (AwoX, par exemple) : la lampe ne reçoit qu'une température de couleur, limitée à sa plus chaude, jamais une couleur, pour que la lumière principale reste allumée. Activé par défaut pour les modèles connus."
+            "white_only": "Pour les lampes dont la couleur allume une source séparée, comme un anneau RGB autour d'un panneau blanc de plafonnier (AwoX, par exemple) : la lampe ne reçoit qu'une température de couleur, limitée à sa plus chaude, jamais une couleur, pour que la lumière principale reste allumée. Activé par défaut pour les modèles connus.",
+            "instant_on": "Pour les contrôleurs de ruban LED qui restent noirs quand on les allume depuis l'arrêt avec une transition, alors que Home Assistant les voit allumés. Seule la commande qui allume la lampe part sans transition (aussi depuis une application, un bouton ou un assistant vocal) ; l'adaptation et l'extinction gardent la leur.",
+            "start_level": "Vide : aucun. Pour les lampes qui ne s'allument pas directement à bas niveau : allumée vers une luminosité plus basse, la lampe s'allume d'abord à ce niveau, sans transition, puis descend vers sa cible. Une fois allumée, elle descend jusqu'à son niveau minimum comme d'habitude."
           }
         },
         "calibrate": {
@@ -764,6 +772,14 @@
     "bedtime_entity_missing": {
       "title": "Entité d'heure de coucher introuvable",
       "description": "L'entité d'heure de coucher {entity} n'existe pas (ou plus) : l'heure fixe est utilisée. Choisissez une autre entité dans les options de l'intégration, ou videz le champ."
+    },
+    "lamp_without_effect": {
+      "title": "Lampe allumée sans effet mesurable dans {room}",
+      "description": "Après l'allumage de {lights}, le capteur de luminosité de {room} a augmenté de {rise} lx au lieu d'environ {expected_rise} lx. Une lampe peut se dire allumée tout en restant noire (certains contrôleurs de ruban LED allumés avec une transition). Essayez le réglage de lampe « Allumer sans transition », ou un niveau de démarrage. Cet avertissement disparaît au prochain allumage qui donne la hausse attendue."
+    },
+    "light_without_lamp": {
+      "title": "Lumière mesurée toutes lampes éteintes dans {room}",
+      "description": "Toutes les lampes de {room} se disent éteintes et la pièce est vide, mais son capteur de luminosité mesure {measured} lx au lieu d'environ {expected} lx. L'extinction a été renvoyée deux fois, sans effet. Une lampe d'un groupe a pu manquer la commande, ou une autre source éclaire le capteur. Vérifiez les lampes de la pièce. Cet avertissement disparaît dès que la mesure baisse ou que la pièce est rallumée."
     }
   }
 }
