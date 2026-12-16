@@ -297,7 +297,7 @@
         },
         "data_description": {
           "illuminance_fallbacks": "O mais fiável primeiro. sun.sun pode fechar a lista: está sempre disponível.",
-          "fallback_stale_minutes": "Um sensor que não comunicou durante este tempo conta como avariado; usa-se o seguinte até ele voltar a comunicar. 0: nunca."
+          "fallback_stale_minutes": "Um sensor é considerado parado quando nem ele nem outro sensor do mesmo dispositivo (presença, última comunicação…) comunicou durante este tempo; usa-se o seguinte até ele voltar a comunicar. 0: nunca. Cada divisão pode definir o seu próprio prazo."
         }
       },
       "fallback_sensor": {
@@ -420,7 +420,8 @@
             "morning_level": "Intensidade da manhã",
             "day_level": "Intensidade do dia",
             "profile": "Perfil da divisão",
-            "daylight_compensation": "Compensação da luz do dia"
+            "daylight_compensation": "Compensação da luz do dia",
+            "fallback_stale_minutes": "Sensor de luz parado após"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -444,7 +445,8 @@
             "morning_level": "Opcional. Substitui a intensidade da manhã da casa nesta divisão. Deixe vazio para usar a da casa.",
             "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa.",
             "profile": "Opcional. Esta divisão usa este perfil circadiano em vez do da casa. Vazio: o da casa.",
-            "daylight_compensation": "Opcional. Liga ou desliga a compensação da luz do dia nesta divisão (precisa do sensor de luz próprio da divisão). Vazio: a definição da casa."
+            "daylight_compensation": "Opcional. Liga ou desliga a compensação da luz do dia nesta divisão (precisa do sensor de luz próprio da divisão). Vazio: a definição da casa.",
+            "fallback_stale_minutes": "Vazio: o valor da casa (sensores de recurso). O sensor só é considerado parado se nem ele nem outro sensor do mesmo dispositivo (presença, última comunicação…) comunicou durante este tempo. 0: nunca parado, só a indisponibilidade passa a divisão para os sensores de recurso. Útil para sensores de presença que só enviam a luminosidade quando ela muda."
           }
         },
         "reconfigure": {
@@ -481,7 +483,8 @@
             "morning_level": "Intensidade da manhã",
             "day_level": "Intensidade do dia",
             "profile": "Perfil da divisão",
-            "daylight_compensation": "Compensação da luz do dia"
+            "daylight_compensation": "Compensação da luz do dia",
+            "fallback_stale_minutes": "Sensor de luz parado após"
           },
           "data_description": {
             "usage": "Define os objetivos de luz predefinidos.",
@@ -505,7 +508,8 @@
             "morning_level": "Opcional. Substitui a intensidade da manhã da casa nesta divisão. Deixe vazio para usar a da casa.",
             "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa.",
             "profile": "Opcional. Esta divisão usa este perfil circadiano em vez do da casa. Vazio: o da casa.",
-            "daylight_compensation": "Opcional. Liga ou desliga a compensação da luz do dia nesta divisão (precisa do sensor de luz próprio da divisão). Vazio: a definição da casa."
+            "daylight_compensation": "Opcional. Liga ou desliga a compensação da luz do dia nesta divisão (precisa do sensor de luz próprio da divisão). Vazio: a definição da casa.",
+            "fallback_stale_minutes": "Vazio: o valor da casa (sensores de recurso). O sensor só é considerado parado se nem ele nem outro sensor do mesmo dispositivo (presença, última comunicação…) comunicou durante este tempo. 0: nunca parado, só a indisponibilidade passa a divisão para os sensores de recurso. Útil para sensores de presença que só enviam a luminosidade quando ela muda."
           }
         },
         "outdoor": {
@@ -559,7 +563,9 @@
             "gamma": "Curva de regulação",
             "prefer_red": "Vermelho em vez de branco quente à noite",
             "separate_commands": "Grupo de lâmpadas (um comando chega a várias lâmpadas)",
-            "white_only": "Só branco (a cor acende uma fonte de destaque)"
+            "white_only": "Só branco (a cor acende uma fonte de destaque)",
+            "instant_on": "Ligar sem transição",
+            "start_level": "Nível de arranque"
           },
           "data_description": {
             "enabled": "Desativada: a luz continua associada à divisão mas nunca é ligada, nunca é comparada com o Adaptive Lighting e não volta a ser sugerida.",
@@ -574,7 +580,9 @@
             "gamma": "1 se o fluxo segue o brilho; 2 se a lâmpada dá um quarto da sua luz a meio brilho.",
             "prefer_red": "Para lâmpadas de cor: a luz vermelha à noite perturba ainda menos o sono do que um branco muito quente.",
             "separate_commands": "Para grupos de lâmpadas (Zigbee2MQTT, deCONZ, grupos do Home Assistant): brilho e cor seguem em dois comandos espaçados, só quando a mudança é bem visível, e dentro do orçamento de grupos da casa (ver Comandos às lâmpadas). Detetado por omissão.",
-            "white_only": "Para lâmpadas cuja cor acende uma fonte separada, como um anel RGB à volta de um painel branco de teto (AwoX, por exemplo): a lâmpada só recebe uma temperatura de cor, limitada à mais quente, nunca uma cor, para que a luz principal fique acesa. Ativado por omissão para os modelos conhecidos."
+            "white_only": "Para lâmpadas cuja cor acende uma fonte separada, como um anel RGB à volta de um painel branco de teto (AwoX, por exemplo): a lâmpada só recebe uma temperatura de cor, limitada à mais quente, nunca uma cor, para que a luz principal fique acesa. Ativado por omissão para os modelos conhecidos.",
+            "instant_on": "Para controladores de fita LED que ficam apagados quando são ligados a partir de desligado com uma transição, embora o Home Assistant os mostre ligados. Só o comando que liga a lâmpada segue sem transição (também a partir de uma aplicação, de um botão ou de um assistente de voz); a adaptação e o desligar mantêm a sua.",
+            "start_level": "Vazio: nenhum. Para lâmpadas que não acendem diretamente num nível baixo: ligada para um brilho inferior, a lâmpada acende primeiro neste nível, sem transição, e depois desce até ao seu alvo. Depois de ligada, desce até ao seu nível mínimo como habitualmente."
           }
         },
         "calibrate": {
@@ -764,6 +772,14 @@
     "bedtime_entity_missing": {
       "title": "Entidade de hora de deitar não encontrada",
       "description": "A entidade de hora de deitar {entity} não existe (ou já não existe): é usada a hora fixa. Escolha outra entidade nas opções da integração ou limpe o campo."
+    },
+    "lamp_without_effect": {
+      "title": "Lâmpada ligada sem efeito mensurável em {room}",
+      "description": "Depois de ligar {lights}, o sensor de luz de {room} subiu {rise} lx em vez de cerca de {expected_rise} lx. Uma lâmpada pode indicar que está ligada e continuar apagada (alguns controladores de fita LED ligados com transição). Experimente a definição de lâmpada «Ligar sem transição», ou um nível de arranque. Este aviso desaparece no próximo acender que dê a subida esperada."
+    },
+    "light_without_lamp": {
+      "title": "Luz medida com todas as lâmpadas desligadas em {room}",
+      "description": "Todas as lâmpadas de {room} indicam que estão desligadas e a divisão está vazia, mas o seu sensor de luz mede {measured} lx em vez de cerca de {expected} lx. O desligar foi reenviado duas vezes, sem efeito. Uma lâmpada de um grupo pode ter falhado o comando, ou outra fonte ilumina o sensor. Verifique as lâmpadas da divisão. Este aviso desaparece quando a medida baixar ou a divisão voltar a acender."
     }
   }
 }

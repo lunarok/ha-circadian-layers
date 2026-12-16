@@ -229,6 +229,26 @@ lampu **Hanya putih** hanya mengirim suhu warna, dibatasi pada yang paling
 hangat, tidak pernah warna (juga tidak merah di malam hari). Opsi ini aktif
 secara bawaan untuk produsen yang dikenal.
 
+**Strip LED yang tetap gelap saat dinyalakan.** Beberapa pengendali strip LED
+tidak menyala saat dinyalakan dari mati dengan transisi ke tingkat rendah: Home
+Assistant menampilkannya menyala, dengan kecerahan yang benar, tetapi tetap
+gelap. Opsi lampu **Nyalakan tanpa transisi** mengirim perintah penyalaan tanpa
+transisi sama sekali, juga saat lampu dinyalakan dari aplikasi, tombol, atau
+asisten suara; adaptasi bertahap dan pemadaman tetap memakai transisinya. Untuk
+lampu yang tidak langsung menyala pada tingkat rendah bahkan tanpa transisi,
+**tingkat awal** (kosong secara bawaan) menyalakannya dulu pada tingkat itu,
+lalu menurunkannya ke target 1,5 detik kemudian. Setelah menyala, lampu turun
+sampai tingkat minimumnya seperti biasa.
+
+**Sensor yang hanya melaporkan perubahan.** Banyak sensor kehadiran hanya
+mengirim tingkat cahaya saat berubah: di ruangan gelap dan kosong, sensor bisa
+diam berjam-jam padahal berfungsi. Sensor cahaya hanya dianggap macet jika baik
+sensor itu maupun sensor lain pada perangkat yang sama (okupansi, terakhir
+terlihat…) tidak melapor selama batas waktu. Setiap ruangan dapat menetapkan
+batas waktunya sendiri (**Sensor cahaya dianggap macet setelah**, kosong: milik
+rumah); 0 berarti tidak pernah macet: hanya sensor yang tidak tersedia yang
+memindahkan ruangan ke sensor cadangannya.
+
 Perubahan pada pengaturan, ruangan, atau lampu berlaku 2 detik setelah
 perubahan terakhir disimpan: integrasi lalu dimulai ulang sekali, dan
 entitasnya sebentar tidak tersedia. Beberapa perubahan berturut-turut hanya
@@ -532,6 +552,25 @@ dikalibrasi), sensor cahaya yang tidak tersedia lebih dari satu jam, lampu yang
 tidak tersedia lebih dari 24 jam, dan entitas waktu tidur yang sudah tidak ada.
 Setiap peringatan hilang sendiri setelah diperbaiki; abaikan yang memang Anda
 inginkan (misalnya ruangan yang sengaja tanpa sensor kehadiran).
+
+**Cahaya terukur saat lampu mati, atau lampu menyala tanpa efek.** Jika
+ruangan memiliki sensor cahaya sendiri dan integrasi sudah mempelajari apa yang
+ditambahkan setiap lampu (lihat *Kompensasi cahaya siang*), integrasi
+membandingkan, saat langit sudah gelap, cahaya terukur dengan cahaya yang
+seharusnya diberikan lampu. Jika ruangan kosong, semua lampu melaporkan dirinya
+mati dan sensor masih mengukur jauh lebih banyak daripada cahaya sebelumnya
+(lebih dari 3 kali dan lebih dari 20 lx, selama sedikitnya 2 menit), lampu dalam
+grup mungkin melewatkan perintah mati: perintah dikirim ulang ke semua lampu
+ruangan, paling banyak dua kali, berselang beberapa menit. Jika cahaya tetap
+ada, Perbaikan menampilkan **Cahaya terukur saat semua lampu mati**, dan tidak
+ada lagi yang dikirim sampai ruangan dinyalakan lagi. Setelah penyalaan dari
+gelap, kenaikan yang jauh di bawah perkiraan menampilkan **Lampu menyala tanpa
+efek terukur** (coba **Nyalakan tanpa transisi** pada lampu itu). Tidak ada
+pemeriksaan pada siang hari, dengan sensor pinjaman atau sensor rumah, selama
+lampu di area yang tidak dikendalikan ruangan menyala, atau selama ruangan
+tertaut atau ruangan lain yang menerangi sensor menyala. Sensor **Keputusan**
+menampilkan `anomaly`, `anomaly_lamps`, `anomaly_details`, dan
+`switch_off_retries`.
 
 ## Referensi
 

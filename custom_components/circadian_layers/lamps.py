@@ -17,6 +17,7 @@ from homeassistant.helpers import entity_registry as er
 from .const import (
     CONF_AREA,
     CONF_ENABLED,
+    CONF_INSTANT_ON,
     CONF_LAMP_COUNT,
     CONF_LAMP_KIND,
     CONF_LAMPS,
@@ -25,6 +26,7 @@ from .const import (
     CONF_LUMENS,
     CONF_ROOM,
     CONF_SEPARATE_COMMANDS,
+    CONF_START_LEVEL,
     CONF_WHITE_ONLY,
     DEFAULT_LAMP_KIND,
     DEFAULT_LAYER,
@@ -119,6 +121,26 @@ def lamp_choices(entry: ConfigEntry, key: str) -> dict[str, bool | None]:
             choice = values.get(key)
             choices[light] = None if choice is None else bool(choice)
     return choices
+
+
+def instant_on_lamps(entry: ConfigEntry) -> frozenset[str]:
+    """Return the lamps switched on without transition (lamp setting, off by default)."""
+    return frozenset(
+        light for light, choice in lamp_choices(entry, CONF_INSTANT_ON).items() if choice
+    )
+
+
+def start_levels(entry: ConfigEntry) -> dict[str, float]:
+    """Return the start level of the lamps that have one, as a share (0-1)."""
+    levels: dict[str, float] = {}
+    for subentry in entry.subentries.values():
+        if subentry.subentry_type != SUBENTRY_ROOM:
+            continue
+        for light, values in room_lamps(subentry.data).items():
+            value = values.get(CONF_START_LEVEL)
+            if value not in (None, "") and float(value) > 0:
+                levels[light] = min(float(value), 100.0) / 100
+    return levels
 
 
 def detect_group(hass: HomeAssistant, light: str) -> bool:

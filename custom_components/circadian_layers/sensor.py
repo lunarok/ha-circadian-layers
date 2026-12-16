@@ -202,6 +202,7 @@ class DecisionSensor(RoomEntity, SensorEntity):
         reading = state.reading
         settings = state.plan.distribution.settings
         shares = self.coordinator.lamp_shares(self.room_id)
+        watch = self.coordinator.anomalies.get(self.room_id)
         lamps = {
             lamp.lamp_id: {
                 "layer": lamp.layer.value,
@@ -253,5 +254,11 @@ class DecisionSensor(RoomEntity, SensorEntity):
             "adaptation": self.coordinator.controls[self.room_id].adapt,
             "unavailable_lamps": list(state.unavailable_lamps),
             "adopted_lamps": list(state.adopted_lamps),
+            # Gap between the measured light and the lamps (lamp_without_effect,
+            # light_without_lamp), the lamps concerned and the switch-offs sent again.
+            "anomaly": watch.anomaly if watch else None,
+            "anomaly_lamps": list(watch.lamps) if watch else [],
+            "anomaly_details": dict(watch.details) if watch and watch.anomaly else {},
+            "switch_off_retries": watch.retries if watch else 0,
             "lamps": lamps,
         }

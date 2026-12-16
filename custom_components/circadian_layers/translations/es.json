@@ -297,7 +297,7 @@
         },
         "data_description": {
           "illuminance_fallbacks": "Primero el más fiable. sun.sun puede cerrar la lista: siempre está disponible.",
-          "fallback_stale_minutes": "Un sensor que no ha informado en este tiempo se considera averiado; se usa el siguiente hasta que vuelva a informar. 0: nunca."
+          "fallback_stale_minutes": "Un sensor se considera congelado cuando ni él ni otro sensor del mismo dispositivo (presencia, última vez visto…) ha informado en este tiempo; se usa el siguiente hasta que vuelva a informar. 0: nunca. Cada estancia puede fijar su propio plazo."
         }
       },
       "fallback_sensor": {
@@ -420,7 +420,8 @@
             "morning_level": "Intensidad de la mañana",
             "day_level": "Intensidad del día",
             "profile": "Perfil de la estancia",
-            "daylight_compensation": "Compensación de la luz del día"
+            "daylight_compensation": "Compensación de la luz del día",
+            "fallback_stale_minutes": "Sensor de luz congelado tras"
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
@@ -444,7 +445,8 @@
             "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "profile": "Opcional. Esta estancia usa este perfil circadiano en lugar del del hogar. Vacío: el del hogar.",
-            "daylight_compensation": "Opcional. Activa o desactiva la compensación de la luz del día en esta estancia (necesita el sensor de luz propio de la estancia). Vacío: el ajuste del hogar."
+            "daylight_compensation": "Opcional. Activa o desactiva la compensación de la luz del día en esta estancia (necesita el sensor de luz propio de la estancia). Vacío: el ajuste del hogar.",
+            "fallback_stale_minutes": "Vacío: el valor del hogar (sensores de respaldo). El sensor solo se considera congelado si ni él ni otro sensor del mismo dispositivo (presencia, última vez visto…) ha informado en este tiempo. 0: nunca congelado, solo la falta de disponibilidad pasa la estancia a sus sensores de respaldo. Útil para los sensores de presencia que solo envían su luminosidad cuando cambia."
           }
         },
         "reconfigure": {
@@ -481,7 +483,8 @@
             "morning_level": "Intensidad de la mañana",
             "day_level": "Intensidad del día",
             "profile": "Perfil de la estancia",
-            "daylight_compensation": "Compensación de la luz del día"
+            "daylight_compensation": "Compensación de la luz del día",
+            "fallback_stale_minutes": "Sensor de luz congelado tras"
           },
           "data_description": {
             "usage": "Define los objetivos de luz por defecto.",
@@ -505,7 +508,8 @@
             "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "profile": "Opcional. Esta estancia usa este perfil circadiano en lugar del del hogar. Vacío: el del hogar.",
-            "daylight_compensation": "Opcional. Activa o desactiva la compensación de la luz del día en esta estancia (necesita el sensor de luz propio de la estancia). Vacío: el ajuste del hogar."
+            "daylight_compensation": "Opcional. Activa o desactiva la compensación de la luz del día en esta estancia (necesita el sensor de luz propio de la estancia). Vacío: el ajuste del hogar.",
+            "fallback_stale_minutes": "Vacío: el valor del hogar (sensores de respaldo). El sensor solo se considera congelado si ni él ni otro sensor del mismo dispositivo (presencia, última vez visto…) ha informado en este tiempo. 0: nunca congelado, solo la falta de disponibilidad pasa la estancia a sus sensores de respaldo. Útil para los sensores de presencia que solo envían su luminosidad cuando cambia."
           }
         },
         "outdoor": {
@@ -559,7 +563,9 @@
             "gamma": "Curva de regulación",
             "prefer_red": "Rojo en lugar de blanco cálido por la noche",
             "separate_commands": "Grupo de lámparas (una orden llega a varias lámparas)",
-            "white_only": "Solo blanco (el color enciende una fuente de acento)"
+            "white_only": "Solo blanco (el color enciende una fuente de acento)",
+            "instant_on": "Encender sin transición",
+            "start_level": "Nivel de arranque"
           },
           "data_description": {
             "enabled": "Desactivada: la luz sigue asociada a la estancia pero nunca se enciende, nunca se compara con Adaptive Lighting y no se vuelve a sugerir.",
@@ -574,7 +580,9 @@
             "gamma": "1 si el flujo sigue al brillo; 2 si la lámpara da un cuarto de su luz a medio brillo.",
             "prefer_red": "Para lámparas de color: la luz roja por la noche molesta el sueño aún menos que un blanco muy cálido.",
             "separate_commands": "Para grupos de lámparas (Zigbee2MQTT, deCONZ, grupos de Home Assistant): brillo y color van en dos órdenes espaciadas, solo cuando el cambio se ve claramente, y dentro del presupuesto de grupos del hogar (ver Órdenes a las lámparas). Detectado por defecto.",
-            "white_only": "Para lámparas cuyo color enciende una fuente aparte, como un anillo RGB alrededor de un panel blanco de techo (AwoX, por ejemplo): la lámpara solo recibe una temperatura de color, limitada a la más cálida, nunca un color, para que la luz principal siga encendida. Activado por defecto para los modelos conocidos."
+            "white_only": "Para lámparas cuyo color enciende una fuente aparte, como un anillo RGB alrededor de un panel blanco de techo (AwoX, por ejemplo): la lámpara solo recibe una temperatura de color, limitada a la más cálida, nunca un color, para que la luz principal siga encendida. Activado por defecto para los modelos conocidos.",
+            "instant_on": "Para los controladores de tira LED que se quedan apagados cuando se encienden desde apagado con una transición, aunque Home Assistant los muestre encendidos. Solo la orden que enciende la lámpara sale sin transición (también desde una aplicación, un botón o un asistente de voz); la adaptación y el apagado conservan la suya.",
+            "start_level": "Vacío: ninguno. Para las lámparas que no se encienden directamente a un nivel bajo: encendida hacia un brillo menor, la lámpara se enciende primero a este nivel, sin transición, y luego baja a su objetivo. Una vez encendida, baja hasta su nivel mínimo como siempre."
           }
         },
         "calibrate": {
@@ -764,6 +772,14 @@
     "bedtime_entity_missing": {
       "title": "No se encuentra la entidad de hora de dormir",
       "description": "La entidad de hora de dormir {entity} no existe (o ya no existe): se usa la hora fija. Elige otra entidad en las opciones de la integración o vacía el campo."
+    },
+    "lamp_without_effect": {
+      "title": "Lámpara encendida sin efecto medible en {room}",
+      "description": "Tras encender {lights}, el sensor de luz de {room} subió {rise} lx en lugar de unos {expected_rise} lx. Una lámpara puede indicar que está encendida y seguir apagada (algunos controladores de tira LED encendidos con transición). Pruebe el ajuste de lámpara «Encender sin transición», o un nivel de arranque. Este aviso desaparece en el próximo encendido que dé la subida esperada."
+    },
+    "light_without_lamp": {
+      "title": "Luz medida con todas las lámparas apagadas en {room}",
+      "description": "Todas las lámparas de {room} indican que están apagadas y la estancia está vacía, pero su sensor de luz mide {measured} lx en lugar de unos {expected} lx. El apagado se ha reenviado dos veces, sin efecto. Puede que una lámpara de un grupo no recibiera la orden, o que otra fuente ilumine el sensor. Revise las lámparas de la estancia. Este aviso desaparece en cuanto baja la medida o la estancia se vuelve a encender."
     }
   }
 }

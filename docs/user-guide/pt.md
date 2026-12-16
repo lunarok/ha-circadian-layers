@@ -228,6 +228,25 @@ lâmpada **Só branco** só lhes envia uma temperatura de cor, limitada à mais
 quente, nunca uma cor (nem vermelho à noite). Está ativada por omissão para os
 fabricantes conhecidos.
 
+**Fitas LED que não acendem ao ligar.** Alguns controladores de fita LED não
+acendem quando são ligados a partir de desligado com uma transição para um
+nível baixo: o Home Assistant mostra-os ligados, com o brilho certo, mas
+continuam apagados. A opção de lâmpada **Ligar sem transição** envia o comando
+que liga a lâmpada sem qualquer transição, também quando é ligada a partir de
+uma aplicação, de um botão ou de um assistente de voz; a adaptação progressiva
+e o desligar mantêm a sua. Para uma lâmpada que não acende diretamente num nível
+baixo mesmo sem transição, o **nível de arranque** (vazio por omissão) acende-a
+primeiro nesse nível e baixa-a para o seu alvo 1,5 s depois. Depois de ligada,
+desce até ao seu nível mínimo como habitualmente.
+
+**Sensores que só comunicam alterações.** Muitos sensores de presença só
+enviam a luminosidade quando ela muda: numa divisão escura e vazia podem ficar
+horas sem comunicar, apesar de funcionarem. Um sensor de luz só é considerado
+parado se nem ele nem outro sensor do mesmo dispositivo (ocupação, última
+comunicação…) comunicou durante o prazo. Cada divisão pode definir o seu próprio
+prazo (**Sensor de luz parado após**, vazio: o da casa); 0 significa nunca
+parado: só um sensor indisponível passa a divisão para os sensores de recurso.
+
 As alterações às definições, divisões ou lâmpadas aplicam-se 2 segundos após a
 última gravada: a integração reinicia então uma vez e as suas entidades ficam
 brevemente indisponíveis. Várias alterações seguidas provocam um só reinício.
@@ -526,6 +545,25 @@ indisponível há mais de 24 horas e uma entidade de hora de deitar que já não
 existe. Cada aviso desaparece sozinho depois de corrigido; ignore os que
 descrevem o que pretende (uma divisão de propósito sem sensor de presença, por
 exemplo).
+
+**Luz medida com as lâmpadas desligadas, ou lâmpada ligada sem efeito.**
+Quando uma divisão tem o seu próprio sensor de luz e a integração aprendeu o que
+cada lâmpada lhe acrescenta (ver *Compensação da luz do dia*), compara, com o
+céu já escuro, a luz medida com a que as lâmpadas deveriam dar. Se a divisão
+está vazia, todas as lâmpadas indicam que estão desligadas e o sensor continua a
+medir bastante mais do que a luz vista antes (mais de 3 vezes e mais de 20 lx,
+durante pelo menos 2 minutos), uma lâmpada de um grupo pode ter falhado o
+desligar: este é reenviado a todas as lâmpadas da divisão, no máximo duas
+vezes, com alguns minutos de intervalo. Se a luz continuar, as Reparações
+mostram **Luz medida com todas as lâmpadas desligadas**, e nada mais é enviado
+até a divisão voltar a acender. Depois de um acender a partir do escuro, uma
+subida muito inferior à esperada mostra **Lâmpada ligada sem efeito
+mensurável** (experimente **Ligar sem transição** nessa lâmpada). Nenhuma
+verificação é feita de dia, com um sensor emprestado ou da casa, enquanto uma
+lâmpada da área que a divisão não controla estiver acesa, nem enquanto uma
+divisão ligada ou outra divisão que ilumine o sensor estiver acesa. O sensor
+**Decisão** mostra `anomaly`, `anomaly_lamps`, `anomaly_details` e
+`switch_off_retries`.
 
 ## Referências
 

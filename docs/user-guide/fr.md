@@ -237,6 +237,27 @@ L'option de lampe **Blanc uniquement** ne leur envoie qu'une température de
 couleur, limitée à leur plus chaude, jamais une couleur (ni du rouge la nuit).
 Elle est activée par défaut pour les fabricants connus.
 
+**Rubans LED qui restent noirs à l'allumage.** Certains contrôleurs de ruban
+LED ne s'allument pas quand on les allume depuis l'arrêt avec une transition,
+vers un niveau bas : Home Assistant les voit allumés, à la bonne luminosité,
+mais ils restent noirs. L'option de lampe **Allumer sans transition** envoie la
+commande qui allume la lampe sans aucune transition, y compris quand elle est
+allumée depuis une application, un bouton ou un assistant vocal ; l'adaptation
+progressive et l'extinction gardent la leur. Pour une lampe qui ne s'allume pas
+directement à bas niveau même sans transition, le **niveau de démarrage** (vide
+par défaut) l'allume d'abord à ce niveau, puis la descend vers sa cible 1,5 s
+plus tard. Une fois allumée, elle descend jusqu'à son niveau minimum comme
+d'habitude.
+
+**Capteurs qui ne remontent que les changements.** Beaucoup de capteurs de
+présence n'envoient leur luminosité que lorsqu'elle change : dans une pièce
+sombre et vide, ils peuvent rester muets des heures tout en fonctionnant. Un
+capteur de luminosité n'est jugé figé que si ni lui ni un autre capteur du même
+appareil (occupation, dernière apparition…) n'a rien envoyé pendant le délai.
+Chaque pièce peut fixer son propre délai (**Capteur de luminosité figé après**,
+vide : celui du foyer) ; 0 veut dire jamais figé : seul un capteur indisponible
+fait passer la pièce sur ses capteurs de repli.
+
 Les modifications des réglages, des pièces ou des lampes s'appliquent
 2 secondes après la dernière enregistrée : l'intégration redémarre alors une
 fois, et ses entités sont brièvement indisponibles. Plusieurs modifications à
@@ -551,6 +572,25 @@ plus d'une heure, une lampe indisponible depuis plus de 24 heures, et une entit�
 d'heure de coucher qui n'existe plus. Chaque alerte disparaît d'elle-même une
 fois corrigée ; ignorez celles qui décrivent ce que vous voulez (une pièce
 volontairement sans capteur de présence, par exemple).
+
+**Lumière mesurée lampes éteintes, ou lampe allumée sans effet.** Quand une
+pièce a son propre capteur de luminosité et que l'intégration a appris ce que
+chaque lampe y ajoute (voir *Compensation de la lumière du jour*), elle compare,
+une fois le ciel noir, la lumière mesurée à celle que les lampes devraient
+donner. Si la pièce est vide, que toutes les lampes se disent éteintes et que le
+capteur mesure encore nettement plus que la lumière vue auparavant (plus de
+3 fois et plus de 20 lx, pendant au moins 2 minutes), une lampe d'un groupe a pu
+manquer l'extinction : elle est renvoyée à toutes les lampes de la pièce, deux
+fois au plus, à quelques minutes d'intervalle. Si la lumière reste, les
+Réparations affichent **Lumière mesurée toutes lampes éteintes**, et plus rien
+n'est envoyé jusqu'au prochain allumage de la pièce. Après un allumage depuis le
+noir, une hausse très inférieure à ce que les lampes devraient apporter affiche
+**Lampe allumée sans effet mesurable** (essayez **Allumer sans transition** sur
+cette lampe). Aucune de ces vérifications n'a lieu en journée, avec un capteur
+emprunté ou du foyer, quand une lampe de la zone que la pièce ne pilote pas est
+allumée, ni quand une pièce liée ou une autre pièce qui éclaire le capteur est
+allumée. Le capteur **Décision** montre `anomaly`, `anomaly_lamps`,
+`anomaly_details` et `switch_off_retries`.
 
 ## Références
 
