@@ -78,6 +78,7 @@ from .const import (
     CONF_OUTDOOR_LATE_LEVEL,
     CONF_OUTDOOR_LEVEL,
     CONF_OUTDOOR_MODE,
+    CONF_PERIOD_SETTINGS,
     CONF_PREFER_RED,
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
@@ -136,6 +137,7 @@ from .engine.defaults import (
     TASK_LAYER_SHARE,
     WAKE_LATEST_DELAY_HOURS,
     Layer,
+    Phase,
     RoomUsage,
 )
 from .engine.distribution import Lamp
@@ -146,6 +148,7 @@ from .engine.scenes import TASK_SCENES, Scene
 from .engine.schedule import CircadianClock, circadian_clock
 from .lamps import GROUP_MEMBER_ATTRIBUTES, area_lights, is_hidden, room_lamps
 from .lamps import enabled as lamp_enabled
+from .period_settings import PeriodSetting, PeriodSettings, parse_settings
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry, ConfigSubentry
@@ -206,6 +209,8 @@ class RoomConfig:
     """Silence of the room's own sensors (and their devices) before they count as
     frozen; None: never (only unavailability sends the room to its fallbacks)."""
     """Daylight compensation with the room's own sensor (closed loop)."""
+    period_settings: tuple[PeriodSetting, ...] = ()
+    """Sensor settings with a day and a night value (see ``period_settings``)."""
 
 
 @dataclass
@@ -438,6 +443,7 @@ def _room_config(
         if data.get(CONF_DAYLIGHT)
         else bool(household.get(CONF_DAYLIGHT, DEFAULT_DAYLIGHT)),
         stale_after=_stale_after(room_setting(data, household, CONF_STALE_MIN, DEFAULT_STALE_MIN)),
+        period_settings=parse_settings(data.get(CONF_PERIOD_SETTINGS)),
     )
 
 
@@ -602,6 +608,10 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self._observer = get_astral_observer(hass)
         self.controller: Any = None
         """The light controller, once started (for the diagnostics)."""
+        self.period_settings = PeriodSettings(
+            hass, {room_id: c.period_settings for room_id, c in self.rooms.items()}
+        )
+        """Sensor settings sent when each room enters or leaves the night."""
 
     # --- lifecycle ---------------------------------------------------------
 
@@ -631,6 +641,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 async_track_state_change_event(self.hass, lamps, self._on_lamp)
             )
         self.config_entry.async_on_unload(self._cancel_timers)
+        self.period_settings.async_start()
+        self.config_entry.async_on_unload(self.period_settings.async_stop)
 
     @callback
     def _on_lamp(self, event: Event[EventStateChangedData]) -> None:
@@ -859,6 +871,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 if samples
             },
             "anomalies": {room: watch.as_dict() for room, watch in sorted(self.anomalies.items())},
+            "period_settings": self.period_settings.snapshot(),
         }
 
     async def async_load(self) -> None:
@@ -904,6 +917,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 self.anomalies[room] = an.AnomalyWatch.from_dict(stored)
             except (KeyError, TypeError, ValueError, IndexError):
                 _LOGGER.warning("Light anomaly watch of %s could not be read", room)
+        self.period_settings.restore(data.get("period_settings"))
         if since := moment(data.get("sleep_since")):
             self._sleep_mode = True
             self._sleep_since = since
@@ -1487,10 +1501,16 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             )
 
         clock = clock_for(self.bedtime)
+        clocks = {
+            room_id: clock_for(config.bedtime) if config.bedtime else clock
+            for room_id, config in self.rooms.items()
+        }
+        for room_id, room_clock in clocks.items():
+            self.period_settings.update(room_id, room_clock.phase is Phase.NIGHT, now)
         rooms = {
             room_id: self._room_state(
                 config,
-                clock_for(config.bedtime) if config.bedtime else clock,
+                clocks[room_id],
                 elevation,
                 presences[room_id],
                 ended=room_id in ended,

@@ -254,6 +254,31 @@ eigene Frist setzen (**Lichtsensor eingefroren nach**, leer: die des Haushalts);
 0 heißt nie eingefroren: Nur ein nicht verfügbarer Sensor schaltet den Raum auf
 seine Ersatzsensoren.
 
+**Sensoreinstellungen nach Tageszeit.** Viele Präsenzradare haben einen
+Modus, eine Empfindlichkeit oder eine Verzögerung, die tagsüber passt, nachts
+aber nicht: Ein „Präsenz“-Modus erkennt jemanden, der still auf dem Sofa sitzt,
+hält nachts aber den Raum stundenlang belegt, wegen eines Schlafenden oder
+eines schlafenden Haustiers. **Raum ändern > Sensoreinstellungen nach
+Tageszeit** gibt einer `select`- oder `number`-Entität (keine, eine oder
+mehrere Zeilen) einen **Tagwert** und einen **Nachtwert**, zum Beispiel
+`general_model` tagsüber und `basic_detection` nachts. Der Nachtwert wird
+gesendet, wenn der Raum in seine Nacht wechselt (seine Schlafenszeit oder der
+Schlafmodus), der Tagwert, wenn die Nacht endet (erste Präsenz nach der
+Aufwachzeit); jeder wird 30 s später einmal erneut gesendet, weil viele dieser
+Einstellungen nur schreibbar sind und die Entität den zuletzt gesendeten Wert
+zeigt, nicht den des Geräts. Das Formular akzeptiert nur Optionen des `select`
+oder Zahlen innerhalb der Grenzen des `number`. Eine von Hand geänderte
+Einstellung bleibt bis zum nächsten Wechsel. Beim Start und nach einem Neustart der
+Integration wird der Wert des aktuellen Zeitraums nur gesendet, wenn er vom
+zuletzt gesendeten abweicht. Eine nicht verfügbare Entität erhält ihren Wert,
+sobald sie zurück ist (Warnung im Protokoll). Der Sensor **Entscheidung** zeigt
+`sensor_settings`: aktueller Zeitraum und letzter Wechsel (Zeit und je Entität
+`ok`, `failed` oder `waiting`). Die Präsenz wird weiter aus denselben Meldern
+berechnet. Achtung, die Nacht beginnt zur Schlafenszeit: Im Wohnzimmer wird
+jemand, der nach dieser Zeit still fernsieht, in einem reinen Bewegungsmodus
+nicht mehr erkannt; geben Sie diesem Raum bei Bedarf eine spätere
+Schlafenszeit.
+
 Änderungen an Einstellungen, Räumen oder Lampen gelten 2 Sekunden nach der
 letzten gespeicherten: Die Integration startet dann einmal neu, und ihre
 Entitäten sind kurz nicht verfügbar. Mehrere Änderungen hintereinander lösen

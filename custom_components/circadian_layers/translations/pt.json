@@ -455,6 +455,7 @@
           "menu_options": {
             "settings": "Definições da divisão",
             "lamps": "Luzes",
+            "sensor_settings": "Ajuste dos detetores por período",
             "calibrate": "Calibrar o sensor de luz"
           }
         },
@@ -585,6 +586,26 @@
             "start_level": "Vazio: nenhum. Para lâmpadas que não acendem diretamente num nível baixo: ligada para um brilho inferior, a lâmpada acende primeiro neste nível, sem transição, e depois desce até ao seu alvo. Depois de ligada, desce até ao seu nível mínimo como habitualmente."
           }
         },
+        "sensor_settings": {
+          "title": "Ajuste dos detetores por período",
+          "description": "Os detetores de presença têm muitas vezes um modo, uma sensibilidade ou um atraso que convém de dia mas não de noite (quem dorme ou um animal mantém a divisão ocupada). Cada linha dá a uma entidade select ou number um valor de dia e um valor de noite, aplicados quando {area} entra na noite e quando acorda. Escolha uma linha para a alterar ou remover, ou adicione uma entidade.",
+          "data": {
+            "entity": "Ajuste da divisão",
+            "setting_entity": "Entidade a ajustar"
+          },
+          "data_description": {
+            "setting_entity": "Uma entidade select ou number, muitas vezes o modo ou a sensibilidade de um detetor de presença."
+          }
+        },
+        "sensor_setting": {
+          "title": "Valores de dia e de noite",
+          "description": "Valores para {entity}. Para um número, entre {min} e {max}. Aplicado quando a divisão entra na noite e quando acorda, e reenviado uma vez 30 s depois (alguns detetores não permitem reler o seu ajuste).",
+          "data": {
+            "day": "Valor de dia",
+            "night": "Valor de noite",
+            "remove": "Remover este ajuste"
+          }
+        },
         "calibrate": {
           "title": "Calibrar o sensor de luz",
           "description": "O assistente assume o controlo das luzes da divisão ({lamps}) e mede {sensor} três vezes: todas apagadas, depois todas a 40 % e depois todas a 100 %. Em cada ponto, introduza o valor de um luxímetro (basta uma app do telemóvel) junto ao sensor. Deixe o campo vazio se não tiver luxímetro: nesse caso só é retirada a leitura de fundo da divisão às escuras. Faça-o à noite ou com as persianas fechadas. No fim, as luzes voltam ao estado anterior."
@@ -640,7 +661,12 @@
         "lumens_or_watts": "Indique o fluxo luminoso ou a potência.",
         "group_conflict": "Esta luz sobrepõe-se a {other}, já configurada (grupo e membro). Mantenha apenas uma.",
         "no_light": "Escolha uma luz.",
-        "in_another_room": "Esta luz já está associada a outra divisão."
+        "in_another_room": "Esta luz já está associada a outra divisão.",
+        "no_setting": "Escolha um ajuste ou uma entidade.",
+        "setting_unavailable": "Esta entidade está indisponível: não é possível ler as suas opções ou limites. Tente de novo quando responder.",
+        "setting_values": "Indique os dois valores.",
+        "setting_not_an_option": "Cada valor tem de ser uma das opções da entidade.",
+        "setting_out_of_range": "Cada valor tem de ser um número entre o mínimo e o máximo da entidade."
       }
     }
   },

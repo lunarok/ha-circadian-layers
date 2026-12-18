@@ -247,6 +247,28 @@ comunicação…) comunicou durante o prazo. Cada divisão pode definir o seu pr
 prazo (**Sensor de luz parado após**, vazio: o da casa); 0 significa nunca
 parado: só um sensor indisponível passa a divisão para os sensores de recurso.
 
+**Ajuste dos detetores por período.** Muitos radares de presença têm um
+modo, uma sensibilidade ou um atraso que convém de dia mas não de noite: um
+modo «presença» deteta alguém parado no sofá, mas de noite mantém a divisão
+ocupada durante horas por quem dorme ou por um animal a dormir. **Alterar a
+divisão > Ajuste dos detetores por período** dá a uma entidade `select` ou
+`number` (nenhuma, uma ou várias linhas) um **valor de dia** e um **valor de
+noite**, por exemplo `general_model` de dia e `basic_detection` de noite. O
+valor de noite é enviado quando a divisão entra na sua noite (a sua hora de
+deitar, ou o modo sono), o valor de dia quando a noite acaba (primeira presença
+depois da hora de acordar); cada um é reenviado uma vez 30 s depois, porque
+muitos destes ajustes são só de escrita e a entidade mostra o último valor
+enviado, não o do aparelho. O formulário só aceita opções do `select`, ou
+números dentro dos limites do `number`. Um ajuste alterado à mão mantém-se até à
+mudança seguinte. No arranque e após um reinício da integração, o valor do período atual só é
+enviado se for diferente do último enviado. Uma entidade indisponível recebe o
+seu valor quando volta (aviso no registo). O sensor **Decisão** mostra
+`sensor_settings`: período atual e última mudança (hora e, por entidade, `ok`,
+`failed` ou `waiting`). A presença continua a ser calculada com os mesmos
+detetores. Atenção, a noite começa à hora de deitar: na sala, uma pessoa parada
+a ver televisão depois dessa hora deixa de ser detetada num modo só de
+movimento; se for preciso, dê a essa divisão uma hora de deitar mais tardia.
+
 As alterações às definições, divisões ou lâmpadas aplicam-se 2 segundos após a
 última gravada: a integração reinicia então uma vez e as suas entidades ficam
 brevemente indisponíveis. Várias alterações seguidas provocam um só reinício.

@@ -240,6 +240,27 @@ Each room can set its own delay (**Light sensor frozen after**, empty: the
 household one); 0 means never frozen: only an unavailable sensor sends the room
 to its fallbacks.
 
+**Sensor settings by period.** Many presence radars have a mode, a
+sensitivity or a delay that suits the day but not the night: a "presence" mode
+keeps someone still on the sofa, but at night it keeps the room occupied for
+hours for a sleeper or a sleeping pet. **Change the room > Sensor settings by
+period** gives a `select` or `number` entity (zero, one or several lines) a
+**day value** and a **night value**, for example `general_model` by day and
+`basic_detection` by night. The night value is sent when the room enters its
+night (its bedtime, or sleep mode), the day value when the night ends (first
+presence after the wake time); each is sent again once 30 s later, because many
+of these settings are write-only and the entity shows the last value sent, not
+what the device holds. The form only accepts options of the `select`, or
+numbers within the limits of the `number`. A setting changed by hand stays until
+the next switch. At start-up and after a restart of the integration, the value of the
+current period is sent only if it differs from the last one sent. An unavailable
+entity gets its value when it comes back (warning in the log). The **Decision**
+sensor shows `sensor_settings`: current period and last switch (time, and per
+entity `ok`, `failed` or `waiting`). Presence is still computed from the same
+detectors. Note that the night starts at bedtime: in a living room, a still
+person watching TV after bedtime is no longer seen in a motion-only mode; give
+that room a later bedtime if needed.
+
 Changes to the settings, rooms or lamps apply 2 seconds after the last one is
 saved: the integration then restarts once, and its entities are briefly
 unavailable. Several changes in a row cost a single restart.

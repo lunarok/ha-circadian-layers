@@ -455,6 +455,7 @@
           "menu_options": {
             "settings": "Réglages de la pièce",
             "lamps": "Lampes",
+            "sensor_settings": "Réglage des détecteurs selon la période",
             "calibrate": "Étalonner le capteur de luminosité"
           }
         },
@@ -585,6 +586,26 @@
             "start_level": "Vide : aucun. Pour les lampes qui ne s'allument pas directement à bas niveau : allumée vers une luminosité plus basse, la lampe s'allume d'abord à ce niveau, sans transition, puis descend vers sa cible. Une fois allumée, elle descend jusqu'à son niveau minimum comme d'habitude."
           }
         },
+        "sensor_settings": {
+          "title": "Réglage des détecteurs selon la période",
+          "description": "Les détecteurs de présence ont souvent un mode, une sensibilité ou un délai qui convient le jour mais pas la nuit (un dormeur ou un animal garde la pièce occupée). Chaque ligne donne à une entité select ou number une valeur de jour et une valeur de nuit, appliquées quand {area} entre en nuit et à son réveil. Choisissez une ligne pour la modifier ou la supprimer, ou ajoutez une entité.",
+          "data": {
+            "entity": "Réglage de la pièce",
+            "setting_entity": "Entité à régler"
+          },
+          "data_description": {
+            "setting_entity": "Une entité select ou number, souvent le mode ou la sensibilité d'un détecteur de présence."
+          }
+        },
+        "sensor_setting": {
+          "title": "Valeurs de jour et de nuit",
+          "description": "Valeurs pour {entity}. Pour un nombre, entre {min} et {max}. Appliquée à l'entrée en nuit et au réveil de la pièce, puis renvoyée une fois 30 s plus tard (certains détecteurs ne permettent pas de relire leur réglage).",
+          "data": {
+            "day": "Valeur de jour",
+            "night": "Valeur de nuit",
+            "remove": "Supprimer ce réglage"
+          }
+        },
         "calibrate": {
           "title": "Étalonner le capteur de luminosité",
           "description": "L'assistant prend la main sur les lampes de la pièce ({lamps}) et mesure {sensor} trois fois : toutes les lampes éteintes, puis toutes à 40 %, puis toutes à 100 %. À chaque point, saisissez la valeur d'un luxmètre (une appli de téléphone suffit) posé à côté du capteur. Laissez le champ vide si vous n'avez pas de luxmètre : seul le fond mesuré dans le noir est alors retiré. Faites-le le soir ou volets fermés. Les lampes reviennent ensuite à leur état d'avant."
@@ -640,7 +661,12 @@
         "lumens_or_watts": "Indiquez le flux lumineux ou la puissance.",
         "group_conflict": "Cette lumière recoupe {other}, déjà configurée (groupe et membre). N'en gardez qu'une.",
         "no_light": "Choisissez une lumière.",
-        "in_another_room": "Cette lumière est déjà rattachée à une autre pièce."
+        "in_another_room": "Cette lumière est déjà rattachée à une autre pièce.",
+        "no_setting": "Choisissez un réglage ou une entité.",
+        "setting_unavailable": "Cette entité est indisponible : ses options ou ses limites ne peuvent pas être lues. Réessayez quand elle répond.",
+        "setting_values": "Indiquez les deux valeurs.",
+        "setting_not_an_option": "Chaque valeur doit faire partie des options de l'entité.",
+        "setting_out_of_range": "Chaque valeur doit être un nombre entre le minimum et le maximum de l'entité."
       }
     }
   },

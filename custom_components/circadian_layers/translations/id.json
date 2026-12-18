@@ -455,6 +455,7 @@
           "menu_options": {
             "settings": "Pengaturan ruangan",
             "lamps": "Lampu",
+            "sensor_settings": "Pengaturan sensor menurut periode",
             "calibrate": "Kalibrasi sensor cahaya"
           }
         },
@@ -585,6 +586,26 @@
             "start_level": "Kosong: tidak ada. Untuk lampu yang tidak langsung menyala pada tingkat rendah: saat dinyalakan ke kecerahan yang lebih rendah, lampu menyala dulu pada tingkat ini, tanpa transisi, lalu turun ke targetnya. Setelah menyala, lampu turun sampai tingkat minimumnya seperti biasa."
           }
         },
+        "sensor_settings": {
+          "title": "Pengaturan sensor menurut periode",
+          "description": "Detektor kehadiran sering punya mode, sensitivitas, atau jeda yang cocok di siang hari tetapi tidak di malam hari (orang tidur atau hewan peliharaan membuat ruangan tetap terisi). Setiap baris memberi entitas select atau number nilai siang dan nilai malam, diterapkan saat {area} masuk malam dan saat bangun. Pilih baris untuk mengubah atau menghapusnya, atau tambahkan entitas.",
+          "data": {
+            "entity": "Pengaturan ruangan",
+            "setting_entity": "Entitas yang diatur"
+          },
+          "data_description": {
+            "setting_entity": "Entitas select atau number, sering kali mode atau sensitivitas detektor kehadiran."
+          }
+        },
+        "sensor_setting": {
+          "title": "Nilai siang dan malam",
+          "description": "Nilai untuk {entity}. Untuk angka, antara {min} dan {max}. Diterapkan saat ruangan masuk malam dan saat bangun, lalu dikirim ulang sekali 30 detik kemudian (beberapa sensor tidak bisa membaca kembali pengaturannya).",
+          "data": {
+            "day": "Nilai siang",
+            "night": "Nilai malam",
+            "remove": "Hapus pengaturan ini"
+          }
+        },
         "calibrate": {
           "title": "Kalibrasi sensor cahaya",
           "description": "Asisten mengambil alih lampu ruangan ({lamps}) dan mengukur {sensor} tiga kali: semua lampu mati, lalu semua 40 %, lalu semua 100 %. Di setiap titik, masukkan nilai luxmeter (aplikasi ponsel sudah cukup) di samping sensor. Biarkan kosong jika Anda tidak punya luxmeter: hanya bacaan latar ruangan gelap yang dikurangi. Lakukan di malam hari atau dengan tirai tertutup. Setelah selesai, lampu kembali seperti semula."
@@ -640,7 +661,12 @@
         "lumens_or_watts": "Masukkan fluks cahaya atau daya.",
         "group_conflict": "Lampu ini tumpang tindih dengan {other} yang sudah dikonfigurasi (grup dan anggota). Pertahankan salah satu saja.",
         "no_light": "Pilih lampu.",
-        "in_another_room": "Lampu ini sudah terpasang ke ruangan lain."
+        "in_another_room": "Lampu ini sudah terpasang ke ruangan lain.",
+        "no_setting": "Pilih pengaturan atau entitas.",
+        "setting_unavailable": "Entitas ini tidak tersedia: opsi atau batasnya tidak dapat dibaca. Coba lagi setelah entitas merespons.",
+        "setting_values": "Isi kedua nilai.",
+        "setting_not_an_option": "Setiap nilai harus salah satu opsi entitas.",
+        "setting_out_of_range": "Setiap nilai harus berupa angka antara minimum dan maksimum entitas."
       }
     }
   },

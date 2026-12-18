@@ -108,6 +108,12 @@ CONF_OUTDOOR_KELVIN: Final = "outdoor_kelvin"
 CONF_OUTDOOR_DARK_LUX: Final = "outdoor_dark_lux"
 CONF_SCHEDULE_FROM: Final = "schedule_from"
 CONF_SCHEDULE_UNTIL: Final = "schedule_until"
+# Sensor settings by period: entity id -> value by day and by night.
+CONF_PERIOD_SETTINGS: Final = "period_settings"
+CONF_SETTING_ENTITY: Final = "setting_entity"
+CONF_DAY_VALUE: Final = "day"
+CONF_NIGHT_VALUE: Final = "night"
+CONF_REMOVE: Final = "remove"
 
 NIGHT_DIM_AMBIENT: Final = "dim_ambient"
 NIGHT_OFF: Final = "off"
