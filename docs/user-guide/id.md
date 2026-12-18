@@ -249,6 +249,29 @@ batas waktunya sendiri (**Sensor cahaya dianggap macet setelah**, kosong: milik
 rumah); 0 berarti tidak pernah macet: hanya sensor yang tidak tersedia yang
 memindahkan ruangan ke sensor cadangannya.
 
+**Pengaturan sensor menurut periode.** Banyak radar kehadiran punya mode,
+sensitivitas, atau jeda yang cocok di siang hari tetapi tidak di malam hari:
+mode "kehadiran" mendeteksi orang yang diam di sofa, tetapi di malam hari membuat
+ruangan tetap terisi berjam-jam karena orang tidur atau hewan peliharaan yang
+tidur. **Ubah ruangan > Pengaturan sensor menurut periode** memberi entitas
+`select` atau `number` (nol, satu, atau beberapa baris) **nilai siang** dan
+**nilai malam**, misalnya `general_model` di siang hari dan `basic_detection` di
+malam hari. Nilai malam dikirim saat ruangan masuk malamnya (waktu tidurnya,
+atau mode tidur), nilai siang saat malam berakhir (kehadiran pertama setelah
+waktu bangun); masing-masing dikirim ulang sekali 30 detik kemudian, karena
+banyak pengaturan ini hanya bisa ditulis dan entitas menampilkan nilai terakhir
+yang dikirim, bukan nilai di perangkat. Formulir hanya menerima opsi dari
+`select`, atau angka dalam batas `number`. Pengaturan yang diubah manual tetap
+berlaku sampai pergantian berikutnya. Saat mulai dan setelah integrasi dimulai
+ulang, nilai periode saat ini hanya dikirim jika berbeda dari nilai terakhir yang
+dikirim. Entitas yang tidak tersedia menerima nilainya saat kembali (peringatan
+di log). Sensor **Keputusan** menampilkan `sensor_settings`: periode saat ini dan
+pergantian terakhir (waktu, dan per entitas `ok`, `failed`, atau `waiting`).
+Kehadiran tetap dihitung dari detektor yang sama. Perhatikan bahwa malam dimulai
+pada waktu tidur: di ruang keluarga, orang yang diam menonton TV setelah waktu
+itu tidak lagi terdeteksi dalam mode gerakan saja; jika perlu, beri ruangan itu
+waktu tidur yang lebih larut.
+
 Perubahan pada pengaturan, ruangan, atau lampu berlaku 2 detik setelah
 perubahan terakhir disimpan: integrasi lalu dimulai ulang sekali, dan
 entitasnya sebentar tidak tersedia. Beberapa perubahan berturut-turut hanya

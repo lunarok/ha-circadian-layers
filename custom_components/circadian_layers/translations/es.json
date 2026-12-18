@@ -455,6 +455,7 @@
           "menu_options": {
             "settings": "Ajustes de la estancia",
             "lamps": "Luces",
+            "sensor_settings": "Ajuste de los detectores según el periodo",
             "calibrate": "Calibrar el sensor de luz"
           }
         },
@@ -585,6 +586,26 @@
             "start_level": "Vacío: ninguno. Para las lámparas que no se encienden directamente a un nivel bajo: encendida hacia un brillo menor, la lámpara se enciende primero a este nivel, sin transición, y luego baja a su objetivo. Una vez encendida, baja hasta su nivel mínimo como siempre."
           }
         },
+        "sensor_settings": {
+          "title": "Ajuste de los detectores según el periodo",
+          "description": "Los detectores de presencia suelen tener un modo, una sensibilidad o un retardo que conviene de día pero no de noche (una persona dormida o una mascota mantiene la estancia ocupada). Cada línea da a una entidad select o number un valor de día y un valor de noche, aplicados cuando {area} entra en la noche y cuando despierta. Elija una línea para cambiarla o quitarla, o añada una entidad.",
+          "data": {
+            "entity": "Ajuste de la estancia",
+            "setting_entity": "Entidad a ajustar"
+          },
+          "data_description": {
+            "setting_entity": "Una entidad select o number, a menudo el modo o la sensibilidad de un detector de presencia."
+          }
+        },
+        "sensor_setting": {
+          "title": "Valores de día y de noche",
+          "description": "Valores para {entity}. Para un número, entre {min} y {max}. Se aplica cuando la estancia entra en la noche y cuando despierta, y se reenvía una vez 30 s después (algunos detectores no permiten releer su ajuste).",
+          "data": {
+            "day": "Valor de día",
+            "night": "Valor de noche",
+            "remove": "Quitar este ajuste"
+          }
+        },
         "calibrate": {
           "title": "Calibrar el sensor de luz",
           "description": "El asistente toma el control de las luces de la estancia ({lamps}) y mide {sensor} tres veces: todas apagadas, luego todas al 40 % y luego todas al 100 %. En cada punto, introduce el valor de un luxómetro (basta una app del móvil) junto al sensor. Deja el campo vacío si no tienes luxómetro: entonces solo se resta la lectura de fondo con la estancia a oscuras. Hazlo por la noche o con las persianas cerradas. Al final, las luces vuelven a su estado anterior."
@@ -640,7 +661,12 @@
         "lumens_or_watts": "Indica el flujo luminoso o la potencia.",
         "group_conflict": "Esta luz se solapa con {other}, ya configurada (grupo y miembro). Conserva solo una.",
         "no_light": "Elige una luz.",
-        "in_another_room": "Esta luz ya está asociada a otra estancia."
+        "in_another_room": "Esta luz ya está asociada a otra estancia.",
+        "no_setting": "Elija un ajuste o una entidad.",
+        "setting_unavailable": "Esta entidad no está disponible: no se pueden leer sus opciones ni sus límites. Inténtelo de nuevo cuando responda.",
+        "setting_values": "Indique los dos valores.",
+        "setting_not_an_option": "Cada valor debe ser una de las opciones de la entidad.",
+        "setting_out_of_range": "Cada valor debe ser un número entre el mínimo y el máximo de la entidad."
       }
     }
   },

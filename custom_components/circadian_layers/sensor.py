@@ -260,5 +260,12 @@ class DecisionSensor(RoomEntity, SensorEntity):
             "anomaly_lamps": list(watch.lamps) if watch else [],
             "anomaly_details": dict(watch.details) if watch and watch.anomaly else {},
             "switch_off_retries": watch.retries if watch else 0,
+            # Sensor settings by period: current period and last switch (time, result).
+            "sensor_settings": {
+                "period": self.coordinator.period_settings.period_of(self.room_id),
+                "last_switch": self.coordinator.period_settings.last_switch.get(self.room_id),
+            }
+            if self.room.period_settings
+            else None,
             "lamps": lamps,
         }

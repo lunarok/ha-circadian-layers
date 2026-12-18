@@ -258,6 +258,30 @@ Chaque pièce peut fixer son propre délai (**Capteur de luminosité figé aprè
 vide : celui du foyer) ; 0 veut dire jamais figé : seul un capteur indisponible
 fait passer la pièce sur ses capteurs de repli.
 
+**Réglage des détecteurs selon la période.** Beaucoup de radars de présence
+ont un mode, une sensibilité ou un délai qui convient le jour mais pas la nuit :
+un mode « présence » garde quelqu'un d'immobile sur le canapé, mais la nuit il
+garde la pièce occupée pendant des heures pour un dormeur ou un animal endormi.
+**Modifier la pièce > Réglage des détecteurs selon la période** donne à une
+entité `select` ou `number` (zéro, une ou plusieurs lignes) une **valeur de
+jour** et une **valeur de nuit**, par exemple `general_model` le jour et
+`basic_detection` la nuit. La valeur de nuit est envoyée quand la pièce entre en
+nuit (son heure de coucher, ou le mode sommeil), la valeur de jour à la fin de la
+nuit (première présence après l'heure de réveil) ; chacune est renvoyée une fois
+30 s plus tard, car beaucoup de ces réglages sont en écriture seule et l'entité
+affiche la dernière valeur envoyée, pas celle de l'appareil. Le formulaire
+n'accepte que des options du `select`, ou des nombres dans les limites du
+`number`. Un réglage modifié à la main reste jusqu'à la bascule suivante. Au
+démarrage et après un redémarrage de l'intégration, la valeur de la période en cours n'est
+envoyée que si elle diffère de la dernière envoyée. Une entité indisponible
+reçoit sa valeur à son retour (avertissement dans le journal). Le capteur
+**Décision** affiche `sensor_settings` : période en cours et dernière bascule
+(heure et, par entité, `ok`, `failed` ou `waiting`). La présence est toujours
+calculée avec les mêmes détecteurs. Attention, la nuit commence à l'heure de
+coucher : au séjour, une personne immobile devant la télévision après cette
+heure n'est plus vue dans un mode « mouvement » ; donnez au besoin une heure de
+coucher plus tardive à cette pièce.
+
 Les modifications des réglages, des pièces ou des lampes s'appliquent
 2 secondes après la dernière enregistrée : l'intégration redémarre alors une
 fois, et ses entités sont brièvement indisponibles. Plusieurs modifications à

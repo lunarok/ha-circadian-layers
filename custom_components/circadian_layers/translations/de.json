@@ -455,6 +455,7 @@
           "menu_options": {
             "settings": "Raumeinstellungen",
             "lamps": "Lampen",
+            "sensor_settings": "Sensoreinstellungen nach Tageszeit",
             "calibrate": "Lichtsensor kalibrieren"
           }
         },
@@ -585,6 +586,26 @@
             "start_level": "Leer: keine. Für Lampen, die nicht direkt auf niedriger Stufe angehen: Auf eine geringere Helligkeit eingeschaltet, geht die Lampe zuerst auf diese Stufe, ohne Übergang, und sinkt dann auf ihr Ziel. Einmal an, sinkt sie wie gewohnt bis zu ihrer Mindeststufe."
           }
         },
+        "sensor_settings": {
+          "title": "Sensoreinstellungen nach Tageszeit",
+          "description": "Präsenzmelder haben oft einen Modus, eine Empfindlichkeit oder eine Verzögerung, die tagsüber passt, nachts aber nicht (ein Schlafender oder ein Haustier hält den Raum belegt). Jede Zeile gibt einer select- oder number-Entität einen Tag- und einen Nachtwert, angewendet, wenn {area} in die Nacht wechselt und aufwacht. Wählen Sie eine Zeile zum Ändern oder Entfernen, oder fügen Sie eine Entität hinzu.",
+          "data": {
+            "entity": "Einstellung des Raums",
+            "setting_entity": "Einzustellende Entität"
+          },
+          "data_description": {
+            "setting_entity": "Eine select- oder number-Entität, oft Modus oder Empfindlichkeit eines Präsenzmelders."
+          }
+        },
+        "sensor_setting": {
+          "title": "Tag- und Nachtwert",
+          "description": "Werte für {entity}. Bei einer Zahl zwischen {min} und {max}. Wird beim Übergang des Raums in die Nacht und beim Aufwachen angewendet und 30 s später einmal erneut gesendet (manche Sensoren können ihre Einstellung nicht zurücklesen).",
+          "data": {
+            "day": "Tagwert",
+            "night": "Nachtwert",
+            "remove": "Diese Einstellung entfernen"
+          }
+        },
         "calibrate": {
           "title": "Lichtsensor kalibrieren",
           "description": "Der Assistent übernimmt die Lampen des Raums ({lamps}) und misst {sensor} dreimal: alle Lampen aus, dann alle auf 40 %, dann alle auf 100 %. Geben Sie bei jedem Punkt den Wert eines Luxmeters (eine Handy-App genügt) neben dem Sensor ein. Lassen Sie das Feld leer, wenn Sie kein Luxmeter haben: Dann wird nur der Grundwert im dunklen Raum abgezogen. Am besten abends oder bei geschlossenen Rollläden. Danach kehren die Lampen in ihren vorherigen Zustand zurück."
@@ -640,7 +661,12 @@
         "lumens_or_watts": "Lichtstrom oder Leistung angeben.",
         "group_conflict": "Dieses Licht überschneidet sich mit {other}, das bereits eingerichtet ist (Gruppe und Mitglied). Nur eines behalten.",
         "no_light": "Wählen Sie ein Licht.",
-        "in_another_room": "Dieses Licht gehört bereits zu einem anderen Raum."
+        "in_another_room": "Dieses Licht gehört bereits zu einem anderen Raum.",
+        "no_setting": "Wählen Sie eine Einstellung oder eine Entität.",
+        "setting_unavailable": "Diese Entität ist nicht verfügbar: Ihre Optionen oder Grenzen können nicht gelesen werden. Versuchen Sie es erneut, sobald sie antwortet.",
+        "setting_values": "Geben Sie beide Werte ein.",
+        "setting_not_an_option": "Jeder Wert muss eine der Optionen der Entität sein.",
+        "setting_out_of_range": "Jeder Wert muss eine Zahl zwischen Minimum und Maximum der Entität sein."
       }
     }
   },

@@ -252,6 +252,30 @@ visto…) ha informado durante el plazo. Cada estancia puede fijar su propio pla
 congelado: solo un sensor no disponible pasa la estancia a sus sensores de
 respaldo.
 
+**Ajuste de los detectores según el periodo.** Muchos radares de presencia
+tienen un modo, una sensibilidad o un retardo que conviene de día pero no de
+noche: un modo «presencia» detecta a alguien quieto en el sofá, pero de noche
+mantiene la estancia ocupada durante horas por una persona o una mascota
+dormida. **Cambiar la estancia > Ajuste de los detectores según el periodo** da
+a una entidad `select` o `number` (ninguna, una o varias líneas) un **valor de
+día** y un **valor de noche**, por ejemplo `general_model` de día y
+`basic_detection` de noche. El valor de noche se envía cuando la estancia entra
+en su noche (su hora de acostarse, o el modo sueño), el valor de día cuando
+termina la noche (primera presencia después de la hora de despertar); cada uno
+se reenvía una vez 30 s después, porque muchos de estos ajustes son de solo
+escritura y la entidad muestra el último valor enviado, no el del aparato. El
+formulario solo acepta opciones del `select`, o números dentro de los límites
+del `number`. Un ajuste cambiado a mano se mantiene hasta el siguiente cambio de
+periodo. Al arrancar y tras un reinicio de la integración, el valor del periodo
+actual solo se envía si difiere del último enviado. Una entidad no disponible
+recibe su valor cuando vuelve (aviso en el registro). El sensor **Decisión**
+muestra `sensor_settings`: periodo actual y último cambio (hora y, por entidad,
+`ok`, `failed` o `waiting`). La presencia se sigue calculando con los mismos
+detectores. Atención, la noche empieza a la hora de acostarse: en el salón, una
+persona quieta viendo la televisión después de esa hora ya no se detecta en un
+modo de solo movimiento; si hace falta, dé a esa estancia una hora de acostarse
+más tardía.
+
 Los cambios en los ajustes, las estancias o las lámparas se aplican 2 segundos
 después del último guardado: la integración se reinicia entonces una vez y sus
 entidades quedan brevemente no disponibles. Varios cambios seguidos provocan

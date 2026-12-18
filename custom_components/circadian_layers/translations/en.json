@@ -455,6 +455,7 @@
           "menu_options": {
             "settings": "Room settings",
             "lamps": "Lamps",
+            "sensor_settings": "Sensor settings by period",
             "calibrate": "Calibrate the light sensor"
           }
         },
@@ -585,6 +586,26 @@
             "start_level": "Empty: none. For lamps that do not light up directly at a low level: switched on to a lower brightness, the lamp lights at this level first, without transition, then goes down to its target. Once on, it goes down to its minimum level as usual."
           }
         },
+        "sensor_settings": {
+          "title": "Sensor settings by period",
+          "description": "Presence detectors often have a mode, sensitivity or delay that suits the day but not the night (a sleeper or a pet keeps the room occupied). Each line here gives a select or number entity a day value and a night value, applied when {area} enters night and when it wakes up. Pick a line to change or remove it, or add an entity.",
+          "data": {
+            "entity": "Setting of the room",
+            "setting_entity": "Setting entity"
+          },
+          "data_description": {
+            "setting_entity": "A select or number entity, often a mode or sensitivity of a presence detector."
+          }
+        },
+        "sensor_setting": {
+          "title": "Day and night values",
+          "description": "Values for {entity}. For a number, between {min} and {max}. Applied when the room enters night and wakes up, then sent again once 30 s later (some sensors can't read back their setting).",
+          "data": {
+            "day": "Day value",
+            "night": "Night value",
+            "remove": "Remove this setting"
+          }
+        },
         "calibrate": {
           "title": "Calibrate the light sensor",
           "description": "The assistant takes over the lamps of the room ({lamps}) and measures {sensor} three times: all lamps off, then all at 40 %, then all at 100 %. For each point, enter what a light meter (a phone app is enough) reads next to the sensor. Leave the field empty if you have no light meter: only the background reading of the dark room is then removed. Do it in the evening or with the shutters closed. The lamps go back as they were at the end."
@@ -640,7 +661,12 @@
         "lumens_or_watts": "Enter the light output or the power.",
         "group_conflict": "This light overlaps with {other}, already configured (group and member). Keep only one of them.",
         "no_light": "Choose a light.",
-        "in_another_room": "This light is already attached to another room."
+        "in_another_room": "This light is already attached to another room.",
+        "no_setting": "Choose a setting or an entity.",
+        "setting_unavailable": "This entity is unavailable: its options or limits can't be read. Try again once it answers.",
+        "setting_values": "Enter both values.",
+        "setting_not_an_option": "Each value must be one of the entity's options.",
+        "setting_out_of_range": "Each value must be a number between the entity's minimum and maximum."
       }
     }
   },
