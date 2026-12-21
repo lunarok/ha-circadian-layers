@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 from astral.sun import elevation as solar_elevation
 from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import (
     async_track_point_in_time,
     async_track_point_in_utc_time,
@@ -77,6 +78,7 @@ from .const import (
     CONF_OUTDOOR_LATE_LEVEL,
     CONF_OUTDOOR_LEVEL,
     CONF_OUTDOOR_MODE,
+    CONF_PERIOD_SETTINGS,
     CONF_PREFER_RED,
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
@@ -124,6 +126,7 @@ from .const import (
     PROFILE_STRICT,
     SUBENTRY_ROOM,
 )
+from .engine import anomaly as an
 from .engine import curves, outdoor
 from .engine import daylight as dl
 from .engine.apply import LampCapabilities
@@ -134,16 +137,18 @@ from .engine.defaults import (
     TASK_LAYER_SHARE,
     WAKE_LATEST_DELAY_HOURS,
     Layer,
+    Phase,
     RoomUsage,
 )
 from .engine.distribution import Lamp
 from .engine.illuminance import Conversion, ConversionMode, to_lux
 from .engine.photometry import brightness_to_level, lux_for_lumens
-from .engine.plan import Room, RoomPlan, plan_fixed_level, plan_room
+from .engine.plan import Room, RoomPlan, plan_fixed_level, plan_room, task_stands_in
 from .engine.scenes import TASK_SCENES, Scene
 from .engine.schedule import CircadianClock, circadian_clock
+from .lamps import GROUP_MEMBER_ATTRIBUTES, area_lights, is_hidden, room_lamps
 from .lamps import enabled as lamp_enabled
-from .lamps import room_lamps
+from .period_settings import PeriodSetting, PeriodSettings, parse_settings
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry, ConfigSubentry
@@ -156,6 +161,8 @@ SAVE_DELAY = 5  # seconds
 RISING_PROBE = timedelta(minutes=5)
 IGNORED_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 DAYLIGHT_MAX_AGE = 3600.0
+UNMANAGED_REFRESH = 600.0
+"""Seconds between two readings of the lights of a room's area it does not drive."""
 """Seconds a daylight estimate is used while the lamps keep changing."""
 UNAVAILABLE_LAMP_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 
@@ -198,7 +205,12 @@ class RoomConfig:
     profile: str | None = None
     """The room's own circadian profile (None: the household's)."""
     daylight: bool = DEFAULT_DAYLIGHT
+    stale_after: timedelta | None = timedelta(minutes=DEFAULT_STALE_MIN)
+    """Silence of the room's own sensors (and their devices) before they count as
+    frozen; None: never (only unavailability sends the room to its fallbacks)."""
     """Daylight compensation with the room's own sensor (closed loop)."""
+    period_settings: tuple[PeriodSetting, ...] = ()
+    """Sensor settings with a day and a night value (see ``period_settings``)."""
 
 
 @dataclass
@@ -249,6 +261,8 @@ class RoomState:
     """Where the measured level comes from."""
     fallback_since: datetime | None = None
     """When the room left its first light source (None: it uses it)."""
+    task_on_presence: bool = False
+    """Presence also drives the Task lamps (they stand in for missing Ambient lamps)."""
 
     def _with_manual(self, lamps: tuple[str, ...]) -> RoomState:
         """Return the state listing every manual lamp, partly manual ones included."""
@@ -428,7 +442,13 @@ def _room_config(
         daylight=data.get(CONF_DAYLIGHT) == DAYLIGHT_ON
         if data.get(CONF_DAYLIGHT)
         else bool(household.get(CONF_DAYLIGHT, DEFAULT_DAYLIGHT)),
+        stale_after=_stale_after(room_setting(data, household, CONF_STALE_MIN, DEFAULT_STALE_MIN)),
+        period_settings=parse_settings(data.get(CONF_PERIOD_SETTINGS)),
     )
+
+
+def _stale_after(minutes: float) -> timedelta | None:
+    return timedelta(minutes=minutes) if minutes > 0 else None
 
 
 def build_profiles(options: Mapping[str, Any]) -> dict[str, curves.CircadianProfile]:
@@ -532,8 +552,13 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             for item in options.get(CONF_FALLBACKS, ())
             if item.get(CONF_ENTITY)
         )
-        stale = float(options.get(CONF_STALE_MIN, DEFAULT_STALE_MIN))
-        self.stale_after = timedelta(minutes=stale) if stale > 0 else None
+        self.stale_after = _stale_after(float(options.get(CONF_STALE_MIN, DEFAULT_STALE_MIN)))
+        self._siblings: dict[str, tuple[str, ...]] = {}
+        """Other sensors of the device of each light sensor (they show it is alive)."""
+        self.anomalies: dict[str, an.AnomalyWatch] = {}
+        """Watch of the gap between the measured light and the lamps, by room."""
+        self._unmanaged: dict[str, tuple[float, tuple[str, ...]]] = {}
+        """Lights of each room's area the room does not drive, with when they were listed."""
         self.room_of_lamp = {
             lamp.lamp_id: room_id for room_id, c in self.rooms.items() for lamp in c.room.lamps
         }
@@ -583,6 +608,10 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self._observer = get_astral_observer(hass)
         self.controller: Any = None
         """The light controller, once started (for the diagnostics)."""
+        self.period_settings = PeriodSettings(
+            hass, {room_id: c.period_settings for room_id, c in self.rooms.items()}
+        )
+        """Sensor settings sent when each room enters or leaves the night."""
 
     # --- lifecycle ---------------------------------------------------------
 
@@ -612,6 +641,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 async_track_state_change_event(self.hass, lamps, self._on_lamp)
             )
         self.config_entry.async_on_unload(self._cancel_timers)
+        self.period_settings.async_start()
+        self.config_entry.async_on_unload(self.period_settings.async_stop)
 
     @callback
     def _on_lamp(self, event: Event[EventStateChangedData]) -> None:
@@ -839,6 +870,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 for room, samples in sorted(self.daylight_samples.items())
                 if samples
             },
+            "anomalies": {room: watch.as_dict() for room, watch in sorted(self.anomalies.items())},
+            "period_settings": self.period_settings.snapshot(),
         }
 
     async def async_load(self) -> None:
@@ -877,6 +910,14 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 self.daylight_samples[room] = [dl.Sample.from_dict(item) for item in samples]
             except (KeyError, TypeError, ValueError):
                 _LOGGER.warning("Learned lamp shares of %s could not be read", room)
+        for room, stored in (data.get("anomalies") or {}).items():
+            if room not in self.rooms:
+                continue
+            try:
+                self.anomalies[room] = an.AnomalyWatch.from_dict(stored)
+            except (KeyError, TypeError, ValueError, IndexError):
+                _LOGGER.warning("Light anomaly watch of %s could not be read", room)
+        self.period_settings.restore(data.get("period_settings"))
         if since := moment(data.get("sleep_since")):
             self._sleep_mode = True
             self._sleep_since = since
@@ -1095,7 +1136,13 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         if latest is not None and (now - latest).total_seconds() < dl.SETTLE_SECONDS:
             return  # the lamps are changing: the sensor may not have caught up
         at = now.timestamp()
-        if elevation < dl.LEARN_MAX_ELEVATION and sum(lumens.values()) > 0:
+        watch = self.anomalies.get(room_id)
+        if (
+            elevation < dl.LEARN_MAX_ELEVATION
+            and sum(lumens.values()) > 0
+            # A lamp lit without effect would teach a share of zero.
+            and (watch is None or watch.anomaly is None)
+        ):
             self.set_samples(
                 room_id,
                 dl.add_sample(
@@ -1126,6 +1173,107 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         if found is None:
             return None
         return found.value(now.timestamp(), self.cloud_delay, DAYLIGHT_MAX_AGE)
+
+    # --- measured light vs lamps (anomalies) --------------------------------
+
+    def _unmanaged_lights(self, config: RoomConfig, now: datetime) -> tuple[str, ...]:
+        """Return the visible lights of the room's area that the room does not drive.
+
+        Members of a group the room drives are not counted: they light with it.
+        The list is read again every ``UNMANAGED_REFRESH``.
+        """
+        room_id = config.subentry_id
+        cached = self._unmanaged.get(room_id)
+        if cached is not None and now.timestamp() - cached[0] < UNMANAGED_REFRESH:
+            return cached[1]
+        driven = {lamp.lamp_id for lamp in config.room.lamps}
+        for lamp in list(driven):
+            state = self.hass.states.get(lamp)
+            for attribute in GROUP_MEMBER_ATTRIBUTES:
+                members = state.attributes.get(attribute) if state else None
+                if isinstance(members, list | tuple):
+                    driven |= set(members)
+        lights = tuple(
+            light
+            for light in area_lights(self.hass, config.area_id)
+            if light not in driven and not is_hidden(self.hass, light)
+        )
+        self._unmanaged[room_id] = (now.timestamp(), lights)
+        return lights
+
+    def _anomaly_eligible(self, config: RoomConfig, now: datetime, elevation: float) -> bool:
+        """Return True when the room's own sensor can tell its lamps' light from the rest."""
+        room_id = config.subentry_id
+        reading = self._readings.get(room_id)
+        if (
+            config.outdoor is not None
+            or not config.illuminance_sensor
+            or reading is None
+            or reading.rank != 0
+            or reading.held
+            or elevation >= an.DARK_ELEVATION
+            or room_id in self.calibrating
+            or not self.controls[room_id].automation
+            or not config.room.lamps
+            or not self.learned(room_id)
+        ):
+            return False
+        if self._lit_by_others(config, config.illuminance_sensor, linked=True):
+            return False
+        return not any(
+            (state := self.hass.states.get(light)) is not None and state.state == STATE_ON
+            for light in self._unmanaged_lights(config, now)
+        )
+
+    def _update_anomaly(
+        self, config: RoomConfig, now: datetime, elevation: float, presence: bool
+    ) -> None:
+        """Compare the room's sensor with its lamps; send the switch-off again if needed."""
+        room_id = config.subentry_id
+        if config.outdoor is not None or not config.illuminance_sensor:
+            self.anomalies.pop(room_id, None)
+            return
+        lumens, latest = self._lamp_output(config)
+        on = tuple(
+            lamp.lamp_id
+            for lamp in config.room.lamps
+            if (state := self.hass.states.get(lamp.lamp_id)) is not None and state.state == STATE_ON
+        )
+        eligible = self._anomaly_eligible(config, now, elevation)
+        reading = self._readings.get(room_id)
+        sensor = self.hass.states.get(config.illuminance_sensor)
+        watch = self.anomalies.setdefault(room_id, an.AnomalyWatch())
+        before = (watch.anomaly, watch.lamps)
+        resend = watch.update(
+            an.Inputs(
+                now=now.timestamp(),
+                eligible=eligible,
+                lamps_on=on,
+                lamps_lux=dl.lamps_lux(self.lamp_shares(room_id), lumens) if eligible else 0.0,
+                measured=reading.lux if reading is not None else None,
+                reported_at=sensor.last_reported.timestamp() if sensor is not None else None,
+                lamps_changed_at=latest.timestamp() if latest is not None else None,
+                empty=not presence,
+            )
+        )
+        if resend and self.controller is not None:
+            _LOGGER.info(
+                "%s: light measured with every lamp off, switch-off sent again (%s/%s)",
+                config.title,
+                watch.retries,
+                an.MAX_RETRIES,
+            )
+            self.controller.resend_off(room_id)
+        if (watch.anomaly, watch.lamps) != before:
+            if watch.anomaly:
+                _LOGGER.warning("%s: %s %s", config.title, watch.anomaly, watch.details)
+            self.hass.loop.call_soon(self._check_issues)
+
+    @callback
+    def _check_issues(self) -> None:
+        from .repairs import async_check_issues  # noqa: PLC0415 - avoid an import cycle
+
+        async_check_issues(self.hass, self)
 
     def profile_for(self, config: RoomConfig) -> curves.CircadianProfile:
         """Return the room's circadian profile: its own, else the household's."""
@@ -1206,7 +1354,13 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                     return True
         return False
 
-    def _raw(self, entity: str, conversion: Conversion, now: datetime) -> tuple[bool, float | None]:
+    def _raw(
+        self,
+        entity: str,
+        conversion: Conversion,
+        now: datetime,
+        stale_after: timedelta | None,
+    ) -> tuple[bool, float | None]:
         """Return (usable, raw value) for a source."""
         if not conversion.needs_value:
             return True, None
@@ -1217,9 +1371,47 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             value = float(state.state)
         except ValueError:
             return False, None
-        if self.stale_after is not None and now - state.last_reported > self.stale_after:
-            return False, None  # frozen sensor: it stopped reporting
+        if not self._alive(entity, state.last_reported, now, stale_after):
+            return False, None  # frozen sensor: neither it nor its device reports
         return True, value
+
+    def _alive(
+        self, entity: str, reported: datetime, now: datetime, stale_after: timedelta | None
+    ) -> bool:
+        """Return True while a sensor, or another sensor of its device, reported recently.
+
+        Many presence sensors only send their light level when it changes: in a
+        dark empty room it may stay silent for hours while the device keeps
+        reporting its occupancy, link quality or last seen time.
+        """
+        if stale_after is None or now - reported <= stale_after:
+            return True
+        for sibling in self._device_siblings(entity):
+            state = self.hass.states.get(sibling)
+            if (
+                state is not None
+                and state.state not in IGNORED_STATES
+                and now - state.last_reported <= stale_after
+            ):
+                return True
+        return False
+
+    def _device_siblings(self, entity: str) -> tuple[str, ...]:
+        """Return the other sensors of the entity's device (read once per load)."""
+        if entity not in self._siblings:
+            registry = er.async_get(self.hass)
+            found: tuple[str, ...] = ()
+            entry = registry.async_get(entity)
+            if entry is not None and entry.device_id:
+                found = tuple(
+                    sorted(
+                        other.entity_id
+                        for other in er.async_entries_for_device(registry, entry.device_id)
+                        if other.entity_id != entity and other.domain in ("sensor", "binary_sensor")
+                    )
+                )
+            self._siblings[entity] = found
+        return self._siblings[entity]
 
     def _measure(self, config: RoomConfig, now: datetime, elevation: float) -> Reading | None:
         """Read the first source that answers, converted to lux.
@@ -1234,7 +1426,9 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         sources = self.sources(config)
         reading: Reading | None = None
         for entity, rank, conversion, scale in sources:
-            usable, raw = self._raw(entity, conversion, now)
+            # The room's own sensors follow the room's staleness, the chain the household's.
+            stale = config.stale_after if rank < 2 else self.stale_after
+            usable, raw = self._raw(entity, conversion, now, stale)
             if not usable:
                 continue
             held = False
@@ -1270,6 +1464,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         }
         for config in self.rooms.values():
             self._update_daylight(config, now, elevation)
+            self._update_anomaly(config, now, elevation, presences[config.subentry_id])
         local = dt_util.as_local(now).time()
         outdoors = {
             room_id: self._outdoor_inputs(config, local, elevation, presences[room_id])
@@ -1306,10 +1501,16 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             )
 
         clock = clock_for(self.bedtime)
+        clocks = {
+            room_id: clock_for(config.bedtime) if config.bedtime else clock
+            for room_id, config in self.rooms.items()
+        }
+        for room_id, room_clock in clocks.items():
+            self.period_settings.update(room_id, room_clock.phase is Phase.NIGHT, now)
         rooms = {
             room_id: self._room_state(
                 config,
-                clock_for(config.bedtime) if config.bedtime else clock,
+                clocks[room_id],
                 elevation,
                 presences[room_id],
                 ended=room_id in ended,
@@ -1431,8 +1632,12 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
     ) -> tuple[RoomPlan, Decision] | None:
         """Plan dim ambient light next to an occupied room of the same open space."""
         free = [lamp for lamp in live if lamp.lamp_id not in manual]
+        # Without Ambient lamps, the Task lamps come before the ceiling in the evening.
+        glow_layers = (
+            (Layer.CEILING, Layer.TASK) if task_stands_in(config.room.lamps) else (Layer.CEILING,)
+        )
         lamps = [lamp for lamp in free if lamp.layer is Layer.AMBIENT] or [
-            lamp for lamp in free if lamp.layer in (Layer.CEILING, Layer.AMBIENT)
+            lamp for lamp in free if lamp.layer in glow_layers
         ]
         room = self._intensity_room(config)
         room = replace(room, need_factor=room.need_factor * config.linked_ambient)
@@ -1443,6 +1648,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             sun_rising=self._sun_rising,
             profile=self.profile_for(config),
             lamps=lamps,
+            task_stand_in=True,
         )
         measured = self._illuminance(config)
         dark = decide(
@@ -1494,7 +1700,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         room = self._intensity_room(config)
         daylight = self.daylight(config, now or dt_util.utcnow())
 
-        def plan_for(lamps: list) -> RoomPlan:
+        def plan_for(lamps: list, *, stand_in: bool = False) -> RoomPlan:
             return plan_room(
                 room,
                 clock,
@@ -1504,18 +1710,28 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 lamps=lamps,
                 scene=controls.scene,
                 daylight_lux=daylight,
+                task_stand_in=stand_in,
             )
 
         # Presence never switches task lamps on: they join the plan once someone
-        # switches them on (adopted), or in the scenes that need them.
+        # switches them on (adopted), or in the scenes that need them. In a room
+        # without Ambient lamps they stand in for them along the evening.
         task_scene = controls.scene in TASK_SCENES
+        task_on_presence = task_stands_in(config.room.lamps)
+        task_adopted = any(lamp.layer is Layer.TASK for lamp in live if lamp.lamp_id in adopted)
         plan = plan_for(
             [
                 lamp
                 for lamp in live
                 if lamp.lamp_id not in manual
-                and (lamp.layer is not Layer.TASK or task_scene or lamp.lamp_id in adopted)
-            ]
+                and (
+                    lamp.layer is not Layer.TASK
+                    or task_scene
+                    or task_on_presence
+                    or lamp.lamp_id in adopted
+                )
+            ],
+            stand_in=task_on_presence and not task_scene and not task_adopted,
         )
         adopted_plan = (
             plan_for([lamp for lamp in live if lamp.lamp_id in adopted]) if adopted else None
@@ -1552,4 +1768,5 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             reading=self._readings.get(config.subentry_id),
             fallback_since=self._fallback_since.get(config.subentry_id),
             manual_parts=parts,
+            task_on_presence=task_on_presence,
         )._with_manual(manual_any)

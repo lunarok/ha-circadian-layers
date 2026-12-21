@@ -90,6 +90,16 @@ Presence never switches task lamps on: a desk lamp lights only when someone
 switches it on (it then follows the room's brightness and colour and goes off
 with the room), or in the Work and Cleaning scenes.
 
+One exception: in a room with ceiling and task lamps but no ambient lamp,
+the task lamps stand in for the missing ambient lamps in the evening. Presence
+then lights them too, gently: they get nothing before the evening, then more
+and more of the light as bedtime nears, while the ceiling fades out (for
+example under-cabinet lights taking over from kitchen downlights). They do the
+same in a linked room's dim light and at night without a night light. This
+light stays under the evening limit, even with the moderate profile. In the
+room's decision sensor, `share_from` shows for each lamp the share of the light
+it carries for a layer the room lacks (for example `ambient: 0.4`).
+
 A third profile, **Custom**, uses your own values: the light limit 3 hours
 and 1 hour before bedtime, the coldest white allowed at those two moments, the night
 limits (bedrooms and other rooms), the night colour, and whether task lamps are
@@ -210,6 +220,46 @@ sensor then shows "Linked room lit".
 example AwoX): a colour lights the ring instead of the panel. The lamp option
 **White only** sends them only a colour temperature, held at their warmest, and
 never a colour (nor red at night). It is on by default for known makers.
+
+**LED strips that stay dark when switched on.** Some LED strip controllers do
+not light when they are switched on from off with a transition, at a low level:
+Home Assistant shows them on, at the right brightness, but they stay dark. The
+lamp option **Switch on without transition** sends the command that switches
+the lamp on without any transition, also when it is switched on from an app, a
+button or a voice assistant; the gradual adaptation and the switch-off keep
+theirs. For a lamp that does not light directly at a low level even without
+transition, the **start level** (empty by default) switches it on at that level
+first, then takes it down to its target 1.5 s later. Once on, it goes down to its
+minimum level as usual.
+
+**Sensors that only report changes.** Many presence sensors send their light
+level only when it changes: in a dark empty room they may stay silent for hours
+while working. A light sensor counts as frozen only when neither it nor another
+sensor of the same device (occupancy, last seen…) has reported for the delay.
+Each room can set its own delay (**Light sensor frozen after**, empty: the
+household one); 0 means never frozen: only an unavailable sensor sends the room
+to its fallbacks.
+
+**Sensor settings by period.** Many presence radars have a mode, a
+sensitivity or a delay that suits the day but not the night: a "presence" mode
+keeps someone still on the sofa, but at night it keeps the room occupied for
+hours for a sleeper or a sleeping pet. **Change the room > Sensor settings by
+period** gives a `select` or `number` entity (zero, one or several lines) a
+**day value** and a **night value**, for example `general_model` by day and
+`basic_detection` by night. The night value is sent when the room enters its
+night (its bedtime, or sleep mode), the day value when the night ends (first
+presence after the wake time); each is sent again once 30 s later, because many
+of these settings are write-only and the entity shows the last value sent, not
+what the device holds. The form only accepts options of the `select`, or
+numbers within the limits of the `number`. A setting changed by hand stays until
+the next switch. At start-up and after a restart of the integration, the value of the
+current period is sent only if it differs from the last one sent. An unavailable
+entity gets its value when it comes back (warning in the log). The **Decision**
+sensor shows `sensor_settings`: current period and last switch (time, and per
+entity `ok`, `failed` or `waiting`). Presence is still computed from the same
+detectors. Note that the night starts at bedtime: in a living room, a still
+person watching TV after bedtime is no longer seen in a motion-only mode; give
+that room a later bedtime if needed.
 
 Changes to the settings, rooms or lamps apply 2 seconds after the last one is
 saved: the integration then restarts once, and its entities are briefly
@@ -498,6 +548,23 @@ light sensor unavailable for more than an hour, a lamp unavailable for more than
 24 hours, and a bedtime entity that no longer exists. Each clears by itself once
 fixed; ignore the ones that describe what you want (a room on purpose without
 presence sensor, for example).
+
+**Light measured with the lamps off, or lamps on without effect.** When a room
+has its own light sensor and the integration has learned what each lamp adds to
+it (see *Daylight compensation*), it compares, once the sky is dark, the
+measured light with what the lamps should give. If the room is empty, every lamp
+reports itself off and the sensor still reads well above the light seen before
+(more than 3 times and more than 20 lx, for at least 2 minutes), a lamp of a
+group may have missed the switch-off: it is sent again to every lamp of the
+room, twice at most, a few minutes apart. If the light stays, Repairs shows
+**Light measured with every lamp off**, and nothing more is sent until the room
+is lit again. After a switch-on from dark, a rise far below what the lamps
+should add shows **Lamp on without measurable effect** (try **Switch on without
+transition** on that lamp). Neither check runs in daytime, with a borrowed or
+household sensor, while a lamp of the area that the room does not drive is on,
+or while a linked room or another room lighting the sensor is lit. The
+**Decision** sensor shows `anomaly`, `anomaly_lamps`, `anomaly_details` and
+`switch_off_retries`.
 
 ## References
 

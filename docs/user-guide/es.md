@@ -91,6 +91,18 @@ La presencia nunca enciende las lámparas de Tarea: una lámpara de escritorio
 solo se enciende cuando alguien la enciende (entonces sigue el brillo y el color
 de la estancia y se apaga con ella), o en las escenas Trabajo y Limpieza.
 
+Una excepción: en una estancia con lámparas de Techo y de Tarea pero sin
+lámpara de Ambiente, las lámparas de Tarea sustituyen por la tarde-noche a las de
+Ambiente que faltan. La presencia también las enciende entonces, con suavidad:
+nada antes de la tarde-noche, luego una parte cada vez mayor de la luz a medida
+que se acerca la hora de dormir, mientras el techo se apaga poco a poco (por
+ejemplo, las luces bajo los muebles que toman el relevo de los focos de una
+cocina). Hacen lo mismo con la luz tenue de una estancia vinculada y por la
+noche sin luz nocturna. Esta luz sigue bajo el límite de la tarde-noche, incluso con
+el perfil moderado. En el sensor de decisión de la estancia, `share_from`
+indica para cada lámpara la parte de la luz que lleva por una capa que falta en
+la estancia (por ejemplo `ambient: 0.4`).
+
 Un tercer perfil, **Personalizado**, usa sus propios valores: el límite de luz
 3 horas y 1 hora antes de dormir, el blanco más frío en esos dos momentos, los
 límites nocturnos (dormitorios y otras estancias), el color nocturno y si las
@@ -219,6 +231,50 @@ techo, por ejemplo AwoX): un color enciende el anillo en lugar del panel. La
 opción de lámpara **Solo blanco** solo les envía una temperatura de color,
 limitada a la más cálida, nunca un color (ni rojo de noche). Está activada por
 defecto para los fabricantes conocidos.
+
+**Tiras LED que no se encienden.** Algunos controladores de tira LED no se
+encienden cuando se encienden desde apagado con una transición hacia un nivel
+bajo: Home Assistant los muestra encendidos, con el brillo correcto, pero siguen
+apagados. La opción de lámpara **Encender sin transición** envía la orden que
+enciende la lámpara sin ninguna transición, también cuando se enciende desde una
+aplicación, un botón o un asistente de voz; la adaptación progresiva y el
+apagado conservan la suya. Para una lámpara que no se enciende directamente a
+un nivel bajo ni siquiera sin transición, el **nivel de arranque** (vacío por
+defecto) la enciende primero a ese nivel y la baja a su objetivo 1,5 s después.
+Una vez encendida, baja hasta su nivel mínimo como siempre.
+
+**Sensores que solo informan de cambios.** Muchos sensores de presencia solo
+envían su luminosidad cuando cambia: en una estancia oscura y vacía pueden
+pasar horas sin informar aunque funcionen. Un sensor de luz solo se considera
+congelado si ni él ni otro sensor del mismo dispositivo (ocupación, última vez
+visto…) ha informado durante el plazo. Cada estancia puede fijar su propio plazo
+(**Sensor de luz congelado tras**, vacío: el del hogar); 0 significa nunca
+congelado: solo un sensor no disponible pasa la estancia a sus sensores de
+respaldo.
+
+**Ajuste de los detectores según el periodo.** Muchos radares de presencia
+tienen un modo, una sensibilidad o un retardo que conviene de día pero no de
+noche: un modo «presencia» detecta a alguien quieto en el sofá, pero de noche
+mantiene la estancia ocupada durante horas por una persona o una mascota
+dormida. **Cambiar la estancia > Ajuste de los detectores según el periodo** da
+a una entidad `select` o `number` (ninguna, una o varias líneas) un **valor de
+día** y un **valor de noche**, por ejemplo `general_model` de día y
+`basic_detection` de noche. El valor de noche se envía cuando la estancia entra
+en su noche (su hora de acostarse, o el modo sueño), el valor de día cuando
+termina la noche (primera presencia después de la hora de despertar); cada uno
+se reenvía una vez 30 s después, porque muchos de estos ajustes son de solo
+escritura y la entidad muestra el último valor enviado, no el del aparato. El
+formulario solo acepta opciones del `select`, o números dentro de los límites
+del `number`. Un ajuste cambiado a mano se mantiene hasta el siguiente cambio de
+periodo. Al arrancar y tras un reinicio de la integración, el valor del periodo
+actual solo se envía si difiere del último enviado. Una entidad no disponible
+recibe su valor cuando vuelve (aviso en el registro). El sensor **Decisión**
+muestra `sensor_settings`: periodo actual y último cambio (hora y, por entidad,
+`ok`, `failed` o `waiting`). La presencia se sigue calculando con los mismos
+detectores. Atención, la noche empieza a la hora de acostarse: en el salón, una
+persona quieta viendo la televisión después de esa hora ya no se detecta en un
+modo de solo movimiento; si hace falta, dé a esa estancia una hora de acostarse
+más tardía.
 
 Los cambios en los ajustes, las estancias o las lámparas se aplican 2 segundos
 después del último guardado: la integración se reinicia entonces una vez y sus
@@ -527,6 +583,25 @@ un sensor de luz no disponible desde hace más de una hora, una lámpara no
 disponible desde hace más de 24 horas y una entidad de hora de dormir que ya no
 existe. Cada aviso desaparece solo una vez corregido; ignora los que describen
 lo que quieres (una estancia sin sensor de presencia a propósito, por ejemplo).
+
+**Luz medida con las lámparas apagadas, o lámpara encendida sin efecto.**
+Cuando una estancia tiene su propio sensor de luz y la integración ha aprendido
+lo que cada lámpara le añade (véase *Compensación de la luz del día*), compara,
+con el cielo ya oscuro, la luz medida con la que deberían dar las lámparas. Si
+la estancia está vacía, todas las lámparas indican que están apagadas y el
+sensor sigue midiendo bastante más que la luz vista antes (más de 3 veces y más
+de 20 lx, durante al menos 2 minutos), puede que una lámpara de un grupo no
+recibiera el apagado: se reenvía a todas las lámparas de la estancia, dos veces
+como máximo, con unos minutos de intervalo. Si la luz sigue, Reparaciones
+muestra **Luz medida con todas las lámparas apagadas**, y no se envía nada más
+hasta que la estancia se vuelva a encender. Tras un encendido desde la
+oscuridad, una subida muy inferior a la esperada muestra **Lámpara encendida
+sin efecto medible** (pruebe **Encender sin transición** en esa lámpara).
+Ninguna comprobación se hace de día, con un sensor prestado o del hogar,
+mientras esté encendida una lámpara de la zona que la estancia no controla, ni
+mientras esté encendida una estancia vinculada u otra estancia que ilumine el
+sensor. El sensor **Decisión** muestra `anomaly`, `anomaly_lamps`,
+`anomaly_details` y `switch_off_retries`.
 
 ## Referencias
 

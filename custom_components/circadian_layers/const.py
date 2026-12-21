@@ -26,6 +26,8 @@ CONF_MANUAL_TIMEOUT: Final = "manual_timeout"
 CONF_FALLBACKS: Final = "illuminance_fallbacks"
 CONF_STALE_MIN: Final = "fallback_stale_minutes"
 DEFAULT_STALE_MIN: Final = 30.0
+"""Minutes without news from a light sensor and its device before it counts as frozen
+(household value, optional room override; 0: never frozen, only unavailability counts)."""
 CONF_ENTITY: Final = "entity"
 CONF_MODE: Final = "mode"
 CONF_CLOUD_ATTENUATION: Final = "cloud_attenuation"
@@ -106,6 +108,12 @@ CONF_OUTDOOR_KELVIN: Final = "outdoor_kelvin"
 CONF_OUTDOOR_DARK_LUX: Final = "outdoor_dark_lux"
 CONF_SCHEDULE_FROM: Final = "schedule_from"
 CONF_SCHEDULE_UNTIL: Final = "schedule_until"
+# Sensor settings by period: entity id -> value by day and by night.
+CONF_PERIOD_SETTINGS: Final = "period_settings"
+CONF_SETTING_ENTITY: Final = "setting_entity"
+CONF_DAY_VALUE: Final = "day"
+CONF_NIGHT_VALUE: Final = "night"
+CONF_REMOVE: Final = "remove"
 
 NIGHT_DIM_AMBIENT: Final = "dim_ambient"
 NIGHT_OFF: Final = "off"
@@ -134,6 +142,10 @@ CONF_GAMMA: Final = "gamma"
 CONF_PREFER_RED: Final = "prefer_red"
 CONF_SEPARATE_COMMANDS: Final = "separate_commands"
 CONF_WHITE_ONLY: Final = "white_only"
+CONF_INSTANT_ON: Final = "instant_on"
+"""Switch the lamp on without transition (LED strip controllers that stay dark otherwise)."""
+CONF_START_LEVEL: Final = "start_level"
+"""Level (%) a lamp is switched on at before going down to a lower target (empty: none)."""
 # Was "onoff_threshold" (share of what the layer lacked, 30 %) before 0.13; the
 # old value is ignored on purpose: it let a big on/off lamp go on for a small need.
 CONF_ONOFF_THRESHOLD: Final = "onoff_min_need"
@@ -231,3 +243,8 @@ DAYLIGHT_STATUS_OFF: Final = "off"
 DAYLIGHT_STATUS_NO_SENSOR: Final = "no_own_sensor"
 DAYLIGHT_STATUS_LEARNING: Final = "learning"
 DAYLIGHT_STATUS_ACTIVE: Final = "active"
+
+# Mismatch between the light measured by the room's own sensor and the state of
+# its lamps (decision sensor attribute ``anomaly``, Repairs issue).
+ANOMALY_LAMP_WITHOUT_EFFECT: Final = "lamp_without_effect"
+ANOMALY_LIGHT_WITHOUT_LAMP: Final = "light_without_lamp"

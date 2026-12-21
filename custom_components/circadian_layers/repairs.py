@@ -9,7 +9,9 @@ An ignored suggestion comes back only when the list of new entities changes.
 The configuration checks flag what silently makes a room misbehave: a lamp
 without its output, a room with no lamp or no presence sensor, a light sensor
 that needs calibrating (it does not report lux, or never gets near 0 in a whole
-day), a sensor or lamp that stays unavailable, a missing bedtime entity.
+day), a sensor or lamp that stays unavailable, a missing bedtime entity. The
+gap between the measured light and the lamps (a lamp on without effect, light
+with every lamp off) is reported as soon as the room sees it.
 """
 
 from __future__ import annotations
@@ -32,7 +34,15 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
 from .config_flow import area_entities, entity_device_class, group_conflict
-from .const import CONF_ENABLED, CONF_LUMENS, DOMAIN, PRESENCE_DEVICE_CLASSES, SUBENTRY_ROOM
+from .const import (
+    ANOMALY_LAMP_WITHOUT_EFFECT,
+    ANOMALY_LIGHT_WITHOUT_LAMP,
+    CONF_ENABLED,
+    CONF_LUMENS,
+    DOMAIN,
+    PRESENCE_DEVICE_CLASSES,
+    SUBENTRY_ROOM,
+)
 from .engine.illuminance import Conversion
 from .lamps import enabled, room_lamps
 
@@ -63,6 +73,8 @@ PREFIXES = (
     SENSOR_UNAVAILABLE,
     LAMP_UNAVAILABLE,
     BEDTIME_ENTITY_MISSING,
+    ANOMALY_LAMP_WITHOUT_EFFECT,
+    ANOMALY_LIGHT_WITHOUT_LAMP,
 )
 
 NEAR_DARK_LUX = 5.0
@@ -276,6 +288,25 @@ def config_issues(
                     {"light": _name(hass, lamp), "room": room.title if room else ""},
                 )
             )
+
+    for room_id, watch in sorted(coordinator.anomalies.items()):
+        config = coordinator.rooms.get(room_id)
+        if watch.anomaly is None or config is None:
+            continue
+        issues.append(
+            (
+                f"{watch.anomaly}_{room_id}",
+                watch.anomaly,
+                {
+                    "room": config.title,
+                    "lights": ", ".join(_name(hass, lamp) for lamp in watch.lamps),
+                    "measured": f"{watch.details.get('measured_lux', 0):g}",
+                    "expected": f"{watch.details.get('expected_lux', 0):g}",
+                    "rise": f"{watch.details.get('rise_lux', 0):g}",
+                    "expected_rise": f"{watch.details.get('expected_rise_lux', 0):g}",
+                },
+            )
+        )
 
     if coordinator.bedtime_entity and hass.states.get(coordinator.bedtime_entity) is None:
         issues.append(

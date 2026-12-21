@@ -297,7 +297,7 @@
         },
         "data_description": {
           "illuminance_fallbacks": "Yang paling andal dulu. sun.sun bisa menutup daftar: selalu tersedia.",
-          "fallback_stale_minutes": "Sensor yang tidak melapor selama ini dianggap rusak; sensor berikutnya dipakai sampai ia melapor lagi. 0: tidak pernah."
+          "fallback_stale_minutes": "Sensor dianggap macet jika baik sensor itu maupun sensor lain pada perangkat yang sama (kehadiran, terakhir terlihat…) tidak melapor selama ini; sensor berikutnya dipakai sampai ia melapor lagi. 0: tidak pernah. Setiap ruangan dapat menetapkan batas waktunya sendiri."
         }
       },
       "fallback_sensor": {
@@ -420,7 +420,8 @@
             "morning_level": "Intensitas pagi",
             "day_level": "Intensitas siang",
             "profile": "Profil ruangan",
-            "daylight_compensation": "Kompensasi cahaya siang"
+            "daylight_compensation": "Kompensasi cahaya siang",
+            "fallback_stale_minutes": "Sensor cahaya dianggap macet setelah"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -444,7 +445,8 @@
             "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah.",
-            "daylight_compensation": "Opsional. Menyalakan atau mematikan kompensasi cahaya siang di ruangan ini (memerlukan sensor cahaya milik ruangan). Kosong: pengaturan rumah."
+            "daylight_compensation": "Opsional. Menyalakan atau mematikan kompensasi cahaya siang di ruangan ini (memerlukan sensor cahaya milik ruangan). Kosong: pengaturan rumah.",
+            "fallback_stale_minutes": "Kosong: nilai rumah (sensor cadangan). Sensor hanya dianggap macet jika baik sensor itu maupun sensor lain pada perangkat yang sama (kehadiran, terakhir terlihat…) tidak melapor selama ini. 0: tidak pernah macet, hanya ketidaktersediaan yang memindahkan ruangan ke sensor cadangannya. Berguna untuk sensor kehadiran yang hanya mengirim tingkat cahaya saat berubah."
           }
         },
         "reconfigure": {
@@ -453,6 +455,7 @@
           "menu_options": {
             "settings": "Pengaturan ruangan",
             "lamps": "Lampu",
+            "sensor_settings": "Pengaturan sensor menurut periode",
             "calibrate": "Kalibrasi sensor cahaya"
           }
         },
@@ -481,7 +484,8 @@
             "morning_level": "Intensitas pagi",
             "day_level": "Intensitas siang",
             "profile": "Profil ruangan",
-            "daylight_compensation": "Kompensasi cahaya siang"
+            "daylight_compensation": "Kompensasi cahaya siang",
+            "fallback_stale_minutes": "Sensor cahaya dianggap macet setelah"
           },
           "data_description": {
             "usage": "Menentukan target cahaya bawaan.",
@@ -505,7 +509,8 @@
             "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah.",
-            "daylight_compensation": "Opsional. Menyalakan atau mematikan kompensasi cahaya siang di ruangan ini (memerlukan sensor cahaya milik ruangan). Kosong: pengaturan rumah."
+            "daylight_compensation": "Opsional. Menyalakan atau mematikan kompensasi cahaya siang di ruangan ini (memerlukan sensor cahaya milik ruangan). Kosong: pengaturan rumah.",
+            "fallback_stale_minutes": "Kosong: nilai rumah (sensor cadangan). Sensor hanya dianggap macet jika baik sensor itu maupun sensor lain pada perangkat yang sama (kehadiran, terakhir terlihat…) tidak melapor selama ini. 0: tidak pernah macet, hanya ketidaktersediaan yang memindahkan ruangan ke sensor cadangannya. Berguna untuk sensor kehadiran yang hanya mengirim tingkat cahaya saat berubah."
           }
         },
         "outdoor": {
@@ -559,7 +564,9 @@
             "gamma": "Kurva peredupan",
             "prefer_red": "Merah, bukan putih hangat, di malam hari",
             "separate_commands": "Grup lampu (satu perintah mencapai beberapa lampu)",
-            "white_only": "Hanya putih (warna menyalakan sumber aksen)"
+            "white_only": "Hanya putih (warna menyalakan sumber aksen)",
+            "instant_on": "Nyalakan tanpa transisi",
+            "start_level": "Tingkat awal"
           },
           "data_description": {
             "enabled": "Mati: lampu tetap terpasang ke ruangan tetapi tidak pernah dinyalakan, tidak dibandingkan dengan Adaptive Lighting, dan tidak disarankan lagi.",
@@ -574,7 +581,29 @@
             "gamma": "1 jika fluks mengikuti kecerahan; 2 jika lampu memberi seperempat cahayanya pada setengah kecerahan.",
             "prefer_red": "Untuk lampu berwarna: cahaya merah di malam hari lebih sedikit mengganggu tidur daripada putih sangat hangat.",
             "separate_commands": "Untuk grup lampu (Zigbee2MQTT, deCONZ, grup Home Assistant): kecerahan dan warna dikirim dalam dua perintah berjeda, hanya jika perubahannya jelas terlihat, dan dalam batas grup rumah (lihat Perintah ke lampu). Terdeteksi secara bawaan.",
-            "white_only": "Untuk lampu yang warnanya menyalakan sumber terpisah, seperti cincin RGB di sekitar panel putih lampu langit-langit (misalnya AwoX): lampu hanya menerima suhu warna, dibatasi pada yang paling hangat, tidak pernah warna, agar cahaya utama tetap menyala. Aktif secara bawaan untuk model yang dikenal."
+            "white_only": "Untuk lampu yang warnanya menyalakan sumber terpisah, seperti cincin RGB di sekitar panel putih lampu langit-langit (misalnya AwoX): lampu hanya menerima suhu warna, dibatasi pada yang paling hangat, tidak pernah warna, agar cahaya utama tetap menyala. Aktif secara bawaan untuk model yang dikenal.",
+            "instant_on": "Untuk pengendali strip LED yang tetap gelap saat dinyalakan dari mati dengan transisi, padahal Home Assistant menampilkannya menyala. Hanya perintah yang menyalakan lampu dikirim tanpa transisi (juga dari aplikasi, tombol, atau asisten suara); adaptasi dan pemadaman tetap memakai transisinya.",
+            "start_level": "Kosong: tidak ada. Untuk lampu yang tidak langsung menyala pada tingkat rendah: saat dinyalakan ke kecerahan yang lebih rendah, lampu menyala dulu pada tingkat ini, tanpa transisi, lalu turun ke targetnya. Setelah menyala, lampu turun sampai tingkat minimumnya seperti biasa."
+          }
+        },
+        "sensor_settings": {
+          "title": "Pengaturan sensor menurut periode",
+          "description": "Detektor kehadiran sering punya mode, sensitivitas, atau jeda yang cocok di siang hari tetapi tidak di malam hari (orang tidur atau hewan peliharaan membuat ruangan tetap terisi). Setiap baris memberi entitas select atau number nilai siang dan nilai malam, diterapkan saat {area} masuk malam dan saat bangun. Pilih baris untuk mengubah atau menghapusnya, atau tambahkan entitas.",
+          "data": {
+            "entity": "Pengaturan ruangan",
+            "setting_entity": "Entitas yang diatur"
+          },
+          "data_description": {
+            "setting_entity": "Entitas select atau number, sering kali mode atau sensitivitas detektor kehadiran."
+          }
+        },
+        "sensor_setting": {
+          "title": "Nilai siang dan malam",
+          "description": "Nilai untuk {entity}. Untuk angka, antara {min} dan {max}. Diterapkan saat ruangan masuk malam dan saat bangun, lalu dikirim ulang sekali 30 detik kemudian (beberapa sensor tidak bisa membaca kembali pengaturannya).",
+          "data": {
+            "day": "Nilai siang",
+            "night": "Nilai malam",
+            "remove": "Hapus pengaturan ini"
           }
         },
         "calibrate": {
@@ -632,7 +661,12 @@
         "lumens_or_watts": "Masukkan fluks cahaya atau daya.",
         "group_conflict": "Lampu ini tumpang tindih dengan {other} yang sudah dikonfigurasi (grup dan anggota). Pertahankan salah satu saja.",
         "no_light": "Pilih lampu.",
-        "in_another_room": "Lampu ini sudah terpasang ke ruangan lain."
+        "in_another_room": "Lampu ini sudah terpasang ke ruangan lain.",
+        "no_setting": "Pilih pengaturan atau entitas.",
+        "setting_unavailable": "Entitas ini tidak tersedia: opsi atau batasnya tidak dapat dibaca. Coba lagi setelah entitas merespons.",
+        "setting_values": "Isi kedua nilai.",
+        "setting_not_an_option": "Setiap nilai harus salah satu opsi entitas.",
+        "setting_out_of_range": "Setiap nilai harus berupa angka antara minimum dan maksimum entitas."
       }
     }
   },
@@ -764,6 +798,14 @@
     "bedtime_entity_missing": {
       "title": "Entitas waktu tidur tidak ditemukan",
       "description": "Entitas waktu tidur {entity} tidak ada (lagi): waktu tidur tetap yang dipakai. Pilih entitas lain di opsi integrasi, atau kosongkan kolomnya."
+    },
+    "lamp_without_effect": {
+      "title": "Lampu menyala tanpa efek terukur di {room}",
+      "description": "Setelah {lights} dinyalakan, sensor cahaya {room} naik {rise} lx, bukan sekitar {expected_rise} lx. Lampu bisa melaporkan dirinya menyala padahal tetap gelap (beberapa pengendali strip LED yang dinyalakan dengan transisi). Coba pengaturan lampu \"Nyalakan tanpa transisi\", atau tingkat awal. Pemberitahuan ini hilang pada penyalaan berikutnya yang memberi kenaikan yang diharapkan."
+    },
+    "light_without_lamp": {
+      "title": "Cahaya terukur saat semua lampu mati di {room}",
+      "description": "Semua lampu {room} melaporkan dirinya mati dan ruangan kosong, tetapi sensor cahayanya mengukur {measured} lx, bukan sekitar {expected} lx. Perintah mati sudah dikirim ulang dua kali, tanpa hasil. Lampu dalam grup mungkin tidak menerima perintah, atau sumber cahaya lain menerangi sensor. Periksa lampu-lampu ruangan. Pemberitahuan ini hilang begitu pembacaan turun atau ruangan dinyalakan lagi."
     }
   }
 }

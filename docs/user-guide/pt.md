@@ -90,6 +90,17 @@ A presença nunca liga os candeeiros de Tarefa: um candeeiro de secretária só
 acende quando alguém o liga (segue então o brilho e a cor da divisão e apaga-se
 com ela), ou nas cenas Trabalho e Limpeza.
 
+Uma exceção: numa divisão com candeeiros de Teto e de Tarefa mas sem candeeiro
+de Ambiente, os candeeiros de Tarefa substituem ao fim do dia os de Ambiente em
+falta. A presença também os liga então, com suavidade: nada antes do serão,
+depois uma parte cada vez maior da luz à medida que a hora de deitar se
+aproxima, enquanto o teto se apaga aos poucos (por exemplo, as luzes sob os
+armários que substituem os focos de uma cozinha). Fazem o mesmo na luz suave de
+uma divisão ligada e à noite sem luz de presença. Esta luz fica abaixo do
+limite do serão, mesmo com o perfil moderado. No sensor de decisão da divisão,
+`share_from` indica para cada candeeiro a parte da luz que leva por uma camada
+que falta na divisão (por exemplo `ambient: 0.4`).
+
 Um terceiro perfil, **Personalizado**, usa os seus próprios valores: o limite
 de luz 3 horas e 1 hora antes de dormir, o branco mais frio nesses dois momentos,
 os limites noturnos (quartos e outras divisões), a cor noturna e se as lâmpadas
@@ -216,6 +227,47 @@ teto, por exemplo AwoX): uma cor acende o anel em vez do painel. A opção de
 lâmpada **Só branco** só lhes envia uma temperatura de cor, limitada à mais
 quente, nunca uma cor (nem vermelho à noite). Está ativada por omissão para os
 fabricantes conhecidos.
+
+**Fitas LED que não acendem ao ligar.** Alguns controladores de fita LED não
+acendem quando são ligados a partir de desligado com uma transição para um
+nível baixo: o Home Assistant mostra-os ligados, com o brilho certo, mas
+continuam apagados. A opção de lâmpada **Ligar sem transição** envia o comando
+que liga a lâmpada sem qualquer transição, também quando é ligada a partir de
+uma aplicação, de um botão ou de um assistente de voz; a adaptação progressiva
+e o desligar mantêm a sua. Para uma lâmpada que não acende diretamente num nível
+baixo mesmo sem transição, o **nível de arranque** (vazio por omissão) acende-a
+primeiro nesse nível e baixa-a para o seu alvo 1,5 s depois. Depois de ligada,
+desce até ao seu nível mínimo como habitualmente.
+
+**Sensores que só comunicam alterações.** Muitos sensores de presença só
+enviam a luminosidade quando ela muda: numa divisão escura e vazia podem ficar
+horas sem comunicar, apesar de funcionarem. Um sensor de luz só é considerado
+parado se nem ele nem outro sensor do mesmo dispositivo (ocupação, última
+comunicação…) comunicou durante o prazo. Cada divisão pode definir o seu próprio
+prazo (**Sensor de luz parado após**, vazio: o da casa); 0 significa nunca
+parado: só um sensor indisponível passa a divisão para os sensores de recurso.
+
+**Ajuste dos detetores por período.** Muitos radares de presença têm um
+modo, uma sensibilidade ou um atraso que convém de dia mas não de noite: um
+modo «presença» deteta alguém parado no sofá, mas de noite mantém a divisão
+ocupada durante horas por quem dorme ou por um animal a dormir. **Alterar a
+divisão > Ajuste dos detetores por período** dá a uma entidade `select` ou
+`number` (nenhuma, uma ou várias linhas) um **valor de dia** e um **valor de
+noite**, por exemplo `general_model` de dia e `basic_detection` de noite. O
+valor de noite é enviado quando a divisão entra na sua noite (a sua hora de
+deitar, ou o modo sono), o valor de dia quando a noite acaba (primeira presença
+depois da hora de acordar); cada um é reenviado uma vez 30 s depois, porque
+muitos destes ajustes são só de escrita e a entidade mostra o último valor
+enviado, não o do aparelho. O formulário só aceita opções do `select`, ou
+números dentro dos limites do `number`. Um ajuste alterado à mão mantém-se até à
+mudança seguinte. No arranque e após um reinício da integração, o valor do período atual só é
+enviado se for diferente do último enviado. Uma entidade indisponível recebe o
+seu valor quando volta (aviso no registo). O sensor **Decisão** mostra
+`sensor_settings`: período atual e última mudança (hora e, por entidade, `ok`,
+`failed` ou `waiting`). A presença continua a ser calculada com os mesmos
+detetores. Atenção, a noite começa à hora de deitar: na sala, uma pessoa parada
+a ver televisão depois dessa hora deixa de ser detetada num modo só de
+movimento; se for preciso, dê a essa divisão uma hora de deitar mais tardia.
 
 As alterações às definições, divisões ou lâmpadas aplicam-se 2 segundos após a
 última gravada: a integração reinicia então uma vez e as suas entidades ficam
@@ -515,6 +567,25 @@ indisponível há mais de 24 horas e uma entidade de hora de deitar que já não
 existe. Cada aviso desaparece sozinho depois de corrigido; ignore os que
 descrevem o que pretende (uma divisão de propósito sem sensor de presença, por
 exemplo).
+
+**Luz medida com as lâmpadas desligadas, ou lâmpada ligada sem efeito.**
+Quando uma divisão tem o seu próprio sensor de luz e a integração aprendeu o que
+cada lâmpada lhe acrescenta (ver *Compensação da luz do dia*), compara, com o
+céu já escuro, a luz medida com a que as lâmpadas deveriam dar. Se a divisão
+está vazia, todas as lâmpadas indicam que estão desligadas e o sensor continua a
+medir bastante mais do que a luz vista antes (mais de 3 vezes e mais de 20 lx,
+durante pelo menos 2 minutos), uma lâmpada de um grupo pode ter falhado o
+desligar: este é reenviado a todas as lâmpadas da divisão, no máximo duas
+vezes, com alguns minutos de intervalo. Se a luz continuar, as Reparações
+mostram **Luz medida com todas as lâmpadas desligadas**, e nada mais é enviado
+até a divisão voltar a acender. Depois de um acender a partir do escuro, uma
+subida muito inferior à esperada mostra **Lâmpada ligada sem efeito
+mensurável** (experimente **Ligar sem transição** nessa lâmpada). Nenhuma
+verificação é feita de dia, com um sensor emprestado ou da casa, enquanto uma
+lâmpada da área que a divisão não controla estiver acesa, nem enquanto uma
+divisão ligada ou outra divisão que ilumine o sensor estiver acesa. O sensor
+**Decisão** mostra `anomaly`, `anomaly_lamps`, `anomaly_details` e
+`switch_off_retries`.
 
 ## Referências
 

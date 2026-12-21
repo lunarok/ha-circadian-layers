@@ -92,6 +92,17 @@ La présence n'allume jamais les lampes Tâche : une lampe de bureau s'allume
 seulement quand quelqu'un l'allume (elle suit alors la luminosité et la couleur
 de la pièce et s'éteint avec elle), ou en scènes Travail et Ménage.
 
+Une exception : dans une pièce qui a des lampes Plafond et Tâche mais aucune
+lampe d'Ambiance, les lampes Tâche remplacent les lampes d'Ambiance absentes le
+soir. La présence les allume alors aussi, en douceur : rien avant la soirée,
+puis une part de plus en plus grande de la lumière à l'approche du coucher,
+pendant que le plafond s'efface (par exemple des réglettes sous les meubles qui
+prennent le relais des spots d'une cuisine). Elles font de même pour la lueur
+d'une pièce liée et la nuit sans veilleuse. Cette lumière reste sous la limite
+du soir, même avec le profil modéré. Dans le capteur de décision de la pièce,
+`share_from` indique pour chaque lampe la part de la lumière qu'elle porte pour
+une couche absente de la pièce (par exemple `ambient: 0.4`).
+
 Un troisième profil, **Personnalisé**, utilise vos propres valeurs : la limite
 de lumière 3 heures et 1 heure avant le coucher, le blanc le plus froid à ces deux
 moments, les limites de nuit (chambres et autres pièces), la couleur de nuit, et
@@ -225,6 +236,51 @@ plafonnier, par exemple AwoX) : une couleur allume l'anneau au lieu du panneau.
 L'option de lampe **Blanc uniquement** ne leur envoie qu'une température de
 couleur, limitée à leur plus chaude, jamais une couleur (ni du rouge la nuit).
 Elle est activée par défaut pour les fabricants connus.
+
+**Rubans LED qui restent noirs à l'allumage.** Certains contrôleurs de ruban
+LED ne s'allument pas quand on les allume depuis l'arrêt avec une transition,
+vers un niveau bas : Home Assistant les voit allumés, à la bonne luminosité,
+mais ils restent noirs. L'option de lampe **Allumer sans transition** envoie la
+commande qui allume la lampe sans aucune transition, y compris quand elle est
+allumée depuis une application, un bouton ou un assistant vocal ; l'adaptation
+progressive et l'extinction gardent la leur. Pour une lampe qui ne s'allume pas
+directement à bas niveau même sans transition, le **niveau de démarrage** (vide
+par défaut) l'allume d'abord à ce niveau, puis la descend vers sa cible 1,5 s
+plus tard. Une fois allumée, elle descend jusqu'à son niveau minimum comme
+d'habitude.
+
+**Capteurs qui ne remontent que les changements.** Beaucoup de capteurs de
+présence n'envoient leur luminosité que lorsqu'elle change : dans une pièce
+sombre et vide, ils peuvent rester muets des heures tout en fonctionnant. Un
+capteur de luminosité n'est jugé figé que si ni lui ni un autre capteur du même
+appareil (occupation, dernière apparition…) n'a rien envoyé pendant le délai.
+Chaque pièce peut fixer son propre délai (**Capteur de luminosité figé après**,
+vide : celui du foyer) ; 0 veut dire jamais figé : seul un capteur indisponible
+fait passer la pièce sur ses capteurs de repli.
+
+**Réglage des détecteurs selon la période.** Beaucoup de radars de présence
+ont un mode, une sensibilité ou un délai qui convient le jour mais pas la nuit :
+un mode « présence » garde quelqu'un d'immobile sur le canapé, mais la nuit il
+garde la pièce occupée pendant des heures pour un dormeur ou un animal endormi.
+**Modifier la pièce > Réglage des détecteurs selon la période** donne à une
+entité `select` ou `number` (zéro, une ou plusieurs lignes) une **valeur de
+jour** et une **valeur de nuit**, par exemple `general_model` le jour et
+`basic_detection` la nuit. La valeur de nuit est envoyée quand la pièce entre en
+nuit (son heure de coucher, ou le mode sommeil), la valeur de jour à la fin de la
+nuit (première présence après l'heure de réveil) ; chacune est renvoyée une fois
+30 s plus tard, car beaucoup de ces réglages sont en écriture seule et l'entité
+affiche la dernière valeur envoyée, pas celle de l'appareil. Le formulaire
+n'accepte que des options du `select`, ou des nombres dans les limites du
+`number`. Un réglage modifié à la main reste jusqu'à la bascule suivante. Au
+démarrage et après un redémarrage de l'intégration, la valeur de la période en cours n'est
+envoyée que si elle diffère de la dernière envoyée. Une entité indisponible
+reçoit sa valeur à son retour (avertissement dans le journal). Le capteur
+**Décision** affiche `sensor_settings` : période en cours et dernière bascule
+(heure et, par entité, `ok`, `failed` ou `waiting`). La présence est toujours
+calculée avec les mêmes détecteurs. Attention, la nuit commence à l'heure de
+coucher : au séjour, une personne immobile devant la télévision après cette
+heure n'est plus vue dans un mode « mouvement » ; donnez au besoin une heure de
+coucher plus tardive à cette pièce.
 
 Les modifications des réglages, des pièces ou des lampes s'appliquent
 2 secondes après la dernière enregistrée : l'intégration redémarre alors une
@@ -540,6 +596,25 @@ plus d'une heure, une lampe indisponible depuis plus de 24 heures, et une entit�
 d'heure de coucher qui n'existe plus. Chaque alerte disparaît d'elle-même une
 fois corrigée ; ignorez celles qui décrivent ce que vous voulez (une pièce
 volontairement sans capteur de présence, par exemple).
+
+**Lumière mesurée lampes éteintes, ou lampe allumée sans effet.** Quand une
+pièce a son propre capteur de luminosité et que l'intégration a appris ce que
+chaque lampe y ajoute (voir *Compensation de la lumière du jour*), elle compare,
+une fois le ciel noir, la lumière mesurée à celle que les lampes devraient
+donner. Si la pièce est vide, que toutes les lampes se disent éteintes et que le
+capteur mesure encore nettement plus que la lumière vue auparavant (plus de
+3 fois et plus de 20 lx, pendant au moins 2 minutes), une lampe d'un groupe a pu
+manquer l'extinction : elle est renvoyée à toutes les lampes de la pièce, deux
+fois au plus, à quelques minutes d'intervalle. Si la lumière reste, les
+Réparations affichent **Lumière mesurée toutes lampes éteintes**, et plus rien
+n'est envoyé jusqu'au prochain allumage de la pièce. Après un allumage depuis le
+noir, une hausse très inférieure à ce que les lampes devraient apporter affiche
+**Lampe allumée sans effet mesurable** (essayez **Allumer sans transition** sur
+cette lampe). Aucune de ces vérifications n'a lieu en journée, avec un capteur
+emprunté ou du foyer, quand une lampe de la zone que la pièce ne pilote pas est
+allumée, ni quand une pièce liée ou une autre pièce qui éclaire le capteur est
+allumée. Le capteur **Décision** montre `anomaly`, `anomaly_lamps`,
+`anomaly_details` et `switch_off_retries`.
 
 ## Références
 

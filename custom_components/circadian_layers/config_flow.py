@@ -72,6 +72,7 @@ from .const import (
     CONF_CUSTOM_NIGHT_EDI_OTHER,
     CONF_CUSTOM_NIGHT_KELVIN,
     CONF_CUSTOM_TASK_EXEMPT,
+    CONF_DAY_VALUE,
     CONF_DAYLIGHT,
     CONF_DETECT_OUTSIDE,
     CONF_ENABLED,
@@ -83,6 +84,7 @@ from .const import (
     CONF_HIGHER_NEEDS,
     CONF_ILLUMINANCE_FALLBACK,
     CONF_ILLUMINANCE_SENSOR,
+    CONF_INSTANT_ON,
     CONF_INTERCEPT,
     CONF_LAMP_COUNT,
     CONF_LAMP_KIND,
@@ -99,6 +101,7 @@ from .const import (
     CONF_MAX_KELVIN,
     CONF_MIN_LEVEL,
     CONF_MODE,
+    CONF_NIGHT_VALUE,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
     CONF_ONOFF_THRESHOLD,
@@ -108,15 +111,19 @@ from .const import (
     CONF_OUTDOOR_LATE_LEVEL,
     CONF_OUTDOOR_LEVEL,
     CONF_OUTDOOR_MODE,
+    CONF_PERIOD_SETTINGS,
     CONF_PREFER_RED,
     CONF_PRESENCE_SENSORS,
     CONF_PRIMARY,
     CONF_PROFILE,
+    CONF_REMOVE,
     CONF_SCHEDULE_FROM,
     CONF_SCHEDULE_UNTIL,
     CONF_SEPARATE_COMMANDS,
+    CONF_SETTING_ENTITY,
     CONF_SPLIT_DELAY,
     CONF_STALE_MIN,
+    CONF_START_LEVEL,
     CONF_SURFACE,
     CONF_TRANSMISSION,
     CONF_USAGE,
@@ -190,6 +197,7 @@ from .lamps import (
     room_lamps,
 )
 from .lamps import enabled as lamp_enabled
+from .period_settings import SETTING_DOMAINS
 
 TITLE = "Circadian Layers"
 CONF_METER_LUX = "meter_lux"
@@ -602,6 +610,12 @@ def _suggested(values: dict[str, Any], key: str) -> dict[str, Any] | None:
     return {"suggested_value": value} if value else None
 
 
+def _suggested_number(values: dict[str, Any], key: str) -> dict[str, Any] | None:
+    """Suggest a stored number, 0 included."""
+    value = values.get(key)
+    return None if value is None or value == "" else {"suggested_value": value}
+
+
 def _other_rooms(entry: ConfigEntry, room_id: str | None) -> list[SelectOptionDict]:
     return [
         SelectOptionDict(value=subentry_id, label=subentry.title)
@@ -660,6 +674,10 @@ def _room_schema(
             vol.Required(
                 CONF_USE_GLOBAL_FALLBACK, default=values.get(CONF_USE_GLOBAL_FALLBACK, True)
             ): BooleanSelector(),
+            # Empty: the household's delay; 0: the room's sensor is never taken as frozen.
+            vol.Optional(
+                CONF_STALE_MIN, description=_suggested_number(values, CONF_STALE_MIN)
+            ): _number(min=0, max=1440, step=5, unit="min"),
             vol.Required(
                 CONF_TRANSMISSION,
                 default=values.get(CONF_TRANSMISSION, DEFAULT_TRANSMISSION * 100),
@@ -855,7 +873,7 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         """Change the room's settings or calibrate its light sensor."""
         return self.async_show_menu(
             step_id="reconfigure",
-            menu_options=["settings", "lamps", "calibrate"],
+            menu_options=["settings", "lamps", "sensor_settings", "calibrate"],
             description_placeholders={"area": self._get_reconfigure_subentry().title},
         )
 
@@ -976,6 +994,111 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             description_placeholders={
                 "light": _state_name(self.hass, self._light),
                 "other": getattr(self, "_conflict", ""),
+            },
+        )
+
+    # --- sensor settings by period ------------------------------------------
+
+    _setting: str
+
+    def _period_settings(self) -> dict[str, dict[str, Any]]:
+        return dict(self._get_reconfigure_subentry().data.get(CONF_PERIOD_SETTINGS) or {})
+
+    async def async_step_sensor_settings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Pick a setting of the room to change, or a new entity to add."""
+        subentry = self._get_reconfigure_subentry()
+        settings = self._period_settings()
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            entity = user_input.get(CONF_SETTING_ENTITY) or user_input.get(CONF_ENTITY)
+            if not entity:
+                errors["base"] = "no_setting"
+            elif entity not in settings and self.hass.states.get(entity) is None:
+                errors["base"] = "setting_unavailable"
+            else:
+                self._setting = entity
+                return await self.async_step_sensor_setting()
+        fields: dict[Any, Any] = {}
+        if settings:
+            fields[vol.Optional(CONF_ENTITY)] = SelectSelector(
+                SelectSelectorConfig(
+                    options=[
+                        SelectOptionDict(
+                            value=entity,
+                            label=f"{_state_name(self.hass, entity)} "
+                            f"({values.get(CONF_DAY_VALUE)} / {values.get(CONF_NIGHT_VALUE)})",
+                        )
+                        for entity, values in sorted(settings.items())
+                    ],
+                    mode=SelectSelectorMode.LIST,
+                )
+            )
+        fields[vol.Optional(CONF_SETTING_ENTITY)] = EntitySelector(
+            EntitySelectorConfig(domain=list(SETTING_DOMAINS))
+        )
+        return self.async_show_form(
+            step_id="sensor_settings",
+            data_schema=vol.Schema(fields),
+            errors=errors,
+            description_placeholders={"area": subentry.title},
+        )
+
+    async def async_step_sensor_setting(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Day and night values of one setting, or remove it."""
+        subentry = self._get_reconfigure_subentry()
+        settings = self._period_settings()
+        entity = self._setting
+        state = self.hass.states.get(entity)
+        is_number = entity.startswith("number.")
+        errors: dict[str, str] = {}
+        limits = _number_limits(state) if is_number else None
+        if user_input is not None:
+            if user_input.get(CONF_REMOVE):
+                settings.pop(entity, None)
+                return self.async_update_and_abort(
+                    self._get_entry(),
+                    subentry,
+                    data={**subentry.data, CONF_PERIOD_SETTINGS: settings},
+                )
+            values, error = _validate_setting(entity, state, user_input)
+            if error:
+                errors["base"] = error
+            else:
+                settings[entity] = values
+                return self.async_update_and_abort(
+                    self._get_entry(),
+                    subentry,
+                    data={**subentry.data, CONF_PERIOD_SETTINGS: settings},
+                )
+        current = user_input or settings.get(entity) or {}
+        fields: dict[Any, Any] = {}
+        for key in (CONF_DAY_VALUE, CONF_NIGHT_VALUE):
+            marker = vol.Required(key, description=_suggested_number(current, key))
+            if is_number:
+                fields[marker] = NumberSelector(
+                    NumberSelectorConfig(mode=NumberSelectorMode.BOX, step="any")
+                )
+            else:
+                fields[marker] = SelectSelector(
+                    SelectSelectorConfig(
+                        options=_select_options(state), custom_value=True, sort=False
+                    )
+                )
+        if entity in settings:
+            fields[vol.Optional(CONF_REMOVE, default=False)] = BooleanSelector()
+        low, high = limits or (None, None)
+        return self.async_show_form(
+            step_id="sensor_setting",
+            data_schema=vol.Schema(fields),
+            errors=errors,
+            description_placeholders={
+                "entity": _state_name(self.hass, entity),
+                "min": _plain(low),
+                "max": _plain(high),
             },
         )
 
@@ -1170,6 +1293,60 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             self.hass.async_create_task(self._async_end_calibration())
 
 
+def _plain(value: float | None) -> str:
+    if value is None:
+        return "-"
+    return f"{value:g}"
+
+
+def _select_options(state: Any) -> list[str]:
+    """Options of a select entity (empty when it is unavailable)."""
+    if state is None or state.state == "unavailable":
+        return []
+    return [str(option) for option in state.attributes.get("options") or ()]
+
+
+def _number_limits(state: Any) -> tuple[float, float] | None:
+    """Minimum and maximum of a number entity (None when it is unavailable)."""
+    if state is None or state.state == "unavailable":
+        return None
+    try:
+        return float(state.attributes["min"]), float(state.attributes["max"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _validate_setting(
+    entity: str, state: Any, user_input: dict[str, Any]
+) -> tuple[dict[str, Any], str | None]:
+    """Check both values against the entity: its options, or its limits."""
+    day, night = user_input.get(CONF_DAY_VALUE), user_input.get(CONF_NIGHT_VALUE)
+    if day in (None, "") or night in (None, ""):
+        return {}, "setting_values"
+    if entity.startswith("number."):
+        return _validate_number(state, day, night)
+    options = _select_options(state)
+    if not options:
+        return {}, "setting_unavailable"
+    if str(day) not in options or str(night) not in options:
+        return {}, "setting_not_an_option"
+    return {CONF_DAY_VALUE: str(day), CONF_NIGHT_VALUE: str(night)}, None
+
+
+def _validate_number(state: Any, day: Any, night: Any) -> tuple[dict[str, Any], str | None]:
+    """Both values must be numbers within the entity's minimum and maximum."""
+    limits = _number_limits(state)
+    if limits is None:
+        return {}, "setting_unavailable"
+    try:
+        values = (float(day), float(night))
+    except (TypeError, ValueError):
+        return {}, "setting_out_of_range"
+    if any(not limits[0] <= value <= limits[1] for value in values):
+        return {}, "setting_out_of_range"
+    return {CONF_DAY_VALUE: values[0], CONF_NIGHT_VALUE: values[1]}, None
+
+
 def _state_name(hass: HomeAssistant, entity_id: str) -> str:
     state = hass.states.get(entity_id)
     return state.name if state else entity_id
@@ -1255,6 +1432,13 @@ def _lamp_schema(
             vol.Required(
                 CONF_WHITE_ONLY, default=values.get(CONF_WHITE_ONLY, accent)
             ): BooleanSelector(),
+            vol.Required(
+                CONF_INSTANT_ON, default=values.get(CONF_INSTANT_ON, False)
+            ): BooleanSelector(),
+            # Empty: none (the lamp is switched on straight at its target).
+            vol.Optional(
+                CONF_START_LEVEL, description=_suggested(values, CONF_START_LEVEL)
+            ): _number(min=1, max=100, step=1, unit="%"),
         }
     )
 

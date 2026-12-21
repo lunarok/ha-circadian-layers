@@ -37,6 +37,11 @@
   brightness or colour.
 * Switching on through Home Assistant (see ``interceptor``): the command gets the
   room's brightness and colour before it leaves, so the lamp lights up right.
+* Lamps set to switch on without transition (LED strip controllers that stay dark
+  when they ramp up from off) get none in the command that switches them on;
+  the adaptation and the switch-off keep theirs. A lamp with a start level
+  switched on to a lower brightness lights at its start level first, then goes
+  down to its target once it is on.
 """
 
 from __future__ import annotations
@@ -125,7 +130,7 @@ from .engine.defaults import Layer, Phase
 from .engine.dispatch import Dispatcher, Job
 from .engine.scenes import TASK_SCENES
 from .interceptor import async_setup_interceptor
-from .lamps import separate_commands, white_only_lamps
+from .lamps import instant_on_lamps, separate_commands, start_levels, white_only_lamps
 
 if TYPE_CHECKING:
     from homeassistant.core import State
@@ -141,6 +146,8 @@ OFF_TRANSITION = 2.0
 STAGGER_SPREAD = 45.0
 """Seconds over which the gradual adaptation of the rooms is spread."""
 MIN_SPLIT_WAIT = 0.5
+START_WAIT = 1.5
+"""Seconds a lamp stays at its start level before going down to its target."""
 """Seconds between the brightness and the colour of a group, even without transition."""
 CALL_TIMEOUT = 10.0
 """Seconds a light call may take before the queue moves on."""
@@ -182,6 +189,8 @@ OUTSIDE_GRACE = timedelta(seconds=5)
 """After a transition ends, reports may still come late: wait this long before
 taking a change reported by the lamp itself as someone's doing."""
 PARAMS = "params"
+INSTANT = "_instant"
+"""Marks the fields of a completed switch-on that must leave without transition."""
 INTERCEPT_GRACE = timedelta(seconds=5)
 """A lamp switched on by an intercepted command is not switched on again meanwhile."""
 
@@ -260,6 +269,10 @@ class LightController:
         self._rebounded: set[str] = set()
         entry = coordinator.config_entry
         self._white_only = white_only_lamps(hass, entry)
+        self.instant_on = instant_on_lamps(entry)
+        """Lamps switched on without transition."""
+        self.start_levels = start_levels(entry)
+        """Level (share) each lamp that has one is switched on at, before going lower."""
         options = entry.options
         self.adapt_transition = float(
             options.get(CONF_ADAPT_TRANSITION, DEFAULT_ADAPT_TRANSITION_S)
@@ -288,6 +301,8 @@ class LightController:
         """When each lamp was last switched on by a completed command."""
         self.interceptor_ready = False
         """True once the switch-on commands go through the interceptor."""
+        self._descend: dict[str, LampCommand] = {}
+        """Lamps of a completed switch-on lit at their start level, with their target."""
 
     @callback
     def async_start(self) -> None:
@@ -546,6 +561,8 @@ class LightController:
                 commands[lamp] = fields
         others = [light for light in lights if light not in commands]
         if not commands or (call.service == SERVICE_TOGGLE and others):
+            for lamp in commands:
+                self._descend.pop(lamp, None)
             self.coordinator.async_recompute()  # the controller lights them as before
             return None
         params = {
@@ -559,6 +576,17 @@ class LightController:
             shared.setdefault(tuple(sorted(fields.items())), []).append(lamp)
 
         def completed(fields: dict[str, Any]) -> dict[str, Any]:
+            if fields.pop(INSTANT, False):
+                # Switched on without transition, whatever the caller asked.
+                base = {key: value for key, value in params.items() if key != ATTR_TRANSITION}
+                if nested:
+                    inner = {
+                        key: value
+                        for key, value in params[PARAMS].items()
+                        if key != ATTR_TRANSITION
+                    }
+                    return {**base, PARAMS: {**inner, **fields}}
+                return {**base, **fields}
             if nested:
                 return {**params, PARAMS: {**params[PARAMS], **fields}}
             return {**params, **fields}
@@ -572,11 +600,50 @@ class LightController:
         for lamp in commands:
             self.intercepted[lamp] = now
             self._last_command[lamp] = now
-            self.busy_until[lamp] = now + timedelta(seconds=ON_TRANSITION)
+            self.busy_until[lamp] = now + timedelta(seconds=self._on_transition(lamp))
+            if (target := self._descend.pop(lamp, None)) is not None:
+                self.busy_until[lamp] = now + timedelta(seconds=START_WAIT + ON_TRANSITION)
+                self.hass.loop.call_later(START_WAIT, self._finish_start, lamp, target)
         _LOGGER.debug("Switch-on completed with the room's light: %s", calls)
         return calls
 
-    def _switch_on_fields(self, lamp: str, data: dict[str, Any]) -> dict[str, Any] | None:
+    def _on_transition(self, lamp: str) -> float:
+        """Return the transition of the command that switches a lamp on."""
+        return 0.0 if lamp in self.instant_on else ON_TRANSITION
+
+    def _start_brightness(self, lamp: str, command: LampCommand) -> int | None:
+        """Return the brightness a lamp lights at first when its target is under its start level."""
+        level = self.start_levels.get(lamp)
+        if level is None or not command.on or command.brightness is None:
+            return None
+        start = max(1, round(255 * level))
+        return start if command.brightness < start else None
+
+    @callback
+    def _finish_start(self, lamp: str, target: LampCommand) -> None:
+        """Bring a lamp lit at its start level down to its target."""
+        state = self.hass.states.get(lamp)
+        if state is None or state.state != STATE_ON or lamp not in self.expected:
+            return
+        self._send(lamp, target, state, ON_TRANSITION, priority=True)
+
+    @callback
+    def resend_off(self, room_id: str) -> None:
+        """Send the switch-off again to every lamp of a room that reports itself off.
+
+        Used when the room's sensor still sees light with every lamp off: a lamp of
+        a group may have missed the broadcast, and nobody knows which one.
+        """
+        config = self.coordinator.rooms.get(room_id)
+        if config is None or not self.coordinator.controls[room_id].automation:
+            return
+        for lamp in config.room.lamps:
+            state = self.hass.states.get(lamp.lamp_id)
+            if state is None or state.state in UNREACHABLE or state.state == STATE_ON:
+                continue
+            self._send(lamp.lamp_id, OFF, state, OFF_TRANSITION, priority=True)
+
+    def _switch_on_fields(self, lamp: str, data: dict[str, Any]) -> dict[str, Any] | None:  # noqa: PLR0912
         """Return the brightness and colour to add to a lamp's switch-on, or None."""
         room_id = self.coordinator.room_of_lamp.get(lamp)
         result = self.coordinator.data
@@ -612,7 +679,17 @@ class LightController:
             fields[ATTR_COLOR_TEMP_KELVIN] = target.kelvin
         elif target.xy is not None:
             fields[ATTR_XY_COLOR] = target.xy
-        if fields and ATTR_TRANSITION not in data and _supports_transition(lamp_state):
+        if (start := self._start_brightness(lamp, target)) is not None:
+            # Lit at its start level first; the target follows (``_finish_start``).
+            fields[ATTR_BRIGHTNESS] = start
+            self._descend[lamp] = target
+        else:
+            self._descend.pop(lamp, None)
+        if lamp in self.instant_on or lamp in self._descend:
+            # No transition at all: the caller's own is dropped too (see below).
+            if fields:
+                fields[INSTANT] = True
+        elif fields and ATTR_TRANSITION not in data and _supports_transition(lamp_state):
             fields[ATTR_TRANSITION] = ON_TRANSITION
         return fields or None
 
@@ -687,8 +764,9 @@ class LightController:
             self._switch_off([lamp for lamp in free if lamp.lamp_id not in adopted])
 
         if by_presence:
-            # Presence never switches task lamps on (see the coordinator's plan).
-            task_scene = controls.scene in TASK_SCENES
+            # Presence never switches task lamps on (see the coordinator's plan),
+            # unless they stand in for missing Ambient lamps in the evening.
+            task_scene = controls.scene in TASK_SCENES or state.task_on_presence
             driven = [
                 lamp
                 for lamp in free
@@ -846,7 +924,7 @@ class LightController:
         """Return the stable offset of a room's gradual adaptation, in seconds."""
         return (zlib.crc32(room_id.encode()) % 1000) / 1000 * STAGGER_SPREAD
 
-    def _send(
+    def _send(  # noqa: PLR0912 - start level and split commands
         self,
         lamp: str,
         command: LampCommand,
@@ -873,16 +951,38 @@ class LightController:
         else:
             self._last_off[lamp] = now
         group = lamp in self.groups
-        if not _supports_transition(state):
+        switching_on = command.on and not current_command(state).on
+        if not _supports_transition(state) or (switching_on and lamp in self.instant_on):
             transition = 0.0
         service = SERVICE_TURN_ON if command.on else SERVICE_TURN_OFF
-        calls, transition, split_delay = self._calls(lamp, command, transition, group, current)
-        if transition:
-            for call in calls:
-                call[ATTR_TRANSITION] = transition
+        start = self._start_brightness(lamp, command) if switching_on else None
+        if start is not None:
+            # Lit at its start level without transition, then down to the target.
+            first: dict[str, Any] = {ATTR_ENTITY_ID: lamp, ATTR_BRIGHTNESS: start}
+            if not group:
+                if command.kelvin is not None:
+                    first[ATTR_COLOR_TEMP_KELVIN] = command.kelvin
+                elif command.xy is not None:
+                    first[ATTR_XY_COLOR] = command.xy
+            rest, rest_transition, split = self._calls(
+                lamp, command, ON_TRANSITION if _supports_transition(state) else 0.0, group, None
+            )
+            if rest_transition:
+                for call in rest:
+                    call[ATTR_TRANSITION] = rest_transition
+            job_calls = [(service, first, context, 0.0)] + [
+                (service, call, context, rest_transition) for call in rest
+            ]
+            split_delay = max(START_WAIT, split)
+        else:
+            calls, transition, split_delay = self._calls(lamp, command, transition, group, current)
+            if transition:
+                for call in calls:
+                    call[ATTR_TRANSITION] = transition
+            job_calls = [(service, call, context, transition) for call in calls]
         job = Job(
             lamp=lamp,
-            calls=[(service, call, context, transition) for call in calls],
+            calls=job_calls,
             priority=priority,
             exempt=priority and command.on,
             group=group,
@@ -997,6 +1097,10 @@ class LightController:
                 dt_util.utc_from_timestamp(peak_at).isoformat() if peak_at is not None else None
             ),
             "pending": sorted(self.dispatcher.pending),
+            "instant_on": sorted(self.instant_on),
+            "start_levels_pct": {
+                lamp: round(level * 100) for lamp, level in sorted(self.start_levels.items())
+            },
             "intercept": self.intercept,
             "interceptor_ready": self.interceptor_ready,
             "detect_outside_changes": self.detect_outside,

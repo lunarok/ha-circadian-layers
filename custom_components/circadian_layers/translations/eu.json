@@ -297,7 +297,7 @@
         },
         "data_description": {
           "illuminance_fallbacks": "Lehenik, fidagarriena. sun.sun entitateak itxi dezake zerrenda: beti dago erabilgarri.",
-          "fallback_stale_minutes": "Denbora horretan daturik bidali ez duen sentsorea matxuratutzat hartzen da; hurrengoa erabiltzen da, berriro datuak bidali arte. 0: inoiz ez."
+          "fallback_stale_minutes": "Sentsore bat trabatutzat hartzen da denbora-tarte horretan ez sentsoreak ez gailu bereko beste sentsore batek (presentzia, azken konexioa…) daturik bidali ez badu; hurrengoa erabiltzen da berriro datuak bidali arte. 0: inoiz ez. Gela bakoitzak bere atzerapena ezar dezake."
         }
       },
       "fallback_sensor": {
@@ -420,7 +420,8 @@
             "morning_level": "Goizeko intentsitatea",
             "day_level": "Eguneko intentsitatea",
             "profile": "Gelaren profila",
-            "daylight_compensation": "Eguneko argiaren konpentsazioa"
+            "daylight_compensation": "Eguneko argiaren konpentsazioa",
+            "fallback_stale_minutes": "Argi-sentsorea trabatutzat jotzeko denbora"
           },
           "data_description": {
             "usage": "Argi-xede lehenetsiak ezartzen ditu.",
@@ -444,7 +445,8 @@
             "morning_level": "Aukerakoa. Etxeko goizeko intentsitatea ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "day_level": "Aukerakoa. Etxeko eguneko intentsitatea ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "profile": "Aukerakoa. Gela honek profil zirkadiano hau erabiltzen du, etxekoaren ordez. Hutsik: etxekoa.",
-            "daylight_compensation": "Aukerakoa. Eguneko argiaren konpentsazioa aktibatzen edo desaktibatzen du gela honetan (gelaren argi-sentsore propioa behar du). Hutsik: etxeko ezarpena."
+            "daylight_compensation": "Aukerakoa. Eguneko argiaren konpentsazioa aktibatzen edo desaktibatzen du gela honetan (gelaren argi-sentsore propioa behar du). Hutsik: etxeko ezarpena.",
+            "fallback_stale_minutes": "Hutsik: etxeko balioa (ordezko argi-sentsoreak). Sentsorea trabatutzat hartzen da denbora-tarte horretan ez hark ez gailu bereko beste sentsore batek (presentzia, azken konexioa…) daturik bidali ez badu soilik. 0: inoiz ez da trabatutzat hartzen; sentsorea erabilgarri ez dagoenean soilik erabiltzen dira gelako ordezko sentsoreak. Argitasuna aldatzen denean soilik datuak bidaltzen dituzten presentzia-sentsoreetarako erabilgarria."
           }
         },
         "reconfigure": {
@@ -453,6 +455,7 @@
           "menu_options": {
             "settings": "Gelaren ezarpenak",
             "lamps": "Lanparak",
+            "sensor_settings": "Sentsoreen ezarpenak aldiaren arabera",
             "calibrate": "Kalibratu argi-sentsorea"
           }
         },
@@ -481,7 +484,8 @@
             "morning_level": "Goizeko intentsitatea",
             "day_level": "Eguneko intentsitatea",
             "profile": "Gelaren profila",
-            "daylight_compensation": "Eguneko argiaren konpentsazioa"
+            "daylight_compensation": "Eguneko argiaren konpentsazioa",
+            "fallback_stale_minutes": "Argi-sentsorea trabatutzat jotzeko denbora"
           },
           "data_description": {
             "usage": "Argi-xede lehenetsiak ezartzen ditu.",
@@ -505,7 +509,8 @@
             "morning_level": "Aukerakoa. Etxeko goizeko intentsitatea ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "day_level": "Aukerakoa. Etxeko eguneko intentsitatea ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "profile": "Aukerakoa. Gela honek profil zirkadiano hau erabiltzen du, etxekoaren ordez. Hutsik: etxekoa.",
-            "daylight_compensation": "Aukerakoa. Eguneko argiaren konpentsazioa aktibatzen edo desaktibatzen du gela honetan (gelaren argi-sentsore propioa behar du). Hutsik: etxeko ezarpena."
+            "daylight_compensation": "Aukerakoa. Eguneko argiaren konpentsazioa aktibatzen edo desaktibatzen du gela honetan (gelaren argi-sentsore propioa behar du). Hutsik: etxeko ezarpena.",
+            "fallback_stale_minutes": "Hutsik: etxeko balioa (ordezko argi-sentsoreak). Sentsorea trabatutzat hartzen da denbora-tarte horretan ez hark ez gailu bereko beste sentsore batek (presentzia, azken konexioa…) daturik bidali ez badu soilik. 0: inoiz ez da trabatutzat hartzen; sentsorea erabilgarri ez dagoenean soilik erabiltzen dira gelako ordezko sentsoreak. Argitasuna aldatzen denean soilik datuak bidaltzen dituzten presentzia-sentsoreetarako erabilgarria."
           }
         },
         "outdoor": {
@@ -559,7 +564,9 @@
             "gamma": "Erregulazio-kurba",
             "prefer_red": "Erabili gorria zuri beroaren ordez gauez",
             "separate_commands": "Lanpara-taldea (agindu bat hainbat lanparatara iristen da)",
-            "white_only": "Zuria soilik (koloreak azentu-iturri bat pizten du)"
+            "white_only": "Zuria soilik (koloreak azentu-iturri bat pizten du)",
+            "instant_on": "Piztu trantsiziorik gabe",
+            "start_level": "Hasierako maila"
           },
           "data_description": {
             "enabled": "Desaktibatuta: argia gelari lotuta geratzen da, baina ez da inoiz pizten edo itzaltzen, ez da inoiz Adaptive Lighting-ekin egiaztatzen eta ez da berriro iradokitzen.",
@@ -574,7 +581,29 @@
             "gamma": "1, argi-fluxua distirarekiko proportzionala bada; 2, lanparak argiaren laurdena ematen badu distira erdian dagoenean.",
             "prefer_red": "Koloretako lanparetarako: gauez, argi gorriak zuri oso beroak baino are gutxiago asaldatzen du loa.",
             "separate_commands": "Lanpara-taldeetarako (Zigbee2MQTT, deCONZ, Home Assistant-eko taldeak): distira eta kolorea bi agindu bereizitan bidaltzen dira, aldaketa argi ikusten denean soilik, eta etxeko talde-aginduen kuotaren barruan (ikus Lanparetarako aginduak). Lehenespenez detektatzen da.",
-            "white_only": "Kolorea aparteko iturri batean pizten duten lanparetarako, hala nola sabaiko panel zuri baten inguruko RGB eraztun bat (AwoX, adibidez): lanparak kolore-tenperatura bat soilik jasotzen du, beroenean finkatuta, inoiz ez kolore bat, argi nagusia piztuta egon dadin. Lehenespenez aktibatuta modelo ezagunetan."
+            "white_only": "Kolorea aparteko iturri batean pizten duten lanparetarako, hala nola sabaiko panel zuri baten inguruko RGB eraztun bat (AwoX, adibidez): lanparak kolore-tenperatura bat soilik jasotzen du, beroenean finkatuta, inoiz ez kolore bat, argi nagusia piztuta egon dadin. Lehenespenez aktibatuta modelo ezagunetan.",
+            "instant_on": "Itzalita daudenean trantsizioarekin piztu arren ilun jarraitzen duten LED zerrenden kontrolagailuetarako, Home Assistant-ek piztuta daudela erakusten badu ere. Lanpara pizten duen agindua soilik bidaltzen da trantsiziorik gabe (aplikazio, botoi edo ahots-laguntzaile batetik pizten denean ere); egokitzapenak eta itzaltzeak beren trantsizioak mantentzen dituzte.",
+            "start_level": "Hutsik: bat ere ez. Maila baxuan zuzenean pizten ez diren lanparetarako: distira txikiago batera piztean, lanpara maila honetan pizten da lehenik, trantsiziorik gabe, eta gero bere xederaino jaisten da. Piztuta dagoenean, ohiko gutxieneko mailaraino jaisten da."
+          }
+        },
+        "sensor_settings": {
+          "title": "Sentsoreen ezarpenak aldiaren arabera",
+          "description": "Presentzia-detektagailuek maiz egunerako egokia baina gauerako desegokia den modua, sentsibilitatea edo atzerapena izaten dute (lo dagoen pertsona edo maskota batek gela okupatuta mantentzen du). Hemengo lerro bakoitzak eguneko eta gaueko balio bana ezartzen dio select edo number entitate bati; balioak {area} gaueko aldian sartzean eta esnatzean aplikatzen dira. Aukeratu lerro bat aldatzeko edo kentzeko, edo gehitu entitate bat.",
+          "data": {
+            "entity": "Gelaren ezarpena",
+            "setting_entity": "Egokitu beharreko entitatea"
+          },
+          "data_description": {
+            "setting_entity": "select edo number motako entitate bat, sarritan presentzia-detektagailu baten modua edo sentsibilitatea."
+          }
+        },
+        "sensor_setting": {
+          "title": "Eguneko eta gaueko balioak",
+          "description": "{entity} entitatearen balioak. Zenbaki bat bada, {min} eta {max} artean. Gela gaueko aldian sartzen denean eta esnatzen denean aplikatzen dira, eta 30 s geroago behin berriro bidaltzen dira (sentsore batzuek ez dute beren ezarpena berriro irakurtzeko aukerarik ematen).",
+          "data": {
+            "day": "Eguneko balioa",
+            "night": "Gaueko balioa",
+            "remove": "Kendu ezarpen hau"
           }
         },
         "calibrate": {
@@ -632,7 +661,12 @@
         "lumens_or_watts": "Idatzi argi-fluxua edo potentzia.",
         "group_conflict": "Argi hau dagoeneko konfiguratuta dagoen {other} argiarekin gainjartzen da (taldea eta kidea). Mantendu horietako bat soilik.",
         "no_light": "Aukeratu argi bat.",
-        "in_another_room": "Argi hau dagoeneko beste gela bati lotuta dago."
+        "in_another_room": "Argi hau dagoeneko beste gela bati lotuta dago.",
+        "no_setting": "Aukeratu ezarpen edo entitate bat.",
+        "setting_unavailable": "Entitate hau ez dago erabilgarri: ezin dira haren aukerak edo mugak irakurri. Saiatu berriro erantzuten duenean.",
+        "setting_values": "Sartu bi balioak.",
+        "setting_not_an_option": "Balio bakoitzak entitatearen aukeretako bat izan behar du.",
+        "setting_out_of_range": "Balio bakoitzak entitatearen gutxieneko eta gehieneko balioen arteko zenbaki bat izan behar du."
       }
     }
   },
@@ -764,6 +798,14 @@
     "bedtime_entity_missing": {
       "title": "Ez da aurkitu oheratzeko orduaren entitatea",
       "description": "Oheratzeko orduaren {entity} entitatea ez da existitzen (edo jada ez da existitzen): oheratzeko ordu finkoa erabiltzen da. Aukeratu beste entitate bat integrazioaren aukeretan, edo hustu eremua."
+    },
+    "lamp_without_effect": {
+      "title": "Lanpara piztuta, eragin neurgarririk gabe, {room} gelan",
+      "description": "{lights} piztu ondoren, {room} gelako argi-sentsorearen neurketak {rise} lx egin du gora, espero ziren {expected_rise} lx inguruen ordez. Lanpara batek piztuta dagoela adieraz dezake ilun jarraitu arren (LED zerrenda batzuen kontrolagailuek hala egiten dute trantsizioarekin piztean). Probatu «Piztu trantsiziorik gabe» lanpara-ezarpena edo hasierako maila bat. Abisu hau espero den igoera gertatzen den hurrengo piztean desagertuko da."
+    },
+    "light_without_lamp": {
+      "title": "Argia neurtu da, {room} gelako lanpara guztiak itzalita egon arren",
+      "description": "{room} gelako lanpara guztiek itzalita daudela adierazten dute eta gela hutsik dago, baina argi-sentsoreak {measured} lx neurtzen ditu, espero ziren {expected} lx inguruen ordez. Itzaltzeko agindua beste bi aldiz bidali da, eraginik gabe. Baliteke talde bateko lanpara batek agindua jaso ez izana edo beste argi-iturri batek sentsorea argiztatzea. Egiaztatu gelako lanparak. Abisu hau neurketa jaisten denean edo gela berriro argiztatzen denean desagertuko da."
     }
   }
 }

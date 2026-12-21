@@ -96,6 +96,18 @@ norbaitek pizten duenean soilik pizten da (orduan gelaren distirari eta
 koloreari jarraitzen die, eta gelarekin batera itzaltzen da), edo Lana eta
 Garbiketa eszenetan.
 
+Salbuespen bat dago: sabaiko eta ataza-lanparak dituen baina giro-lanpararik
+ez duen gela batean, ataza-lanparek falta diren giro-lanparak ordezten dituzte
+arratsean. Orduan, presentziak haiek ere pizten ditu, leunki: arratsa baino
+lehen ez dute argi-kuotarik jasotzen, eta oheratzeko ordua hurbildu ahala gero
+eta argi gehiago ematen dute, sabaiko argia itzaltzen doan bitartean (adibidez,
+sukaldeko armairuen azpiko argiek sabaiko fokuak ordezten dituzte). Gauza bera
+egiten dute lotutako gelaren argi apalean eta gauez, gau-argirik ez badago.
+Argi hori arratseko mugatik behera mantentzen da, baita profil neurrizkoarekin
+ere. Gelako Erabakia sentsorean, `share_from` atributuak lanpara bakoitzak
+gelan falta den geruza baten ordez ematen duen argiaren zatia erakusten du
+(adibidez, `ambient: 0.4`).
+
 Hirugarren profilak, **Pertsonalizatua**, zure balioak erabiltzen ditu:
 argi-muga oheratu baino 3 ordu eta 1 ordu lehenago, bi une horietan onartutako
 zuri hotzena, gaueko mugak (logelak eta beste gelak), gaueko kolorea, eta
@@ -236,6 +248,54 @@ bat, adibidez AwoX): kolore batek eraztuna pizten du, panela piztu beharrean.
 **Zuria soilik** lanpara-aukerak kolore-tenperatura bat soilik bidaltzen die,
 beroenean finkatuta, eta inoiz ez kolore bat (ezta gorria ere gauez).
 Lehenespenez aktibatuta dago fabrikatzaile ezagunentzat.
+
+**Piztuta egon arren ilun jarraitzen duten LED zerrendak.** LED zerrenda
+batzuen kontrolagailuek ez dute argirik ematen itzalita daudenean maila baxuan
+eta trantsizioarekin pizten badira: Home Assistant-ek piztuta daudela erakusten
+du, dagokien distirarekin, baina ilun jarraitzen dute. **Piztu trantsiziorik
+gabe** lanpara-aukerak lanpara pizteko agindua trantsiziorik gabe bidaltzen du,
+baita aplikazio batetik, botoi batetik edo ahots-laguntzaile batetik pizten
+denean ere; egokitzapen progresiboak eta itzaltzeak beren trantsizioak
+mantentzen dituzte. Trantsiziorik gabe ere maila baxuan zuzenean pizten ez
+den lanpara baterako, **hasierako mailak** (hutsik lehenespenez) lehenik maila
+horretan pizten du lanpara, eta 1,5 s geroago bere xederaino jaisten du.
+Piztuta dagoenean, ohiko gutxieneko mailaraino jaisten da.
+
+**Aldaketak soilik jakinarazten dituzten sentsoreak.** Presentzia-sentsore
+askok argitasun-maila aldatzen denean soilik bidaltzen dute: gela ilun eta
+huts batean orduak eman ditzakete daturik bidali gabe, ondo funtzionatzen ari
+diren arren. Argi-sentsore bat trabatutzat hartzen da denbora-tarte horretan
+ez hark ez gailu bereko beste sentsore batek (okupazioa, azken konexioa…)
+daturik bidali ez badu soilik. Gela bakoitzak bere atzerapena ezar dezake
+(**Argi-sentsorea trabatutzat jotzeko denbora**, hutsik: etxekoa); 0 balioak
+esan nahi du inoiz ez dela trabatutzat hartzen: erabilgarri ez dagoen
+sentsore batek soilik eragiten du gelak ordezko sentsoreak erabiltzea.
+
+**Sentsoreen ezarpenak aldiaren arabera.** Presentzia-radar askok egunerako
+egokia baina gauerako desegokia den modua, sentsibilitatea edo atzerapena dute:
+«presentzia» moduak sofan geldi dagoen pertsona bat detektatuta mantentzen
+du, baina gauez gela okupatuta mantentzen du orduz, lo dagoen pertsona edo
+maskota baten ondorioz. **Aldatu gela > Sentsoreen ezarpenak aldiaren arabera**
+aukerak `select` edo `number` entitate bati (zero, bat edo hainbat lerro)
+**eguneko balioa** eta **gaueko balioa** ezartzen dizkio, adibidez
+`general_model` egunez eta `basic_detection` gauez. Gaueko balioa gela gaueko
+aldian sartzean bidaltzen da (oheratzeko orduan edo lo moduan); eguneko
+balioa, gaua amaitzean (esnatzeko orduaren osteko lehen presentzian). Biak
+30 s geroago behin berriro bidaltzen dira, ezarpen horietako asko idatzi
+baino ezin direlako egin, eta entitateak azken bidalitako balioa erakusten
+duelako, ez gailuak benetan duena. Inprimakiak `select` entitatearen aukerak
+edo `number` entitatearen mugen arteko zenbakiak soilik onartzen ditu. Eskuz
+aldatutako ezarpena hurrengo aldaketa arte mantentzen da. Abiaraztean eta
+integrazioa berrabiarazi ondoren, uneko aldiaren balioa azken bidalitakoaren
+desberdina bada soilik bidaltzen da. Erabilgarri ez dagoen entitateak berriro
+erabilgarri dagoenean jasotzen du balioa (abisua erregistroan). **Erabakia**
+sentsoreak `sensor_settings` erakusten du: uneko aldia eta azken aldaketa
+(ordua eta entitate bakoitzeko `ok`, `failed` edo `waiting`). Presentzia
+detektagailu berberekin kalkulatzen da oraindik. Kontuan izan gaua oheratzeko
+orduan hasten dela: egongelan oheratzeko orduaren ondoren telebista geldi
+ikusten duen pertsona bat ez da detektatuko mugimendua soilik detektatzen
+duen moduan; beharrezkoa bada, ezarri gela horretarako oheratzeko ordu
+berantiarragoa.
 
 Ezarpenetan, geletan edo lanparetan egindako aldaketak azkena gorde eta 2
 segundora aplikatzen dira: orduan, integrazioa behin berrabiarazten da, eta
@@ -565,6 +625,28 @@ lanpara bat, eta jada existitzen ez den oheratzeko orduaren entitate bat.
 Bakoitza bere kabuz desagertzen da konpondu ondoren; ez egin kasurik nahi
 duzuna deskribatzen dutenei (adibidez, nahita presentzia-sentsorerik gabe
 dagoen gela bat).
+
+**Argia neurtzea lanparak itzalita, edo lanparak piztuta egotea eraginik
+gabe.** Gela batek bere argi-sentsorea badu eta integrazioak lanpara
+bakoitzak sentsoreari zenbat argi gehitzen dion ikasi badu (ikus *Eguneko
+argiaren konpentsazioa*), zerua ilun dagoenean neurtutako argia eta lanparek
+eman beharko luketena alderatzen ditu. Gela hutsik badago, lanpara guztiek
+itzalita daudela adierazten badute eta sentsorearen neurketak aurreko
+argitasuna nabarmen gainditzen badu (3 aldiz baino gehiago eta 20 lx baino
+gehiago, gutxienez 2 minutuz), baliteke talde bateko lanpara batek
+itzaltzeko agindua jaso ez izana: gelako lanpara guztiei berriro bidaltzen
+zaie agindua, gehienez bi aldiz, minutu batzuetako tartearekin. Argiak
+jarraitzen badu, Konponketak atalak **Argia neurtu da, lanpara guztiak
+itzalita egon arren** abisua erakusten du, eta ez da agindu gehiagorik
+bidaltzen gela berriro argiztatu arte. Ilunpetik piztu ondoren, igoera
+lanparek gehitu beharko luketena baino askoz txikiagoa bada, **Lanpara piztuta,
+eragin neurgarririk gabe** abisua agertzen da (probatu **Piztu trantsiziorik
+gabe** lanpara horretan). Bi egiaztapenak ez dira egiten egunez, mailegatutako
+edo etxeko sentsore bat erabiltzen denean, gelak kontrolatzen ez duen
+eremuko lanpara bat piztuta dagoenean, edo lotutako gela bat nahiz sentsorea
+argiztatzen duen beste gela bat argiztatuta dagoenean. **Erabakia** sentsoreak
+`anomaly`, `anomaly_lamps`, `anomaly_details` eta `switch_off_retries`
+erakusten ditu.
 
 ## Erreferentziak
 

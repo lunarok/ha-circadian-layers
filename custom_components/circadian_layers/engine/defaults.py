@@ -205,6 +205,14 @@ LAYER_FALLBACK: dict[Layer, tuple[Layer, ...]] = {
     Layer.TASK: (Layer.AMBIENT, Layer.CEILING),
     Layer.NIGHT: (Layer.AMBIENT, Layer.TASK, Layer.CEILING),
 }
+# Fallback order for the evening part of a share (see ``evening_factor``): the
+# light moves down in the evening, so a room without Ambient lamps passes the
+# Ambient share to its Task lamps before its Ceiling lamps. The share moves
+# from one order to the other along the evening ramp, without a jump.
+LAYER_EVENING_FALLBACK: dict[Layer, tuple[Layer, ...]] = {
+    **LAYER_FALLBACK,
+    Layer.AMBIENT: (Layer.TASK, Layer.CEILING),
+}
 
 # --- Photometry ---------------------------------------------------------------
 # PROVISIONAL. Utilisation factor: share of emitted lumens reaching the floor.

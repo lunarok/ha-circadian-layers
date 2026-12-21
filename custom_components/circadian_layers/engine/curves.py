@@ -265,21 +265,29 @@ def apply_edi_cap(
     edi_cap: float | None,
     *,
     task_exempt: bool,
+    task_own_share: float = 1.0,
 ) -> CappedLux:
     """Scale down layers so that the melanopic EDI at the eye stays under ``edi_cap``.
 
     The estimate uses the conservative M-DER and each layer's vertical factor.
     When ``task_exempt`` is set, the Task layer keeps its lux and the cap applies
     to the other layers only (their own contribution must stay under the cap).
+    ``task_own_share`` (0-1) is the part of the Task lux that is the room's own
+    task light: only that part is exempt. The rest stands in for other layers
+    (for example the Ambient share of a room without Ambient lamps) and stays
+    under the cap like the light it replaces.
     """
     mder = melanopic_der(cct_kelvin, conservative=True)
-    exempt = frozenset({Layer.TASK}) if task_exempt else frozenset()
     lux = dict(layer_lux)
+    exempt_lux: dict[Layer, float] = {}
+    if task_exempt and lux.get(Layer.TASK, 0.0) > 0:
+        own = max(0.0, min(1.0, task_own_share))
+        exempt_lux[Layer.TASK] = lux[Layer.TASK] * own
 
     def contribution(layers: Mapping[Layer, float]) -> float:
         return sum(v * LAYER_VERTICAL_FACTOR[k] * mder for k, v in layers.items())
 
-    capped_part = {k: v for k, v in lux.items() if k not in exempt}
+    capped_part = {k: v - exempt_lux.get(k, 0.0) for k, v in lux.items()}
     edi_capped_part = contribution(capped_part)
     scale = 1.0
     if edi_cap is not None and edi_capped_part > edi_cap > 0:
@@ -287,11 +295,11 @@ def apply_edi_cap(
     elif edi_cap is not None and edi_cap <= 0:
         scale = 0.0
     for layer, value in capped_part.items():
-        lux[layer] = value * scale
+        lux[layer] = exempt_lux.get(layer, 0.0) + value * scale
     return CappedLux(
         layer_lux=lux,
         edi=contribution(lux),
         capped=scale < 1.0,
         scale=scale,
-        exempt_layers=exempt,
+        exempt_layers=frozenset(k for k, v in exempt_lux.items() if v > 0),
     )

@@ -92,6 +92,18 @@ Anwesenheit schaltet Arbeitslicht-Lampen nie ein: Eine Schreibtischlampe
 leuchtet nur, wenn jemand sie einschaltet (sie folgt dann Helligkeit und Farbe
 des Raums und geht mit ihm aus), oder in den Szenen Arbeiten und Putzen.
 
+Eine Ausnahme: In einem Raum mit Decken- und Arbeitslicht-Lampen, aber ohne
+Ambiente-Lampe, vertreten die Arbeitslicht-Lampen abends die fehlenden
+Ambiente-Lampen. Anwesenheit schaltet sie dann ebenfalls ein, sanft: vor dem
+Abend gar nicht, dann mit einem immer größeren Teil des Lichts, je näher die
+Schlafenszeit rückt, während die Decke ausblendet (zum Beispiel
+Unterbauleuchten, die die Einbaustrahler einer Küche ablösen). Dasselbe gilt
+für das gedämpfte Licht eines verbundenen Raums und nachts ohne Nachtlicht.
+Dieses Licht bleibt unter der Abendgrenze, auch im moderaten Profil. Im
+Entscheidungssensor des Raums zeigt `share_from` für jede Lampe den Anteil des
+Lichts, den sie für eine im Raum fehlende Ebene trägt (zum Beispiel
+`ambient: 0.4`).
+
 Ein drittes Profil, **Benutzerdefiniert**, verwendet Ihre eigenen Werte: die
 Lichtgrenze 3 Stunden und 1 Stunde vor Schlafenszeit, das kälteste Weiß zu diesen
 beiden Zeitpunkten, die Nachtgrenzen (Schlafzimmer und andere Räume), die
@@ -220,6 +232,52 @@ AwoX): Eine Farbe schaltet den Ring statt des Panels. Die Lampenoption **Nur
 Weiß** sendet ihnen nur eine Farbtemperatur, begrenzt auf ihre wärmste, nie eine
 Farbe (auch kein Rot in der Nacht). Für bekannte Hersteller ist sie
 standardmäßig aktiv.
+
+**LED-Streifen, die beim Einschalten dunkel bleiben.** Manche
+LED-Streifen-Controller leuchten nicht, wenn sie aus dem ausgeschalteten Zustand
+mit Übergang auf eine niedrige Stufe eingeschaltet werden: Home Assistant zeigt
+sie eingeschaltet, mit der richtigen Helligkeit, aber sie bleiben dunkel. Die
+Lampenoption **Ohne Übergang einschalten** sendet den Einschaltbefehl ohne
+jeden Übergang, auch beim Einschalten über eine App, einen Taster oder einen
+Sprachassistenten; die schrittweise Anpassung und das Ausschalten behalten
+ihren. Für eine Lampe, die selbst ohne Übergang nicht direkt auf niedriger
+Stufe angeht, schaltet die **Startstufe** (standardmäßig leer) sie zuerst auf
+diese Stufe und senkt sie 1,5 s später auf ihr Ziel. Einmal an, sinkt sie wie
+gewohnt bis zu ihrer Mindeststufe.
+
+**Sensoren, die nur Änderungen melden.** Viele Präsenzsensoren senden ihre
+Helligkeit nur, wenn sie sich ändert: In einem dunklen, leeren Raum können sie
+stundenlang schweigen und trotzdem funktionieren. Ein Lichtsensor gilt nur als
+eingefroren, wenn weder er noch ein anderer Sensor desselben Geräts (Belegung,
+zuletzt gesehen…) innerhalb der Frist etwas gemeldet hat. Jeder Raum kann eine
+eigene Frist setzen (**Lichtsensor eingefroren nach**, leer: die des Haushalts);
+0 heißt nie eingefroren: Nur ein nicht verfügbarer Sensor schaltet den Raum auf
+seine Ersatzsensoren.
+
+**Sensoreinstellungen nach Tageszeit.** Viele Präsenzradare haben einen
+Modus, eine Empfindlichkeit oder eine Verzögerung, die tagsüber passt, nachts
+aber nicht: Ein „Präsenz“-Modus erkennt jemanden, der still auf dem Sofa sitzt,
+hält nachts aber den Raum stundenlang belegt, wegen eines Schlafenden oder
+eines schlafenden Haustiers. **Raum ändern > Sensoreinstellungen nach
+Tageszeit** gibt einer `select`- oder `number`-Entität (keine, eine oder
+mehrere Zeilen) einen **Tagwert** und einen **Nachtwert**, zum Beispiel
+`general_model` tagsüber und `basic_detection` nachts. Der Nachtwert wird
+gesendet, wenn der Raum in seine Nacht wechselt (seine Schlafenszeit oder der
+Schlafmodus), der Tagwert, wenn die Nacht endet (erste Präsenz nach der
+Aufwachzeit); jeder wird 30 s später einmal erneut gesendet, weil viele dieser
+Einstellungen nur schreibbar sind und die Entität den zuletzt gesendeten Wert
+zeigt, nicht den des Geräts. Das Formular akzeptiert nur Optionen des `select`
+oder Zahlen innerhalb der Grenzen des `number`. Eine von Hand geänderte
+Einstellung bleibt bis zum nächsten Wechsel. Beim Start und nach einem Neustart der
+Integration wird der Wert des aktuellen Zeitraums nur gesendet, wenn er vom
+zuletzt gesendeten abweicht. Eine nicht verfügbare Entität erhält ihren Wert,
+sobald sie zurück ist (Warnung im Protokoll). Der Sensor **Entscheidung** zeigt
+`sensor_settings`: aktueller Zeitraum und letzter Wechsel (Zeit und je Entität
+`ok`, `failed` oder `waiting`). Die Präsenz wird weiter aus denselben Meldern
+berechnet. Achtung, die Nacht beginnt zur Schlafenszeit: Im Wohnzimmer wird
+jemand, der nach dieser Zeit still fernsieht, in einem reinen Bewegungsmodus
+nicht mehr erkannt; geben Sie diesem Raum bei Bedarf eine spätere
+Schlafenszeit.
 
 Änderungen an Einstellungen, Räumen oder Lampen gelten 2 Sekunden nach der
 letzten gespeicherten: Die Integration startet dann einmal neu, und ihre
@@ -534,6 +592,25 @@ verfügbar ist, eine Lampe, die seit mehr als 24 Stunden nicht verfügbar ist, u
 eine Schlafenszeit-Entität, die es nicht mehr gibt. Jede Meldung verschwindet
 von selbst, sobald sie behoben ist; ignorieren Sie die, die Gewolltes
 beschreiben (etwa einen Raum absichtlich ohne Präsenzsensor).
+
+**Licht bei ausgeschalteten Lampen, oder Lampe ohne Wirkung.** Hat ein Raum
+einen eigenen Lichtsensor und hat die Integration gelernt, was jede Lampe dort
+beiträgt (siehe *Tageslichtausgleich*), vergleicht sie bei dunklem Himmel das
+gemessene Licht mit dem, was die Lampen liefern sollten. Ist der Raum leer,
+melden sich alle Lampen als ausgeschaltet und misst der Sensor trotzdem deutlich
+mehr als das zuvor gesehene Licht (mehr als das 3-Fache und mehr als 20 lx,
+mindestens 2 Minuten lang), hat eine Lampe einer Gruppe das Ausschalten
+vielleicht verpasst: Es wird an alle Lampen des Raums erneut gesendet, höchstens
+zweimal, einige Minuten auseinander. Bleibt das Licht, zeigen die Reparaturen
+**Licht gemessen, obwohl alle Lampen aus sind**, und nichts wird mehr gesendet,
+bis der Raum wieder eingeschaltet wird. Nach einem Einschalten aus dem Dunkeln
+zeigt ein Anstieg weit unter dem erwarteten **Lampe ohne messbare Wirkung
+eingeschaltet** (versuchen Sie **Ohne Übergang einschalten** für diese Lampe).
+Keine der Prüfungen läuft tagsüber, mit einem geliehenen oder Haushaltssensor,
+solange eine Lampe des Bereichs an ist, die der Raum nicht steuert, oder
+solange ein verbundener Raum oder ein anderer Raum, der den Sensor beleuchtet,
+an ist. Der Sensor **Entscheidung** zeigt `anomaly`, `anomaly_lamps`,
+`anomaly_details` und `switch_off_retries`.
 
 ## Quellen
 

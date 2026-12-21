@@ -202,6 +202,7 @@ class DecisionSensor(RoomEntity, SensorEntity):
         reading = state.reading
         settings = state.plan.distribution.settings
         shares = self.coordinator.lamp_shares(self.room_id)
+        watch = self.coordinator.anomalies.get(self.room_id)
         lamps = {
             lamp.lamp_id: {
                 "layer": lamp.layer.value,
@@ -212,6 +213,11 @@ class DecisionSensor(RoomEntity, SensorEntity):
                 else 0,
                 # Lux the lamp adds at the room's sensor, per 1000 lm (learned or estimated).
                 "sensor_lux_per_1000_lm": round(shares.get(lamp.lamp_id, 0.0) * 1000, 2),
+                # Shares of the room's light the lamp's layer carries for absent layers.
+                "share_from": {
+                    origin.value: round(share, 3)
+                    for origin, share in state.plan.share_from(lamp.layer).items()
+                },
             }
             for lamp in self.room.room.lamps
         }
@@ -248,5 +254,18 @@ class DecisionSensor(RoomEntity, SensorEntity):
             "adaptation": self.coordinator.controls[self.room_id].adapt,
             "unavailable_lamps": list(state.unavailable_lamps),
             "adopted_lamps": list(state.adopted_lamps),
+            # Gap between the measured light and the lamps (lamp_without_effect,
+            # light_without_lamp), the lamps concerned and the switch-offs sent again.
+            "anomaly": watch.anomaly if watch else None,
+            "anomaly_lamps": list(watch.lamps) if watch else [],
+            "anomaly_details": dict(watch.details) if watch and watch.anomaly else {},
+            "switch_off_retries": watch.retries if watch else 0,
+            # Sensor settings by period: current period and last switch (time, result).
+            "sensor_settings": {
+                "period": self.coordinator.period_settings.period_of(self.room_id),
+                "last_switch": self.coordinator.period_settings.last_switch.get(self.room_id),
+            }
+            if self.room.period_settings
+            else None,
             "lamps": lamps,
         }
