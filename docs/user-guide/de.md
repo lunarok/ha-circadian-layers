@@ -336,7 +336,8 @@ Haushaltsentitäten: **Schlafmodus** (überall Nacht), **Pause bei Abwesenheit**
 und **Zirkadiane Phase**, deren Attribute die Stunden bis zur Schlafenszeit, die
 Sonnenhöhe und die Anteile der Ebenen zeigen.
 
-Die Werte werden gerundet (1 lx, 10 K, 10 lm) und nur veröffentlicht, wenn sie
+Die Werte werden gerundet (1 lx, oder 0,1 lx für eine melanopische
+EDI unter 10 lx; 10 K; 10 lm) und nur veröffentlicht, wenn sie
 sich um mindestens 2 % ändern (mindestens alle 15 Minuten), damit die
 Verlaufsdatenbank klein bleibt. Die Lampen folgen weiterhin der genauen
 Berechnung. Die Detailattribute von **Entscheidung** (gemessener Wert, Schwelle,

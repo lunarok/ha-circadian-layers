@@ -12,10 +12,11 @@ from custom_components.circadian_layers.sensor import ROOM_SENSORS, DecisionSens
 from tests.integration.common import DECISION, MOTION, PHASE, REQUESTED, ROOM_ID, TARGET, set_state
 
 PREFIX = "sensor.living_room_circadian_layers_"
+EDI = f"{PREFIX}melanopic_edi"
 SENSORS = {
     "target_illuminance": (TARGET, 1),
     "target_color_temperature": (f"{PREFIX}target_colour_temperature", 10),
-    "melanopic_edi": (f"{PREFIX}melanopic_edi", 1),
+    "melanopic_edi": (EDI, 1),
     "requested_lumens": (REQUESTED, 10),
     "missing_lumens": (f"{PREFIX}missing_lumens", 10),
 }
@@ -56,6 +57,19 @@ async def test_small_changes_are_not_published(push):
     assert await push(20.0) == "20"
     assert await push(20.4) == "20"  # over 2 %, but under one step
     assert await push(21.0) == "21"
+
+
+async def test_low_edi_keeps_a_decimal(hass: HomeAssistant, setup):
+    """A night light under the 1 lx ceiling must not read as 0."""
+    coordinator = setup.runtime_data
+    room = coordinator.data.rooms[ROOM_ID]
+    published = []
+    for edi in (0.0, 0.42, 0.44, 0.5, 9.0, 9.1, 9.2, 9.96, 10.4, 11.2, 9.8, 250.4, 0.0):
+        rooms = {ROOM_ID: replace(room, plan=replace(room.plan, edi=edi))}
+        coordinator.async_set_updated_data(replace(coordinator.data, rooms=rooms))
+        await hass.async_block_till_done()
+        published.append(float(hass.states.get(EDI).state))
+    assert published == [0, 0.4, 0.4, 0.5, 9, 9, 9.2, 10, 10, 11, 9.8, 250, 0]
 
 
 async def test_slow_drift_is_measured_from_the_published_value(push):

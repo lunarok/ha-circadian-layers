@@ -242,6 +242,9 @@ CONF_CLOUD_DELAY: Final = "cloud_delay"
 # Publication of the room values (not of the plan): each is rounded to its step and
 # written again only on a visible change, to keep the history database small.
 PUBLISH_STEP_LUX: Final = 1
+PUBLISH_FINE_STEP_LUX: Final = 0.1
+PUBLISH_FINE_BELOW_LUX: Final = 10
+"""Finer step of the melanopic EDI at low levels: the night ceiling can be 1 lx."""
 PUBLISH_STEP_KELVIN: Final = 10
 PUBLISH_STEP_LUMENS: Final = 10
 PUBLISH_MIN_CHANGE: Final = 0.02

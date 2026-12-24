@@ -332,7 +332,8 @@ Entidades del hogar: **Modo sueño** (noche en todas partes), **Pausa en
 ausencia** y **Fase circadiana**, cuyos atributos dan las horas hasta acostarse,
 la elevación del sol y el reparto entre capas.
 
-Los valores se redondean (1 lx, 10 K, 10 lm) y solo se publican cuando cambian al
+Los valores se redondean (1 lx, o 0,1 lx para una EDI melanópica
+por debajo de 10 lx; 10 K; 10 lm) y solo se publican cuando cambian al
 menos un 2 % (al menos una vez cada 15 minutos), para limitar el tamaño del
 historial. Las lámparas siguen siempre el cálculo exacto. Los atributos
 detallados de **Decisión** (nivel medido, umbral, lámparas) y de **Fase

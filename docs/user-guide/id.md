@@ -328,7 +328,8 @@ Entitas rumah: **Mode tidur** (malam di mana-mana), **Jeda saat tidak di rumah**
 **Fase sirkadian**, yang atributnya memberi jam menuju waktu tidur, elevasi
 matahari, dan porsi tiap lapisan.
 
-Nilai dibulatkan (1 lx, 10 K, 10 lm) dan hanya dipublikasikan bila berubah
+Nilai dibulatkan (1 lx, atau 0,1 lx untuk EDI melanopik
+di bawah 10 lx; 10 K; 10 lm) dan hanya dipublikasikan bila berubah
 setidaknya 2 % (setidaknya sekali setiap 15 menit), agar basis data riwayat tetap
 kecil. Lampu tetap mengikuti perhitungan yang tepat. Atribut rinci **Keputusan**
 (tingkat terukur, ambang, lampu) dan **Fase sirkadian** (jam menuju waktu tidur,

@@ -18,6 +18,8 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     ALL_PARTS,
+    PUBLISH_FINE_BELOW_LUX,
+    PUBLISH_FINE_STEP_LUX,
     PUBLISH_MAX_AGE,
     PUBLISH_MIN_CHANGE,
     PUBLISH_STEP_KELVIN,
@@ -48,6 +50,20 @@ class RoomSensorDescription(SensorEntityDescription):
     value: Callable[[RoomState], float]
     step: int
     """The value is published rounded to a multiple of this."""
+    fine_step: float | None = None
+    fine_below: float = 0
+    """Finer step used for values under ``fine_below``."""
+
+    def step_at(self, value: float) -> float:
+        """Return the rounding step that applies to ``value``."""
+        if self.fine_step is not None and value < self.fine_below:
+            return self.fine_step
+        return self.step
+
+    def rounded(self, value: float) -> float:
+        """Return ``value`` rounded to its step."""
+        step = self.step_at(value)
+        return round(round(value / step) * step, 3)
 
 
 ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
@@ -76,10 +92,12 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         native_unit_of_measurement=LIGHT_LUX,
         state_class=SensorStateClass.MEASUREMENT,
-        suggested_display_precision=0,
+        suggested_display_precision=1,
         icon="mdi:eye-outline",
         value=lambda s: s.plan.edi,
         step=PUBLISH_STEP_LUX,
+        fine_step=PUBLISH_FINE_STEP_LUX,
+        fine_below=PUBLISH_FINE_BELOW_LUX,
     ),
     RoomSensorDescription(
         key="requested_lumens",
@@ -179,13 +197,12 @@ class RoomValueSensor(RoomEntity, SensorEntity):
         self.entity_description = description
         self._publish()
 
-    def _rounded(self) -> int | None:
+    def _rounded(self) -> float | None:
         """Return the value from the last computation, rounded to its step."""
         state = self.state_data
         if state is None:
             return None
-        step = self.entity_description.step
-        return round(self.entity_description.value(state) / step) * step
+        return self.entity_description.rounded(self.entity_description.value(state))
 
     def _publish(self) -> None:
         """Take the last computation as the published value."""
@@ -203,7 +220,9 @@ class RoomValueSensor(RoomEntity, SensorEntity):
         if dt_util.utcnow() - self._published_at >= PUBLISH_MAX_AGE:
             return True
         # Reaching or leaving 0 always passes: it is at least one step, and 100 %.
-        return abs(new - old) >= max(self.entity_description.step, PUBLISH_MIN_CHANGE * old)
+        step = self.entity_description.step_at(min(new, old))
+        # Rounded: 0.4 and 0.5 are one step apart in spite of binary fractions.
+        return round(abs(new - old), 3) >= max(step, PUBLISH_MIN_CHANGE * old)
 
     @callback
     def _handle_coordinator_update(self) -> None:

@@ -339,7 +339,8 @@ Entités du foyer : **Mode sommeil** (nuit partout), **Pause en absence** et
 **Phase circadienne**, dont les attributs donnent les heures avant le coucher,
 l'élévation du soleil et la part de chaque couche.
 
-Les valeurs sont arrondies (1 lx, 10 K, 10 lm) et publiées seulement quand elles
+Les valeurs sont arrondies (1 lx, ou 0,1 lx pour un EDI mélanopique
+sous 10 lx ; 10 K ; 10 lm) et publiées seulement quand elles
 changent d'au moins 2 % (au moins une fois toutes les 15 minutes), pour limiter
 la taille de l'historique. Les lampes suivent toujours le calcul exact. Les
 attributs détaillés de **Décision** (niveau mesuré, seuil, lampes) et de **Phase

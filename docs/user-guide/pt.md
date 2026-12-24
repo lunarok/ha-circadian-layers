@@ -323,7 +323,8 @@ Entidades da casa: **Modo de sono** (noite em todo o lado), **Pausa na ausência
 **Fase circadiana**, cujos atributos dão as horas até deitar, a elevação do sol
 e a parte de cada camada.
 
-Os valores são arredondados (1 lx, 10 K, 10 lm) e só são publicados quando mudam
+Os valores são arredondados (1 lx, ou 0,1 lx para uma EDI melanópica
+abaixo de 10 lx; 10 K; 10 lm) e só são publicados quando mudam
 pelo menos 2 % (pelo menos uma vez a cada 15 minutos), para limitar o tamanho do
 histórico. As lâmpadas seguem sempre o cálculo exato. Os atributos detalhados de
 **Decisão** (nível medido, limiar, lâmpadas) e de **Fase circadiana** (horas até
