@@ -328,6 +328,13 @@ Entitas rumah: **Mode tidur** (malam di mana-mana), **Jeda saat tidak di rumah**
 **Fase sirkadian**, yang atributnya memberi jam menuju waktu tidur, elevasi
 matahari, dan porsi tiap lapisan.
 
+Nilai dibulatkan (1 lx, 10 K, 10 lm) dan hanya dipublikasikan bila berubah
+setidaknya 2 % (setidaknya sekali setiap 15 menit), agar basis data riwayat tetap
+kecil. Lampu tetap mengikuti perhitungan yang tepat. Atribut rinci **Keputusan**
+(tingkat terukur, ambang, lampu) dan **Fase sirkadian** (jam menuju waktu tidur,
+matahari, porsi lapisan) hanya menampilkan keadaan saat ini dan tidak disimpan
+dalam riwayat.
+
 Tanpa sensor cahaya, ruangan dianggap gelap setiap kali ada orang.
 
 **Sensor cahaya yang tidak memberi nilai lux.** Sensor numerik apa pun dapat

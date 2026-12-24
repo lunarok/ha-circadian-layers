@@ -51,7 +51,7 @@ async def test_entities_are_created(hass: HomeAssistant, setup: MockConfigEntry)
     assert hass.states.get(AUTOMATION).state == STATE_ON
     assert float(hass.states.get(TARGET).state) == pytest.approx(150)
     # 150 lx on 10 m2 needs 3000 lm; the two lamps give 1861 lm.
-    assert float(hass.states.get(MISSING).state) == pytest.approx(3000 - 1861)
+    assert float(hass.states.get(MISSING).state) == 1140  # 1139, rounded to 10 lm
 
 
 async def test_room_device_is_in_its_area(
@@ -122,7 +122,7 @@ async def test_sleep_mode_switches_to_night(hass: HomeAssistant, setup: MockConf
 async def test_cleaning_scene_asks_for_every_lumen(hass: HomeAssistant, setup: MockConfigEntry):
     await call(hass, "select", "select_option", SCENE, option="cleaning")
     assert hass.states.get(SCENE).state == "cleaning"
-    assert float(hass.states.get(REQUESTED).state) == pytest.approx(806 + 1055)
+    assert float(hass.states.get(REQUESTED).state) == 1860  # 806 + 1055, rounded to 10 lm
 
 
 async def test_new_lamp_reloads_the_entry(hass: HomeAssistant, setup: MockConfigEntry):

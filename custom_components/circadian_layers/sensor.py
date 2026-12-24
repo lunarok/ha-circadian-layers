@@ -13,8 +13,17 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import LIGHT_LUX, EntityCategory, UnitOfTemperature
+from homeassistant.core import callback
+from homeassistant.util import dt as dt_util
 
-from .const import ALL_PARTS
+from .const import (
+    ALL_PARTS,
+    PUBLISH_MAX_AGE,
+    PUBLISH_MIN_CHANGE,
+    PUBLISH_STEP_KELVIN,
+    PUBLISH_STEP_LUMENS,
+    PUBLISH_STEP_LUX,
+)
 from .controller import capabilities
 from .engine.decision import Reason
 from .engine.defaults import Phase
@@ -37,6 +46,8 @@ class RoomSensorDescription(SensorEntityDescription):
     """A room sensor and how to read it from the room state."""
 
     value: Callable[[RoomState], float]
+    step: int
+    """The value is published rounded to a multiple of this."""
 
 
 ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
@@ -48,6 +59,7 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=0,
         value=lambda s: s.plan.total_lux,
+        step=PUBLISH_STEP_LUX,
     ),
     RoomSensorDescription(
         key="target_color_temperature",
@@ -57,15 +69,17 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
         suggested_display_precision=0,
         icon="mdi:thermometer-lines",
         value=lambda s: s.plan.target.cct_kelvin,
+        step=PUBLISH_STEP_KELVIN,
     ),
     RoomSensorDescription(
         key="melanopic_edi",
         entity_category=EntityCategory.DIAGNOSTIC,
         native_unit_of_measurement=LIGHT_LUX,
         state_class=SensorStateClass.MEASUREMENT,
-        suggested_display_precision=1,
+        suggested_display_precision=0,
         icon="mdi:eye-outline",
         value=lambda s: s.plan.edi,
+        step=PUBLISH_STEP_LUX,
     ),
     RoomSensorDescription(
         key="requested_lumens",
@@ -75,6 +89,7 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
         suggested_display_precision=0,
         icon="mdi:lightbulb-on-outline",
         value=lambda s: s.plan.distribution.requested_lumens,
+        step=PUBLISH_STEP_LUMENS,
     ),
     RoomSensorDescription(
         key="missing_lumens",
@@ -84,6 +99,7 @@ ROOM_SENSORS: tuple[RoomSensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         icon="mdi:lightbulb-alert-outline",
         value=lambda s: s.plan.unmet_lumens,
+        step=PUBLISH_STEP_LUMENS,
     ),
 )
 
@@ -112,6 +128,8 @@ class PhaseSensor(CircadianEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = [phase.value for phase in Phase]  # noqa: RUF012 - read only
     _attr_icon = "mdi:sun-clock-outline"
+    # They change at almost every computation: current state only, not the history.
+    _unrecorded_attributes = frozenset({"hours_to_bedtime", "sun_elevation", "layer_weights"})
 
     def __init__(self, coordinator: CircadianCoordinator) -> None:
         """Household sensor."""
@@ -145,7 +163,11 @@ class PhaseSensor(CircadianEntity, SensorEntity):
 
 
 class RoomValueSensor(RoomEntity, SensorEntity):
-    """A number computed for the room."""
+    """A number computed for the room, published only when it visibly changes.
+
+    The room is computed every few seconds; writing each result would fill the
+    history. Only the published state is filtered: the lamps follow the plan.
+    """
 
     entity_description: RoomSensorDescription
 
@@ -155,12 +177,40 @@ class RoomValueSensor(RoomEntity, SensorEntity):
         """Room sensor."""
         super().__init__(coordinator, room_id, description.key)
         self.entity_description = description
+        self._publish()
 
-    @property
-    def native_value(self) -> float | None:
-        """Return the value from the last computation."""
+    def _rounded(self) -> int | None:
+        """Return the value from the last computation, rounded to its step."""
         state = self.state_data
-        return self.entity_description.value(state) if state else None
+        if state is None:
+            return None
+        step = self.entity_description.step
+        return round(self.entity_description.value(state) / step) * step
+
+    def _publish(self) -> None:
+        """Take the last computation as the published value."""
+        self._attr_native_value = self._rounded()
+        self._published_available = self.available
+        self._published_at = dt_util.utcnow()
+
+    def _worth_publishing(self) -> bool:
+        """Return whether the last computation differs enough from the published value."""
+        if self.available != self._published_available:
+            return True
+        new, old = self._rounded(), self._attr_native_value
+        if new is None or old is None:
+            return new is not old
+        if dt_util.utcnow() - self._published_at >= PUBLISH_MAX_AGE:
+            return True
+        # Reaching or leaving 0 always passes: it is at least one step, and 100 %.
+        return abs(new - old) >= max(self.entity_description.step, PUBLISH_MIN_CHANGE * old)
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Write the state only when it is worth it."""
+        if self._worth_publishing():
+            self._publish()
+            super()._handle_coordinator_update()
 
 
 class DecisionSensor(RoomEntity, SensorEntity):
@@ -170,6 +220,20 @@ class DecisionSensor(RoomEntity, SensorEntity):
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_options = [reason.value for reason in Reason]  # noqa: RUF012 - read only
     _attr_icon = "mdi:head-question-outline"
+    # They change at almost every computation: current state only, not the history.
+    _unrecorded_attributes = frozenset(
+        {
+            "daylight_compensation",
+            "daylight_lux",
+            "lamps",
+            "manual_parts",
+            "measured_lux",
+            "measured_lux_raw",
+            "measured_lux_source",
+            "sensor_value",
+            "threshold_lux",
+        }
+    )
 
     def __init__(self, coordinator: CircadianCoordinator, room_id: str) -> None:
         """Room sensor."""
