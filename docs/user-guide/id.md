@@ -334,7 +334,8 @@ setidaknya 2 % (setidaknya sekali setiap 15 menit), agar basis data riwayat teta
 kecil. Lampu tetap mengikuti perhitungan yang tepat. Atribut rinci **Keputusan**
 (tingkat terukur, ambang, lampu) dan **Fase sirkadian** (jam menuju waktu tidur,
 matahari, porsi lapisan) hanya menampilkan keadaan saat ini dan tidak disimpan
-dalam riwayat.
+dalam riwayat, dan dapat terlambat hingga satu menit. Statusnya sendiri selalu
+langsung dipublikasikan.
 
 Tanpa sensor cahaya, ruangan dianggap gelap setiap kali ada orang.
 

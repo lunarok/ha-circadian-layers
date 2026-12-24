@@ -1,5 +1,7 @@
 """Fixtures for tests that run inside Home Assistant."""
 
+from datetime import timedelta
+
 import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.config_entries import ConfigSubentryData
@@ -9,7 +11,7 @@ from homeassistant.helpers import area_registry as ar
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components import circadian_layers
-from custom_components.circadian_layers import controller
+from custom_components.circadian_layers import controller, sensor
 from custom_components.circadian_layers.const import (
     CONF_AREA,
     CONF_BEDTIME,
@@ -48,6 +50,12 @@ def send_at_once(monkeypatch):
     """Send commands without spacing or room offset, unless a test sets them."""
     monkeypatch.setattr(controller, "DEFAULT_COMMAND_INTERVAL_MS", 0)
     monkeypatch.setattr(controller, "STAGGER_SPREAD", 0)
+
+
+@pytest.fixture(autouse=True)
+def write_attributes_at_once(monkeypatch):
+    """Show attribute changes without waiting a minute, unless a test sets the interval."""
+    monkeypatch.setattr(sensor, "PUBLISH_ATTRIBUTES_INTERVAL", timedelta(0))
 
 
 @pytest.fixture

@@ -14,10 +14,12 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import LIGHT_LUX, EntityCategory, UnitOfTemperature
 from homeassistant.core import callback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from .const import (
     ALL_PARTS,
+    PUBLISH_ATTRIBUTES_INTERVAL,
     PUBLISH_FINE_BELOW_LUX,
     PUBLISH_FINE_STEP_LUX,
     PUBLISH_MAX_AGE,
@@ -33,6 +35,8 @@ from .engine.layers import layer_weights
 from .entity import CircadianEntity, RoomEntity
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -140,7 +144,40 @@ async def async_setup_entry(
         )
 
 
-class PhaseSensor(CircadianEntity, SensorEntity):
+class ThrottledAttributes(CoordinatorEntity["CircadianCoordinator"], SensorEntity):
+    """A sensor that writes at once what the history keeps, and the rest once a minute.
+
+    Home Assistant adds a history row for every write that changes an attribute,
+    even an unrecorded one, and those change at almost every computation.
+    """
+
+    _written: tuple[Any, ...] | None = None
+    _written_at: datetime | None = None
+
+    def _recorded(self) -> tuple[Any, ...]:
+        """Return what the history keeps: availability, state and recorded attributes."""
+        attributes = {
+            key: value
+            for key, value in (self.extra_state_attributes or {}).items()
+            if key not in self._unrecorded_attributes
+        }
+        return self.available, self.native_value, attributes
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Write the state unless only unrecorded attributes changed, too recently."""
+        now, recorded = dt_util.utcnow(), self._recorded()
+        if (
+            self._written_at is not None
+            and recorded == self._written
+            and now - self._written_at < PUBLISH_ATTRIBUTES_INTERVAL
+        ):
+            return
+        self._written, self._written_at = recorded, now
+        super()._handle_coordinator_update()
+
+
+class PhaseSensor(ThrottledAttributes, CircadianEntity):
     """Circadian phase of the household, with the layer shares of the moment."""
 
     _attr_device_class = SensorDeviceClass.ENUM
@@ -232,7 +269,7 @@ class RoomValueSensor(RoomEntity, SensorEntity):
             super()._handle_coordinator_update()
 
 
-class DecisionSensor(RoomEntity, SensorEntity):
+class DecisionSensor(ThrottledAttributes, RoomEntity):
     """Why the room is lit or not, with the planned lamp settings."""
 
     _attr_entity_category = EntityCategory.DIAGNOSTIC

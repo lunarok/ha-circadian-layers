@@ -319,7 +319,8 @@ least 2 % (at least once every 15 minutes), to keep the history database small.
 The lamps still follow the exact computation. The detailed attributes of
 **Decision** (measured level, threshold, lamps) and **Circadian phase** (hours to
 bedtime, sun, layer shares) show the current state only: they are not kept in
-the history.
+the history, and may be up to a minute late. The state itself is always
+published at once.
 
 Without a light sensor, the room is treated as dark whenever someone is there.
 

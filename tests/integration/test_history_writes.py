@@ -7,11 +7,25 @@ import pytest
 from homeassistant.const import EVENT_STATE_CHANGED, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, callback
 
+from custom_components.circadian_layers import sensor
+from custom_components.circadian_layers.const import PUBLISH_ATTRIBUTES_INTERVAL
 from custom_components.circadian_layers.engine.defaults import Layer
 from custom_components.circadian_layers.sensor import ROOM_SENSORS, DecisionSensor, PhaseSensor
-from tests.integration.common import DECISION, MOTION, PHASE, REQUESTED, ROOM_ID, TARGET, set_state
+from tests.integration.common import (
+    DECISION,
+    LUX,
+    MOTION,
+    PHASE,
+    REQUESTED,
+    ROOM_ID,
+    SLEEP,
+    TARGET,
+    call,
+    set_state,
+)
 
 PREFIX = "sensor.living_room_circadian_layers_"
+INTENSITY = "number.living_room_circadian_layers_intensity"
 EDI = f"{PREFIX}melanopic_edi"
 SENSORS = {
     "target_illuminance": (TARGET, 1),
@@ -163,3 +177,51 @@ async def test_volatile_attributes_are_not_recorded(hass: HomeAssistant, setup):
         state = hass.states.get(entity_id)
         assert keys <= set(state.attributes)  # still in the current state
         assert keys <= state.state_info["unrecorded_attributes"]
+
+
+@pytest.fixture
+def throttled(monkeypatch):
+    monkeypatch.setattr(sensor, "PUBLISH_ATTRIBUTES_INTERVAL", PUBLISH_ATTRIBUTES_INTERVAL)
+
+
+async def test_volatile_attributes_are_written_once_a_minute(
+    hass: HomeAssistant, throttled, setup, freezer
+):
+    async def measure(lux: int) -> float:
+        await set_state(hass, LUX, str(lux), device_class="illuminance")
+        return hass.states.get(DECISION).attributes["measured_lux"]
+
+    freezer.tick(60)
+    assert await measure(30) == 30
+    phase = hass.states.get(PHASE)
+    freezer.tick(20)
+    assert await measure(31) == 30
+    assert hass.states.get(PHASE) is phase
+    freezer.tick(40)
+    assert await measure(32) == 32
+    assert (
+        hass.states.get(PHASE).attributes["hours_to_bedtime"]
+        < (phase.attributes["hours_to_bedtime"])
+    )
+
+
+async def test_decision_and_recorded_attributes_are_written_at_once(
+    hass: HomeAssistant, throttled, setup, freezer
+):
+    freezer.tick(60)
+    await set_state(hass, LUX, "30", device_class="illuminance")
+    await set_state(hass, MOTION, "on", device_class="motion")
+    assert hass.states.get(DECISION).state == "light_needed"
+    await set_state(hass, LUX, "400", device_class="illuminance")
+    decision = hass.states.get(DECISION)
+    assert decision.state == "bright_enough"
+    assert decision.attributes["measured_lux"] == 400  # written along with the state
+    await call(hass, "number", "set_value", INTENSITY, value=80)
+    assert hass.states.get(DECISION).attributes["intensity_pct"] == 80
+
+
+async def test_phase_is_written_at_once(hass: HomeAssistant, throttled, setup, freezer):
+    freezer.tick(60)
+    await set_state(hass, LUX, "30", device_class="illuminance")
+    await call(hass, "switch", "turn_on", SLEEP)
+    assert hass.states.get(PHASE).state == "night"

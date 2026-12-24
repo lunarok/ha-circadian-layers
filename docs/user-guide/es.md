@@ -338,7 +338,8 @@ menos un 2 % (al menos una vez cada 15 minutos), para limitar el tamaño del
 historial. Las lámparas siguen siempre el cálculo exacto. Los atributos
 detallados de **Decisión** (nivel medido, umbral, lámparas) y de **Fase
 circadiana** (horas hasta acostarse, sol, reparto entre capas) solo muestran el
-estado actual: no se guardan en el historial.
+estado actual: no se guardan en el historial y pueden llevar hasta un
+minuto de retraso. El estado en sí se publica siempre al momento.
 
 Sin sensor de luz, la estancia se considera oscura en cuanto hay alguien.
 

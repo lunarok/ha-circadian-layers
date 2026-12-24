@@ -251,6 +251,9 @@ PUBLISH_MIN_CHANGE: Final = 0.02
 """Share of the last published value a change must reach (and at least one step)."""
 PUBLISH_MAX_AGE: Final = timedelta(minutes=15)
 """After this delay, a smaller change is published too."""
+PUBLISH_ATTRIBUTES_INTERVAL: Final = timedelta(seconds=55)
+"""Minimal interval between two writes of the decision and phase sensors when only
+unrecorded attributes changed: just under the one-minute update, to never skip one."""
 
 # Status of the daylight compensation of a room (diagnostic attribute).
 DAYLIGHT_STATUS_OFF: Final = "off"

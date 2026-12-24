@@ -343,7 +343,8 @@ Verlaufsdatenbank klein bleibt. Die Lampen folgen weiterhin der genauen
 Berechnung. Die Detailattribute von **Entscheidung** (gemessener Wert, Schwelle,
 Lampen) und **Zirkadiane Phase** (Stunden bis zur Schlafenszeit, Sonne, Anteile
 der Ebenen) zeigen nur den aktuellen Zustand und werden nicht im Verlauf
-gespeichert.
+gespeichert; sie können bis zu einer Minute nachhinken. Der Zustand selbst wird
+immer sofort veröffentlicht.
 
 Ohne Lichtsensor gilt der Raum als dunkel, sobald jemand da ist.
 

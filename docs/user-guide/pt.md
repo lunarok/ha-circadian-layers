@@ -329,7 +329,8 @@ pelo menos 2 % (pelo menos uma vez a cada 15 minutos), para limitar o tamanho do
 histórico. As lâmpadas seguem sempre o cálculo exato. Os atributos detalhados de
 **Decisão** (nível medido, limiar, lâmpadas) e de **Fase circadiana** (horas até
 deitar, sol, parte de cada camada) mostram apenas o estado atual: não são
-guardados no histórico.
+guardados no histórico e podem ter até um minuto de atraso. O estado em si é
+sempre publicado de imediato.
 
 Sem sensor de luz, a divisão é considerada escura sempre que há alguém.
 
