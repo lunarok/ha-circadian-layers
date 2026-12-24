@@ -345,7 +345,8 @@ changent d'au moins 2 % (au moins une fois toutes les 15 minutes), pour limiter
 la taille de l'historique. Les lampes suivent toujours le calcul exact. Les
 attributs détaillés de **Décision** (niveau mesuré, seuil, lampes) et de **Phase
 circadienne** (heures avant le coucher, soleil, part des couches) ne montrent que
-l'état actuel : ils ne sont pas gardés dans l'historique.
+l'état actuel : ils ne sont pas gardés dans l'historique et peuvent
+avoir jusqu'à une minute de retard. L'état lui-même est toujours publié aussitôt.
 
 Sans capteur de luminosité, la pièce est considérée sombre dès que quelqu'un
 est présent.
