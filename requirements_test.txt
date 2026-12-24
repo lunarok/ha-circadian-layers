@@ -1,2 +1,5 @@
 pytest-homeassistant-custom-component==0.13.375
+# Version Home Assistant pins for its bluetooth integration: pip takes the latest
+# otherwise, and the test plugin fails with it. Update it with the line above.
+habluetooth==7.1.2
 ruff
