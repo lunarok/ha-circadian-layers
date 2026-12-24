@@ -21,7 +21,7 @@ async def test_card_is_served_and_loaded(
     await hass.async_block_till_done()
 
     version = (await async_get_integration(hass, DOMAIN)).version
-    assert version == "2.3.0"
+    assert version == "2.4.0"
     assert added == [f"{CARD_URL}?v={version}"]
 
     client = await hass_client_no_auth()

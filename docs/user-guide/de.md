@@ -336,6 +336,15 @@ Haushaltsentitäten: **Schlafmodus** (überall Nacht), **Pause bei Abwesenheit**
 und **Zirkadiane Phase**, deren Attribute die Stunden bis zur Schlafenszeit, die
 Sonnenhöhe und die Anteile der Ebenen zeigen.
 
+Die Werte werden gerundet (1 lx, oder 0,1 lx für eine melanopische
+EDI unter 10 lx; 10 K; 10 lm) und nur veröffentlicht, wenn sie
+sich um mindestens 2 % ändern (mindestens alle 15 Minuten), damit die
+Verlaufsdatenbank klein bleibt. Die Lampen folgen weiterhin der genauen
+Berechnung. Die Detailattribute von **Entscheidung** (gemessener Wert, Schwelle,
+Lampen) und **Zirkadiane Phase** (Stunden bis zur Schlafenszeit, Sonne, Anteile
+der Ebenen) zeigen nur den aktuellen Zustand und werden nicht im Verlauf
+gespeichert.
+
 Ohne Lichtsensor gilt der Raum als dunkel, sobald jemand da ist.
 
 **Lichtsensor, der keine Lux liefert.** Jeder numerische Sensor kann gewählt

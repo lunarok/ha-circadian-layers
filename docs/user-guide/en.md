@@ -313,6 +313,14 @@ Household entities: **Sleep mode** (night everywhere), **Pause while away** and
 **Circadian phase**, whose attributes give the hours to bedtime, the sun
 elevation and the layer shares.
 
+Values are rounded (1 lx, or 0.1 lx for a melanopic EDI
+under 10 lx; 10 K; 10 lm) and only published when they change by at
+least 2 % (at least once every 15 minutes), to keep the history database small.
+The lamps still follow the exact computation. The detailed attributes of
+**Decision** (measured level, threshold, lamps) and **Circadian phase** (hours to
+bedtime, sun, layer shares) show the current state only: they are not kept in
+the history.
+
 Without a light sensor, the room is treated as dark whenever someone is there.
 
 **Light sensor that does not report lux.** Any numeric sensor can be chosen,

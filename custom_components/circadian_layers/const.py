@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Final
 
 from .engine.defaults import LAMP_EFFICACY_LM_PER_W, Layer, RoomUsage
@@ -237,6 +238,19 @@ DAYLIGHT_OFF: Final = "off"
 DAYLIGHT_CHOICES: Final = (DAYLIGHT_ON, DAYLIGHT_OFF)
 CONF_CLOUD_DELAY: Final = "cloud_delay"
 """Minutes daylight must stay higher before the lamps go down (household)."""
+
+# Publication of the room values (not of the plan): each is rounded to its step and
+# written again only on a visible change, to keep the history database small.
+PUBLISH_STEP_LUX: Final = 1
+PUBLISH_FINE_STEP_LUX: Final = 0.1
+PUBLISH_FINE_BELOW_LUX: Final = 10
+"""Finer step of the melanopic EDI at low levels: the night ceiling can be 1 lx."""
+PUBLISH_STEP_KELVIN: Final = 10
+PUBLISH_STEP_LUMENS: Final = 10
+PUBLISH_MIN_CHANGE: Final = 0.02
+"""Share of the last published value a change must reach (and at least one step)."""
+PUBLISH_MAX_AGE: Final = timedelta(minutes=15)
+"""After this delay, a smaller change is published too."""
 
 # Status of the daylight compensation of a room (diagnostic attribute).
 DAYLIGHT_STATUS_OFF: Final = "off"
