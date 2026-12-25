@@ -184,6 +184,12 @@
         "on": "Ligada",
         "off": "Desligada"
       }
+    },
+    "check_lamp_effect": {
+      "options": {
+        "on": "Ligado",
+        "off": "Desligado"
+      }
     }
   },
   "config": {
@@ -421,6 +427,7 @@
             "day_level": "Intensidade do dia",
             "profile": "Perfil da divisão",
             "daylight_compensation": "Compensação da luz do dia",
+            "check_lamp_effect": "Verificar o efeito das lâmpadas",
             "fallback_stale_minutes": "Sensor de luz parado após"
           },
           "data_description": {
@@ -446,6 +453,7 @@
             "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa.",
             "profile": "Opcional. Esta divisão usa este perfil circadiano em vez do da casa. Vazio: o da casa.",
             "daylight_compensation": "Opcional. Liga ou desliga a compensação da luz do dia nesta divisão (precisa do sensor de luz próprio da divisão). Vazio: a definição da casa.",
+            "check_lamp_effect": "Assinala uma lâmpada que indica estar ligada mas não ilumina a divisão. Desligue se o sensor de luz tiver ruído ou estiver noutra divisão. Vazio: ligado, exceto se o sensor de luz estiver noutra área que não a da divisão.",
             "fallback_stale_minutes": "Vazio: o valor da casa (sensores de recurso). O sensor só é considerado parado se nem ele nem outro sensor do mesmo dispositivo (presença, última comunicação…) comunicou durante este tempo. 0: nunca parado, só a indisponibilidade passa a divisão para os sensores de recurso. Útil para sensores de presença que só enviam a luminosidade quando ela muda."
           }
         },
@@ -485,6 +493,7 @@
             "day_level": "Intensidade do dia",
             "profile": "Perfil da divisão",
             "daylight_compensation": "Compensação da luz do dia",
+            "check_lamp_effect": "Verificar o efeito das lâmpadas",
             "fallback_stale_minutes": "Sensor de luz parado após"
           },
           "data_description": {
@@ -510,6 +519,7 @@
             "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa.",
             "profile": "Opcional. Esta divisão usa este perfil circadiano em vez do da casa. Vazio: o da casa.",
             "daylight_compensation": "Opcional. Liga ou desliga a compensação da luz do dia nesta divisão (precisa do sensor de luz próprio da divisão). Vazio: a definição da casa.",
+            "check_lamp_effect": "Assinala uma lâmpada que indica estar ligada mas não ilumina a divisão. Desligue se o sensor de luz tiver ruído ou estiver noutra divisão. Vazio: ligado, exceto se o sensor de luz estiver noutra área que não a da divisão.",
             "fallback_stale_minutes": "Vazio: o valor da casa (sensores de recurso). O sensor só é considerado parado se nem ele nem outro sensor do mesmo dispositivo (presença, última comunicação…) comunicou durante este tempo. 0: nunca parado, só a indisponibilidade passa a divisão para os sensores de recurso. Útil para sensores de presença que só enviam a luminosidade quando ela muda."
           }
         },
@@ -800,8 +810,8 @@
       "description": "A entidade de hora de deitar {entity} não existe (ou já não existe): é usada a hora fixa. Escolha outra entidade nas opções da integração ou limpe o campo."
     },
     "lamp_without_effect": {
-      "title": "Lâmpada ligada sem efeito mensurável em {room}",
-      "description": "Depois de ligar {lights}, o sensor de luz de {room} subiu {rise} lx em vez de cerca de {expected_rise} lx. Uma lâmpada pode indicar que está ligada e continuar apagada (alguns controladores de fita LED ligados com transição). Experimente a definição de lâmpada «Ligar sem transição», ou um nível de arranque. Este aviso desaparece no próximo acender que dê a subida esperada."
+      "title": "{room}: lâmpada ligada sem efeito mensurável",
+      "description": "Depois de ligar {lamps} duas vezes, a luz medida só subiu {rise} lx dos {expected} lx esperados (referência {before} lx, leitura {after} lx). Verifique a lâmpada, ou o sensor se der picos; a verificação pode ser desligada nas definições da divisão."
     },
     "light_without_lamp": {
       "title": "Luz medida com todas as lâmpadas desligadas em {room}",

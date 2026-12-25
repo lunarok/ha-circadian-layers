@@ -190,6 +190,17 @@ def guess_values(hass: HomeAssistant, entity_id: str) -> dict[str, Any]:
     return values
 
 
+def entity_area(hass: HomeAssistant, entity_id: str | None) -> str | None:
+    """Return the area of an entity: its own, else the one of its device."""
+    entry = er.async_get(hass).async_get(entity_id) if entity_id else None
+    if entry is None:
+        return None
+    if entry.area_id is None and entry.device_id:
+        device = dr.async_get(hass).async_get(entry.device_id)
+        return device.area_id if device else None
+    return entry.area_id
+
+
 def area_lights(hass: HomeAssistant, area_id: str | None) -> list[str]:
     """Return the enabled light entities of an area, directly or through their device."""
     if not area_id:

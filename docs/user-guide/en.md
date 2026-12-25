@@ -575,6 +575,23 @@ or while a linked room or another room lighting the sensor is lit. The
 **Decision** sensor shows `anomaly`, `anomaly_lamps`, `anomaly_details` and
 `switch_off_retries`.
 
+**How a lamp without effect is told.** Only at night (sun more than 6° below the
+horizon). The reference is the median of the readings taken with every lamp off
+over the last 10 minutes: a brief spike of the sensor does not count, a rise
+that lasts does. The reading with the lamps on is the median of about one
+minute, taken 90 seconds after the switch-on. Repairs shows the notice only
+after two switch-ons in a row without effect, with the same lamps; the first one
+is only noted in the log (info level) and the diagnostics, and a normal
+switch-on clears everything. The notice gives the reference, the reading, the
+measured rise and the expected rise: a reference well above the usual level of
+the dark room points to the sensor rather than the lamp.
+
+The room setting **Check that lamps have an effect** turns this check on or off.
+Left empty, it is on, unless the light sensor belongs to another area than the
+room: the lamps then add too little to it for the comparison to be reliable.
+Turn it off if the sensor is noisy. The check for light with every lamp off is
+not affected.
+
 ## References
 
 - Brown T.M. et al., *Recommendations for daytime, evening, and nighttime indoor

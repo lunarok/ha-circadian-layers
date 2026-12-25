@@ -184,6 +184,12 @@
         "on": "An",
         "off": "Aus"
       }
+    },
+    "check_lamp_effect": {
+      "options": {
+        "on": "An",
+        "off": "Aus"
+      }
     }
   },
   "config": {
@@ -421,6 +427,7 @@
             "day_level": "Tagesintensität",
             "profile": "Profil des Raums",
             "daylight_compensation": "Tageslichtausgleich",
+            "check_lamp_effect": "Wirkung der Lampen prüfen",
             "fallback_stale_minutes": "Lichtsensor eingefroren nach"
           },
           "data_description": {
@@ -446,6 +453,7 @@
             "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts.",
             "daylight_compensation": "Optional. Schaltet den Tageslichtausgleich in diesem Raum ein oder aus (er braucht den eigenen Lichtsensor des Raums). Leer: die Einstellung des Haushalts.",
+            "check_lamp_effect": "Meldet eine Lampe, die sich als eingeschaltet meldet, den Raum aber nicht beleuchtet. Ausschalten, wenn der Lichtsensor verrauscht ist oder in einem anderen Raum liegt. Leer: an, außer wenn der Lichtsensor in einem anderen Bereich als der Raum liegt.",
             "fallback_stale_minutes": "Leer: der Wert des Haushalts (Ersatz-Lichtsensoren). Der Sensor gilt nur als eingefroren, wenn weder er noch ein anderer Sensor desselben Geräts (Präsenz, zuletzt gesehen…) so lange etwas gemeldet hat. 0: nie eingefroren, nur die Nichtverfügbarkeit schaltet den Raum auf seine Ersatzsensoren. Nützlich für Präsenzsensoren, die ihre Helligkeit nur bei Änderung senden."
           }
         },
@@ -485,6 +493,7 @@
             "day_level": "Tagesintensität",
             "profile": "Profil des Raums",
             "daylight_compensation": "Tageslichtausgleich",
+            "check_lamp_effect": "Wirkung der Lampen prüfen",
             "fallback_stale_minutes": "Lichtsensor eingefroren nach"
           },
           "data_description": {
@@ -510,6 +519,7 @@
             "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts.",
             "daylight_compensation": "Optional. Schaltet den Tageslichtausgleich in diesem Raum ein oder aus (er braucht den eigenen Lichtsensor des Raums). Leer: die Einstellung des Haushalts.",
+            "check_lamp_effect": "Meldet eine Lampe, die sich als eingeschaltet meldet, den Raum aber nicht beleuchtet. Ausschalten, wenn der Lichtsensor verrauscht ist oder in einem anderen Raum liegt. Leer: an, außer wenn der Lichtsensor in einem anderen Bereich als der Raum liegt.",
             "fallback_stale_minutes": "Leer: der Wert des Haushalts (Ersatz-Lichtsensoren). Der Sensor gilt nur als eingefroren, wenn weder er noch ein anderer Sensor desselben Geräts (Präsenz, zuletzt gesehen…) so lange etwas gemeldet hat. 0: nie eingefroren, nur die Nichtverfügbarkeit schaltet den Raum auf seine Ersatzsensoren. Nützlich für Präsenzsensoren, die ihre Helligkeit nur bei Änderung senden."
           }
         },
@@ -800,8 +810,8 @@
       "description": "Die Schlafenszeit-Entität {entity} existiert nicht (mehr): Die feste Schlafenszeit wird verwendet. Wählen Sie in den Integrationsoptionen eine andere Entität oder leeren Sie das Feld."
     },
     "lamp_without_effect": {
-      "title": "Lampe ohne messbare Wirkung eingeschaltet in {room}",
-      "description": "Nach dem Einschalten von {lights} stieg der Lichtsensor von {room} um {rise} lx statt um etwa {expected_rise} lx. Eine Lampe kann sich als eingeschaltet melden und trotzdem dunkel bleiben (manche LED-Streifen-Controller beim Einschalten mit Übergang). Versuchen Sie die Lampeneinstellung „Ohne Übergang einschalten“ oder eine Startstufe. Dieser Hinweis verschwindet beim nächsten Einschalten mit dem erwarteten Anstieg."
+      "title": "{room}: Lampe ohne messbare Wirkung eingeschaltet",
+      "description": "Nach zweimaligem Einschalten von {lamps} stieg das gemessene Licht nur um {rise} lx statt der erwarteten {expected} lx (Referenz {before} lx, Messwert {after} lx). Prüfen Sie die Lampe, oder den Sensor, falls er Spitzen liefert; die Prüfung lässt sich in den Raumeinstellungen ausschalten."
     },
     "light_without_lamp": {
       "title": "Licht gemessen, obwohl alle Lampen aus sind, in {room}",

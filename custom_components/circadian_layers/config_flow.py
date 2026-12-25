@@ -53,6 +53,7 @@ from .calibration import (
 from .const import (
     ALLOW_ENTITY_DOMAINS,
     BEDTIME_ENTITY_DOMAINS,
+    CHECK_CHOICES,
     CONF_ADAPT_TRANSITION,
     CONF_ALLOW_ENTITY,
     CONF_ALLOWED_FROM,
@@ -60,6 +61,7 @@ from .const import (
     CONF_AREA,
     CONF_BEDTIME,
     CONF_BEDTIME_ENTITY,
+    CONF_CHECK_LAMP_EFFECT,
     CONF_CLOUD_ATTENUATION,
     CONF_CLOUD_DELAY,
     CONF_CLOUD_EXPONENT,
@@ -700,6 +702,10 @@ def _room_schema(
             vol.Optional(CONF_DAYLIGHT, description=_suggested(values, CONF_DAYLIGHT)): _select(
                 DAYLIGHT_CHOICES, "daylight_compensation"
             ),
+            # Empty: checked, unless the light sensor is in another area.
+            vol.Optional(
+                CONF_CHECK_LAMP_EFFECT, description=_suggested(values, CONF_CHECK_LAMP_EFFECT)
+            ): _select(CHECK_CHOICES, "check_lamp_effect"),
             # Empty: the household's profile.
             vol.Optional(CONF_PROFILE, description=_suggested(values, CONF_PROFILE)): _select(
                 PROFILES, "profile"

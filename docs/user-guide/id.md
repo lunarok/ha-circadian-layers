@@ -604,6 +604,23 @@ tertaut atau ruangan lain yang menerangi sensor menyala. Sensor **Keputusan**
 menampilkan `anomaly`, `anomaly_lamps`, `anomaly_details`, dan
 `switch_off_retries`.
 
+**Cara lampu tanpa efek dikenali.** Hanya pada malam hari (matahari lebih dari
+6° di bawah cakrawala). Acuannya adalah median pembacaan saat semua lampu mati
+selama 10 menit terakhir: lonjakan singkat sensor tidak dihitung, kenaikan yang
+bertahan dihitung. Pembacaan saat lampu menyala adalah median selama sekitar
+satu menit, diambil 90 detik setelah penyalaan. Perbaikan baru menampilkan
+pemberitahuan setelah dua penyalaan berturut-turut tanpa efek, dengan lampu yang
+sama; yang pertama hanya dicatat di log (tingkat info) dan diagnostik, dan satu
+penyalaan normal menghapus semuanya. Pemberitahuan memuat acuan, pembacaan,
+kenaikan terukur, dan kenaikan yang diharapkan: acuan yang jauh di atas tingkat
+biasa ruangan saat gelap menunjuk ke sensor, bukan ke lampu.
+
+Pengaturan ruangan **Periksa efek lampu** menyalakan atau mematikan pemeriksaan
+ini. Jika kosong, pemeriksaan aktif, kecuali jika sensor cahaya termasuk area
+lain dari ruangan: lampu lalu menambahkan terlalu sedikit cahaya padanya untuk
+perbandingan yang andal. Matikan jika sensor tidak stabil. Pemeriksaan cahaya
+saat semua lampu mati tidak terpengaruh.
+
 ## Referensi
 
 - Brown T.M. et al., *Recommendations for daytime, evening, and nighttime indoor

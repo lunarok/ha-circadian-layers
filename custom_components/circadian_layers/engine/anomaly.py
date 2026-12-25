@@ -6,7 +6,8 @@ watched, only when they can be told apart from daylight (the sky is dark):
 
 * **Lamp without effect**: after the room's lamps are switched on from dark,
   the measured rise is far below what they should add (a LED strip controller
-  that reports itself on but stays dark).
+  that reports itself on but stays dark). Reported only when two switch-ons in a
+  row show it for the same lamps; the first one is kept as a suspicion.
 * **Light without lamp**: the room's lamps are all off and the room is empty,
   but the sensor still reads well above the daylight estimated while the lamps
   were last on (lamps of a Zigbee group that missed the broadcast "off").
@@ -18,12 +19,16 @@ A sensor that only reports changes keeps its last value while nothing moves:
 after the lamps change, a new value is waited for, or ``SILENT_SECONDS`` of
 silence, which says that the value did not change.
 
+Some sensors send brief spikes: the readings before and after a switch-on are
+medians, and a reading far above the reference counts only once it lasts.
+
 Pure Python, driven by explicit times (seconds), tested without Home Assistant.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from statistics import median, median_low
 from typing import Any
 
 LAMP_WITHOUT_EFFECT = "lamp_without_effect"
@@ -56,6 +61,16 @@ BASELINE_MAX_AGE = 12 * 3600.0
 DARK_READING_MAX_AGE = 1800.0
 """The reading taken with every lamp off is the reference of the next switch-on
 for this long."""
+DARK_WINDOW_SECONDS = 600.0
+"""The reference is the median of the readings taken with every lamp off over this long."""
+DARK_MAX_READINGS = 20
+DARK_SPACING = DARK_WINDOW_SECONDS / DARK_MAX_READINGS
+"""Seconds between two of those readings, so that they always span the whole window
+(a sensor sending a burst would otherwise fill it in a few seconds)."""
+MIN_READINGS = 3
+"""A stored reference still valid is replaced by the median of at least this many."""
+ON_WINDOW_SECONDS = 60.0
+"""Lamp without effect: readings are gathered this long once the lamps have settled."""
 REFRESH_SECONDS = 900.0
 REFRESH_LUX = 1.0
 """A reference is replaced when it moved by more than this, or is older than
@@ -96,6 +111,8 @@ class Inputs:
     """When the sensor last reported (a value or the same value again)."""
     lamps_changed_at: float | None
     empty: bool
+    check_effect: bool = True
+    """Look for lamps without effect (off: a sensor in another room, or too noisy)."""
 
 
 @dataclass
@@ -109,7 +126,16 @@ class AnomalyWatch:
     """Reading with every lamp off just before the last switch-on."""
     on_checked: bool = True
     dark_reading: tuple[float, float] | None = None
-    """Last reading with every lamp off and settled: (lux, at)."""
+    """Reference: median reading with every lamp off and settled: (lux, at)."""
+    dark_readings: list[tuple[float, float]] = field(default_factory=list)
+    """The readings behind it, oldest first (not stored: rebuilt after a restart)."""
+    outliers: list[tuple[float, float]] = field(default_factory=list)
+    """Readings in a row far above the reference: spikes, unless they last (not stored)."""
+    on_readings: list[float] = field(default_factory=list)
+    """Readings since the lamps just switched on have settled (not stored)."""
+    on_lamps: tuple[str, ...] = ()
+    on_expected: float = 0.0
+    """The lamps on during those readings and the rise expected from them (not stored)."""
     baseline: tuple[float, float] | None = None
     """Daylight estimated while the lamps were on, the sky dark: (lux, at)."""
     excess_since: float | None = None
@@ -119,6 +145,9 @@ class AnomalyWatch:
     lamps: tuple[str, ...] = ()
     """Lamp without effect: the lamps switched on when the rise was missing."""
     details: dict[str, float] = field(default_factory=dict)
+    suspect_lamps: tuple[str, ...] = ()
+    """Lamps whose last switch-on had no effect, not confirmed by a second one yet."""
+    suspect_details: dict[str, float] = field(default_factory=dict)
 
     def update(self, inputs: Inputs) -> bool:
         """Follow the room; return True when the switch-off must be sent again."""
@@ -128,6 +157,12 @@ class AnomalyWatch:
         changed = now
         if inputs.lamps_changed_at is not None and inputs.lamps_changed_at <= now:
             changed = inputs.lamps_changed_at
+        settled = inputs.lamps_changed_at is None or now - inputs.lamps_changed_at >= SETTLE_SECONDS
+        if not inputs.check_effect:
+            self._forget_effect()
+        elif self.on_readings and not (lamps_on and settled):
+            # The lamps change before the end of the window: judge on what was read.
+            self._conclude_switch_on()
         if lamps_on and not self.was_on:
             self._switched_on(changed)
         elif not lamps_on and self.was_on:
@@ -138,22 +173,57 @@ class AnomalyWatch:
         self.was_on = lamps_on
         if not inputs.eligible or inputs.measured is None:
             self.excess_since = None
+            self.on_readings = []
             return False
-        settled = inputs.lamps_changed_at is None or now - inputs.lamps_changed_at >= SETTLE_SECONDS
         if lamps_on:
             if settled:
                 self.baseline = _refreshed(
                     self.baseline, max(0.0, inputs.measured - inputs.lamps_lux), now
                 )
-            self._check_switch_on(inputs, settled=settled)
+            if inputs.check_effect:
+                self._check_switch_on(inputs, settled=settled)
             return False
         if settled and self._caught_up(inputs, self.off_at):
-            self.dark_reading = _refreshed(self.dark_reading, inputs.measured, now)
+            self._add_dark_reading(inputs.measured, now)
         return self._check_off(inputs)
+
+    def _add_dark_reading(self, lux: float, now: float) -> None:
+        """Take a reading with every lamp off into the reference, unless it is a spike."""
+        known = self.dark_readings
+        if known and now - known[-1][1] > DARK_READING_MAX_AGE:
+            known = []
+        if known and light_without_lamp(lux, median_low(value for value, _ in known)):
+            if not self.outliers or now - self.outliers[-1][1] >= DARK_SPACING:
+                self.outliers.append((lux, now))
+            if len(self.outliers) < MIN_READINGS or now - self.outliers[0][1] < PERSIST_SECONDS:
+                return
+            # It lasts (daybreak, a lamp in the next room): this is the new level.
+            self.dark_readings = self.outliers
+        else:
+            if known and now - known[-1][1] < DARK_SPACING:
+                self.outliers = []
+                return
+            self.dark_readings = [
+                *(item for item in known if now - item[1] <= DARK_WINDOW_SECONDS),
+                (lux, now),
+            ][-DARK_MAX_READINGS:]
+        self.outliers = []
+        old = self.dark_reading
+        if (
+            old is not None
+            and now - old[1] <= DARK_READING_MAX_AGE
+            and len(self.dark_readings) < MIN_READINGS
+        ):
+            return
+        # The low median: with two readings, the one that is not a spike.
+        level = median_low(value for value, _ in self.dark_readings)
+        self.dark_reading = _refreshed(old, level, now)
 
     def _switched_on(self, now: float) -> None:
         self.on_at = now
         self.on_checked = False
+        self.on_readings = []
+        self.outliers = []
         reading = self.dark_reading
         self.before = (
             reading[0] if reading is not None and now - reading[1] <= DARK_READING_MAX_AGE else None
@@ -178,18 +248,49 @@ class AnomalyWatch:
             return
         if inputs.now - self.on_at < SETTLE_SECONDS or not self._caught_up(inputs, self.on_at):
             return
-        self.on_checked = True
-        if self.before is None or inputs.measured is None:
+        if inputs.measured is None:
             return
-        rise = inputs.measured - self.before
-        if lamp_without_effect(rise, inputs.lamps_lux):
-            self.anomaly = LAMP_WITHOUT_EFFECT
-            self.lamps = tuple(sorted(inputs.lamps_on))
-            self.details = {
+        self.on_readings.append(inputs.measured)
+        self.on_lamps = tuple(sorted(inputs.lamps_on))
+        self.on_expected = inputs.lamps_lux
+        since = max(self.on_at, inputs.lamps_changed_at or self.on_at)
+        if inputs.now - since >= SETTLE_SECONDS + ON_WINDOW_SECONDS:
+            self._conclude_switch_on()
+
+    def _conclude_switch_on(self) -> None:
+        """Compare the median reading since the switch-on with the reference."""
+        after = median(self.on_readings)
+        self.on_readings = []
+        self.on_checked = True
+        if self.before is None:
+            return
+        rise = after - self.before
+        if lamp_without_effect(rise, self.on_expected):
+            details = {
                 "rise_lux": round(rise, 1),
-                "expected_rise_lux": round(inputs.lamps_lux, 1),
+                "expected_rise_lux": round(self.on_expected, 1),
+                "before_lux": round(self.before, 1),
+                "after_lux": round(after, 1),
             }
-        elif self.anomaly == LAMP_WITHOUT_EFFECT and inputs.lamps_lux >= MIN_EXPECTED_RISE_LUX:
+            confirmed = self.on_lamps in (self.suspect_lamps, self.lamps)
+            if confirmed:
+                self.anomaly = LAMP_WITHOUT_EFFECT
+                self.lamps = self.on_lamps
+                self.details = details
+                self.suspect_lamps = ()
+                self.suspect_details = {}
+            else:
+                self.suspect_lamps = self.on_lamps
+                self.suspect_details = details
+        elif self.on_expected >= MIN_EXPECTED_RISE_LUX:
+            self._forget_effect()
+
+    def _forget_effect(self) -> None:
+        """Drop what is known of lamps without effect, suspected or reported."""
+        self.on_readings = []
+        self.suspect_lamps = ()
+        self.suspect_details = {}
+        if self.anomaly == LAMP_WITHOUT_EFFECT:
             self._clear()
 
     def _check_off(self, inputs: Inputs) -> bool:  # noqa: PLR0911 - one exit per guard
@@ -251,6 +352,8 @@ class AnomalyWatch:
             "anomaly": self.anomaly,
             "lamps": list(self.lamps),
             "details": dict(self.details),
+            "suspect_lamps": list(self.suspect_lamps),
+            "suspect_details": dict(self.suspect_details),
         }
 
     @classmethod
@@ -265,7 +368,22 @@ class AnomalyWatch:
         def number(value: Any) -> float | None:
             return None if value is None else float(value)
 
+        def lux(value: Any) -> dict[str, float]:
+            return {str(k): float(v) for k, v in (value or {}).items()}
+
+        def names(value: Any) -> tuple[str, ...]:
+            return tuple(str(lamp) for lamp in value or ())
+
         anomaly = data.get("anomaly")
+        lamps, details = names(data.get("lamps")), lux(data.get("details"))
+        suspects, suspect_details = (
+            names(data.get("suspect_lamps")),
+            lux(data.get("suspect_details")),
+        )
+        if anomaly == LAMP_WITHOUT_EFFECT and "before_lux" not in details:
+            # Stored before 2.5.0, from a single switch-on: to be confirmed.
+            suspects, suspect_details = lamps, details
+            anomaly, lamps, details = None, (), {}
         return cls(
             was_on=bool(data.get("was_on", False)),
             off_at=number(data.get("off_at")),
@@ -277,6 +395,8 @@ class AnomalyWatch:
             retries=int(data.get("retries", 0)),
             last_retry=number(data.get("last_retry")),
             anomaly=anomaly if anomaly in (LAMP_WITHOUT_EFFECT, LIGHT_WITHOUT_LAMP) else None,
-            lamps=tuple(str(lamp) for lamp in data.get("lamps") or ()),
-            details={str(k): float(v) for k, v in (data.get("details") or {}).items()},
+            lamps=lamps,
+            details=details,
+            suspect_lamps=suspects,
+            suspect_details=suspect_details,
         )

@@ -184,6 +184,12 @@
         "on": "On",
         "off": "Off"
       }
+    },
+    "check_lamp_effect": {
+      "options": {
+        "on": "On",
+        "off": "Off"
+      }
     }
   },
   "config": {
@@ -421,6 +427,7 @@
             "day_level": "Day intensity",
             "profile": "Room profile",
             "daylight_compensation": "Daylight compensation",
+            "check_lamp_effect": "Check that lamps have an effect",
             "fallback_stale_minutes": "Light sensor frozen after"
           },
           "data_description": {
@@ -446,6 +453,7 @@
             "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one.",
             "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's.",
             "daylight_compensation": "Optional. Turns the daylight compensation on or off in this room (it needs the room's own light sensor). Empty: the household setting.",
+            "check_lamp_effect": "Reports a lamp that says it is on but does not light the room. Turn off if the light sensor is noisy or in another room. Empty: on, unless the light sensor is in another area than the room.",
             "fallback_stale_minutes": "Empty: the household value (light sensor fallbacks). The sensor counts as frozen only when neither it nor another sensor of its device (presence, last seen…) has reported for this long. 0: never frozen, only unavailability sends the room to its fallbacks. Useful for presence sensors that only send their light level when it changes."
           }
         },
@@ -485,6 +493,7 @@
             "day_level": "Day intensity",
             "profile": "Room profile",
             "daylight_compensation": "Daylight compensation",
+            "check_lamp_effect": "Check that lamps have an effect",
             "fallback_stale_minutes": "Light sensor frozen after"
           },
           "data_description": {
@@ -510,6 +519,7 @@
             "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one.",
             "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's.",
             "daylight_compensation": "Optional. Turns the daylight compensation on or off in this room (it needs the room's own light sensor). Empty: the household setting.",
+            "check_lamp_effect": "Reports a lamp that says it is on but does not light the room. Turn off if the light sensor is noisy or in another room. Empty: on, unless the light sensor is in another area than the room.",
             "fallback_stale_minutes": "Empty: the household value (light sensor fallbacks). The sensor counts as frozen only when neither it nor another sensor of its device (presence, last seen…) has reported for this long. 0: never frozen, only unavailability sends the room to its fallbacks. Useful for presence sensors that only send their light level when it changes."
           }
         },
@@ -800,8 +810,8 @@
       "description": "The bedtime entity {entity} does not exist (any more): the fixed bedtime is used. Choose another entity in the integration options, or clear the field."
     },
     "lamp_without_effect": {
-      "title": "Lamp on without measurable effect in {room}",
-      "description": "After {lights} were switched on, the light sensor of {room} rose by {rise} lx instead of about {expected_rise} lx. A lamp may report itself on while staying dark (some LED strip controllers do when switched on with a transition). Try the lamp setting \"Switch on without transition\", or a start level. This notice goes away at the next switch-on that gives the expected rise."
+      "title": "{room}: lamp on without measurable effect",
+      "description": "After two switch-ons, {lamps} raised the measured light by only {rise} lx out of {expected} lx expected (reference {before} lx, reading {after} lx). Check the lamp, or the sensor if it shows spikes; the check can be turned off in the room settings."
     },
     "light_without_lamp": {
       "title": "Light measured with every lamp off in {room}",

@@ -184,6 +184,12 @@
         "on": "Aktif",
         "off": "Mati"
       }
+    },
+    "check_lamp_effect": {
+      "options": {
+        "on": "Aktif",
+        "off": "Mati"
+      }
     }
   },
   "config": {
@@ -421,6 +427,7 @@
             "day_level": "Intensitas siang",
             "profile": "Profil ruangan",
             "daylight_compensation": "Kompensasi cahaya siang",
+            "check_lamp_effect": "Periksa efek lampu",
             "fallback_stale_minutes": "Sensor cahaya dianggap macet setelah"
           },
           "data_description": {
@@ -446,6 +453,7 @@
             "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah.",
             "daylight_compensation": "Opsional. Menyalakan atau mematikan kompensasi cahaya siang di ruangan ini (memerlukan sensor cahaya milik ruangan). Kosong: pengaturan rumah.",
+            "check_lamp_effect": "Melaporkan lampu yang menyatakan dirinya menyala tetapi tidak menerangi ruangan. Matikan jika sensor cahaya tidak stabil atau berada di ruangan lain. Kosong: aktif, kecuali jika sensor cahaya berada di area lain dari ruangan.",
             "fallback_stale_minutes": "Kosong: nilai rumah (sensor cadangan). Sensor hanya dianggap macet jika baik sensor itu maupun sensor lain pada perangkat yang sama (kehadiran, terakhir terlihat…) tidak melapor selama ini. 0: tidak pernah macet, hanya ketidaktersediaan yang memindahkan ruangan ke sensor cadangannya. Berguna untuk sensor kehadiran yang hanya mengirim tingkat cahaya saat berubah."
           }
         },
@@ -485,6 +493,7 @@
             "day_level": "Intensitas siang",
             "profile": "Profil ruangan",
             "daylight_compensation": "Kompensasi cahaya siang",
+            "check_lamp_effect": "Periksa efek lampu",
             "fallback_stale_minutes": "Sensor cahaya dianggap macet setelah"
           },
           "data_description": {
@@ -510,6 +519,7 @@
             "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah.",
             "daylight_compensation": "Opsional. Menyalakan atau mematikan kompensasi cahaya siang di ruangan ini (memerlukan sensor cahaya milik ruangan). Kosong: pengaturan rumah.",
+            "check_lamp_effect": "Melaporkan lampu yang menyatakan dirinya menyala tetapi tidak menerangi ruangan. Matikan jika sensor cahaya tidak stabil atau berada di ruangan lain. Kosong: aktif, kecuali jika sensor cahaya berada di area lain dari ruangan.",
             "fallback_stale_minutes": "Kosong: nilai rumah (sensor cadangan). Sensor hanya dianggap macet jika baik sensor itu maupun sensor lain pada perangkat yang sama (kehadiran, terakhir terlihat…) tidak melapor selama ini. 0: tidak pernah macet, hanya ketidaktersediaan yang memindahkan ruangan ke sensor cadangannya. Berguna untuk sensor kehadiran yang hanya mengirim tingkat cahaya saat berubah."
           }
         },
@@ -800,8 +810,8 @@
       "description": "Entitas waktu tidur {entity} tidak ada (lagi): waktu tidur tetap yang dipakai. Pilih entitas lain di opsi integrasi, atau kosongkan kolomnya."
     },
     "lamp_without_effect": {
-      "title": "Lampu menyala tanpa efek terukur di {room}",
-      "description": "Setelah {lights} dinyalakan, sensor cahaya {room} naik {rise} lx, bukan sekitar {expected_rise} lx. Lampu bisa melaporkan dirinya menyala padahal tetap gelap (beberapa pengendali strip LED yang dinyalakan dengan transisi). Coba pengaturan lampu \"Nyalakan tanpa transisi\", atau tingkat awal. Pemberitahuan ini hilang pada penyalaan berikutnya yang memberi kenaikan yang diharapkan."
+      "title": "{room}: lampu menyala tanpa efek terukur",
+      "description": "Setelah dua kali dinyalakan, {lamps} hanya menaikkan cahaya terukur {rise} lx dari {expected} lx yang diharapkan (acuan {before} lx, terbaca {after} lx). Periksa lampunya, atau sensornya jika memberi lonjakan; pemeriksaan ini dapat dimatikan di pengaturan ruangan."
     },
     "light_without_lamp": {
       "title": "Cahaya terukur saat semua lampu mati di {room}",

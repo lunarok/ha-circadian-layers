@@ -77,6 +77,17 @@ PREFIXES = (
     ANOMALY_LIGHT_WITHOUT_LAMP,
 )
 
+ANOMALY_VALUES = {
+    ANOMALY_LAMP_WITHOUT_EFFECT: {
+        "rise": "rise_lux",
+        "expected": "expected_rise_lux",
+        "before": "before_lux",
+        "after": "after_lux",
+    },
+    ANOMALY_LIGHT_WITHOUT_LAMP: {"measured": "measured_lux", "expected": "expected_lux"},
+}
+"""Figures shown in the text of each anomaly, by placeholder."""
+
 NEAR_DARK_LUX = 5.0
 """A true lux sensor reads about 0 in a dark room at night; an offset shows above this."""
 DARK_WINDOW = timedelta(hours=24)
@@ -299,11 +310,11 @@ def config_issues(
                 watch.anomaly,
                 {
                     "room": config.title,
-                    "lights": ", ".join(_name(hass, lamp) for lamp in watch.lamps),
-                    "measured": f"{watch.details.get('measured_lux', 0):g}",
-                    "expected": f"{watch.details.get('expected_lux', 0):g}",
-                    "rise": f"{watch.details.get('rise_lux', 0):g}",
-                    "expected_rise": f"{watch.details.get('expected_rise_lux', 0):g}",
+                    "lamps": ", ".join(_name(hass, lamp) for lamp in watch.lamps),
+                    **{
+                        name: f"{watch.details.get(key, 0):g}"
+                        for name, key in ANOMALY_VALUES[watch.anomaly].items()
+                    },
                 },
             )
         )
