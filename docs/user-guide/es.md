@@ -612,6 +612,24 @@ mientras esté encendida una estancia vinculada u otra estancia que ilumine el
 sensor. El sensor **Decisión** muestra `anomaly`, `anomaly_lamps`,
 `anomaly_details` y `switch_off_retries`.
 
+**Cómo se detecta una lámpara sin efecto.** Solo de noche (sol a más de 6° bajo
+el horizonte). La referencia es la mediana de las lecturas hechas con todas las
+lámparas apagadas durante los últimos 10 minutos: un pico breve del sensor no
+cuenta, una subida que dura sí. La lectura con las lámparas encendidas es la
+mediana de alrededor de un minuto, tomada 90 segundos después del encendido.
+Reparaciones solo muestra el aviso tras dos encendidos seguidos sin efecto, con
+las mismas lámparas; el primero solo se anota en el registro (nivel info) y en
+los diagnósticos, y un encendido normal lo borra todo. El aviso da la
+referencia, la lectura, la subida medida y la subida esperada: una referencia
+bastante por encima del nivel habitual de la estancia a oscuras apunta al sensor
+y no a la lámpara.
+
+El ajuste de estancia **Comprobar el efecto de las lámparas** activa o desactiva
+esta comprobación. Vacío, está activada, salvo si el sensor de luz pertenece a
+otra zona que la estancia: las lámparas le añaden entonces demasiado poco para
+que la comparación sea fiable. Desactívela si el sensor tiene ruido. La
+comprobación de la luz medida con las lámparas apagadas no cambia.
+
 ## Referencias
 
 - Brown T.M. et al., *Recommendations for daytime, evening, and nighttime indoor

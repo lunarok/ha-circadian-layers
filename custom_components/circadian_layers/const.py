@@ -265,3 +265,9 @@ DAYLIGHT_STATUS_ACTIVE: Final = "active"
 # its lamps (decision sensor attribute ``anomaly``, Repairs issue).
 ANOMALY_LAMP_WITHOUT_EFFECT: Final = "lamp_without_effect"
 ANOMALY_LIGHT_WITHOUT_LAMP: Final = "light_without_lamp"
+# Room option of the first one ("on" / "off"). Not set: checked, unless the light
+# sensor is in another area than the room.
+CONF_CHECK_LAMP_EFFECT: Final = "check_lamp_effect"
+CHECK_ON: Final = "on"
+CHECK_OFF: Final = "off"
+CHECK_CHOICES: Final = (CHECK_ON, CHECK_OFF)

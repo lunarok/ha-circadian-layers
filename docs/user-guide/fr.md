@@ -625,6 +625,24 @@ allumée, ni quand une pièce liée ou une autre pièce qui éclaire le capteur 
 allumée. Le capteur **Décision** montre `anomaly`, `anomaly_lamps`,
 `anomaly_details` et `switch_off_retries`.
 
+**Comment une lampe sans effet est repérée.** Seulement la nuit (soleil à plus
+de 6° sous l'horizon). La référence est la médiane des lectures faites toutes
+lampes éteintes pendant les 10 dernières minutes : un pic bref du capteur ne
+compte pas, une hausse qui dure compte. La lecture lampes allumées est la
+médiane d'environ une minute, prise 90 secondes après l'allumage. Les
+Réparations n'affichent l'alerte qu'après deux allumages de suite sans effet,
+avec les mêmes lampes ; le premier est seulement noté dans le journal (niveau
+info) et les diagnostics, et un allumage normal efface tout. L'alerte donne la
+référence, la lecture, la hausse mesurée et la hausse attendue : une référence
+nettement au-dessus du niveau habituel de la pièce éteinte désigne le capteur
+plutôt que la lampe.
+
+Le réglage de pièce **Vérifier l'effet des lampes** active ou coupe cette
+vérification. Vide, elle est active, sauf si le capteur de luminosité est
+rattaché à une autre zone que la pièce : les lampes y ajoutent alors trop peu
+pour que la comparaison soit fiable. Coupez-la si le capteur est bruité. La
+vérification de la lumière mesurée toutes lampes éteintes n'est pas concernée.
+
 ## Références
 
 - Brown T.M. et al., *Recommendations for daytime, evening, and nighttime indoor

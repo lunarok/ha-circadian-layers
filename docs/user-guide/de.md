@@ -622,6 +622,24 @@ solange ein verbundener Raum oder ein anderer Raum, der den Sensor beleuchtet,
 an ist. Der Sensor **Entscheidung** zeigt `anomaly`, `anomaly_lamps`,
 `anomaly_details` und `switch_off_retries`.
 
+**Wie eine Lampe ohne Wirkung erkannt wird.** Nur nachts (Sonne mehr als 6°
+unter dem Horizont). Die Referenz ist der Median der Messwerte der letzten 10
+Minuten bei ausgeschalteten Lampen: Eine kurze Spitze des Sensors zählt nicht,
+ein anhaltender Anstieg schon. Der Messwert bei eingeschalteten Lampen ist der
+Median von etwa einer Minute, 90 Sekunden nach dem Einschalten. Die Reparaturen
+zeigen den Hinweis erst, wenn zweimal hintereinander dieselben Lampen ohne
+Wirkung eingeschaltet wurden; das erste Mal steht nur im Protokoll (Stufe Info)
+und in den Diagnosedaten, und ein normales Einschalten löscht alles. Der Hinweis
+nennt die Referenz, den Messwert, den gemessenen und den erwarteten Anstieg:
+Eine Referenz deutlich über dem üblichen Wert des dunklen Raums spricht für den
+Sensor als Ursache, nicht für die Lampe.
+
+Die Raumeinstellung **Wirkung der Lampen prüfen** schaltet diese Prüfung ein
+oder aus. Leer ist sie an, außer wenn der Lichtsensor zu einem anderen Bereich
+als der Raum gehört: Die Lampen tragen dort zu wenig bei, um verlässlich zu
+vergleichen. Schalten Sie sie aus, wenn der Sensor verrauscht ist. Die Prüfung
+auf Licht bei ausgeschalteten Lampen ist davon nicht betroffen.
+
 ## Quellen
 
 - Brown T.M. et al., *Recommendations for daytime, evening, and nighttime indoor

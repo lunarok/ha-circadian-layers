@@ -184,6 +184,12 @@
         "on": "Activée",
         "off": "Coupée"
       }
+    },
+    "check_lamp_effect": {
+      "options": {
+        "on": "Activé",
+        "off": "Désactivé"
+      }
     }
   },
   "config": {
@@ -421,6 +427,7 @@
             "day_level": "Intensité du jour",
             "profile": "Profil de la pièce",
             "daylight_compensation": "Compensation de la lumière du jour",
+            "check_lamp_effect": "Vérifier l'effet des lampes",
             "fallback_stale_minutes": "Capteur de luminosité figé après"
           },
           "data_description": {
@@ -446,6 +453,7 @@
             "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer.",
             "daylight_compensation": "Facultatif. Active ou coupe la compensation de la lumière du jour dans cette pièce (il faut le capteur de lumière propre de la pièce). Vide : le réglage du foyer.",
+            "check_lamp_effect": "Signale une lampe qui se dit allumée sans éclairer la pièce. À désactiver si le capteur de lumière est bruité ou dans une autre pièce. Vide : activé, sauf si le capteur de lumière est dans une autre zone que la pièce.",
             "fallback_stale_minutes": "Vide : la valeur du foyer (capteurs de repli). Le capteur n'est jugé figé que si ni lui ni un autre capteur du même appareil (présence, dernière apparition…) n'a rien envoyé depuis ce délai. 0 : jamais figé, seule l'indisponibilité fait passer la pièce sur ses capteurs de repli. Utile pour les capteurs de présence qui n'envoient leur luminosité que lorsqu'elle change."
           }
         },
@@ -485,6 +493,7 @@
             "day_level": "Intensité du jour",
             "profile": "Profil de la pièce",
             "daylight_compensation": "Compensation de la lumière du jour",
+            "check_lamp_effect": "Vérifier l'effet des lampes",
             "fallback_stale_minutes": "Capteur de luminosité figé après"
           },
           "data_description": {
@@ -510,6 +519,7 @@
             "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer.",
             "daylight_compensation": "Facultatif. Active ou coupe la compensation de la lumière du jour dans cette pièce (il faut le capteur de lumière propre de la pièce). Vide : le réglage du foyer.",
+            "check_lamp_effect": "Signale une lampe qui se dit allumée sans éclairer la pièce. À désactiver si le capteur de lumière est bruité ou dans une autre pièce. Vide : activé, sauf si le capteur de lumière est dans une autre zone que la pièce.",
             "fallback_stale_minutes": "Vide : la valeur du foyer (capteurs de repli). Le capteur n'est jugé figé que si ni lui ni un autre capteur du même appareil (présence, dernière apparition…) n'a rien envoyé depuis ce délai. 0 : jamais figé, seule l'indisponibilité fait passer la pièce sur ses capteurs de repli. Utile pour les capteurs de présence qui n'envoient leur luminosité que lorsqu'elle change."
           }
         },
@@ -800,8 +810,8 @@
       "description": "L'entité d'heure de coucher {entity} n'existe pas (ou plus) : l'heure fixe est utilisée. Choisissez une autre entité dans les options de l'intégration, ou videz le champ."
     },
     "lamp_without_effect": {
-      "title": "Lampe allumée sans effet mesurable dans {room}",
-      "description": "Après l'allumage de {lights}, le capteur de luminosité de {room} a augmenté de {rise} lx au lieu d'environ {expected_rise} lx. Une lampe peut se dire allumée tout en restant noire (certains contrôleurs de ruban LED allumés avec une transition). Essayez le réglage de lampe « Allumer sans transition », ou un niveau de démarrage. Cet avertissement disparaît au prochain allumage qui donne la hausse attendue."
+      "title": "{room} : lampe allumée sans effet mesurable",
+      "description": "Après deux allumages, {lamps} n'ont fait monter la lumière mesurée que de {rise} lx sur {expected} lx attendus (référence {before} lx, lecture {after} lx). Vérifiez la lampe, ou le capteur s'il donne des pics ; la vérification peut être désactivée dans les réglages de la pièce."
     },
     "light_without_lamp": {
       "title": "Lumière mesurée toutes lampes éteintes dans {room}",

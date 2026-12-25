@@ -2,15 +2,18 @@
 
 from datetime import timedelta
 
+import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.circadian_layers.const import DOMAIN
+from custom_components.circadian_layers.diagnostics import async_get_config_entry_diagnostics
 from custom_components.circadian_layers.engine import anomaly as an
 from tests.integration.common import CEILING, DECISION, FLOOR, LUX, ROOM_ID, set_state
 from tests.integration.test_controller import tick
@@ -129,21 +132,81 @@ async def test_light_without_lamp_is_switched_off_again_then_reported(
     assert not ir.async_get(hass).async_get_issue(DOMAIN, f"light_without_lamp_{ROOM_ID}")
 
 
-async def test_lamp_on_without_effect_is_reported(
-    hass: HomeAssistant, setup: MockConfigEntry, freezer: FrozenDateTimeFactory
-):
-    await learn_at_night(hass, setup, freezer)
+async def ceiling_stays_dark(hass, entry, freezer) -> None:
+    """Every lamp off in a dark room, then the ceiling reports itself on at full but stays dark."""
     await set_state(hass, CEILING, STATE_OFF, **CEILING_ATTRS)
     await set_state(hass, FLOOR, STATE_OFF, **FLOOR_ATTRS)
-    await refresh_after(hass, setup, freezer, 100, lux="0")
-    # The ceiling reports itself on at full, but stays dark.
+    await refresh_after(hass, entry, freezer, 100, lux="0")
     await set_state(hass, CEILING, STATE_ON, brightness=255, **CEILING_ATTRS)
-    await refresh_after(hass, setup, freezer, 100, lux="1")
+    await refresh_after(hass, entry, freezer, 160, lux="1")
+
+
+def effect_issue(hass: HomeAssistant):
+    return ir.async_get(hass).async_get_issue(DOMAIN, f"lamp_without_effect_{ROOM_ID}")
+
+
+async def test_lamp_on_without_effect_is_reported_the_second_time(
+    hass: HomeAssistant, setup: MockConfigEntry, freezer: FrozenDateTimeFactory, caplog
+):
+    caplog.set_level("INFO", logger="custom_components.circadian_layers")
+    await learn_at_night(hass, setup, freezer)
+    await ceiling_stays_dark(hass, setup, freezer)
+    assert hass.states.get(DECISION).attributes["anomaly"] is None
+    assert effect_issue(hass) is None
+    assert "to be confirmed at the next switch-on" in caplog.text
+    diagnostics = await async_get_config_entry_diagnostics(hass, setup)
+    assert diagnostics["anomalies"][ROOM_ID]["suspect_lamps"] == [CEILING]
+    assert diagnostics["lamp_effect_check"] == {ROOM_ID: True}
+
+    await ceiling_stays_dark(hass, setup, freezer)
     attrs = hass.states.get(DECISION).attributes
     assert attrs["anomaly"] == "lamp_without_effect"
     assert attrs["anomaly_lamps"] == [CEILING]
     await hass.async_block_till_done()
-    assert ir.async_get(hass).async_get_issue(DOMAIN, f"lamp_without_effect_{ROOM_ID}")
+    values = effect_issue(hass).translation_placeholders
+    assert values["before"] == "0"
+    assert values["after"] == "1"
+    assert values["rise"] == "1"
+    assert 30 < float(values["expected"]) < 50
+
+
+async def lux_in_area(hass: HomeAssistant, entry: MockConfigEntry, area: str, **changes) -> None:
+    """Use a light sensor placed in an area, through its device."""
+    await presence_device(hass)
+    device_id = er.async_get(hass).async_get(DEVICE_LUX).device_id
+    dr.async_get(hass).async_update_device(device_id, area_id=area)
+    await update_room(hass, entry, illuminance_sensor=DEVICE_LUX, **changes)
+
+
+@pytest.mark.parametrize(
+    ("other_area", "choice", "checked"),
+    [
+        (False, None, True),
+        (True, None, False),
+        (True, "on", True),
+        (False, "off", False),
+    ],
+)
+async def test_sensor_of_another_area(
+    hass: HomeAssistant, setup: MockConfigEntry, other_area, choice, checked
+):
+    room_area = setup.subentries[ROOM_ID].data["area"]
+    area = ar.async_get(hass).async_create("Hallway").id if other_area else room_area
+    await lux_in_area(hass, setup, area, **({"check_lamp_effect": choice} if choice else {}))
+    coordinator = setup.runtime_data
+    assert coordinator.checks_lamp_effect(coordinator.rooms[ROOM_ID]) is checked
+
+
+async def test_no_report_when_the_check_is_off(
+    hass: HomeAssistant, setup: MockConfigEntry, freezer: FrozenDateTimeFactory
+):
+    await update_room(hass, setup, check_lamp_effect="off")
+    await learn_at_night(hass, setup, freezer)
+    for _ in range(3):
+        await ceiling_stays_dark(hass, setup, freezer)
+    watch = setup.runtime_data.anomalies[ROOM_ID]
+    assert watch.anomaly is None
+    assert not watch.suspect_lamps
 
 
 async def test_no_check_in_daytime(

@@ -63,6 +63,11 @@ async def async_get_config_entry_diagnostics(
             if config.outdoor is None
         },
         "anomalies": {room_id: watch.as_dict() for room_id, watch in coordinator.anomalies.items()},
+        "lamp_effect_check": {
+            room_id: coordinator.checks_lamp_effect(config)
+            for room_id, config in coordinator.rooms.items()
+            if config.outdoor is None and config.illuminance_sensor
+        },
         "sensor_stale_minutes": {
             room_id: config.stale_after.total_seconds() / 60 if config.stale_after else 0
             for room_id, config in coordinator.rooms.items()

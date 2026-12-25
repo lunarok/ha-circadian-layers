@@ -29,12 +29,14 @@ from homeassistant.util import dt as dt_util
 from .const import (
     ADAPT_BOTH,
     ALL_PARTS,
+    CHECK_ON,
     CONF_ALLOW_ENTITY,
     CONF_ALLOWED_FROM,
     CONF_ALLOWED_UNTIL,
     CONF_AREA,
     CONF_BEDTIME,
     CONF_BEDTIME_ENTITY,
+    CONF_CHECK_LAMP_EFFECT,
     CONF_CLOUD_ATTENUATION,
     CONF_CLOUD_DELAY,
     CONF_CLOUD_EXPONENT,
@@ -146,7 +148,7 @@ from .engine.photometry import brightness_to_level, lux_for_lumens
 from .engine.plan import Room, RoomPlan, plan_fixed_level, plan_room, task_stands_in
 from .engine.scenes import TASK_SCENES, Scene
 from .engine.schedule import CircadianClock, circadian_clock
-from .lamps import GROUP_MEMBER_ATTRIBUTES, area_lights, is_hidden, room_lamps
+from .lamps import GROUP_MEMBER_ATTRIBUTES, area_lights, entity_area, is_hidden, room_lamps
 from .lamps import enabled as lamp_enabled
 from .period_settings import PeriodSetting, PeriodSettings, parse_settings
 
@@ -211,6 +213,8 @@ class RoomConfig:
     """Daylight compensation with the room's own sensor (closed loop)."""
     period_settings: tuple[PeriodSetting, ...] = ()
     """Sensor settings with a day and a night value (see ``period_settings``)."""
+    check_lamp_effect: bool | None = None
+    """Look for lamps without effect (None: unless the light sensor is in another area)."""
 
 
 @dataclass
@@ -444,6 +448,9 @@ def _room_config(
         else bool(household.get(CONF_DAYLIGHT, DEFAULT_DAYLIGHT)),
         stale_after=_stale_after(room_setting(data, household, CONF_STALE_MIN, DEFAULT_STALE_MIN)),
         period_settings=parse_settings(data.get(CONF_PERIOD_SETTINGS)),
+        check_lamp_effect=data[CONF_CHECK_LAMP_EFFECT] == CHECK_ON
+        if data.get(CONF_CHECK_LAMP_EFFECT)
+        else None,
     )
 
 
@@ -1140,8 +1147,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         if (
             elevation < dl.LEARN_MAX_ELEVATION
             and sum(lumens.values()) > 0
-            # A lamp lit without effect would teach a share of zero.
-            and (watch is None or watch.anomaly is None)
+            # A lamp lit without effect, even only suspected, would teach a share of zero.
+            and (watch is None or (watch.anomaly is None and not watch.suspect_lamps))
         ):
             self.set_samples(
                 room_id,
@@ -1225,6 +1232,17 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             for light in self._unmanaged_lights(config, now)
         )
 
+    def checks_lamp_effect(self, config: RoomConfig) -> bool:
+        """Return True when the room looks for lamps without effect.
+
+        Unless the room says so, not with a light sensor of another area: its
+        lamps add too little to it, and too irregularly, for a gap to mean something.
+        """
+        if config.check_lamp_effect is not None:
+            return config.check_lamp_effect
+        area = entity_area(self.hass, config.illuminance_sensor)
+        return area is None or config.area_id is None or area == config.area_id
+
     def _update_anomaly(
         self, config: RoomConfig, now: datetime, elevation: float, presence: bool
     ) -> None:
@@ -1244,6 +1262,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         sensor = self.hass.states.get(config.illuminance_sensor)
         watch = self.anomalies.setdefault(room_id, an.AnomalyWatch())
         before = (watch.anomaly, watch.lamps)
+        suspected = watch.suspect_lamps
         resend = watch.update(
             an.Inputs(
                 now=now.timestamp(),
@@ -1254,8 +1273,16 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                 reported_at=sensor.last_reported.timestamp() if sensor is not None else None,
                 lamps_changed_at=latest.timestamp() if latest is not None else None,
                 empty=not presence,
+                check_effect=self.checks_lamp_effect(config),
             )
         )
+        if watch.suspect_lamps and watch.suspect_lamps != suspected:
+            _LOGGER.info(
+                "%s: %s on without measurable effect %s, to be confirmed at the next switch-on",
+                config.title,
+                ", ".join(watch.suspect_lamps),
+                watch.suspect_details,
+            )
         if resend and self.controller is not None:
             _LOGGER.info(
                 "%s: light measured with every lamp off, switch-off sent again (%s/%s)",

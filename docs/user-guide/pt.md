@@ -596,6 +596,23 @@ divisão ligada ou outra divisão que ilumine o sensor estiver acesa. O sensor
 **Decisão** mostra `anomaly`, `anomaly_lamps`, `anomaly_details` e
 `switch_off_retries`.
 
+**Como se deteta uma lâmpada sem efeito.** Só de noite (sol mais de 6° abaixo do
+horizonte). A referência é a mediana das leituras feitas com todas as lâmpadas
+desligadas nos últimos 10 minutos: um pico breve do sensor não conta, uma subida
+que dura conta. A leitura com as lâmpadas ligadas é a mediana de cerca de um
+minuto, feita 90 segundos depois de ligar. As Reparações só mostram o aviso
+depois de ligar duas vezes seguidas sem efeito, com as mesmas lâmpadas; a
+primeira fica apenas no registo (nível info) e nos diagnósticos, e um acender
+normal apaga tudo. O aviso indica a referência, a leitura, a subida medida e a
+subida esperada: uma referência bem acima do nível habitual da divisão às
+escuras aponta para o sensor e não para a lâmpada.
+
+A definição da divisão **Verificar o efeito das lâmpadas** liga ou desliga esta
+verificação. Vazia, está ligada, exceto se o sensor de luz pertencer a uma área
+diferente da divisão: as lâmpadas acrescentam-lhe então demasiado pouco para a
+comparação ser fiável. Desligue-a se o sensor tiver ruído. A verificação da luz
+medida com as lâmpadas desligadas não é afetada.
+
 ## Referências
 
 - Brown T.M. et al., *Recommendations for daytime, evening, and nighttime indoor
