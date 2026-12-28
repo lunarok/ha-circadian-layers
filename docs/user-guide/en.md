@@ -596,7 +596,8 @@ It also flags settings the automations need: a lamp without its output, a
 room without an active lamp or without a presence sensor, a light sensor that
 does not report lux or never gets near 0 in 24 hours (it needs calibrating), a
 light sensor unavailable for more than an hour, a lamp unavailable for more than
-24 hours, and a bedtime or wake time entity that no longer exists or gives no time. Each clears by itself once
+24 hours, and a bedtime or wake time entity that no longer exists or gives no time (time entities
+get 5 minutes after Home Assistant starts before being reported as missing). Each clears by itself once
 fixed; ignore the ones that describe what you want (a room on purpose without
 presence sensor, for example).
 

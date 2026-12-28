@@ -21,6 +21,7 @@ from homeassistant.helpers.event import (
     async_track_point_in_utc_time,
     async_track_state_change_event,
 )
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.sun import get_astral_observer
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
@@ -168,7 +169,7 @@ STORAGE_VERSION = 1
 SAVE_DELAY = 5  # seconds
 RISING_PROBE = timedelta(minutes=5)
 TIME_ENTITY_GRACE = timedelta(minutes=5)
-"""Time left to a bedtime or wake entity to come back after a start."""
+"""Time left to a bedtime or wake entity to appear, once Home Assistant has started."""
 IGNORED_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 DAYLIGHT_MAX_AGE = 3600.0
 UNMANAGED_REFRESH = 600.0
@@ -652,6 +653,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         # started or the entry reloaded): an "off" then says nothing about when
         # someone was last there.
         self._started = dt_util.utcnow()
+        self.ready_since: datetime | None = None
+        """When Home Assistant finished starting, or the entry loaded if later (None: not yet)."""
         self._went_off: dict[str, datetime] = {}
         """When each presence sensor last went from on to off (seen while running)."""
         self._was_bright: dict[str, bool] = {}
@@ -683,6 +686,12 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
     @callback
     def async_start(self) -> None:
         """Follow the sensors; call once the first refresh is done."""
+
+        @callback
+        def _ready(_hass: HomeAssistant) -> None:
+            self.ready_since = dt_util.utcnow()
+
+        self.config_entry.async_on_unload(async_at_started(self.hass, _ready))
         watched = {
             entity_id
             for config in self.rooms.values()
@@ -1093,6 +1102,25 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
 
     # --- bedtime and wake time ----------------------------------------------
 
+    @property
+    def time_entities(self) -> set[str]:
+        """Entities that give a bedtime or a wake time, of the household or a room."""
+        rooms = self.rooms.values()
+        return {
+            entity
+            for entity in (
+                self.bedtime_entity,
+                self.wake_entity,
+                *(config.bedtime_entity for config in rooms),
+                *(config.wake_entity for config in rooms),
+            )
+            if entity
+        }
+
+    def time_entities_settling(self, now: datetime) -> bool:
+        """Return True while the integrations that give these times may still be loading."""
+        return self.ready_since is None or now - self.ready_since < TIME_ENTITY_GRACE
+
     def _entity_time(self, user: str, entity: str, other: time, now: datetime) -> time | None:
         """Return the time an entity gives (None: it gives none).
 
@@ -1106,7 +1134,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         if value is None:
             # Its integration may load after this one: keep the time known before
             # the restart rather than waking a room up at the household's time.
-            if entity not in self._answered and now - self._started < TIME_ENTITY_GRACE:
+            if entity not in self._answered and self.time_entities_settling(now):
                 return self._held_times.get(key)
             return None
         self._answered.add(entity)

@@ -616,7 +616,8 @@ sem potência, uma divisão sem lâmpada ativa ou sem sensor de presença, um se
 de luz que não dá lux ou nunca desce perto de 0 em 24 horas (precisa de
 calibração), um sensor de luz indisponível há mais de uma hora, uma lâmpada
 indisponível há mais de 24 horas e uma entidade de hora de deitar ou de acordar que
-já não existe ou não dá nenhuma hora. Cada aviso desaparece sozinho depois de corrigido; ignore os que
+já não existe ou não dá nenhuma hora (as entidades de hora têm 5 minutos após o
+arranque do Home Assistant antes de serem assinaladas como não encontradas). Cada aviso desaparece sozinho depois de corrigido; ignore os que
 descrevem o que pretende (uma divisão de propósito sem sensor de presença, por
 exemplo).
 
