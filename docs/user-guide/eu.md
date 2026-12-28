@@ -125,6 +125,50 @@ ezarpenetan (hutsik: etxekoa).
 - **Eguna**: egunaren gainerako zatia.
 - **Arratsa**: oheratu aurreko 3 orduak.
 
+### Gaua eta esnatzea
+
+Etxeak oheratzeko ordu bat eta esnatzeko ordu bat ditu. Gela batek bereak izan
+ditzake (**Gelako oheratzeko ordua**, **Gelako esnatzeko ordua**), finkoak edo
+entitate batetik irakurriak; eremu huts batek etxekoari jarraitzen dio. Gelaren
+argiak, sentsoreen aldiaren araberako ezarpenek eta beheko aukerak gelaren
+orduak erabiltzen dituzte.
+
+**Esnatu lehen mugimenduarekin** (gelaren aukera, lehenespenez desaktibatuta)
+egokia da logeletarako. Hori gabe, presentzia-radar bat eguneko modura itzultzen
+da gaua amaitu bezain laster, oraindik lo dagoen pertsona ikusten du eta gela
+pizten du. Aukera horrekin, esnatzeko ordutik aurrera:
+
+- gelak gaua uzten du argi-xedeetarako, ohi bezala, baina sentsoreen ezarpenek
+  gaueko balioan jarraitzen dute, eta presentziak ez du gela pizten
+  (**Erabakia** sentsoreak *Lehen mugimenduaren zain* erakusten du);
+- lehen detekzio **berriak** gela esnatzen du: eguneko balioak bidaltzen dira,
+  eta presentziak berriro pizten du gela. Esnatzeko orduan jada abian dagoen
+  detekzio bat ez da kontuan hartzen. Lotan buelta ematen duen pertsona bat, aldiz, bai: eman
+  radarrari mugimendu txikiak kontuan hartzen ez dituen gaueko modu edo
+  sentsibilitate bat;
+- mugimendurik ez badago, gela hala ere esnatzen da
+  **Mugimendurik gabeko gehieneko atzerapena** igarotakoan (3 ordu lehenespenez);
+- esnatzeko orduan jada piztuta dagoen gela batek gaueko argia mantentzen du
+  ordura arte.
+
+Aukerak sentsoreen aldiaren araberako ezarpenik gabe ere funtzionatzen du:
+orduan, gelak detekzio berri bat soilik itxaroten du. Eskuz piztutako lanparek
+ohi bezala funtzionatzen dute. Itxaronaldian berrabiarazteak ez du gela
+esnatzen.
+
+**Orduak ordutegi batetik.** Oheratzeko eta esnatzeko ordu bakoitzak
+`input_datetime` bat edo ordu-sentsore bat onartzen du, adibidez ordutegi bat
+etxerako eta beste bat gela bakoitzerako, lanegunekin eta jaiegunekin. Ordu bat
+ematen duen bitartean, finkoaren aurretik doa; bestela, gelaren ordu finkoa
+aplikatzen da, eta, ondoren, etxekoa. Ordubete baino gehiago erabilgarri egon ez
+den entitate bat Konponketak atalean jakinarazten da. Data eta ordua ematen
+dituen sentsore batekin (hurrengo alarma), biharamunerako balio bat haren
+aurreko oheratzeko ordutik aurrera soilik aplikatzen da.
+
+Aukera hori duen gela bat esnatzen denean, Home Assistant-ek
+`circadian_layers_room_awake` gertaera igortzen du, `room`, `area_id`, `at`
+(ordua) eta `cause` (motion edo max_delay) datuekin.
+
 ## Instalazioa
 
 1. HACS-en, ireki menua (⋮) > **Biltegi pertsonalizatuak**.
@@ -296,6 +340,8 @@ orduan hasten dela: egongelan oheratzeko orduaren ondoren telebista geldi
 ikusten duen pertsona bat ez da detektatuko mugimendua soilik detektatzen
 duen moduan; beharrezkoa bada, ezarri gela horretarako oheratzeko ordu
 berantiarragoa.
+**Esnatu lehen mugimenduarekin** aukerarekin, eguneko balioak mugimendu horren
+zain geratzen dira (ikus *Gaua eta esnatzea*).
 
 Ezarpenetan, geletan edo lanparetan egindako aldaketak azkena gorde eta 2
 segundora aplikatzen dira: orduan, integrazioa behin berrabiarazten da, eta
@@ -335,6 +381,9 @@ itzaltzen ditu, baina etengailu hauek dauden bezala uzten ditu.
   color_temp edo color), erantzuten ez duten lanparak (`unavailable_lamps`), eta,
   gela piztea baimenduta ez dagoenean, zerk eragozten duen (`not_allowed_by`:
   allow_entity edo schedule).
+- **Fase zirkadianoa** (diagnostikoa): gelaren fasea, bere `bedtime`, `wake_time`
+  eta `wake_pending` atributuekin (azken hori true da esnatzeko orduaren eta lehen
+  mugimenduaren artean).
 - **Eszena**: normala, garbiketa (lanpara guztiak potentzia osoan), zinema
   (giro-argi ahula), loa (gaueko argiztapena) edo lana (eguneko maila arratsean
   ere, ataza-argi gehiagorekin).
@@ -355,6 +404,15 @@ scriptek eta gailuaren orriak, berriz, ohi bezala erabiltzen dituzte.
 Etxeko entitateak: **Lo modua** (gaua leku guztietan), **Pausa kanpoan egotean**
 eta **Fase zirkadianoa**; azken horren atributuek oheratzeko ordura arteko
 orduak, eguzkiaren altuera eta geruzen arteko banaketa ematen dituzte.
+
+Balioak biribildu egiten dira (1 lx, edo 0,1 lx 10 lx azpiko EDI melanopiko
+baterako; 10 K; 10 lm), eta gutxienez 2 % aldatzen direnean soilik argitaratzen
+dira (gutxienez 15 minutuan behin), historiaren datu-basea txiki mantentzeko.
+Lanparek kalkulu zehatzari jarraitzen diote. **Erabakia** (neurtutako maila,
+atalasea, lanparak) eta **Fase zirkadianoa** (oheratzeko ordura arteko orduak,
+eguzkia, geruzen arteko banaketa) sentsoreen atributu xehatuek uneko egoera
+soilik erakusten dute: ez dira historian gordetzen, eta minutu bateko atzerapena
+izan dezakete gehienez. Egoera bera beti berehala argitaratzen da.
 
 Argi-sentsorerik gabe, gela iluntzat hartzen da norbait dagoen bakoitzean.
 
@@ -621,7 +679,9 @@ lanpara bat, lanpara aktiborik edo presentzia-sentsorerik gabeko gela bat,
 luxetan neurtzen ez duen edo 24 orduan 0tik gertu inoiz jaisten ez den
 argi-sentsore bat (kalibratu egin behar da), ordubete baino gehiago erabilgarri
 egon ez den argi-sentsore bat, 24 ordu baino gehiago erabilgarri egon ez den
-lanpara bat, eta jada existitzen ez den oheratzeko orduaren entitate bat.
+lanpara bat, eta jada existitzen ez den edo ordurik ematen ez duen oheratzeko
+edo esnatzeko orduaren entitate bat (ordu-entitateek 5 minutu dituzte Home
+Assistant abiarazi ondoren, falta direla jakinarazi aurretik).
 Bakoitza bere kabuz desagertzen da konpondu ondoren; ez egin kasurik nahi
 duzuna deskribatzen dutenei (adibidez, nahita presentzia-sentsorerik gabe
 dagoen gela bat).
@@ -647,6 +707,25 @@ eremuko lanpara bat piztuta dagoenean, edo lotutako gela bat nahiz sentsorea
 argiztatzen duen beste gela bat argiztatuta dagoenean. **Erabakia** sentsoreak
 `anomaly`, `anomaly_lamps`, `anomaly_details` eta `switch_off_retries`
 erakusten ditu.
+
+**Nola antzematen den eraginik gabeko lanpara bat.** Gauez soilik (eguzkia
+horizontearen azpitik 6° baino gehiagora). Erreferentzia lanpara guztiak itzalita
+azken 10 minutuetan hartutako irakurketen mediana da: sentsorearen bat-bateko
+gorakada labur bat ez da kontuan hartzen, baina irauten duen igoera bat bai.
+Lanparak piztuta dauden irakurketa minutu bat inguruko mediana da, piztu eta 90
+segundora hartua. Konponketak atalak abisua erakusten du lanpara berberekin
+jarraian egindako bi pizketak eraginik izan ez dutenean soilik; lehenengoa
+erregistroan (info maila) eta diagnostikoetan bakarrik jasotzen da, eta pizte
+normal batek dena garbitzen du. Abisuak erreferentzia, irakurketa, neurtutako
+igoera eta espero zen igoera ematen ditu: erreferentzia gela ilunaren ohiko
+mailaren oso gainetik badago, arazoa sentsorean dago seguruenik, ez lanparan.
+
+Gelaren **Egiaztatu lanparek eragina dutela** ezarpenak egiaztapen hori
+aktibatzen edo desaktibatzen du. Hutsik utzita, aktibatuta dago, argi-sentsorea
+gelarena ez den beste eremu batekoa denean izan ezik: orduan, lanparek
+gutxiegi gehitzen diote alderaketa fidagarria izateko. Desaktibatu sentsorea
+zaratatsua bada. Lanpara guztiak itzalita dauden argiaren egiaztapenari ez dio
+eragiten.
 
 ## Erreferentziak
 
