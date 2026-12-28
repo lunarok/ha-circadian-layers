@@ -119,6 +119,47 @@ puede usar otro perfil que el del hogar en sus ajustes (vacío: el del hogar).
 - **Día**: el resto del día.
 - **Tarde-noche**: las 3 horas antes de acostarse.
 
+### Noche y despertar
+
+El hogar tiene una hora de acostarse y una hora de despertar. Una estancia puede
+tener las suyas (**Hora de dormir de la estancia**, **Hora de despertar de la
+estancia**), fijas o leídas de una entidad; un campo vacío sigue al hogar. La luz
+de la estancia, el ajuste de sus detectores según el periodo y la opción
+siguiente usan las horas de la estancia.
+
+**Despertar con el primer movimiento** (opción de la estancia, desactivada por
+defecto) conviene a los dormitorios. Sin ella, un radar de presencia vuelve a su
+modo de día en cuanto termina la noche, ve a la persona que aún duerme y enciende
+la estancia. Con ella, a partir de la hora de despertar:
+
+- la estancia sale de la noche para sus objetivos de luz como siempre, pero sus
+  detectores conservan el valor de noche y una presencia no la enciende
+  (**Decisión** muestra *Esperando el primer movimiento*);
+- la primera detección **nueva** despierta la estancia: se envían los valores de
+  día y la presencia vuelve a encender. Una detección ya en curso a la hora de
+  despertar no cuenta. Quien se da la vuelta dormido sí cuenta: dé al radar un
+  modo o una sensibilidad de noche que ignore los movimientos pequeños;
+- sin ningún movimiento, la estancia se despierta de todos modos tras el
+  **Retardo máximo sin movimiento** (3 horas por defecto);
+- una estancia ya encendida a la hora de despertar conserva su luz de noche hasta
+  entonces.
+
+La opción también funciona sin ajuste de los detectores según el periodo: la
+estancia solo espera entonces una nueva detección. Las lámparas encendidas a mano
+funcionan como siempre. Un reinicio durante la espera no despierta la estancia.
+
+**Horas dadas por un horario.** Cada hora de acostarse o de despertar acepta un
+`input_datetime` o un sensor de hora, por ejemplo un horario para el hogar y uno
+por estancia, con días laborables y vacaciones. Mientras dé una hora, va antes
+que la fija; si no, se aplica la hora fija de la estancia y después la del hogar.
+Una entidad no disponible desde hace más de una hora se señala en Reparaciones.
+Con un sensor que da fecha y hora (próxima alarma), un valor para el día siguiente
+solo se aplica a partir de la hora de acostarse anterior.
+
+Cuando una estancia con la opción se despierta, Home Assistant emite el evento
+`circadian_layers_room_awake`, con `room`, `area_id`, `at` (hora) y `cause`
+(motion o max_delay).
+
 ## Instalación
 
 1. En HACS, abre el menú (⋮) > **Repositorios personalizados**.
@@ -275,6 +316,7 @@ detectores. Atención, la noche empieza a la hora de acostarse: en el salón, un
 persona quieta viendo la televisión después de esa hora ya no se detecta en un
 modo de solo movimiento; si hace falta, dé a esa estancia una hora de acostarse
 más tardía.
+Con **Despertar con el primer movimiento**, el valor de día espera ese movimiento (véase *Noche y despertar*).
 
 Los cambios en los ajustes, las estancias o las lámparas se aplican 2 segundos
 después del último guardado: la integración se reinicia entonces una vez y sus
@@ -311,6 +353,9 @@ apaga sus luces pero deja estos interruptores como están.
   controla (`kind`: onoff, brightness, color_temp o color), las lámparas que no
   responden (`unavailable_lamps`) y, cuando no está permitido, qué lo impide
   (`not_allowed_by`: allow_entity o schedule).
+- **Fase circadiana** (diagnóstico): la fase de la estancia, con su hora de dormir
+  (`bedtime`), su hora de despertar (`wake_time`) y `wake_pending` (verdadero entre
+  la hora de despertar y el primer movimiento).
 - **Escena**: normal, limpieza (todas las lámparas al máximo), cine (luz
   ambiental tenue), sueño (iluminación nocturna) o trabajo (nivel de día también
   por la tarde, más luz de tarea).
@@ -589,8 +634,8 @@ También señala los ajustes que necesitan las automatizaciones: una lámpara si
 potencia, una estancia sin lámpara activa o sin sensor de presencia, un sensor
 de luz que no da lux o nunca baja cerca de 0 en 24 horas (hay que calibrarlo),
 un sensor de luz no disponible desde hace más de una hora, una lámpara no
-disponible desde hace más de 24 horas y una entidad de hora de dormir que ya no
-existe. Cada aviso desaparece solo una vez corregido; ignora los que describen
+disponible desde hace más de 24 horas y una entidad de hora de dormir o de despertar
+que ya no existe o no da ninguna hora. Cada aviso desaparece solo una vez corregido; ignora los que describen
 lo que quieres (una estancia sin sensor de presencia a propósito, por ejemplo).
 
 **Luz medida con las lámparas apagadas, o lámpara encendida sin efecto.**

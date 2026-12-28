@@ -117,6 +117,45 @@ outro perfil que o da casa nas suas definições (vazio: o da casa).
 - **Dia**: o resto do dia.
 - **Fim do dia**: as 3 horas antes de deitar.
 
+### Noite e despertar
+
+A casa tem uma hora de deitar e uma hora de acordar. Uma divisão pode ter as suas
+(**Hora de deitar da divisão**, **Hora de acordar da divisão**), fixas ou lidas de
+uma entidade; um campo vazio segue a casa. A luz da divisão, o ajuste dos seus
+detetores por período e a opção abaixo usam as horas da divisão.
+
+**Acordar ao primeiro movimento** (opção da divisão, desativada por predefinição)
+convém aos quartos. Sem ela, um radar de presença volta ao modo de dia assim que
+a noite acaba, vê a pessoa que ainda dorme e acende a divisão. Com ela, a partir
+da hora de acordar:
+
+- a divisão sai da noite para os seus alvos de luz como habitualmente, mas os
+  seus detetores mantêm o valor de noite e uma presença não a acende (**Decisão**
+  mostra *À espera do primeiro movimento*);
+- a primeira deteção **nova** acorda a divisão: os valores de dia são enviados e a
+  presença volta a acender. Uma deteção já em curso à hora de acordar não conta.
+  Quem se vira a dormir conta: dê ao radar um modo ou uma sensibilidade de noite
+  que ignore os movimentos pequenos;
+- sem qualquer movimento, a divisão acorda na mesma após o **Atraso máximo sem
+  movimento** (3 horas por predefinição);
+- uma divisão já acesa à hora de acordar mantém a sua luz de noite até lá.
+
+A opção também funciona sem ajuste dos detetores por período: a divisão espera
+então apenas por uma nova deteção. As lâmpadas acesas à mão funcionam como
+habitualmente. Um reinício durante a espera não acorda a divisão.
+
+**Horas dadas por um horário.** Cada hora de deitar ou de acordar aceita um
+`input_datetime` ou um sensor de hora, por exemplo um horário para a casa e um por
+divisão, com dias úteis e férias. Enquanto der uma hora, passa à frente da hora
+fixa; caso contrário aplica-se a hora fixa da divisão e depois a da casa. Uma
+entidade indisponível há mais de uma hora é assinalada nas Reparações. Com um
+sensor que dá data e hora (próximo alarme), um valor para o dia seguinte só se
+aplica a partir da hora de deitar anterior.
+
+Quando uma divisão com a opção acorda, o Home Assistant emite o evento
+`circadian_layers_room_awake`, com `room`, `area_id`, `at` (hora) e `cause`
+(motion ou max_delay).
+
 ## Instalação
 
 1. No HACS, abra o menu (⋮) > **Repositórios personalizados**.
@@ -268,6 +307,7 @@ seu valor quando volta (aviso no registo). O sensor **Decisão** mostra
 detetores. Atenção, a noite começa à hora de deitar: na sala, uma pessoa parada
 a ver televisão depois dessa hora deixa de ser detetada num modo só de
 movimento; se for preciso, dê a essa divisão uma hora de deitar mais tardia.
+Com **Acordar ao primeiro movimento**, o valor de dia espera por esse movimento (ver *Noite e despertar*).
 
 As alterações às definições, divisões ou lâmpadas aplicam-se 2 segundos após a
 última gravada: a integração reinicia então uma vez e as suas entidades ficam
@@ -303,6 +343,9 @@ luzes mas deixa estes interruptores como estão.
   controlada (`kind`: onoff, brightness, color_temp ou color), as lâmpadas que
   não respondem (`unavailable_lamps`) e, quando não é permitido, o que o impede
   (`not_allowed_by`: allow_entity ou schedule).
+- **Fase circadiana** (diagnóstico): a fase da divisão, com a sua hora de deitar
+  (`bedtime`), a sua hora de acordar (`wake_time`) e `wake_pending` (verdadeiro
+  entre a hora de acordar e o primeiro movimento).
 - **Cena**: normal, limpeza (todas as lâmpadas no máximo), cinema (luz ambiente
   fraca), sono (iluminação noturna) ou trabalho (nível de dia mantido à noite,
   mais luz de tarefa).
@@ -572,8 +615,8 @@ Também assinala as definições de que as automatizações precisam: uma lâmpa
 sem potência, uma divisão sem lâmpada ativa ou sem sensor de presença, um sensor
 de luz que não dá lux ou nunca desce perto de 0 em 24 horas (precisa de
 calibração), um sensor de luz indisponível há mais de uma hora, uma lâmpada
-indisponível há mais de 24 horas e uma entidade de hora de deitar que já não
-existe. Cada aviso desaparece sozinho depois de corrigido; ignore os que
+indisponível há mais de 24 horas e uma entidade de hora de deitar ou de acordar que
+já não existe ou não dá nenhuma hora. Cada aviso desaparece sozinho depois de corrigido; ignore os que
 descrevem o que pretende (uma divisão de propósito sem sensor de presença, por
 exemplo).
 

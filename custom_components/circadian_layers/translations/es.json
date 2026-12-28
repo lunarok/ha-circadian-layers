@@ -10,6 +10,7 @@
           "not_allowed": "No permitido ahora",
           "absence_pause": "En pausa por ausencia",
           "no_presence": "No hay nadie",
+          "waiting_motion": "Esperando el primer movimiento",
           "no_target": "Sin luz prevista",
           "bright_enough": "Suficiente luz",
           "sun_high": "Sol suficientemente alto",
@@ -20,6 +21,15 @@
         }
       },
       "phase": {
+        "name": "Fase circadiana",
+        "state": {
+          "morning": "Mañana",
+          "day": "Día",
+          "evening": "Tarde-noche",
+          "night": "Noche"
+        }
+      },
+      "room_phase": {
         "name": "Fase circadiana",
         "state": {
           "morning": "Mañana",
@@ -201,6 +211,7 @@
           "bedtime": "Hora de acostarse",
           "bedtime_entity": "Hora de acostarse desde una entidad",
           "wake_time": "Hora de despertar",
+          "wake_entity": "Hora de despertar desde una entidad",
           "profile": "Perfil circadiano",
           "manual_timeout": "Volver a automático tras",
           "manual_scope": "Un cambio a mano toma",
@@ -215,6 +226,7 @@
           "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
           "bedtime_entity": "Opcional: un input_datetime o un sensor de hora, para una hora de acostarse que cambia cada día. Mientras dé una hora, sustituye a la hora de arriba.",
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
+          "wake_entity": "Opcional: un input_datetime o un sensor de hora, para una hora de despertar que cambia cada día. Mientras dé una hora, sustituye a la hora de despertar de arriba.",
           "profile": "Moderado es más cómodo por la noche; estricto sigue las recomendaciones al pie de la letra; personalizado usa sus propios valores (se piden en la página siguiente).",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía.",
           "manual_scope": "Solo lo que cambió: una lámpara atenuada a mano sigue el color de la estancia, una lámpara con otro color conserva su parte del brillo. La lámpara entera: cualquier cambio deja toda la lámpara al usuario, como antes.",
@@ -269,6 +281,7 @@
           "bedtime": "Hora de acostarse",
           "bedtime_entity": "Hora de acostarse desde una entidad",
           "wake_time": "Hora de despertar",
+          "wake_entity": "Hora de despertar desde una entidad",
           "profile": "Perfil circadiano",
           "manual_timeout": "Volver a automático tras",
           "manual_scope": "Un cambio a mano toma",
@@ -283,6 +296,7 @@
           "bedtime": "La luz de la tarde-noche se reduce durante las 3 horas anteriores a esta hora.",
           "bedtime_entity": "Opcional: un input_datetime o un sensor de hora, para una hora de acostarse que cambia cada día. Mientras dé una hora, sustituye a la hora de arriba.",
           "wake_time": "La noche termina con la primera presencia detectada después de esta hora.",
+          "wake_entity": "Opcional: un input_datetime o un sensor de hora, para una hora de despertar que cambia cada día. Mientras dé una hora, sustituye a la hora de despertar de arriba.",
           "profile": "Moderado es más cómodo por la noche; estricto sigue las recomendaciones al pie de la letra; personalizado usa sus propios valores (se piden en la página siguiente).",
           "manual_timeout": "Una lámpara cambiada a mano vuelve al control tras este tiempo, o cuando su estancia se vacía. 0: solo cuando la estancia se vacía.",
           "manual_scope": "Solo lo que cambió: una lámpara atenuada a mano sigue el color de la estancia, una lámpara con otro color conserva su parte del brillo. La lámpara entera: cualquier cambio deja toda la lámpara al usuario, como antes.",
@@ -423,6 +437,11 @@
             "evening_level": "Intensidad de la noche",
             "max_kelvin": "Blanco más frío",
             "bedtime": "Hora de dormir de la estancia",
+            "bedtime_entity": "Hora de dormir de la estancia desde una entidad",
+            "wake_time": "Hora de despertar de la estancia",
+            "wake_entity": "Hora de despertar de la estancia desde una entidad",
+            "wake_on_motion": "Despertar con el primer movimiento",
+            "wake_max_delay": "Retardo máximo sin movimiento",
             "morning_level": "Intensidad de la mañana",
             "day_level": "Intensidad del día",
             "profile": "Perfil de la estancia",
@@ -449,6 +468,11 @@
             "evening_level": "Opcional. Sustituye la intensidad de la noche del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "max_kelvin": "Opcional. Sustituye el blanco más frío del hogar en esta estancia. Déjelo vacío para usar el del hogar.",
             "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar.",
+            "bedtime_entity": "Opcional: un input_datetime o un sensor de hora. Mientras dé una hora, sustituye a la hora de dormir de la estancia.",
+            "wake_time": "Opcional. La noche de esta estancia termina después de esta hora en lugar de la hora de despertar del hogar. Déjelo vacío para usar la del hogar.",
+            "wake_entity": "Opcional: un input_datetime o un sensor de hora (un horario, la alarma del móvil). Mientras dé una hora, sustituye a la hora de despertar de la estancia.",
+            "wake_on_motion": "A la hora de despertar, la estancia espera un primer movimiento antes de pasar los detectores al modo de día y de encender por presencia: quien sigue durmiendo no enciende nada.",
+            "wake_max_delay": "Para la opción anterior: sin ningún movimiento, la estancia se despierta de todos modos pasado este tiempo desde su hora de despertar.",
             "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "profile": "Opcional. Esta estancia usa este perfil circadiano en lugar del del hogar. Vacío: el del hogar.",
@@ -489,6 +513,11 @@
             "evening_level": "Intensidad de la noche",
             "max_kelvin": "Blanco más frío",
             "bedtime": "Hora de dormir de la estancia",
+            "bedtime_entity": "Hora de dormir de la estancia desde una entidad",
+            "wake_time": "Hora de despertar de la estancia",
+            "wake_entity": "Hora de despertar de la estancia desde una entidad",
+            "wake_on_motion": "Despertar con el primer movimiento",
+            "wake_max_delay": "Retardo máximo sin movimiento",
             "morning_level": "Intensidad de la mañana",
             "day_level": "Intensidad del día",
             "profile": "Perfil de la estancia",
@@ -515,6 +544,11 @@
             "evening_level": "Opcional. Sustituye la intensidad de la noche del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "max_kelvin": "Opcional. Sustituye el blanco más frío del hogar en esta estancia. Déjelo vacío para usar el del hogar.",
             "bedtime": "Opcional. La noche de esta estancia sigue esta hora en lugar de la hora de dormir del hogar (por ejemplo, un dormitorio infantil). Déjalo vacío para usar la del hogar.",
+            "bedtime_entity": "Opcional: un input_datetime o un sensor de hora. Mientras dé una hora, sustituye a la hora de dormir de la estancia.",
+            "wake_time": "Opcional. La noche de esta estancia termina después de esta hora en lugar de la hora de despertar del hogar. Déjelo vacío para usar la del hogar.",
+            "wake_entity": "Opcional: un input_datetime o un sensor de hora (un horario, la alarma del móvil). Mientras dé una hora, sustituye a la hora de despertar de la estancia.",
+            "wake_on_motion": "A la hora de despertar, la estancia espera un primer movimiento antes de pasar los detectores al modo de día y de encender por presencia: quien sigue durmiendo no enciende nada.",
+            "wake_max_delay": "Para la opción anterior: sin ningún movimiento, la estancia se despierta de todos modos pasado este tiempo desde su hora de despertar.",
             "morning_level": "Opcional. Sustituye la intensidad de la mañana del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "day_level": "Opcional. Sustituye la intensidad del día del hogar en esta estancia. Déjelo vacío para usar la del hogar.",
             "profile": "Opcional. Esta estancia usa este perfil circadiano en lugar del del hogar. Vacío: el del hogar.",
@@ -807,7 +841,15 @@
     },
     "bedtime_entity_missing": {
       "title": "No se encuentra la entidad de hora de dormir",
-      "description": "La entidad de hora de dormir {entity} no existe (o ya no existe): se usa la hora fija. Elige otra entidad en las opciones de la integración o vacía el campo."
+      "description": "La entidad de hora de dormir {entity} no existe (o ya no existe): se usa la hora fija o la del hogar. Elija otra entidad en los ajustes de la integración o de la estancia, o vacíe el campo."
+    },
+    "wake_entity_missing": {
+      "title": "No se encuentra la entidad de hora de despertar",
+      "description": "La entidad de hora de despertar {entity} no existe (o ya no existe): se usa la hora fija o la del hogar. Elija otra entidad en los ajustes de la integración o de la estancia, o vacíe el campo."
+    },
+    "time_entity_unavailable": {
+      "title": "{entity} no da ninguna hora",
+      "description": "{entity}, usada como hora de dormir o de despertar, lleva más de una hora no disponible o sin una hora legible: se usa la hora fija o la del hogar."
     },
     "lamp_without_effect": {
       "title": "{room}: lámpara encendida sin efecto medible",

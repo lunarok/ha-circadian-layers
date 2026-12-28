@@ -40,7 +40,7 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-    from .coordinator import CircadianCoordinator, RoomState
+    from .coordinator import CircadianCoordinator, RoomState, RoomTiming
     from .entity import CircadianConfigEntry
 
 LUMEN = "lm"
@@ -139,6 +139,12 @@ async def async_setup_entry(
             [
                 *(RoomValueSensor(coordinator, room_id, desc) for desc in ROOM_SENSORS),
                 DecisionSensor(coordinator, room_id),
+                # An outdoor room follows the darkness, not the phases.
+                *(
+                    [RoomPhaseSensor(coordinator, room_id)]
+                    if coordinator.rooms[room_id].outdoor is None
+                    else []
+                ),
             ],
             config_subentry_id=room_id,
         )
@@ -209,11 +215,50 @@ class PhaseSensor(ThrottledAttributes, CircadianEntity):
         )
         return {
             "bedtime": self.coordinator.bedtime.isoformat(),
+            "wake_time": self.coordinator.wake_time.isoformat(),
             "profile": self.coordinator.profile.name,
             "hours_to_bedtime": round(data.clock.hours_to_bedtime, 2),
             "sun_elevation": round(data.sun_elevation, 1),
             "sun_rising": data.sun_rising,
             "layer_weights": {layer.value: round(share, 3) for layer, share in weights.items()},
+        }
+
+
+class RoomPhaseSensor(RoomEntity, SensorEntity):
+    """Circadian phase of a room, which may have its own bedtime and wake time."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = [phase.value for phase in Phase]  # noqa: RUF012 - read only
+
+    def __init__(self, coordinator: CircadianCoordinator, room_id: str) -> None:
+        """Room sensor (the dashboard card finds the household by the key ``phase``)."""
+        super().__init__(coordinator, room_id, "room_phase")
+
+    @property
+    def _timing(self) -> RoomTiming | None:
+        return self.state_data.timing if self.state_data else None
+
+    @property
+    def native_value(self) -> str | None:
+        """Return the phase."""
+        return self._timing.clock.phase.value if self._timing else None
+
+    @property
+    def icon(self) -> str:
+        """Show the wait for a first motion."""
+        pending = self._timing is not None and self._timing.wake_pending
+        return "mdi:motion-sensor" if pending else "mdi:bed-clock"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Times the room follows, and whether it waits for a first motion."""
+        if not (timing := self._timing):
+            return None
+        return {
+            "bedtime": timing.bedtime.isoformat(),
+            "wake_time": timing.wake_time.isoformat(),
+            "wake_pending": timing.wake_pending,
         }
 
 

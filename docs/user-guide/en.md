@@ -116,6 +116,44 @@ the household's in its settings (empty: the household's).
 - **Day**: the rest of the day.
 - **Evening**: the 3 hours before bedtime.
 
+### Night and wake-up
+
+The household has one bedtime and one wake time. A room may have its own (**Room
+bedtime**, **Room wake-up time**), fixed or read from an entity; an empty field
+follows the household. The room's light, its sensor settings by period and the
+option below all use the room's times.
+
+**Wake on first motion** (room option, off by default) suits bedrooms. Without
+it, a presence radar goes back to its day mode as soon as the night ends, sees
+the person still asleep and lights the room. With it, from the wake-up time on:
+
+- the room leaves the night for its light targets as usual, but its sensor
+  settings stay on their night value and presence does not switch it on
+  (**Decision** shows *Waiting for a first motion*);
+- the first **new** detection wakes the room: the day values are sent and
+  presence lights it again. A detection already in progress at the wake-up time
+  does not count. A sleeper who turns over does count: give the radar a night
+  mode or sensitivity that ignores small movements;
+- without any motion, the room wakes up anyway after the **Maximum delay without
+  motion** (3 hours by default);
+- a room already lit at the wake-up time keeps its night light until then.
+
+The option also works without sensor settings by period: the room then only
+waits for a new detection. Lamps switched on by hand work as usual. A restart
+during the wait does not wake the room.
+
+**Times from a schedule.** Each bedtime and wake time accepts an `input_datetime`
+or a time sensor, for example one schedule for the household and one per room
+with working days and holidays. While it gives a time, it comes before the fixed
+one; otherwise the room's fixed time applies, then the household's. An entity
+unavailable for more than an hour is reported in Repairs. With a sensor that
+gives a date and a time (next alarm), a value for the next day only applies from
+the bedtime before it.
+
+When a room with the option wakes up, Home Assistant fires the
+`circadian_layers_room_awake` event, with `room`, `area_id`, `at` (time) and
+`cause` (motion or max_delay).
+
 ## Installation
 
 1. In HACS, open the menu (⋮) > **Custom repositories**.
@@ -260,6 +298,7 @@ entity `ok`, `failed` or `waiting`). Presence is still computed from the same
 detectors. Note that the night starts at bedtime: in a living room, a still
 person watching TV after bedtime is no longer seen in a motion-only mode; give
 that room a later bedtime if needed.
+With **Wake on first motion**, the day value waits for that motion (see *Night and wake-up*).
 
 Changes to the settings, rooms or lamps apply 2 seconds after the last one is
 saved: the integration then restarts once, and its entities are briefly
@@ -294,6 +333,9 @@ lights off but leaves these switches as they are.
   (`kind`: onoff, brightness, color_temp or color), the lamps that do not
   answer (`unavailable_lamps`), and what keeps the room from switching on when
   it is not allowed (`not_allowed_by`: allow_entity or schedule).
+- **Circadian phase** (diagnostic): the phase of the room, with its `bedtime`, its
+  `wake_time` and `wake_pending` (true between the wake-up time and the first
+  motion).
 - **Scene**: normal, cleaning (every lamp at full output), cinema (dim ambient
   light), sleep (night lighting) or work (day level kept in the evening, more
   task light).
@@ -554,7 +596,7 @@ It also flags settings the automations need: a lamp without its output, a
 room without an active lamp or without a presence sensor, a light sensor that
 does not report lux or never gets near 0 in 24 hours (it needs calibrating), a
 light sensor unavailable for more than an hour, a lamp unavailable for more than
-24 hours, and a bedtime entity that no longer exists. Each clears by itself once
+24 hours, and a bedtime or wake time entity that no longer exists or gives no time. Each clears by itself once
 fixed; ignore the ones that describe what you want (a room on purpose without
 presence sensor, for example).
 

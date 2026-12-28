@@ -10,6 +10,7 @@
           "not_allowed": "Non autorisé pour l'instant",
           "absence_pause": "En pause pendant l'absence",
           "no_presence": "Personne",
+          "waiting_motion": "En attente du premier mouvement",
           "no_target": "Aucune lumière prévue",
           "bright_enough": "Assez clair",
           "sun_high": "Soleil assez haut",
@@ -20,6 +21,15 @@
         }
       },
       "phase": {
+        "name": "Phase circadienne",
+        "state": {
+          "morning": "Matin",
+          "day": "Journée",
+          "evening": "Soirée",
+          "night": "Nuit"
+        }
+      },
+      "room_phase": {
         "name": "Phase circadienne",
         "state": {
           "morning": "Matin",
@@ -201,6 +211,7 @@
           "bedtime": "Heure de coucher",
           "bedtime_entity": "Heure de coucher depuis une entité",
           "wake_time": "Heure de réveil",
+          "wake_entity": "Heure de réveil depuis une entité",
           "profile": "Profil circadien",
           "manual_timeout": "Retour en automatique après",
           "manual_scope": "Un changement à la main reprend",
@@ -215,6 +226,7 @@
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
           "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de coucher qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de coucher ci-dessus.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
+          "wake_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de réveil qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de réveil ci-dessus.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre ; personnalisé utilise vos propres valeurs (demandées à la page suivante).",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide.",
           "manual_scope": "Seulement ce qui a changé : une lampe dont on a changé la luminosité continue de suivre la couleur de la pièce, une lampe dont on a changé la couleur garde sa part de luminosité. Toute la lampe : tout changement laisse la lampe entière, comme avant.",
@@ -269,6 +281,7 @@
           "bedtime": "Heure de coucher",
           "bedtime_entity": "Heure de coucher depuis une entité",
           "wake_time": "Heure de réveil",
+          "wake_entity": "Heure de réveil depuis une entité",
           "profile": "Profil circadien",
           "manual_timeout": "Retour en automatique après",
           "manual_scope": "Un changement à la main reprend",
@@ -283,6 +296,7 @@
           "bedtime": "La lumière du soir baisse pendant les 3 heures qui précèdent cette heure.",
           "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de coucher qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de coucher ci-dessus.",
           "wake_time": "La nuit se termine à la première présence détectée après cette heure.",
+          "wake_entity": "Facultatif : un input_datetime ou un capteur horaire, pour une heure de réveil qui change chaque jour. Tant qu'il donne une heure, il remplace l'heure de réveil ci-dessus.",
           "profile": "Modéré est plus confortable le soir ; strict suit les recommandations à la lettre ; personnalisé utilise vos propres valeurs (demandées à la page suivante).",
           "manual_timeout": "Une lampe réglée à la main revient sous contrôle après ce délai, ou quand sa pièce se vide. 0 : seulement quand la pièce se vide.",
           "manual_scope": "Seulement ce qui a changé : une lampe dont on a changé la luminosité continue de suivre la couleur de la pièce, une lampe dont on a changé la couleur garde sa part de luminosité. Toute la lampe : tout changement laisse la lampe entière, comme avant.",
@@ -423,6 +437,11 @@
             "evening_level": "Intensité du soir",
             "max_kelvin": "Blanc le plus froid",
             "bedtime": "Heure de coucher de la pièce",
+            "bedtime_entity": "Heure de coucher de la pièce depuis une entité",
+            "wake_time": "Heure de réveil de la pièce",
+            "wake_entity": "Heure de réveil de la pièce depuis une entité",
+            "wake_on_motion": "Réveil au premier mouvement",
+            "wake_max_delay": "Délai maximal sans mouvement",
             "morning_level": "Intensité du matin",
             "day_level": "Intensité du jour",
             "profile": "Profil de la pièce",
@@ -449,6 +468,11 @@
             "evening_level": "Facultatif. Remplace l'intensité du soir du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "max_kelvin": "Facultatif. Remplace le blanc le plus froid du foyer dans cette pièce. Laissez vide pour utiliser celui du foyer.",
             "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer.",
+            "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire. Tant qu'il donne une heure, il remplace l'heure de coucher de la pièce.",
+            "wake_time": "Facultatif. La nuit de cette pièce se termine après cette heure au lieu de l'heure de réveil du foyer. Laissez vide pour utiliser celle du foyer.",
+            "wake_entity": "Facultatif : un input_datetime ou un capteur horaire (un planning, le réveil du téléphone). Tant qu'il donne une heure, il remplace l'heure de réveil de la pièce.",
+            "wake_on_motion": "À l'heure de réveil, la pièce attend un premier mouvement avant de passer les détecteurs en mode jour et d'allumer sur présence : quelqu'un qui dort encore n'allume rien.",
+            "wake_max_delay": "Pour l'option ci-dessus : sans aucun mouvement, la pièce se réveille quand même après ce délai, compté depuis son heure de réveil.",
             "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer.",
@@ -489,6 +513,11 @@
             "evening_level": "Intensité du soir",
             "max_kelvin": "Blanc le plus froid",
             "bedtime": "Heure de coucher de la pièce",
+            "bedtime_entity": "Heure de coucher de la pièce depuis une entité",
+            "wake_time": "Heure de réveil de la pièce",
+            "wake_entity": "Heure de réveil de la pièce depuis une entité",
+            "wake_on_motion": "Réveil au premier mouvement",
+            "wake_max_delay": "Délai maximal sans mouvement",
             "morning_level": "Intensité du matin",
             "day_level": "Intensité du jour",
             "profile": "Profil de la pièce",
@@ -515,6 +544,11 @@
             "evening_level": "Facultatif. Remplace l'intensité du soir du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "max_kelvin": "Facultatif. Remplace le blanc le plus froid du foyer dans cette pièce. Laissez vide pour utiliser celui du foyer.",
             "bedtime": "Facultatif. La soirée de cette pièce suit cette heure au lieu de l'heure de coucher du foyer (par exemple une chambre d'enfant). Laissez vide pour utiliser celle du foyer.",
+            "bedtime_entity": "Facultatif : un input_datetime ou un capteur horaire. Tant qu'il donne une heure, il remplace l'heure de coucher de la pièce.",
+            "wake_time": "Facultatif. La nuit de cette pièce se termine après cette heure au lieu de l'heure de réveil du foyer. Laissez vide pour utiliser celle du foyer.",
+            "wake_entity": "Facultatif : un input_datetime ou un capteur horaire (un planning, le réveil du téléphone). Tant qu'il donne une heure, il remplace l'heure de réveil de la pièce.",
+            "wake_on_motion": "À l'heure de réveil, la pièce attend un premier mouvement avant de passer les détecteurs en mode jour et d'allumer sur présence : quelqu'un qui dort encore n'allume rien.",
+            "wake_max_delay": "Pour l'option ci-dessus : sans aucun mouvement, la pièce se réveille quand même après ce délai, compté depuis son heure de réveil.",
             "morning_level": "Facultatif. Remplace l'intensité du matin du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "day_level": "Facultatif. Remplace l'intensité du jour du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "profile": "Facultatif. Cette pièce utilise ce profil circadien au lieu de celui du foyer. Vide : celui du foyer.",
@@ -807,7 +841,15 @@
     },
     "bedtime_entity_missing": {
       "title": "Entité d'heure de coucher introuvable",
-      "description": "L'entité d'heure de coucher {entity} n'existe pas (ou plus) : l'heure fixe est utilisée. Choisissez une autre entité dans les options de l'intégration, ou videz le champ."
+      "description": "L'entité d'heure de coucher {entity} n'existe pas (ou plus) : l'heure fixe, ou celle du foyer, est utilisée. Choisissez une autre entité dans les réglages de l'intégration ou de la pièce, ou videz le champ."
+    },
+    "wake_entity_missing": {
+      "title": "Entité d'heure de réveil introuvable",
+      "description": "L'entité d'heure de réveil {entity} n'existe pas (ou plus) : l'heure fixe, ou celle du foyer, est utilisée. Choisissez une autre entité dans les réglages de l'intégration ou de la pièce, ou videz le champ."
+    },
+    "time_entity_unavailable": {
+      "title": "{entity} ne donne pas d'heure",
+      "description": "{entity}, utilisée comme heure de coucher ou de réveil, est indisponible ou sans heure lisible depuis plus d'une heure : l'heure fixe, ou celle du foyer, est utilisée."
     },
     "lamp_without_effect": {
       "title": "{room} : lampe allumée sans effet mesurable",

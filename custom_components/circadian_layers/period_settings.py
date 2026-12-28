@@ -4,7 +4,8 @@ Presence radars often have a mode or a sensitivity that suits the day (still
 people are kept) but not the night (a sleeper or a pet keeps the room occupied
 for hours). Each room may list ``select`` or ``number`` entities with a day and a
 night value. The room's own night (its bedtime, or sleep mode, until the
-household wakes up) decides which one applies.
+room wakes up) decides which one applies. With "wake on first motion", the night
+value stays until that motion.
 
 * When the room enters or leaves the night, the value of the new period is sent,
   then sent once more ``RESEND_DELAY`` later: many of these settings are

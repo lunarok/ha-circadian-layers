@@ -10,6 +10,7 @@
           "not_allowed": "Belum diizinkan",
           "absence_pause": "Dijeda saat tidak di rumah",
           "no_presence": "Tidak ada orang",
+          "waiting_motion": "Menunggu gerakan pertama",
           "no_target": "Tidak ada cahaya yang direncanakan",
           "bright_enough": "Sudah cukup terang",
           "sun_high": "Matahari cukup tinggi",
@@ -20,6 +21,15 @@
         }
       },
       "phase": {
+        "name": "Fase sirkadian",
+        "state": {
+          "morning": "Pagi",
+          "day": "Siang",
+          "evening": "Petang",
+          "night": "Malam"
+        }
+      },
+      "room_phase": {
         "name": "Fase sirkadian",
         "state": {
           "morning": "Pagi",
@@ -201,6 +211,7 @@
           "bedtime": "Waktu tidur",
           "bedtime_entity": "Waktu tidur dari entitas",
           "wake_time": "Waktu bangun",
+          "wake_entity": "Waktu bangun dari entitas",
           "profile": "Profil sirkadian",
           "manual_timeout": "Kembali ke otomatis setelah",
           "manual_scope": "Perubahan manual mengambil alih",
@@ -215,6 +226,7 @@
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
           "bedtime_entity": "Opsional: input_datetime atau sensor waktu untuk waktu tidur yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu tidur di atas.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
+          "wake_entity": "Opsional: input_datetime atau sensor waktu untuk waktu bangun yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu bangun di atas.",
           "profile": "Moderat lebih nyaman di malam hari; ketat mengikuti rekomendasi apa adanya; kustom memakai nilai Anda sendiri (ditanyakan di halaman berikutnya).",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong.",
           "manual_scope": "Hanya yang berubah: lampu yang diredupkan manual tetap mengikuti warna ruangan, lampu yang diberi warna lain tetap mendapat bagian kecerahannya. Seluruh lampu: setiap perubahan menyerahkan seluruh lampu ke pengguna, seperti sebelumnya.",
@@ -269,6 +281,7 @@
           "bedtime": "Waktu tidur",
           "bedtime_entity": "Waktu tidur dari entitas",
           "wake_time": "Waktu bangun",
+          "wake_entity": "Waktu bangun dari entitas",
           "profile": "Profil sirkadian",
           "manual_timeout": "Kembali ke otomatis setelah",
           "manual_scope": "Perubahan manual mengambil alih",
@@ -283,6 +296,7 @@
           "bedtime": "Cahaya petang diturunkan selama 3 jam sebelum waktu ini.",
           "bedtime_entity": "Opsional: input_datetime atau sensor waktu untuk waktu tidur yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu tidur di atas.",
           "wake_time": "Malam berakhir pada kehadiran pertama yang terdeteksi setelah waktu ini.",
+          "wake_entity": "Opsional: input_datetime atau sensor waktu untuk waktu bangun yang berubah setiap hari. Selama memberi jam, nilainya menggantikan waktu bangun di atas.",
           "profile": "Moderat lebih nyaman di malam hari; ketat mengikuti rekomendasi apa adanya; kustom memakai nilai Anda sendiri (ditanyakan di halaman berikutnya).",
           "manual_timeout": "Lampu yang diubah manual kembali dikendalikan setelah jeda ini, atau saat ruangannya kosong. 0: hanya saat ruangan kosong.",
           "manual_scope": "Hanya yang berubah: lampu yang diredupkan manual tetap mengikuti warna ruangan, lampu yang diberi warna lain tetap mendapat bagian kecerahannya. Seluruh lampu: setiap perubahan menyerahkan seluruh lampu ke pengguna, seperti sebelumnya.",
@@ -423,6 +437,11 @@
             "evening_level": "Intensitas malam",
             "max_kelvin": "Putih paling dingin",
             "bedtime": "Waktu tidur ruangan",
+            "bedtime_entity": "Waktu tidur ruangan dari entitas",
+            "wake_time": "Waktu bangun ruangan",
+            "wake_entity": "Waktu bangun ruangan dari entitas",
+            "wake_on_motion": "Bangun saat gerakan pertama",
+            "wake_max_delay": "Jeda maksimum tanpa gerakan",
             "morning_level": "Intensitas pagi",
             "day_level": "Intensitas siang",
             "profile": "Profil ruangan",
@@ -449,6 +468,11 @@
             "evening_level": "Opsional. Menggantikan intensitas malam rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "max_kelvin": "Opsional. Menggantikan putih paling dingin rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah.",
+            "bedtime_entity": "Opsional: input_datetime atau sensor waktu. Selama memberi jam, nilainya menggantikan waktu tidur ruangan.",
+            "wake_time": "Opsional. Malam ruangan ini berakhir setelah waktu ini, bukan waktu bangun rumah. Kosongkan untuk memakai waktu bangun rumah.",
+            "wake_entity": "Opsional: input_datetime atau sensor waktu (jadwal, alarm ponsel). Selama memberi jam, nilainya menggantikan waktu bangun ruangan.",
+            "wake_on_motion": "Pada waktu bangun, ruangan menunggu gerakan pertama sebelum mengalihkan detektor ke mode siang dan menyalakan lampu karena kehadiran: orang yang masih tidur tidak menyalakan apa pun.",
+            "wake_max_delay": "Untuk opsi di atas: tanpa gerakan sama sekali, ruangan tetap bangun setelah jeda ini sejak waktu bangunnya.",
             "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah.",
@@ -489,6 +513,11 @@
             "evening_level": "Intensitas malam",
             "max_kelvin": "Putih paling dingin",
             "bedtime": "Waktu tidur ruangan",
+            "bedtime_entity": "Waktu tidur ruangan dari entitas",
+            "wake_time": "Waktu bangun ruangan",
+            "wake_entity": "Waktu bangun ruangan dari entitas",
+            "wake_on_motion": "Bangun saat gerakan pertama",
+            "wake_max_delay": "Jeda maksimum tanpa gerakan",
             "morning_level": "Intensitas pagi",
             "day_level": "Intensitas siang",
             "profile": "Profil ruangan",
@@ -515,6 +544,11 @@
             "evening_level": "Opsional. Menggantikan intensitas malam rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "max_kelvin": "Opsional. Menggantikan putih paling dingin rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "bedtime": "Opsional. Malam ruangan ini mengikuti waktu ini, bukan waktu tidur rumah (misalnya kamar anak). Kosongkan untuk memakai waktu tidur rumah.",
+            "bedtime_entity": "Opsional: input_datetime atau sensor waktu. Selama memberi jam, nilainya menggantikan waktu tidur ruangan.",
+            "wake_time": "Opsional. Malam ruangan ini berakhir setelah waktu ini, bukan waktu bangun rumah. Kosongkan untuk memakai waktu bangun rumah.",
+            "wake_entity": "Opsional: input_datetime atau sensor waktu (jadwal, alarm ponsel). Selama memberi jam, nilainya menggantikan waktu bangun ruangan.",
+            "wake_on_motion": "Pada waktu bangun, ruangan menunggu gerakan pertama sebelum mengalihkan detektor ke mode siang dan menyalakan lampu karena kehadiran: orang yang masih tidur tidak menyalakan apa pun.",
+            "wake_max_delay": "Untuk opsi di atas: tanpa gerakan sama sekali, ruangan tetap bangun setelah jeda ini sejak waktu bangunnya.",
             "morning_level": "Opsional. Menggantikan intensitas pagi rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "day_level": "Opsional. Menggantikan intensitas siang rumah di ruangan ini. Kosongkan untuk memakai nilai rumah.",
             "profile": "Opsional. Ruangan ini memakai profil sirkadian ini sebagai ganti profil rumah. Kosong: milik rumah.",
@@ -807,7 +841,15 @@
     },
     "bedtime_entity_missing": {
       "title": "Entitas waktu tidur tidak ditemukan",
-      "description": "Entitas waktu tidur {entity} tidak ada (lagi): waktu tidur tetap yang dipakai. Pilih entitas lain di opsi integrasi, atau kosongkan kolomnya."
+      "description": "Entitas waktu tidur {entity} tidak ada (lagi): waktu tetap atau waktu rumah yang dipakai. Pilih entitas lain di pengaturan integrasi atau ruangan, atau kosongkan kolomnya."
+    },
+    "wake_entity_missing": {
+      "title": "Entitas waktu bangun tidak ditemukan",
+      "description": "Entitas waktu bangun {entity} tidak ada (lagi): waktu tetap atau waktu rumah yang dipakai. Pilih entitas lain di pengaturan integrasi atau ruangan, atau kosongkan kolomnya."
+    },
+    "time_entity_unavailable": {
+      "title": "{entity} tidak memberi jam",
+      "description": "{entity}, dipakai sebagai waktu tidur atau waktu bangun, tidak tersedia atau tanpa jam yang terbaca lebih dari satu jam: waktu tetap atau waktu rumah yang dipakai."
     },
     "lamp_without_effect": {
       "title": "{room}: lampu menyala tanpa efek terukur",
