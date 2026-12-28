@@ -37,9 +37,10 @@ night mode after the wake-up time until someone actually moves.
 
 User guide: [English](docs/user-guide/en.md) · [Français](docs/user-guide/fr.md) ·
 [Deutsch](docs/user-guide/de.md) · [Español](docs/user-guide/es.md) ·
-[Português](docs/user-guide/pt.md) · [Bahasa Indonesia](docs/user-guide/id.md)
+[Português](docs/user-guide/pt.md) · [Bahasa Indonesia](docs/user-guide/id.md) ·
+[Euskara](docs/user-guide/eu.md)
 
-The interface is translated into the same six languages.
+The interface is translated into the same seven languages.
 
 ## How the engine works
 
@@ -69,7 +70,7 @@ ruff check . && ruff format --check .
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Every change that adds or changes a
-label or a behaviour must update the translations and the user guide in all six
+label or a behaviour must update the translations and the user guide in all seven
 languages; the tests fail otherwise.
 
 ## Releasing

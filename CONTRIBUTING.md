@@ -2,10 +2,10 @@
 
 ## Languages
 
-Circadian Layers ships in six languages: English (`en`, reference), French
-(`fr`), German (`de`), Spanish (`es`), Portuguese (`pt`) and Indonesian (`id`).
+Circadian Layers ships in seven languages: English (`en`, reference), French
+(`fr`), German (`de`), Spanish (`es`), Portuguese (`pt`), Indonesian (`id`) and Basque (`eu`).
 
-Every pull request that adds or changes something visible must, in **all six
+Every pull request that adds or changes something visible must, in **all seven
 languages**:
 
 1. update `custom_components/circadian_layers/translations/<lang>.json`

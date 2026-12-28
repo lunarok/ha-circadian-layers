@@ -12,7 +12,7 @@ from custom_components.circadian_layers.engine.scenes import Scene
 
 TRANSLATIONS = Path(__file__).parents[1] / "custom_components" / "circadian_layers" / "translations"
 REFERENCE = "en"
-LANGUAGES = ("en", "fr", "de", "es", "pt", "id")
+LANGUAGES = ("en", "fr", "de", "es", "pt", "id", "eu")
 PLACEHOLDER = re.compile(r"\{[a-z_]+\}")
 
 

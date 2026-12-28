@@ -11,7 +11,7 @@
  *     - living_room
  *   show_household: true     # optional: phase, bedtime, sleep mode, pause
  *
- * Plain custom element without dependencies; labels in the six languages of
+ * Plain custom element without dependencies; labels in the seven languages of
  * the integration (kept complete by tests/test_card.py).
  */
 
@@ -110,6 +110,21 @@ const STRINGS = {
     "scene": "Adegan",
     "sleep_mode": "Mode tidur",
     "absence_pause": "Jeda saat tidak di rumah"
+  },
+  "eu": {
+    "card_name": "Circadian Layers",
+    "card_description": "Gela bakoitzaren fase zirkadianoa, argi-xedeak eta kontrolak.",
+    "no_rooms": "Ez da Circadian Layers-eko gelarik aurkitu.",
+    "bedtime": "Oheratzeko ordua",
+    "target": "Xedea",
+    "presence_on": "Norbait dago",
+    "presence_off": "Ez dago inor",
+    "automation": "Automatizazioa",
+    "motion": "Mugimendu bidezko piztea",
+    "intensity": "Intentsitatea",
+    "scene": "Eszena",
+    "sleep_mode": "Lo modua",
+    "absence_pause": "Pausa kanpoan egotean"
   }
 };
 /* STRINGS-END */
