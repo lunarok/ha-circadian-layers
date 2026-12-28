@@ -586,7 +586,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self.wake_entity: str | None = options.get(CONF_WAKE_ENTITY) or None
         self.bedtime = self.fixed_bedtime
         self.wake_time = self.fixed_wake_time
-        """Household times of the day, from their entity when it gives one (see ``_update_times``)."""
+        """Household times of the day (see ``_update_times``)."""
         self._room_times: dict[str, tuple[time, time]] = {}
         """Bedtime and wake time of each room at the last computation."""
         self._held_times: dict[str, time] = {}
