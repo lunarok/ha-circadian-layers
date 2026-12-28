@@ -10,6 +10,7 @@
           "not_allowed": "Não permitido agora",
           "absence_pause": "Em pausa por ausência",
           "no_presence": "Ninguém presente",
+          "waiting_motion": "À espera do primeiro movimento",
           "no_target": "Sem luz prevista",
           "bright_enough": "Luz suficiente",
           "sun_high": "Sol suficientemente alto",
@@ -20,6 +21,15 @@
         }
       },
       "phase": {
+        "name": "Fase circadiana",
+        "state": {
+          "morning": "Manhã",
+          "day": "Dia",
+          "evening": "Fim do dia",
+          "night": "Noite"
+        }
+      },
+      "room_phase": {
         "name": "Fase circadiana",
         "state": {
           "morning": "Manhã",
@@ -201,6 +211,7 @@
           "bedtime": "Hora de deitar",
           "bedtime_entity": "Hora de deitar a partir de uma entidade",
           "wake_time": "Hora de acordar",
+          "wake_entity": "Hora de acordar a partir de uma entidade",
           "profile": "Perfil circadiano",
           "manual_timeout": "Voltar ao automático após",
           "manual_scope": "Uma alteração à mão assume",
@@ -215,6 +226,7 @@
           "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
           "bedtime_entity": "Opcional: um input_datetime ou um sensor de hora, para uma hora de deitar que muda todos os dias. Enquanto der uma hora, substitui a hora acima.",
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
+          "wake_entity": "Opcional: um input_datetime ou um sensor de hora, para uma hora de acordar que muda todos os dias. Enquanto der uma hora, substitui a hora de acordar acima.",
           "profile": "Moderado é mais confortável à noite; estrito segue as recomendações à risca; personalizado usa os seus próprios valores (pedidos na página seguinte).",
           "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia.",
           "manual_scope": "Só o que mudou: uma lâmpada regulada à mão continua a seguir a cor da divisão, uma lâmpada com outra cor mantém a sua parte do brilho. A lâmpada inteira: qualquer alteração deixa toda a lâmpada ao utilizador, como antes.",
@@ -269,6 +281,7 @@
           "bedtime": "Hora de deitar",
           "bedtime_entity": "Hora de deitar a partir de uma entidade",
           "wake_time": "Hora de acordar",
+          "wake_entity": "Hora de acordar a partir de uma entidade",
           "profile": "Perfil circadiano",
           "manual_timeout": "Voltar ao automático após",
           "manual_scope": "Uma alteração à mão assume",
@@ -283,6 +296,7 @@
           "bedtime": "A luz do fim do dia é reduzida nas 3 horas anteriores a esta hora.",
           "bedtime_entity": "Opcional: um input_datetime ou um sensor de hora, para uma hora de deitar que muda todos os dias. Enquanto der uma hora, substitui a hora acima.",
           "wake_time": "A noite termina com a primeira presença detetada depois desta hora.",
+          "wake_entity": "Opcional: um input_datetime ou um sensor de hora, para uma hora de acordar que muda todos os dias. Enquanto der uma hora, substitui a hora de acordar acima.",
           "profile": "Moderado é mais confortável à noite; estrito segue as recomendações à risca; personalizado usa os seus próprios valores (pedidos na página seguinte).",
           "manual_timeout": "Uma lâmpada alterada à mão volta ao controlo após este tempo, ou quando a divisão fica vazia. 0: só quando a divisão fica vazia.",
           "manual_scope": "Só o que mudou: uma lâmpada regulada à mão continua a seguir a cor da divisão, uma lâmpada com outra cor mantém a sua parte do brilho. A lâmpada inteira: qualquer alteração deixa toda a lâmpada ao utilizador, como antes.",
@@ -423,6 +437,11 @@
             "evening_level": "Intensidade da noite",
             "max_kelvin": "Branco mais frio",
             "bedtime": "Hora de deitar da divisão",
+            "bedtime_entity": "Hora de deitar da divisão a partir de uma entidade",
+            "wake_time": "Hora de acordar da divisão",
+            "wake_entity": "Hora de acordar da divisão a partir de uma entidade",
+            "wake_on_motion": "Acordar ao primeiro movimento",
+            "wake_max_delay": "Atraso máximo sem movimento",
             "morning_level": "Intensidade da manhã",
             "day_level": "Intensidade do dia",
             "profile": "Perfil da divisão",
@@ -449,6 +468,11 @@
             "evening_level": "Opcional. Substitui a intensidade da noite da casa nesta divisão. Deixe vazio para usar a da casa.",
             "max_kelvin": "Opcional. Substitui o branco mais frio da casa nesta divisão. Deixe vazio para usar o da casa.",
             "bedtime": "Opcional. A noite desta divisão segue esta hora em vez da hora de deitar da casa (por exemplo, um quarto de criança). Deixe vazio para usar a da casa.",
+            "bedtime_entity": "Opcional: um input_datetime ou um sensor de hora. Enquanto der uma hora, substitui a hora de deitar da divisão.",
+            "wake_time": "Opcional. A noite desta divisão termina depois desta hora em vez da hora de acordar da casa. Deixe vazio para usar a da casa.",
+            "wake_entity": "Opcional: um input_datetime ou um sensor de hora (um horário, o despertador do telemóvel). Enquanto der uma hora, substitui a hora de acordar da divisão.",
+            "wake_on_motion": "À hora de acordar, a divisão espera por um primeiro movimento antes de passar os detetores para o modo de dia e de acender por presença: quem ainda dorme não acende nada.",
+            "wake_max_delay": "Para a opção acima: sem qualquer movimento, a divisão acorda na mesma passado este tempo desde a sua hora de acordar.",
             "morning_level": "Opcional. Substitui a intensidade da manhã da casa nesta divisão. Deixe vazio para usar a da casa.",
             "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa.",
             "profile": "Opcional. Esta divisão usa este perfil circadiano em vez do da casa. Vazio: o da casa.",
@@ -489,6 +513,11 @@
             "evening_level": "Intensidade da noite",
             "max_kelvin": "Branco mais frio",
             "bedtime": "Hora de deitar da divisão",
+            "bedtime_entity": "Hora de deitar da divisão a partir de uma entidade",
+            "wake_time": "Hora de acordar da divisão",
+            "wake_entity": "Hora de acordar da divisão a partir de uma entidade",
+            "wake_on_motion": "Acordar ao primeiro movimento",
+            "wake_max_delay": "Atraso máximo sem movimento",
             "morning_level": "Intensidade da manhã",
             "day_level": "Intensidade do dia",
             "profile": "Perfil da divisão",
@@ -515,6 +544,11 @@
             "evening_level": "Opcional. Substitui a intensidade da noite da casa nesta divisão. Deixe vazio para usar a da casa.",
             "max_kelvin": "Opcional. Substitui o branco mais frio da casa nesta divisão. Deixe vazio para usar o da casa.",
             "bedtime": "Opcional. A noite desta divisão segue esta hora em vez da hora de deitar da casa (por exemplo, um quarto de criança). Deixe vazio para usar a da casa.",
+            "bedtime_entity": "Opcional: um input_datetime ou um sensor de hora. Enquanto der uma hora, substitui a hora de deitar da divisão.",
+            "wake_time": "Opcional. A noite desta divisão termina depois desta hora em vez da hora de acordar da casa. Deixe vazio para usar a da casa.",
+            "wake_entity": "Opcional: um input_datetime ou um sensor de hora (um horário, o despertador do telemóvel). Enquanto der uma hora, substitui a hora de acordar da divisão.",
+            "wake_on_motion": "À hora de acordar, a divisão espera por um primeiro movimento antes de passar os detetores para o modo de dia e de acender por presença: quem ainda dorme não acende nada.",
+            "wake_max_delay": "Para a opção acima: sem qualquer movimento, a divisão acorda na mesma passado este tempo desde a sua hora de acordar.",
             "morning_level": "Opcional. Substitui a intensidade da manhã da casa nesta divisão. Deixe vazio para usar a da casa.",
             "day_level": "Opcional. Substitui a intensidade do dia da casa nesta divisão. Deixe vazio para usar a da casa.",
             "profile": "Opcional. Esta divisão usa este perfil circadiano em vez do da casa. Vazio: o da casa.",
@@ -807,7 +841,15 @@
     },
     "bedtime_entity_missing": {
       "title": "Entidade de hora de deitar não encontrada",
-      "description": "A entidade de hora de deitar {entity} não existe (ou já não existe): é usada a hora fixa. Escolha outra entidade nas opções da integração ou limpe o campo."
+      "description": "A entidade de hora de deitar {entity} não existe (ou já não existe): é usada a hora fixa ou a da casa. Escolha outra entidade nas definições da integração ou da divisão, ou limpe o campo."
+    },
+    "wake_entity_missing": {
+      "title": "Entidade de hora de acordar não encontrada",
+      "description": "A entidade de hora de acordar {entity} não existe (ou já não existe): é usada a hora fixa ou a da casa. Escolha outra entidade nas definições da integração ou da divisão, ou limpe o campo."
+    },
+    "time_entity_unavailable": {
+      "title": "{entity} não dá nenhuma hora",
+      "description": "{entity}, usada como hora de deitar ou de acordar, está indisponível ou sem uma hora legível há mais de uma hora: é usada a hora fixa ou a da casa."
     },
     "lamp_without_effect": {
       "title": "{room}: lâmpada ligada sem efeito mensurável",

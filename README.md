@@ -29,6 +29,10 @@ when it is dark, on detection and/or a schedule. Rooms without a light sensor of
 their own can borrow one, or fall back on a household chain (weather station,
 cloud cover, sun), and rooms of one open space can be linked.
 
+Each room can have its own bedtime and wake-up time, fixed or from an entity. In a
+bedroom, **Wake on first motion** keeps the lights off and the presence sensors in
+night mode after the wake-up time until someone actually moves.
+
 ## Documentation
 
 User guide: [English](docs/user-guide/en.md) · [Français](docs/user-guide/fr.md) ·

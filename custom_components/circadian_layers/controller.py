@@ -159,7 +159,13 @@ ECHO_WINDOW = timedelta(seconds=10)
 REBOUND_WINDOW = timedelta(seconds=30)
 # Reasons that keep a lit room lit (the sensor sees our own lamps).
 # Not allowed only prevents switching on: a room lit before the window ends stays lit.
-KEEP_LIT = (Reason.BRIGHT_ENOUGH, Reason.SUN_HIGH, Reason.NOT_ALLOWED)
+# Likewise, waiting for a first motion leaves alone a room lit since the night.
+KEEP_LIT = (
+    Reason.BRIGHT_ENOUGH,
+    Reason.SUN_HIGH,
+    Reason.NOT_ALLOWED,
+    Reason.WAITING_MOTION,
+)
 UNREACHABLE = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 LIGHT_SERVICES = (SERVICE_TURN_ON, SERVICE_TURN_OFF, SERVICE_TOGGLE)
 # Keys of a plain on/off command: anything else (brightness, colour, effect) is manual.

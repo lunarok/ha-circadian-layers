@@ -120,6 +120,48 @@ réglages (vide : celui du foyer).
 - **Journée** : le reste de la journée.
 - **Soirée** : les 3 heures avant le coucher.
 
+### Nuit et réveil
+
+Le foyer a une heure de coucher et une heure de réveil. Une pièce peut avoir les
+siennes (**Heure de coucher de la pièce**, **Heure de réveil de la pièce**), fixes
+ou lues dans une entité ; un champ vide suit le foyer. La lumière de la pièce, le
+réglage de ses détecteurs selon la période et l'option ci-dessous utilisent tous
+les heures de la pièce.
+
+**Réveil au premier mouvement** (option de pièce, désactivée par défaut) convient
+aux chambres. Sans elle, un radar de présence repasse en mode jour dès la fin de
+la nuit, voit la personne qui dort encore et allume la pièce. Avec elle, à partir
+de l'heure de réveil :
+
+- la pièce sort de la nuit pour ses cibles de lumière comme d'habitude, mais ses
+  détecteurs gardent leur valeur de nuit et une présence ne l'allume pas
+  (**Décision** affiche *En attente du premier mouvement*) ;
+- la première détection **nouvelle** réveille la pièce : les valeurs de jour sont
+  envoyées et la présence allume de nouveau. Une détection déjà en cours à
+  l'heure de réveil ne compte pas. Un dormeur qui se retourne compte : donnez au
+  radar un mode ou une sensibilité de nuit qui ignore les petits mouvements ;
+- sans aucun mouvement, la pièce se réveille quand même après le **Délai maximal
+  sans mouvement** (3 h par défaut) ;
+- une pièce déjà allumée à l'heure de réveil garde sa lumière de nuit jusque-là.
+
+L'option fonctionne aussi sans réglage des détecteurs selon la période : la pièce
+attend alors seulement une nouvelle détection. Les lampes allumées à la main
+fonctionnent comme d'habitude. Un redémarrage pendant l'attente ne réveille pas
+la pièce.
+
+**Heures données par un planning.** Chaque heure de coucher ou de réveil accepte
+un `input_datetime` ou un capteur horaire, par exemple un planning pour le foyer
+et un par pièce, avec les jours ouvrés et les vacances. Tant qu'il donne une
+heure, il passe avant l'heure fixe ; sinon l'heure fixe de la pièce s'applique,
+puis celle du foyer. Une entité indisponible depuis plus d'une heure est signalée
+dans les Réparations. Avec un capteur qui donne une date et une heure (prochain
+réveil), une valeur pour le lendemain ne s'applique qu'à partir du coucher qui la
+précède.
+
+Quand une pièce qui a l'option se réveille, Home Assistant émet l'événement
+`circadian_layers_room_awake`, avec `room`, `area_id`, `at` (heure) et `cause`
+(motion ou max_delay).
+
 ## Installation
 
 1. Dans HACS, ouvrez le menu (⋮) > **Dépôts personnalisés**.
@@ -281,6 +323,7 @@ calculée avec les mêmes détecteurs. Attention, la nuit commence à l'heure de
 coucher : au séjour, une personne immobile devant la télévision après cette
 heure n'est plus vue dans un mode « mouvement » ; donnez au besoin une heure de
 coucher plus tardive à cette pièce.
+Avec **Réveil au premier mouvement**, la valeur de jour attend ce mouvement (voir *Nuit et réveil*).
 
 Les modifications des réglages, des pièces ou des lampes s'appliquent
 2 secondes après la dernière enregistrée : l'intégration redémarre alors une
@@ -319,6 +362,9 @@ bouton) éteint ses lumières mais laisse ces interrupteurs tels quels.
   lampes qui ne répondent pas (`unavailable_lamps`) et, quand la pièce n'est
   pas autorisée, ce qui l'en empêche (`not_allowed_by` : allow_entity ou
   schedule).
+- **Phase circadienne** (diagnostic) : la phase de la pièce, avec son heure de
+  coucher (`bedtime`), son heure de réveil (`wake_time`) et `wake_pending` (vrai
+  entre l'heure de réveil et le premier mouvement).
 - **Scène** : normal, ménage (toutes les lampes à fond), cinéma (lumière
   d'ambiance faible), sommeil (éclairage de nuit) ou travail (niveau de journée
   gardé le soir, plus de lumière de tâche).
@@ -602,7 +648,7 @@ sans puissance, une pièce sans lampe active ou sans capteur de présence, un
 capteur de luminosité qui ne donne pas de lux ou ne descend jamais près de 0 en
 24 heures (il doit être étalonné), un capteur de luminosité indisponible depuis
 plus d'une heure, une lampe indisponible depuis plus de 24 heures, et une entité
-d'heure de coucher qui n'existe plus. Chaque alerte disparaît d'elle-même une
+d'heure de coucher ou de réveil qui n'existe plus ou ne donne pas d'heure. Chaque alerte disparaît d'elle-même une
 fois corrigée ; ignorez celles qui décrivent ce que vous voulez (une pièce
 volontairement sans capteur de présence, par exemple).
 

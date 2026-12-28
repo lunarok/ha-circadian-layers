@@ -130,6 +130,9 @@ from .const import (
     CONF_TRANSMISSION,
     CONF_USAGE,
     CONF_USE_GLOBAL_FALLBACK,
+    CONF_WAKE_ENTITY,
+    CONF_WAKE_MAX_DELAY,
+    CONF_WAKE_ON_MOTION,
     CONF_WAKE_TIME,
     CONF_WATTS,
     CONF_WHITE_ONLY,
@@ -157,6 +160,7 @@ from .const import (
     DEFAULT_STALE_MIN,
     DEFAULT_SURFACE,
     DEFAULT_USAGE,
+    DEFAULT_WAKE_MAX_DELAY_H,
     DEFAULT_WAKE_TIME,
     DOMAIN,
     LAMP_KINDS,
@@ -239,6 +243,10 @@ def _off_delay() -> NumberSelector:
     return _number(min=0.5, max=120, step=0.5, unit="min")
 
 
+def _time_entity() -> EntitySelector:
+    return EntitySelector(EntitySelectorConfig(domain=list(BEDTIME_ENTITY_DOMAINS)))
+
+
 def _settings_schema(values: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
@@ -247,10 +255,13 @@ def _settings_schema(values: dict[str, Any]) -> vol.Schema:
             ): TimeSelector(),
             vol.Optional(
                 CONF_BEDTIME_ENTITY, description=_suggested(values, CONF_BEDTIME_ENTITY)
-            ): EntitySelector(EntitySelectorConfig(domain=list(BEDTIME_ENTITY_DOMAINS))),
+            ): _time_entity(),
             vol.Required(
                 CONF_WAKE_TIME, default=values.get(CONF_WAKE_TIME, DEFAULT_WAKE_TIME)
             ): TimeSelector(),
+            vol.Optional(CONF_WAKE_ENTITY, description=_suggested(values, CONF_WAKE_ENTITY)): (
+                _time_entity()
+            ),
             vol.Required(CONF_PROFILE, default=values.get(CONF_PROFILE, DEFAULT_PROFILE)): _select(
                 PROFILES, "profile"
             ),
@@ -399,6 +410,7 @@ SETTINGS_KEYS = (
     CONF_BEDTIME,
     CONF_BEDTIME_ENTITY,
     CONF_WAKE_TIME,
+    CONF_WAKE_ENTITY,
     CONF_PROFILE,
     CONF_MANUAL_TIMEOUT,
     CONF_MANUAL_SCOPE,
@@ -698,6 +710,22 @@ def _room_schema(
             vol.Optional(
                 CONF_BEDTIME, description=_suggested(values, CONF_BEDTIME)
             ): TimeSelector(),
+            vol.Optional(
+                CONF_BEDTIME_ENTITY, description=_suggested(values, CONF_BEDTIME_ENTITY)
+            ): _time_entity(),
+            vol.Optional(
+                CONF_WAKE_TIME, description=_suggested(values, CONF_WAKE_TIME)
+            ): TimeSelector(),
+            vol.Optional(
+                CONF_WAKE_ENTITY, description=_suggested(values, CONF_WAKE_ENTITY)
+            ): _time_entity(),
+            vol.Required(
+                CONF_WAKE_ON_MOTION, default=values.get(CONF_WAKE_ON_MOTION, False)
+            ): BooleanSelector(),
+            vol.Required(
+                CONF_WAKE_MAX_DELAY,
+                default=values.get(CONF_WAKE_MAX_DELAY, DEFAULT_WAKE_MAX_DELAY_H),
+            ): _number(min=0.5, max=12, step=0.5, unit="h"),
             # Empty: the household's daylight compensation.
             vol.Optional(CONF_DAYLIGHT, description=_suggested(values, CONF_DAYLIGHT)): _select(
                 DAYLIGHT_CHOICES, "daylight_compensation"
@@ -866,6 +894,9 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             **(extra or {}),
             CONF_LAMPS: room_lamps(subentry.data),
         }
+        # Edited in their own menu, not in this form.
+        if CONF_PERIOD_SETTINGS in subentry.data:
+            data[CONF_PERIOD_SETTINGS] = subentry.data[CONF_PERIOD_SETTINGS]
         # A calibration belongs to its sensor.
         if user_input.get(CONF_ILLUMINANCE_SENSOR) == subentry.data.get(CONF_ILLUMINANCE_SENSOR):
             for key in (CONF_LUX_OFFSET, CONF_LUX_FACTOR):

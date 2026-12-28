@@ -18,6 +18,8 @@ CONF_BEDTIME: Final = "bedtime"
 CONF_WAKE_TIME: Final = "wake_time"
 CONF_BEDTIME_ENTITY: Final = "bedtime_entity"
 """An input_datetime or a time sensor that gives the bedtime, which may change daily."""
+CONF_WAKE_ENTITY: Final = "wake_entity"
+"""The same for the wake time. Both exist for the household and for each room."""
 BEDTIME_ENTITY_DOMAINS: Final = ("input_datetime", "sensor")
 CONF_PROFILE: Final = "profile"
 CONF_MANUAL_TIMEOUT: Final = "manual_timeout"
@@ -109,6 +111,11 @@ CONF_OUTDOOR_KELVIN: Final = "outdoor_kelvin"
 CONF_OUTDOOR_DARK_LUX: Final = "outdoor_dark_lux"
 CONF_SCHEDULE_FROM: Final = "schedule_from"
 CONF_SCHEDULE_UNTIL: Final = "schedule_until"
+# Wake on first motion: the room waits for a new detection after its wake time.
+CONF_WAKE_ON_MOTION: Final = "wake_on_motion"
+CONF_WAKE_MAX_DELAY: Final = "wake_max_delay"
+"""Hours after the wake time when the room wakes up anyway."""
+DEFAULT_WAKE_MAX_DELAY_H: Final = 3.0
 # Sensor settings by period: entity id -> value by day and by night.
 CONF_PERIOD_SETTINGS: Final = "period_settings"
 CONF_SETTING_ENTITY: Final = "setting_entity"
@@ -227,6 +234,9 @@ MAX_INTENSITY_PCT: Final = 200.0
 
 EVENT_MANUAL_CONTROL: Final = f"{DOMAIN}_manual_control"
 """Fired when a lamp comes under manual control (entity_id, room, area_id, parts)."""
+
+EVENT_ROOM_AWAKE: Final = f"{DOMAIN}_room_awake"
+"""Fired when a room with "wake on first motion" wakes up (room, area_id, at, cause)."""
 
 # Daylight compensation (closed loop, V2): the room's own sensor keeps the lamps
 # making up only what daylight does not bring. Household switch (off by default,

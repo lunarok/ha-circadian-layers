@@ -25,6 +25,15 @@ def hours_until(now: datetime | time, target: time) -> float:
     return (_hours(target) - _hours(current)) % HOURS_PER_DAY
 
 
+def _hours_since(now: datetime | time, moment: time) -> float:
+    return (HOURS_PER_DAY - hours_until(now, moment)) % HOURS_PER_DAY
+
+
+def between_bed_and_wake(now: datetime | time, bedtime: time, wake_time: time) -> bool:
+    """Return True from bedtime until the wake time (not the wait for someone up)."""
+    return _hours_since(now, bedtime) < hours_until(bedtime, wake_time)
+
+
 @dataclass(frozen=True)
 class CircadianClock:
     """Where a moment sits in the circadian day."""
@@ -60,7 +69,7 @@ def circadian_clock(
     Bedtime may be after midnight (for example 00:30).
     """
     to_bed = hours_until(now, bedtime)
-    since_bed = (HOURS_PER_DAY - to_bed) % HOURS_PER_DAY
+    since_bed = _hours_since(now, bedtime)
     night_length = hours_until(bedtime, wake_time)
 
     still_asleep = not awake and since_bed < night_length + WAKE_LATEST_DELAY_HOURS

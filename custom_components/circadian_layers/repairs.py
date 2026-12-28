@@ -9,7 +9,8 @@ An ignored suggestion comes back only when the list of new entities changes.
 The configuration checks flag what silently makes a room misbehave: a lamp
 without its output, a room with no lamp or no presence sensor, a light sensor
 that needs calibrating (it does not report lux, or never gets near 0 in a whole
-day), a sensor or lamp that stays unavailable, a missing bedtime entity. The
+day), a sensor or lamp that stays unavailable, a bedtime or wake entity that is
+missing or gives no time. The
 gap between the measured light and the lamps (a lamp on without effect, light
 with every lamp off) is reported as soon as the room sees it.
 """
@@ -43,6 +44,7 @@ from .const import (
     PRESENCE_DEVICE_CLASSES,
     SUBENTRY_ROOM,
 )
+from .coordinator import entity_time
 from .engine.illuminance import Conversion
 from .lamps import enabled, room_lamps
 
@@ -62,6 +64,8 @@ SENSOR_NEVER_DARK = "sensor_never_dark"
 SENSOR_UNAVAILABLE = "sensor_unavailable"
 LAMP_UNAVAILABLE = "lamp_unavailable"
 BEDTIME_ENTITY_MISSING = "bedtime_entity_missing"
+WAKE_ENTITY_MISSING = "wake_entity_missing"
+TIME_ENTITY_UNAVAILABLE = "time_entity_unavailable"
 PREFIXES = (
     AL_ISSUE,
     NEW_ISSUE,
@@ -73,6 +77,8 @@ PREFIXES = (
     SENSOR_UNAVAILABLE,
     LAMP_UNAVAILABLE,
     BEDTIME_ENTITY_MISSING,
+    WAKE_ENTITY_MISSING,
+    TIME_ENTITY_UNAVAILABLE,
     ANOMALY_LAMP_WITHOUT_EFFECT,
     ANOMALY_LIGHT_WITHOUT_LAMP,
 )
@@ -319,14 +325,51 @@ def config_issues(
             )
         )
 
-    if coordinator.bedtime_entity and hass.states.get(coordinator.bedtime_entity) is None:
-        issues.append(
-            (
-                BEDTIME_ENTITY_MISSING,
-                BEDTIME_ENTITY_MISSING,
-                {"entity": coordinator.bedtime_entity},
+    issues.extend(_time_entity_issues(hass, coordinator, now))
+    return issues
+
+
+def _time_entity_issues(
+    hass: HomeAssistant, coordinator: CircadianCoordinator, now: datetime
+) -> list[tuple[str, str, dict[str, str]]]:
+    """Flag the bedtime and wake entities, of the household or a room, that give no time."""
+    watch = _WATCHES[coordinator.config_entry.entry_id]
+    missing: dict[str, str] = {}
+    for key, entities in (
+        (
+            BEDTIME_ENTITY_MISSING,
+            [coordinator.bedtime_entity, *(c.bedtime_entity for c in coordinator.rooms.values())],
+        ),
+        (
+            WAKE_ENTITY_MISSING,
+            [coordinator.wake_entity, *(c.wake_entity for c in coordinator.rooms.values())],
+        ),
+    ):
+        for entity in entities:
+            if entity:
+                missing.setdefault(entity, key)
+    issues: list[tuple[str, str, dict[str, str]]] = []
+    for entity, key in sorted(missing.items()):
+        state = hass.states.get(entity)
+        if state is None:
+            household = entity in (coordinator.bedtime_entity, coordinator.wake_entity)
+            issues.append((key if household else f"{key}_{entity}", key, {"entity": entity}))
+            continue
+        # "Unknown" is how a schedule says that it has no time to give: no issue.
+        if state.state == STATE_UNKNOWN or (
+            state.state != STATE_UNAVAILABLE and entity_time(state.state) is not None
+        ):
+            watch.down_since.pop(entity, None)
+            continue
+        since = min(watch.down_since.setdefault(entity, now), state.last_changed)
+        if now - since >= SENSOR_DOWN:
+            issues.append(
+                (
+                    f"{TIME_ENTITY_UNAVAILABLE}_{entity}",
+                    TIME_ENTITY_UNAVAILABLE,
+                    {"entity": _name(hass, entity)},
+                )
             )
-        )
     return issues
 
 

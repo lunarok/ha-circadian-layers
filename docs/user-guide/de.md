@@ -121,6 +121,46 @@ ein anderes Profil als der Haushalt verwenden (leer: das des Haushalts).
 - **Tag**: der Rest des Tages.
 - **Abend**: die 3 Stunden vor der Schlafenszeit.
 
+### Nacht und Aufwachen
+
+Der Haushalt hat eine Schlafenszeit und eine Weckzeit. Ein Raum kann eigene haben
+(**Schlafenszeit des Raums**, **Weckzeit des Raums**), fest oder aus einer Entität;
+ein leeres Feld folgt dem Haushalt. Das Licht des Raums, seine
+Sensoreinstellungen nach Tageszeit und die Option unten nutzen alle die Zeiten
+des Raums.
+
+**Aufwachen bei der ersten Bewegung** (Raumoption, standardmäßig aus) passt zu
+Schlafzimmern. Ohne sie wechselt ein Präsenzradar am Ende der Nacht sofort in den
+Tagbetrieb, erkennt die noch schlafende Person und schaltet das Licht ein. Mit
+ihr gilt ab der Weckzeit:
+
+- der Raum verlässt für seine Lichtziele wie gewohnt die Nacht, aber seine Melder
+  behalten ihren Nachtwert, und Anwesenheit schaltet ihn nicht ein
+  (**Entscheidung** zeigt *Wartet auf die erste Bewegung*);
+- die erste **neue** Erkennung weckt den Raum: Die Tagwerte werden gesendet, und
+  Anwesenheit schaltet wieder ein. Eine zur Weckzeit bereits laufende Erkennung
+  zählt nicht. Wer sich im Schlaf umdreht, zählt: Geben Sie dem Radar nachts
+  einen Modus oder eine Empfindlichkeit, die kleine Bewegungen ignoriert;
+- ohne jede Bewegung wacht der Raum nach der **maximalen Wartezeit ohne
+  Bewegung** trotzdem auf (standardmäßig 3 Stunden);
+- ein zur Weckzeit bereits beleuchteter Raum behält bis dahin sein Nachtlicht.
+
+Die Option funktioniert auch ohne Sensoreinstellungen nach Tageszeit: Der Raum
+wartet dann nur auf eine neue Erkennung. Von Hand eingeschaltete Lampen
+funktionieren wie gewohnt. Ein Neustart während des Wartens weckt den Raum nicht.
+
+**Zeiten aus einem Zeitplan.** Jede Schlafens- und Weckzeit nimmt ein
+`input_datetime` oder einen Zeitsensor an, zum Beispiel einen Zeitplan für den
+Haushalt und einen je Raum, mit Arbeitstagen und Ferien. Solange er eine Uhrzeit
+liefert, hat er Vorrang vor der festen; sonst gilt die feste Zeit des Raums, dann
+die des Haushalts. Eine seit mehr als einer Stunde nicht verfügbare Entität wird
+in den Reparaturen gemeldet. Bei einem Sensor mit Datum und Uhrzeit (nächster
+Wecker) gilt ein Wert für den nächsten Tag erst ab der Schlafenszeit davor.
+
+Wacht ein Raum mit dieser Option auf, löst Home Assistant das Ereignis
+`circadian_layers_room_awake` aus, mit `room`, `area_id`, `at` (Uhrzeit) und
+`cause` (motion oder max_delay).
+
 ## Installation
 
 1. In HACS das Menü (⋮) > **Benutzerdefinierte Repositories** öffnen.
@@ -278,6 +318,7 @@ berechnet. Achtung, die Nacht beginnt zur Schlafenszeit: Im Wohnzimmer wird
 jemand, der nach dieser Zeit still fernsieht, in einem reinen Bewegungsmodus
 nicht mehr erkannt; geben Sie diesem Raum bei Bedarf eine spätere
 Schlafenszeit.
+Mit **Aufwachen bei der ersten Bewegung** wartet der Tagwert auf diese Bewegung (siehe *Nacht und Aufwachen*).
 
 Änderungen an Einstellungen, Räumen oder Lampen gelten 2 Sekunden nach der
 letzten gespeicherten: Die Integration startet dann einmal neu, und ihre
@@ -315,6 +356,9 @@ seine Lichter aus, diese Schalter bleiben aber, wie sie sind.
   color), die Lampen, die nicht antworten (`unavailable_lamps`), und was den
   Raum am Einschalten hindert, wenn er nicht erlaubt ist (`not_allowed_by`:
   allow_entity oder schedule).
+- **Zirkadiane Phase** (Diagnose): die Phase des Raums, mit seiner Schlafenszeit
+  (`bedtime`), seiner Weckzeit (`wake_time`) und `wake_pending` (wahr zwischen der
+  Weckzeit und der ersten Bewegung).
 - **Szene**: normal, Putzen (alle Lampen voll), Kino (gedämpftes
   Umgebungslicht), Schlaf (Nachtlicht) oder Arbeit (Tageswert auch am Abend,
   mehr Arbeitslicht).
@@ -599,7 +643,8 @@ ohne Leistung, einen Raum ohne aktive Lampe oder ohne Präsenzsensor, einen
 Lichtsensor, der keine Lux liefert oder in 24 Stunden nie nahe 0 kommt (er muss
 kalibriert werden), einen Lichtsensor, der seit mehr als einer Stunde nicht
 verfügbar ist, eine Lampe, die seit mehr als 24 Stunden nicht verfügbar ist, und
-eine Schlafenszeit-Entität, die es nicht mehr gibt. Jede Meldung verschwindet
+eine Schlafenszeit- oder Weckzeit-Entität, die es nicht mehr gibt oder die keine
+Uhrzeit liefert. Jede Meldung verschwindet
 von selbst, sobald sie behoben ist; ignorieren Sie die, die Gewolltes
 beschreiben (etwa einen Raum absichtlich ohne Präsenzsensor).
 

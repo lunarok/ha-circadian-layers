@@ -10,6 +10,7 @@
           "not_allowed": "Not allowed now",
           "absence_pause": "Paused while away",
           "no_presence": "Nobody present",
+          "waiting_motion": "Waiting for a first motion",
           "no_target": "No light planned",
           "bright_enough": "Bright enough",
           "sun_high": "Sun high enough",
@@ -20,6 +21,15 @@
         }
       },
       "phase": {
+        "name": "Circadian phase",
+        "state": {
+          "morning": "Morning",
+          "day": "Day",
+          "evening": "Evening",
+          "night": "Night"
+        }
+      },
+      "room_phase": {
         "name": "Circadian phase",
         "state": {
           "morning": "Morning",
@@ -201,6 +211,7 @@
           "bedtime": "Bedtime",
           "bedtime_entity": "Bedtime from an entity",
           "wake_time": "Wake time",
+          "wake_entity": "Wake time from an entity",
           "profile": "Circadian profile",
           "manual_timeout": "Return to automatic after",
           "manual_scope": "A change by hand takes over",
@@ -215,6 +226,7 @@
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
           "bedtime_entity": "Optional: an input_datetime or a time sensor for a bedtime that changes every day. While it gives a time, it replaces the bedtime above.",
           "wake_time": "The night ends at the first presence detected after this time.",
+          "wake_entity": "Optional: an input_datetime or a time sensor for a wake time that changes every day. While it gives a time, it replaces the wake time above.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter; custom uses your own values (asked on the next page).",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties.",
           "manual_scope": "Only what changed: a lamp dimmed by hand keeps following the room's colour, a lamp given another colour keeps its share of the brightness. Everything: any change leaves the whole lamp alone, as before.",
@@ -269,6 +281,7 @@
           "bedtime": "Bedtime",
           "bedtime_entity": "Bedtime from an entity",
           "wake_time": "Wake time",
+          "wake_entity": "Wake time from an entity",
           "profile": "Circadian profile",
           "manual_timeout": "Return to automatic after",
           "manual_scope": "A change by hand takes over",
@@ -283,6 +296,7 @@
           "bedtime": "Evening light is lowered during the 3 hours before this time.",
           "bedtime_entity": "Optional: an input_datetime or a time sensor for a bedtime that changes every day. While it gives a time, it replaces the bedtime above.",
           "wake_time": "The night ends at the first presence detected after this time.",
+          "wake_entity": "Optional: an input_datetime or a time sensor for a wake time that changes every day. While it gives a time, it replaces the wake time above.",
           "profile": "Moderate is more comfortable in the evening; strict follows the recommendations to the letter; custom uses your own values (asked on the next page).",
           "manual_timeout": "A lamp changed by hand comes back under control after this delay, or when its room empties. 0: only when the room empties.",
           "manual_scope": "Only what changed: a lamp dimmed by hand keeps following the room's colour, a lamp given another colour keeps its share of the brightness. Everything: any change leaves the whole lamp alone, as before.",
@@ -423,6 +437,11 @@
             "evening_level": "Evening intensity",
             "max_kelvin": "Coldest white",
             "bedtime": "Room bedtime",
+            "bedtime_entity": "Room bedtime from an entity",
+            "wake_time": "Room wake-up time",
+            "wake_entity": "Room wake-up time from an entity",
+            "wake_on_motion": "Wake on first motion",
+            "wake_max_delay": "Maximum delay without motion",
             "morning_level": "Morning intensity",
             "day_level": "Day intensity",
             "profile": "Room profile",
@@ -449,6 +468,11 @@
             "evening_level": "Optional. Replaces the household evening intensity in this room. Leave empty to use the household one.",
             "max_kelvin": "Optional. Replaces the household coldest white in this room. Leave empty to use the household one.",
             "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one.",
+            "bedtime_entity": "Optional: an input_datetime or a time sensor. While it gives a time, it replaces the room bedtime.",
+            "wake_time": "Optional. The night of this room ends after this time instead of the household wake time. Leave empty to use the household one.",
+            "wake_entity": "Optional: an input_datetime or a time sensor (a schedule, a phone alarm). While it gives a time, it replaces the room wake-up time.",
+            "wake_on_motion": "At wake-up time, the room waits for a first motion before switching its sensors to day mode and lighting on presence: someone still asleep does not turn anything on.",
+            "wake_max_delay": "For the option above: without any motion, the room wakes up anyway this long after its wake-up time.",
             "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
             "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one.",
             "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's.",
@@ -489,6 +513,11 @@
             "evening_level": "Evening intensity",
             "max_kelvin": "Coldest white",
             "bedtime": "Room bedtime",
+            "bedtime_entity": "Room bedtime from an entity",
+            "wake_time": "Room wake-up time",
+            "wake_entity": "Room wake-up time from an entity",
+            "wake_on_motion": "Wake on first motion",
+            "wake_max_delay": "Maximum delay without motion",
             "morning_level": "Morning intensity",
             "day_level": "Day intensity",
             "profile": "Room profile",
@@ -515,6 +544,11 @@
             "evening_level": "Optional. Replaces the household evening intensity in this room. Leave empty to use the household one.",
             "max_kelvin": "Optional. Replaces the household coldest white in this room. Leave empty to use the household one.",
             "bedtime": "Optional. The evening of this room follows this time instead of the household bedtime (for example a child's room). Leave empty to use the household one.",
+            "bedtime_entity": "Optional: an input_datetime or a time sensor. While it gives a time, it replaces the room bedtime.",
+            "wake_time": "Optional. The night of this room ends after this time instead of the household wake time. Leave empty to use the household one.",
+            "wake_entity": "Optional: an input_datetime or a time sensor (a schedule, a phone alarm). While it gives a time, it replaces the room wake-up time.",
+            "wake_on_motion": "At wake-up time, the room waits for a first motion before switching its sensors to day mode and lighting on presence: someone still asleep does not turn anything on.",
+            "wake_max_delay": "For the option above: without any motion, the room wakes up anyway this long after its wake-up time.",
             "morning_level": "Optional. Replaces the household morning intensity in this room. Leave empty to use the household one.",
             "day_level": "Optional. Replaces the household day intensity in this room. Leave empty to use the household one.",
             "profile": "Optional. This room uses this circadian profile instead of the household's. Empty: the household's.",
@@ -807,7 +841,15 @@
     },
     "bedtime_entity_missing": {
       "title": "Bedtime entity not found",
-      "description": "The bedtime entity {entity} does not exist (any more): the fixed bedtime is used. Choose another entity in the integration options, or clear the field."
+      "description": "The bedtime entity {entity} does not exist (any more): the fixed time, or the household one, is used. Choose another entity in the integration or room settings, or clear the field."
+    },
+    "wake_entity_missing": {
+      "title": "Wake time entity not found",
+      "description": "The wake time entity {entity} does not exist (any more): the fixed time, or the household one, is used. Choose another entity in the integration or room settings, or clear the field."
+    },
+    "time_entity_unavailable": {
+      "title": "{entity} gives no time",
+      "description": "{entity}, used as a bedtime or wake time, has been unavailable or without a readable time for more than an hour: the fixed time, or the household one, is used."
     },
     "lamp_without_effect": {
       "title": "{room}: lamp on without measurable effect",

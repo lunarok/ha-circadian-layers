@@ -25,6 +25,8 @@ class Reason(StrEnum):
     BRIGHT_ENOUGH = "bright_enough"
     SUN_HIGH = "sun_high"
     LIGHT_NEEDED = "light_needed"
+    WAITING_MOTION = "waiting_motion"
+    """Past the wake time, but nobody has moved yet (wake on first motion)."""
     LINKED_ROOM = "linked_room"
     """Nobody here, but a room of the same open space is occupied and lit: dim ambient light."""
     DAYLIGHT = "daylight"
@@ -55,12 +57,14 @@ def decide(  # noqa: PLR0911 - one exit per reason reads best
     sun_elevation: float | None = None,
     sun_elevation_threshold: float | None = None,
     was_bright_enough: bool = False,
+    wake_pending: bool = False,
     hysteresis: float = DEFAULT_HYSTERESIS,
 ) -> Decision:
     """Decide whether the room needs light.
 
     Checks, in order: automation switch, motion lighting switch, authorisation (schedule or entity),
-    absence pause, presence, target, then brightness. Brightness uses
+    absence pause, presence, wake-up (``wake_pending``: the room still waits for a
+    first motion), target, then brightness. Brightness uses
     ``measured_lux`` when a sensor is available, otherwise the sun elevation
     against ``sun_elevation_threshold``.
 
@@ -78,6 +82,8 @@ def decide(  # noqa: PLR0911 - one exit per reason reads best
         return Decision(False, Reason.ABSENCE_PAUSE)
     if not presence:
         return Decision(False, Reason.NO_PRESENCE)
+    if wake_pending:
+        return Decision(False, Reason.WAITING_MOTION)
     if target_lux <= 0:
         return Decision(False, Reason.NO_TARGET)
 

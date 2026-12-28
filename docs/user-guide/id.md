@@ -119,6 +119,46 @@ rumah di pengaturannya (kosong: milik rumah).
 - **Siang**: sisa hari.
 - **Petang**: 3 jam sebelum waktu tidur.
 
+### Malam dan bangun
+
+Rumah punya satu waktu tidur dan satu waktu bangun. Ruangan boleh punya sendiri
+(**Waktu tidur ruangan**, **Waktu bangun ruangan**), tetap atau dibaca dari
+entitas; kolom kosong mengikuti rumah. Cahaya ruangan, pengaturan sensornya
+menurut periode, dan opsi di bawah semuanya memakai waktu ruangan.
+
+**Bangun saat gerakan pertama** (opsi ruangan, bawaan mati) cocok untuk kamar
+tidur. Tanpa opsi ini, radar kehadiran kembali ke mode siang begitu malam
+berakhir, melihat orang yang masih tidur, lalu menyalakan ruangan. Dengan opsi
+ini, sejak waktu bangun:
+
+- ruangan keluar dari malam untuk target cahayanya seperti biasa, tetapi
+  detektornya tetap memakai nilai malam dan kehadiran tidak menyalakannya
+  (**Keputusan** menampilkan *Menunggu gerakan pertama*);
+- deteksi **baru** yang pertama membangunkan ruangan: nilai siang dikirim dan
+  kehadiran kembali menyalakan lampu. Deteksi yang sudah berlangsung pada waktu
+  bangun tidak dihitung. Orang tidur yang berbalik badan dihitung: beri radar
+  mode atau sensitivitas malam yang mengabaikan gerakan kecil;
+- tanpa gerakan sama sekali, ruangan tetap bangun setelah **Jeda maksimum tanpa
+  gerakan** (bawaan 3 jam);
+- ruangan yang sudah menyala pada waktu bangun mempertahankan cahaya malamnya
+  sampai saat itu.
+
+Opsi ini juga berfungsi tanpa pengaturan sensor menurut periode: ruangan hanya
+menunggu deteksi baru. Lampu yang dinyalakan manual berfungsi seperti biasa.
+Memulai ulang selama menunggu tidak membangunkan ruangan.
+
+**Waktu dari jadwal.** Setiap waktu tidur dan waktu bangun menerima
+`input_datetime` atau sensor waktu, misalnya satu jadwal untuk rumah dan satu per
+ruangan, dengan hari kerja dan liburan. Selama memberi jam, nilainya didahulukan
+dari waktu tetap; jika tidak, waktu tetap ruangan yang berlaku, lalu waktu rumah.
+Entitas yang tidak tersedia lebih dari satu jam dilaporkan di Perbaikan. Dengan
+sensor yang memberi tanggal dan jam (alarm berikutnya), nilai untuk hari
+berikutnya baru berlaku sejak waktu tidur sebelumnya.
+
+Saat ruangan dengan opsi ini bangun, Home Assistant memicu peristiwa
+`circadian_layers_room_awake`, dengan `room`, `area_id`, `at` (jam), dan `cause`
+(motion atau max_delay).
+
 ## Pemasangan
 
 1. Di HACS, buka menu (⋮) > **Custom repositories**.
@@ -271,6 +311,7 @@ Kehadiran tetap dihitung dari detektor yang sama. Perhatikan bahwa malam dimulai
 pada waktu tidur: di ruang keluarga, orang yang diam menonton TV setelah waktu
 itu tidak lagi terdeteksi dalam mode gerakan saja; jika perlu, beri ruangan itu
 waktu tidur yang lebih larut.
+Dengan **Bangun saat gerakan pertama**, nilai siang menunggu gerakan itu (lihat *Malam dan bangun*).
 
 Perubahan pada pengaturan, ruangan, atau lampu berlaku 2 detik setelah
 perubahan terakhir disimpan: integrasi lalu dimulai ulang sekali, dan
@@ -308,6 +349,9 @@ tetapi membiarkan sakelar-sakelar ini seperti semula.
   lampu yang tidak merespons (`unavailable_lamps`), dan apa yang mencegah
   ruangan menyala saat tidak diizinkan (`not_allowed_by`: allow_entity atau
   schedule).
+- **Fase sirkadian** (diagnostik): fase ruangan, dengan waktu tidurnya
+  (`bedtime`), waktu bangunnya (`wake_time`), dan `wake_pending` (benar antara
+  waktu bangun dan gerakan pertama).
 - **Adegan**: normal, bersih-bersih (semua lampu penuh), bioskop (cahaya ambien
   redup), tidur (pencahayaan malam), atau kerja (tingkat siang tetap di malam
   hari, lebih banyak cahaya tugas).
@@ -581,7 +625,8 @@ Perbaikan juga menandai pengaturan yang dibutuhkan otomatisasi: lampu tanpa
 keluaran, ruangan tanpa lampu aktif atau tanpa sensor kehadiran, sensor cahaya
 yang tidak melaporkan lux atau tidak pernah mendekati 0 dalam 24 jam (perlu
 dikalibrasi), sensor cahaya yang tidak tersedia lebih dari satu jam, lampu yang
-tidak tersedia lebih dari 24 jam, dan entitas waktu tidur yang sudah tidak ada.
+tidak tersedia lebih dari 24 jam, dan entitas waktu tidur atau waktu
+bangun yang sudah tidak ada atau tidak memberi jam.
 Setiap peringatan hilang sendiri setelah diperbaiki; abaikan yang memang Anda
 inginkan (misalnya ruangan yang sengaja tanpa sensor kehadiran).
 

@@ -10,6 +10,7 @@
           "not_allowed": "Derzeit nicht erlaubt",
           "absence_pause": "Pausiert bei Abwesenheit",
           "no_presence": "Niemand anwesend",
+          "waiting_motion": "Wartet auf die erste Bewegung",
           "no_target": "Kein Licht vorgesehen",
           "bright_enough": "Hell genug",
           "sun_high": "Sonne hoch genug",
@@ -20,6 +21,15 @@
         }
       },
       "phase": {
+        "name": "Zirkadiane Phase",
+        "state": {
+          "morning": "Morgen",
+          "day": "Tag",
+          "evening": "Abend",
+          "night": "Nacht"
+        }
+      },
+      "room_phase": {
         "name": "Zirkadiane Phase",
         "state": {
           "morning": "Morgen",
@@ -201,6 +211,7 @@
           "bedtime": "Schlafenszeit",
           "bedtime_entity": "Schlafenszeit aus einer Entität",
           "wake_time": "Weckzeit",
+          "wake_entity": "Weckzeit aus einer Entität",
           "profile": "Zirkadianes Profil",
           "manual_timeout": "Zurück zur Automatik nach",
           "manual_scope": "Eine Änderung von Hand übernimmt",
@@ -215,6 +226,7 @@
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
           "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Schlafenszeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit oben.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
+          "wake_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Weckzeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Weckzeit oben.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau; benutzerdefiniert verwendet Ihre eigenen Werte (auf der nächsten Seite abgefragt).",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist.",
           "manual_scope": "Nur das Geänderte: Eine von Hand gedimmte Lampe folgt weiter der Farbe des Raums, eine Lampe mit anderer Farbe behält ihren Anteil an der Helligkeit. Die ganze Lampe: Jede Änderung überlässt die ganze Lampe dem Nutzer, wie bisher.",
@@ -269,6 +281,7 @@
           "bedtime": "Schlafenszeit",
           "bedtime_entity": "Schlafenszeit aus einer Entität",
           "wake_time": "Weckzeit",
+          "wake_entity": "Weckzeit aus einer Entität",
           "profile": "Zirkadianes Profil",
           "manual_timeout": "Zurück zur Automatik nach",
           "manual_scope": "Eine Änderung von Hand übernimmt",
@@ -283,6 +296,7 @@
           "bedtime": "Das Abendlicht wird in den 3 Stunden vor dieser Uhrzeit gesenkt.",
           "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Schlafenszeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit oben.",
           "wake_time": "Die Nacht endet mit der ersten erkannten Anwesenheit nach dieser Uhrzeit.",
+          "wake_entity": "Optional: ein input_datetime oder ein Zeitsensor für eine Weckzeit, die sich täglich ändert. Solange er eine Uhrzeit liefert, ersetzt er die Weckzeit oben.",
           "profile": "Moderat ist abends angenehmer; streng folgt den Empfehlungen genau; benutzerdefiniert verwendet Ihre eigenen Werte (auf der nächsten Seite abgefragt).",
           "manual_timeout": "Eine von Hand geänderte Lampe wird nach dieser Zeit wieder gesteuert, oder wenn der Raum leer ist. 0: nur wenn der Raum leer ist.",
           "manual_scope": "Nur das Geänderte: Eine von Hand gedimmte Lampe folgt weiter der Farbe des Raums, eine Lampe mit anderer Farbe behält ihren Anteil an der Helligkeit. Die ganze Lampe: Jede Änderung überlässt die ganze Lampe dem Nutzer, wie bisher.",
@@ -423,6 +437,11 @@
             "evening_level": "Abendintensität",
             "max_kelvin": "Kältestes Weiß",
             "bedtime": "Schlafenszeit des Raums",
+            "bedtime_entity": "Schlafenszeit des Raums aus einer Entität",
+            "wake_time": "Weckzeit des Raums",
+            "wake_entity": "Weckzeit des Raums aus einer Entität",
+            "wake_on_motion": "Aufwachen bei der ersten Bewegung",
+            "wake_max_delay": "Maximale Wartezeit ohne Bewegung",
             "morning_level": "Morgenintensität",
             "day_level": "Tagesintensität",
             "profile": "Profil des Raums",
@@ -449,6 +468,11 @@
             "evening_level": "Optional. Ersetzt in diesem Raum die Abendintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "max_kelvin": "Optional. Ersetzt in diesem Raum das kälteste Weiß des Haushalts. Leer lassen, um das des Haushalts zu verwenden.",
             "bedtime": "Optional. Der Abend dieses Raums folgt dieser Uhrzeit statt der Schlafenszeit des Haushalts (zum Beispiel ein Kinderzimmer). Leer lassen, um die des Haushalts zu verwenden.",
+            "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit des Raums.",
+            "wake_time": "Optional. Die Nacht dieses Raums endet nach dieser Uhrzeit statt nach der Weckzeit des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
+            "wake_entity": "Optional: ein input_datetime oder ein Zeitsensor (ein Zeitplan, der Handywecker). Solange er eine Uhrzeit liefert, ersetzt er die Weckzeit des Raums.",
+            "wake_on_motion": "Zur Weckzeit wartet der Raum auf eine erste Bewegung, bevor er die Melder auf Tagbetrieb stellt und bei Anwesenheit einschaltet: Wer noch schläft, schaltet nichts ein.",
+            "wake_max_delay": "Für die Option oben: Ohne jede Bewegung wacht der Raum nach dieser Zeit ab seiner Weckzeit trotzdem auf.",
             "morning_level": "Optional. Ersetzt in diesem Raum die Morgenintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts.",
@@ -489,6 +513,11 @@
             "evening_level": "Abendintensität",
             "max_kelvin": "Kältestes Weiß",
             "bedtime": "Schlafenszeit des Raums",
+            "bedtime_entity": "Schlafenszeit des Raums aus einer Entität",
+            "wake_time": "Weckzeit des Raums",
+            "wake_entity": "Weckzeit des Raums aus einer Entität",
+            "wake_on_motion": "Aufwachen bei der ersten Bewegung",
+            "wake_max_delay": "Maximale Wartezeit ohne Bewegung",
             "morning_level": "Morgenintensität",
             "day_level": "Tagesintensität",
             "profile": "Profil des Raums",
@@ -515,6 +544,11 @@
             "evening_level": "Optional. Ersetzt in diesem Raum die Abendintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "max_kelvin": "Optional. Ersetzt in diesem Raum das kälteste Weiß des Haushalts. Leer lassen, um das des Haushalts zu verwenden.",
             "bedtime": "Optional. Der Abend dieses Raums folgt dieser Uhrzeit statt der Schlafenszeit des Haushalts (zum Beispiel ein Kinderzimmer). Leer lassen, um die des Haushalts zu verwenden.",
+            "bedtime_entity": "Optional: ein input_datetime oder ein Zeitsensor. Solange er eine Uhrzeit liefert, ersetzt er die Schlafenszeit des Raums.",
+            "wake_time": "Optional. Die Nacht dieses Raums endet nach dieser Uhrzeit statt nach der Weckzeit des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
+            "wake_entity": "Optional: ein input_datetime oder ein Zeitsensor (ein Zeitplan, der Handywecker). Solange er eine Uhrzeit liefert, ersetzt er die Weckzeit des Raums.",
+            "wake_on_motion": "Zur Weckzeit wartet der Raum auf eine erste Bewegung, bevor er die Melder auf Tagbetrieb stellt und bei Anwesenheit einschaltet: Wer noch schläft, schaltet nichts ein.",
+            "wake_max_delay": "Für die Option oben: Ohne jede Bewegung wacht der Raum nach dieser Zeit ab seiner Weckzeit trotzdem auf.",
             "morning_level": "Optional. Ersetzt in diesem Raum die Morgenintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "day_level": "Optional. Ersetzt in diesem Raum die Tagesintensität des Haushalts. Leer lassen, um die des Haushalts zu verwenden.",
             "profile": "Optional. Dieser Raum verwendet dieses zirkadiane Profil statt dem des Haushalts. Leer: das des Haushalts.",
@@ -807,7 +841,15 @@
     },
     "bedtime_entity_missing": {
       "title": "Schlafenszeit-Entität nicht gefunden",
-      "description": "Die Schlafenszeit-Entität {entity} existiert nicht (mehr): Die feste Schlafenszeit wird verwendet. Wählen Sie in den Integrationsoptionen eine andere Entität oder leeren Sie das Feld."
+      "description": "Die Schlafenszeit-Entität {entity} existiert nicht (mehr): Die feste Uhrzeit oder die des Haushalts wird verwendet. Wählen Sie in den Einstellungen der Integration oder des Raums eine andere Entität oder leeren Sie das Feld."
+    },
+    "wake_entity_missing": {
+      "title": "Weckzeit-Entität nicht gefunden",
+      "description": "Die Weckzeit-Entität {entity} existiert nicht (mehr): Die feste Uhrzeit oder die des Haushalts wird verwendet. Wählen Sie in den Einstellungen der Integration oder des Raums eine andere Entität oder leeren Sie das Feld."
+    },
+    "time_entity_unavailable": {
+      "title": "{entity} liefert keine Uhrzeit",
+      "description": "{entity}, als Schlafens- oder Weckzeit verwendet, ist seit mehr als einer Stunde nicht verfügbar oder ohne lesbare Uhrzeit: Die feste Uhrzeit oder die des Haushalts wird verwendet."
     },
     "lamp_without_effect": {
       "title": "{room}: Lampe ohne messbare Wirkung eingeschaltet",

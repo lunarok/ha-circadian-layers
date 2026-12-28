@@ -13,7 +13,7 @@ from datetime import datetime, time, timedelta
 from typing import TYPE_CHECKING, Any
 
 from astral.sun import elevation as solar_elevation
-from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import (
@@ -92,6 +92,9 @@ from .const import (
     CONF_TRANSMISSION,
     CONF_USAGE,
     CONF_USE_GLOBAL_FALLBACK,
+    CONF_WAKE_ENTITY,
+    CONF_WAKE_MAX_DELAY,
+    CONF_WAKE_ON_MOTION,
     CONF_WAKE_TIME,
     CUSTOM_PROFILE_DEFAULTS,
     DAYLIGHT_ON,
@@ -115,9 +118,11 @@ from .const import (
     DEFAULT_SURFACE,
     DEFAULT_TRANSMISSION_PCT,
     DEFAULT_USAGE,
+    DEFAULT_WAKE_MAX_DELAY_H,
     DEFAULT_WAKE_TIME,
     DOMAIN,
     EVENT_MANUAL_CONTROL,
+    EVENT_ROOM_AWAKE,
     MANUAL_SCOPE_ALL,
     NIGHT_OFF,
     NOT_ALLOWED_ENTITY,
@@ -145,9 +150,10 @@ from .engine.defaults import (
 from .engine.distribution import Lamp
 from .engine.illuminance import Conversion, ConversionMode, to_lux
 from .engine.photometry import brightness_to_level, lux_for_lumens
-from .engine.plan import Room, RoomPlan, plan_fixed_level, plan_room, task_stands_in
+from .engine.plan import NIGHT_CLOCK, Room, RoomPlan, plan_fixed_level, plan_room, task_stands_in
 from .engine.scenes import TASK_SCENES, Scene
-from .engine.schedule import CircadianClock, circadian_clock
+from .engine.schedule import CircadianClock, between_bed_and_wake, circadian_clock
+from .engine.wake import for_a_later_night, last_occurrence, wake_step
 from .lamps import GROUP_MEMBER_ATTRIBUTES, area_lights, entity_area, is_hidden, room_lamps
 from .lamps import enabled as lamp_enabled
 from .period_settings import PeriodSetting, PeriodSettings, parse_settings
@@ -161,6 +167,8 @@ UPDATE_INTERVAL = timedelta(minutes=1)
 STORAGE_VERSION = 1
 SAVE_DELAY = 5  # seconds
 RISING_PROBE = timedelta(minutes=5)
+TIME_ENTITY_GRACE = timedelta(minutes=5)
+"""Time left to a bedtime or wake entity to come back after a start."""
 IGNORED_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN)
 DAYLIGHT_MAX_AGE = 3600.0
 UNMANAGED_REFRESH = 600.0
@@ -204,6 +212,15 @@ class RoomConfig:
     linked_ambient: float = DEFAULT_LINKED_AMBIENT_PCT / 100
     bedtime: time | None = None
     """The room's own bedtime (None: the household's)."""
+    bedtime_entity: str | None = None
+    """Entity that gives the room's bedtime; it comes before the fixed one."""
+    wake_time: time | None = None
+    """The room's own wake time (None: the household's)."""
+    wake_entity: str | None = None
+    wake_on_motion: bool = False
+    """Past the wake time, wait for a new detection before the day sensor settings and
+    before presence switches the room on."""
+    wake_max_delay: timedelta = timedelta(hours=DEFAULT_WAKE_MAX_DELAY_H)
     profile: str | None = None
     """The room's own circadian profile (None: the household's)."""
     daylight: bool = DEFAULT_DAYLIGHT
@@ -237,6 +254,17 @@ class RoomControls:
 
 
 @dataclass(frozen=True)
+class RoomTiming:
+    """The room's night: its times of the day and where it stands."""
+
+    clock: CircadianClock
+    bedtime: time
+    wake_time: time
+    wake_pending: bool = False
+    """The wake time has passed and the room waits for a first motion."""
+
+
+@dataclass(frozen=True)
 class RoomState:
     """Result of one computation for a room."""
 
@@ -267,6 +295,8 @@ class RoomState:
     """When the room left its first light source (None: it uses it)."""
     task_on_presence: bool = False
     """Presence also drives the Task lamps (they stand in for missing Ambient lamps)."""
+    timing: RoomTiming | None = None
+    """The room's circadian clock and the times it follows."""
 
     def _with_manual(self, lamps: tuple[str, ...]) -> RoomState:
         """Return the state listing every manual lamp, partly manual ones included."""
@@ -348,8 +378,8 @@ def _lamp_modes(state: Any) -> Any:
     return state.attributes.get("supported_color_modes") if state is not None else None
 
 
-def entity_time(value: str) -> time | None:
-    """Read a time of day from an input_datetime or a timestamp sensor (None if none)."""
+def entity_moment(value: str) -> time | datetime | None:
+    """Read a time of day, or a local date and time, from an entity's state (None if none)."""
     if value in IGNORED_STATES:
         return None
     try:
@@ -361,9 +391,15 @@ def entity_time(value: str) -> time | None:
     moment = dt_util.parse_datetime(value)
     if moment is None:
         return None
-    if moment.tzinfo is not None:
-        moment = dt_util.as_local(moment)
-    return moment.time().replace(microsecond=0)
+    return dt_util.as_local(moment) if moment.tzinfo is not None else moment
+
+
+def entity_time(value: str) -> time | None:
+    """Read a time of day from an input_datetime or a timestamp sensor (None if none)."""
+    moment = entity_moment(value)
+    if isinstance(moment, datetime):
+        return moment.time().replace(microsecond=0)
+    return moment
 
 
 def _calibrated(config: RoomConfig) -> bool:
@@ -442,6 +478,14 @@ def _room_config(
         linked_rooms=frozenset(data.get(CONF_LINKED_ROOMS) or ()),
         linked_ambient=float(data.get(CONF_LINKED_AMBIENT, DEFAULT_LINKED_AMBIENT_PCT)) / 100,
         bedtime=_optional_time(data.get(CONF_BEDTIME)),
+        bedtime_entity=data.get(CONF_BEDTIME_ENTITY) or None,
+        wake_time=_optional_time(data.get(CONF_WAKE_TIME)),
+        wake_entity=data.get(CONF_WAKE_ENTITY) or None,
+        # An outdoor room has no night of its own to wake up from.
+        wake_on_motion=bool(data.get(CONF_WAKE_ON_MOTION)) and usage is not RoomUsage.OUTDOOR,
+        wake_max_delay=timedelta(
+            hours=float(data.get(CONF_WAKE_MAX_DELAY) or DEFAULT_WAKE_MAX_DELAY_H)
+        ),
         profile=data.get(CONF_PROFILE) or None,
         daylight=data.get(CONF_DAYLIGHT) == DAYLIGHT_ON
         if data.get(CONF_DAYLIGHT)
@@ -538,7 +582,21 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         options = entry.options
         self.fixed_bedtime = _parse_time(options.get(CONF_BEDTIME, DEFAULT_BEDTIME))
         self.bedtime_entity: str | None = options.get(CONF_BEDTIME_ENTITY) or None
-        self.wake_time = _parse_time(options.get(CONF_WAKE_TIME, DEFAULT_WAKE_TIME))
+        self.fixed_wake_time = _parse_time(options.get(CONF_WAKE_TIME, DEFAULT_WAKE_TIME))
+        self.wake_entity: str | None = options.get(CONF_WAKE_ENTITY) or None
+        self.bedtime = self.fixed_bedtime
+        self.wake_time = self.fixed_wake_time
+        """Household times of the day, from their entity when it gives one (see ``_update_times``)."""
+        self._room_times: dict[str, tuple[time, time]] = {}
+        """Bedtime and wake time of each room at the last computation."""
+        self._held_times: dict[str, time] = {}
+        """Last time taken from each entity, by user and entity (saved)."""
+        self._answered: set[str] = set()
+        """Time entities that gave a time since the start."""
+        self._armed: set[str] = set()
+        """Rooms with "wake on first motion" that have not woken up since their night (saved)."""
+        self._went_on: dict[str, datetime] = {}
+        """When each presence sensor last went from off to on (seen while running)."""
         shift = float(options.get(CONF_EVENING_KELVIN_SHIFT, 0))
         self.profiles = {
             name: curves.shifted(profile, shift)
@@ -630,6 +688,9 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             for config in self.rooms.values()
             for entity_id in (
                 self.bedtime_entity,
+                self.wake_entity,
+                config.bedtime_entity,
+                config.wake_entity,
                 config.illuminance_fallback,
                 *(entity for entity, _conversion in self.fallbacks),
                 *config.presence_sensors,
@@ -674,6 +735,9 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         # as off after a restart or a dropout (unknown -> off) is not a presence.
         if old is not None and new is not None and old.state == STATE_ON and new.state != STATE_ON:
             self._went_off[event.data["entity_id"]] = new.last_changed
+        # Likewise, a sensor coming back as on is not a new motion.
+        if old is not None and new is not None and old.state == STATE_OFF and new.state == STATE_ON:
+            self._went_on[event.data["entity_id"]] = new.last_changed
         self.async_recompute()
 
     @callback
@@ -742,14 +806,15 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
 
     def _end_sleep_at_wake(self, now: datetime) -> None:
         """Turn sleep mode off once the night it started is over."""
-        if not self._sleep_mode or self._sleep_since is None:
-            return
-        wake = self._last_wake(now)
-        if wake <= self._sleep_since:
-            return
-        latest = wake + timedelta(hours=WAKE_LATEST_DELAY_HOURS)
-        if (self._last_presence is not None and self._last_presence >= wake) or now >= latest:
+        wake = self._last_wake(now, self.wake_time)
+        if self._sleep_mode and self._sleep_over(now, wake, awake=self._awake(wake)):
             self._sleep_mode = False
+
+    def _sleep_over(self, now: datetime, wake: datetime, *, awake: bool) -> bool:
+        """Return True when the sleep mode in progress ended with this wake-up."""
+        if self._sleep_since is None or wake <= self._sleep_since:
+            return False
+        return awake or now >= wake + timedelta(hours=WAKE_LATEST_DELAY_HOURS)
 
     def parts_of(self, lamp_id: str) -> frozenset[str]:
         """Return what was changed by hand on a lamp (empty: nothing, automatic)."""
@@ -879,6 +944,10 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             },
             "anomalies": {room: watch.as_dict() for room, watch in sorted(self.anomalies.items())},
             "period_settings": self.period_settings.snapshot(),
+            "wake_armed": sorted(self._armed),
+            "held_times": {
+                key: value.isoformat() for key, value in sorted(self._held_times.items())
+            },
         }
 
     async def async_load(self) -> None:
@@ -925,6 +994,16 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             except (KeyError, TypeError, ValueError, IndexError):
                 _LOGGER.warning("Light anomaly watch of %s could not be read", room)
         self.period_settings.restore(data.get("period_settings"))
+        self._armed = {
+            room
+            for room in data.get("wake_armed") or ()
+            if room in self.rooms and self.rooms[room].wake_on_motion
+        }
+        self._held_times = {
+            key: value
+            for key, raw in (data.get("held_times") or {}).items()
+            if (value := entity_time(str(raw))) is not None
+        }
         if since := moment(data.get("sleep_since")):
             self._sleep_mode = True
             self._sleep_since = since
@@ -1004,23 +1083,125 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             self.hass, _expired, when + timedelta(seconds=1)
         )
 
-    def _last_wake(self, now: datetime) -> datetime:
-        """Return the last occurrence of the wake time, at or before ``now``."""
-        local = dt_util.as_local(now)
-        wake = local.replace(
-            hour=self.wake_time.hour,
-            minute=self.wake_time.minute,
-            second=self.wake_time.second,
-            microsecond=0,
-        )
-        if wake > local:
-            wake -= timedelta(days=1)
-        return wake
+    def _last_wake(self, now: datetime, wake_time: time) -> datetime:
+        """Return the last occurrence of a wake time, at or before ``now``."""
+        return last_occurrence(dt_util.as_local(now), wake_time)
 
-    def _awake(self, now: datetime) -> bool:
-        """Return True once someone was detected after the last wake time."""
-        wake = self._last_wake(now)
+    def _awake(self, wake: datetime) -> bool:
+        """Return True once someone was detected, anywhere, after this wake-up."""
         return self._last_presence is not None and self._last_presence >= wake
+
+    # --- bedtime and wake time ----------------------------------------------
+
+    def _entity_time(self, user: str, entity: str, other: time, now: datetime) -> time | None:
+        """Return the time an entity gives (None: it gives none).
+
+        ``user`` is what follows the entity (the household or a room, and which
+        time), ``other`` the opposite time: a dated value for a later night
+        leaves the last one in place until then.
+        """
+        key = f"{user}:{entity}"
+        state = self.hass.states.get(entity)
+        value = entity_moment(state.state) if state is not None else None
+        if value is None:
+            # Its integration may load after this one: keep the time known before
+            # the restart rather than waking a room up at the household's time.
+            if entity not in self._answered and now - self._started < TIME_ENTITY_GRACE:
+                return self._held_times.get(key)
+            return None
+        self._answered.add(entity)
+        if isinstance(value, datetime):
+            local = dt_util.as_local(now)
+            dated = value if value.tzinfo is not None else value.replace(tzinfo=local.tzinfo)
+            if key in self._held_times and for_a_later_night(dated, other, local):
+                return self._held_times[key]
+            value = value.time()
+        self._held_times[key] = value.replace(microsecond=0)
+        return self._held_times[key]
+
+    def _update_times(self, now: datetime) -> None:
+        """Read the bedtime and the wake time of the household, then of each room.
+
+        Each comes from its entity when it gives a time, else from the fixed
+        value; a room without either follows the household.
+        """
+
+        def read(user: str, entity: str | None, fixed: time | None, other: time) -> time | None:
+            found = self._entity_time(user, entity, other, now) if entity else None
+            return found if found is not None else fixed
+
+        self.bedtime = (
+            read("household:bedtime", self.bedtime_entity, self.fixed_bedtime, self.wake_time)
+            or self.fixed_bedtime
+        )
+        self.wake_time = (
+            read("household:wake", self.wake_entity, self.fixed_wake_time, self.bedtime)
+            or self.fixed_wake_time
+        )
+        for room_id, config in self.rooms.items():
+            before = self._room_times.get(room_id)
+            wake = before[1] if before else config.wake_time or self.wake_time
+            own = read(f"{room_id}:bedtime", config.bedtime_entity, config.bedtime, wake)
+            bedtime = self.bedtime if own is None else own
+            own = read(f"{room_id}:wake", config.wake_entity, config.wake_time, bedtime)
+            self._room_times[room_id] = (bedtime, self.wake_time if own is None else own)
+
+    def _last_motion(self, config: RoomConfig) -> datetime | None:
+        """Return the start of the latest detection by the room's sensors in use."""
+        ignored = self.controls[config.subentry_id].ignored_sensors
+        starts = [
+            self._went_on[sensor]
+            for sensor in config.presence_sensors
+            if sensor not in ignored and sensor in self._went_on
+        ]
+        return max(starts, default=None)
+
+    def _room_timing(
+        self, config: RoomConfig, now: datetime, elevation: float, rising: bool
+    ) -> RoomTiming:
+        """Return the room's clock, waking it up when its first motion or delay comes."""
+        room_id = config.subentry_id
+        bedtime, wake_time = self._room_times[room_id]
+        local = dt_util.as_local(now)
+        wake = self._last_wake(now, wake_time)
+        awake = self._awake(wake)
+        pending = False
+        if config.wake_on_motion:
+            step = wake_step(
+                armed=room_id in self._armed,
+                in_night=between_bed_and_wake(local, bedtime, wake_time),
+                last_wake=wake,
+                last_motion=self._last_motion(config),
+                now=now,
+                max_delay=config.wake_max_delay,
+            )
+            pending = step.pending
+            if step.armed:
+                self._armed.add(room_id)
+            else:
+                self._armed.discard(room_id)
+                awake = True  # by motion or by delay, whatever the rest of the household does
+            if step.cause is not None:
+                self.hass.bus.async_fire(
+                    EVENT_ROOM_AWAKE,
+                    {
+                        "room": config.title,
+                        "area_id": config.area_id,
+                        "at": local.isoformat(),
+                        "cause": step.cause.value,
+                    },
+                )
+        clock = circadian_clock(
+            local,
+            bedtime=bedtime,
+            wake_time=wake_time,
+            sun_elevation=elevation,
+            sun_rising=rising,
+            # Sleep mode is the household's, but a room that wakes up earlier leaves it.
+            sleep_mode=self._sleep_mode and not self._sleep_over(now, wake, awake=awake),
+            awake=awake,
+        )
+        return RoomTiming(clock, bedtime, wake_time, pending)
 
     def _not_allowed_by(self, config: RoomConfig, now: datetime) -> str | None:
         """Return what keeps presence from switching the room on, or None when allowed."""
@@ -1306,15 +1487,6 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         """Return the room's circadian profile: its own, else the household's."""
         return self.profiles.get(config.profile or "", self.profile)
 
-    @property
-    def bedtime(self) -> time:
-        """Bedtime of the day: from the bedtime entity when it gives a time, else the fixed one."""
-        if self.bedtime_entity:
-            state = self.hass.states.get(self.bedtime_entity)
-            if state is not None and (moment := entity_time(state.state)) is not None:
-                return moment
-        return self.fixed_bedtime
-
     def _illuminance(self, config: RoomConfig) -> float | None:
         """Return the lux of the room's reading from the current computation."""
         reading = self._readings.get(config.subentry_id)
@@ -1513,31 +1685,28 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         }
         ended = self._presence_ended(demand)
         self._expire_manual(now, ended)
+        self._update_times(now)
         self._end_sleep_at_wake(now)
-        awake = self._awake(now)
-
-        def clock_for(bedtime: time) -> CircadianClock:
-            return circadian_clock(
-                dt_util.as_local(now),
-                bedtime=bedtime,
-                wake_time=self.wake_time,
-                sun_elevation=elevation,
-                sun_rising=rising,
-                sleep_mode=self.sleep_mode,
-                awake=awake,
-            )
-
-        clock = clock_for(self.bedtime)
-        clocks = {
-            room_id: clock_for(config.bedtime) if config.bedtime else clock
+        clock = circadian_clock(
+            dt_util.as_local(now),
+            bedtime=self.bedtime,
+            wake_time=self.wake_time,
+            sun_elevation=elevation,
+            sun_rising=rising,
+            sleep_mode=self.sleep_mode,
+            awake=self._awake(self._last_wake(now, self.wake_time)),
+        )
+        timings = {
+            room_id: self._room_timing(config, now, elevation, rising)
             for room_id, config in self.rooms.items()
         }
-        for room_id, room_clock in clocks.items():
-            self.period_settings.update(room_id, room_clock.phase is Phase.NIGHT, now)
+        for room_id, timing in timings.items():
+            night = timing.clock.phase is Phase.NIGHT or timing.wake_pending
+            self.period_settings.update(room_id, night, now)
         rooms = {
             room_id: self._room_state(
                 config,
-                clocks[room_id],
+                timings[room_id],
                 elevation,
                 presences[room_id],
                 ended=room_id in ended,
@@ -1695,7 +1864,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
     def _room_state(
         self,
         config: RoomConfig,
-        clock: CircadianClock,
+        timing: RoomTiming,
         elevation: float,
         presence: bool,
         *,
@@ -1707,6 +1876,11 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         now: datetime | None = None,
     ) -> RoomState:
         controls = self.controls[config.subentry_id]
+        clock = timing.clock
+        if timing.wake_pending and config.subentry_id in self.lit:
+            # Lit since the night (the sleeper turned over just before the wake
+            # time): the night light stays, the ceiling waits for the motion too.
+            clock = NIGHT_CLOCK
         if config.outdoor is not None and outdoor_inputs is not None:
             return self._outdoor_state(
                 config,
@@ -1770,6 +1944,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             allowed=not_allowed_by is None,
             absence_pause=self.absence_pause,
             presence=presence,
+            wake_pending=timing.wake_pending,
             target_lux=plan.target.visual_lux,
             # Cleaning lights the room whatever the daylight.
             measured_lux=None if controls.scene is Scene.CLEANING else measured,
@@ -1796,4 +1971,5 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             fallback_since=self._fallback_since.get(config.subentry_id),
             manual_parts=parts,
             task_on_presence=task_on_presence,
+            timing=timing,
         )._with_manual(manual_any)
