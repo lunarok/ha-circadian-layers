@@ -626,7 +626,8 @@ keluaran, ruangan tanpa lampu aktif atau tanpa sensor kehadiran, sensor cahaya
 yang tidak melaporkan lux atau tidak pernah mendekati 0 dalam 24 jam (perlu
 dikalibrasi), sensor cahaya yang tidak tersedia lebih dari satu jam, lampu yang
 tidak tersedia lebih dari 24 jam, dan entitas waktu tidur atau waktu
-bangun yang sudah tidak ada atau tidak memberi jam.
+bangun yang sudah tidak ada atau tidak memberi jam (entitas waktu
+punya 5 menit setelah Home Assistant mulai sebelum dilaporkan tidak ditemukan).
 Setiap peringatan hilang sendiri setelah diperbaiki; abaikan yang memang Anda
 inginkan (misalnya ruangan yang sengaja tanpa sensor kehadiran).
 

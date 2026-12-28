@@ -644,7 +644,8 @@ Lichtsensor, der keine Lux liefert oder in 24 Stunden nie nahe 0 kommt (er muss
 kalibriert werden), einen Lichtsensor, der seit mehr als einer Stunde nicht
 verfügbar ist, eine Lampe, die seit mehr als 24 Stunden nicht verfügbar ist, und
 eine Schlafenszeit- oder Weckzeit-Entität, die es nicht mehr gibt oder die keine
-Uhrzeit liefert. Jede Meldung verschwindet
+Uhrzeit liefert (Zeit-Entitäten haben nach dem Start von Home Assistant 5 Minuten,
+bevor sie als nicht gefunden gemeldet werden). Jede Meldung verschwindet
 von selbst, sobald sie behoben ist; ignorieren Sie die, die Gewolltes
 beschreiben (etwa einen Raum absichtlich ohne Präsenzsensor).
 

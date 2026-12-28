@@ -635,7 +635,8 @@ potencia, una estancia sin lámpara activa o sin sensor de presencia, un sensor
 de luz que no da lux o nunca baja cerca de 0 en 24 horas (hay que calibrarlo),
 un sensor de luz no disponible desde hace más de una hora, una lámpara no
 disponible desde hace más de 24 horas y una entidad de hora de dormir o de despertar
-que ya no existe o no da ninguna hora. Cada aviso desaparece solo una vez corregido; ignora los que describen
+que ya no existe o no da ninguna hora (las entidades de hora tienen 5 minutos tras
+el arranque de Home Assistant antes de señalarse como no encontradas). Cada aviso desaparece solo una vez corregido; ignora los que describen
 lo que quieres (una estancia sin sensor de presencia a propósito, por ejemplo).
 
 **Luz medida con las lámparas apagadas, o lámpara encendida sin efecto.**

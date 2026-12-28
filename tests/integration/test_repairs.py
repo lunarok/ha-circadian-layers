@@ -202,6 +202,8 @@ async def test_unavailable_sensor_and_lamp(
 
 
 async def test_missing_bedtime_entity(hass: HomeAssistant, setup: MockConfigEntry):
+    # Past the time left to the entities after a start.
+    setup.runtime_data.ready_since -= timedelta(minutes=5)
     setup.runtime_data.bedtime_entity = "input_datetime.gone"
     async_check_issues(hass, setup.runtime_data)
     assert "bedtime_entity_missing" in our_issues(hass)

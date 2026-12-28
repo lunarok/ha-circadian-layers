@@ -648,7 +648,9 @@ sans puissance, une pièce sans lampe active ou sans capteur de présence, un
 capteur de luminosité qui ne donne pas de lux ou ne descend jamais près de 0 en
 24 heures (il doit être étalonné), un capteur de luminosité indisponible depuis
 plus d'une heure, une lampe indisponible depuis plus de 24 heures, et une entité
-d'heure de coucher ou de réveil qui n'existe plus ou ne donne pas d'heure. Chaque alerte disparaît d'elle-même une
+d'heure de coucher ou de réveil qui n'existe plus ou ne donne pas d'heure (les
+entités d'heure ont 5 minutes après le démarrage de Home Assistant avant d'être
+signalées comme introuvables). Chaque alerte disparaît d'elle-même une
 fois corrigée ; ignorez celles qui décrivent ce que vous voulez (une pièce
 volontairement sans capteur de présence, par exemple).
 

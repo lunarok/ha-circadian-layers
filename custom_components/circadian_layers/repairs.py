@@ -28,10 +28,15 @@ from homeassistant.config_entries import (
     ConfigEntryChange,
 )
 from homeassistant.const import LIGHT_LUX, STATE_UNAVAILABLE, STATE_UNKNOWN
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import (
+    async_call_later,
+    async_track_state_change_event,
+    async_track_time_interval,
+)
+from homeassistant.helpers.start import async_at_started
 from homeassistant.util import dt as dt_util
 
 from .config_flow import area_entities, entity_device_class, group_conflict
@@ -44,7 +49,7 @@ from .const import (
     PRESENCE_DEVICE_CLASSES,
     SUBENTRY_ROOM,
 )
-from .coordinator import entity_time
+from .coordinator import TIME_ENTITY_GRACE, entity_time
 from .engine.illuminance import Conversion
 from .lamps import enabled, room_lamps
 
@@ -66,6 +71,7 @@ LAMP_UNAVAILABLE = "lamp_unavailable"
 BEDTIME_ENTITY_MISSING = "bedtime_entity_missing"
 WAKE_ENTITY_MISSING = "wake_entity_missing"
 TIME_ENTITY_UNAVAILABLE = "time_entity_unavailable"
+TIME_ENTITY_PREFIXES = (BEDTIME_ENTITY_MISSING, WAKE_ENTITY_MISSING, TIME_ENTITY_UNAVAILABLE)
 PREFIXES = (
     AL_ISSUE,
     NEW_ISSUE,
@@ -76,9 +82,7 @@ PREFIXES = (
     SENSOR_NEVER_DARK,
     SENSOR_UNAVAILABLE,
     LAMP_UNAVAILABLE,
-    BEDTIME_ENTITY_MISSING,
-    WAKE_ENTITY_MISSING,
-    TIME_ENTITY_UNAVAILABLE,
+    *TIME_ENTITY_PREFIXES,
     ANOMALY_LAMP_WITHOUT_EFFECT,
     ANOMALY_LIGHT_WITHOUT_LAMP,
 )
@@ -182,7 +186,9 @@ def _own_issues(hass: HomeAssistant, prefix: str) -> set[str]:
 @callback
 def async_check_issues(hass: HomeAssistant, coordinator: CircadianCoordinator) -> None:
     """Create the issues that apply now and delete the ones that no longer do."""
-    wanted: set[str] = set()
+    if coordinator.ready_since is None:
+        return  # Home Assistant is starting: checked as soon as it is done
+    wanted = _kept_time_issues(hass, coordinator)
 
     for lamp, title in adaptive_lighting_conflicts(hass, set(coordinator.room_of_lamp)).items():
         issue_id = f"{AL_ISSUE}_{lamp}"
@@ -214,8 +220,25 @@ def async_check_issues(hass: HomeAssistant, coordinator: CircadianCoordinator) -
             },
         )
 
-    for issue_id, key, placeholders in config_issues(hass, coordinator):
-        wanted.add(issue_id)
+    wanted |= _create_issues(hass, config_issues(hass, coordinator))
+
+    for issue_id in _all_own_issues(hass) - wanted:
+        ir.async_delete_issue(hass, DOMAIN, issue_id)
+
+
+@callback
+def _check_time_entities(hass: HomeAssistant, coordinator: CircadianCoordinator) -> None:
+    """Do the same for the bedtime and wake entities alone."""
+    wanted = _kept_time_issues(hass, coordinator)
+    wanted |= _create_issues(hass, _time_entity_issues(hass, coordinator, dt_util.utcnow()))
+    for prefix in TIME_ENTITY_PREFIXES:
+        for issue_id in _own_issues(hass, prefix) - wanted:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
+
+
+def _create_issues(hass: HomeAssistant, issues: list[tuple[str, str, dict[str, str]]]) -> set[str]:
+    """Create configuration issues; return their ids."""
+    for issue_id, key, placeholders in issues:
         ir.async_create_issue(
             hass,
             DOMAIN,
@@ -225,9 +248,7 @@ def async_check_issues(hass: HomeAssistant, coordinator: CircadianCoordinator) -
             translation_key=key,
             translation_placeholders=placeholders,
         )
-
-    for issue_id in _all_own_issues(hass) - wanted:
-        ir.async_delete_issue(hass, DOMAIN, issue_id)
+    return {issue_id for issue_id, _key, _placeholders in issues}
 
 
 def _all_own_issues(hass: HomeAssistant) -> set[str]:
@@ -329,11 +350,41 @@ def config_issues(
     return issues
 
 
+def _missing_id(coordinator: CircadianCoordinator, key: str, entity: str) -> str:
+    household = entity in (coordinator.bedtime_entity, coordinator.wake_entity)
+    return key if household else f"{key}_{entity}"
+
+
+def _kept_time_issues(hass: HomeAssistant, coordinator: CircadianCoordinator) -> set[str]:
+    """Return the issues of the entities not there yet after a start: left as they are.
+
+    Nothing is known of them until then, and deleting an issue would forget that
+    the user chose to ignore it.
+    """
+    if not coordinator.time_entities_settling(dt_util.utcnow()):
+        return set()
+    return {
+        issue_id
+        for entity in coordinator.time_entities
+        if hass.states.get(entity) is None
+        for issue_id in (
+            _missing_id(coordinator, BEDTIME_ENTITY_MISSING, entity),
+            _missing_id(coordinator, WAKE_ENTITY_MISSING, entity),
+            f"{TIME_ENTITY_UNAVAILABLE}_{entity}",
+        )
+    }
+
+
+def _gives_time(state: State | None) -> bool:
+    return state is not None and entity_time(state.state) is not None
+
+
 def _time_entity_issues(
     hass: HomeAssistant, coordinator: CircadianCoordinator, now: datetime
 ) -> list[tuple[str, str, dict[str, str]]]:
     """Flag the bedtime and wake entities, of the household or a room, that give no time."""
-    watch = _WATCHES[coordinator.config_entry.entry_id]
+    watch = _WATCHES.setdefault(coordinator.config_entry.entry_id, Watch())
+    settling = coordinator.time_entities_settling(now)
     missing: dict[str, str] = {}
     for key, entities in (
         (
@@ -352,13 +403,11 @@ def _time_entity_issues(
     for entity, key in sorted(missing.items()):
         state = hass.states.get(entity)
         if state is None:
-            household = entity in (coordinator.bedtime_entity, coordinator.wake_entity)
-            issues.append((key if household else f"{key}_{entity}", key, {"entity": entity}))
+            if not settling:
+                issues.append((_missing_id(coordinator, key, entity), key, {"entity": entity}))
             continue
         # "Unknown" is how a schedule says that it has no time to give: no issue.
-        if state.state == STATE_UNKNOWN or (
-            state.state != STATE_UNAVAILABLE and entity_time(state.state) is not None
-        ):
+        if state.state == STATE_UNKNOWN or _gives_time(state):
             watch.down_since.pop(entity, None)
             continue
         since = min(watch.down_since.setdefault(entity, now), state.last_changed)
@@ -431,8 +480,38 @@ def _sensor_issues(
 
 @callback
 def async_setup_repairs(hass: HomeAssistant, coordinator: CircadianCoordinator) -> None:
-    """Check now and every few minutes while the entry is loaded."""
-    async_check_issues(hass, coordinator)
+    """Check once Home Assistant has started, then every few minutes while the entry is loaded.
+
+    The bedtime and wake entities come from integrations that may load after this
+    one: they have their own check at the end of the time left to them, and as soon
+    as one of them appears or gives a time again.
+    """
+    on_unload = coordinator.config_entry.async_on_unload
+
+    @callback
+    def _check_times(_now: datetime) -> None:
+        _check_time_entities(hass, coordinator)
+
+    @callback
+    def _started(_hass: HomeAssistant) -> None:
+        async_check_issues(hass, coordinator)
+        # One second more: the delay must be over when the check runs.
+        delay = TIME_ENTITY_GRACE + timedelta(seconds=1)
+        on_unload(async_call_later(hass, delay, _check_times))
+
+    @callback
+    def _time_entity_changed(event: Event[EventStateChangedData]) -> None:
+        old, new = event.data["old_state"], event.data["new_state"]
+        if new is not None and (old is None or (_gives_time(new) and not _gives_time(old))):
+            _check_time_entities(hass, coordinator)
+
+    if coordinator.time_entities:
+        on_unload(
+            async_track_state_change_event(
+                hass, sorted(coordinator.time_entities), _time_entity_changed
+            )
+        )
+    on_unload(async_at_started(hass, _started))
 
     @callback
     def _check(_now: datetime) -> None:
@@ -443,12 +522,8 @@ def async_setup_repairs(hass: HomeAssistant, coordinator: CircadianCoordinator) 
         if entry.domain == ADAPTIVE_LIGHTING:
             async_check_issues(hass, coordinator)
 
-    coordinator.config_entry.async_on_unload(
-        async_track_time_interval(hass, _check, CHECK_INTERVAL)
-    )
-    coordinator.config_entry.async_on_unload(
-        async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _entry_changed)
-    )
+    on_unload(async_track_time_interval(hass, _check, CHECK_INTERVAL))
+    on_unload(async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _entry_changed))
 
 
 @callback
