@@ -12,6 +12,8 @@ GUIDES = Path(__file__).parents[1] / "docs" / "user-guide"
 HEADING = re.compile(r"^(#{1,6}) ", re.MULTILINE)
 TABLE_ROW = re.compile(r"^\|.*\|$", re.MULTILINE)
 NUMBER = re.compile(r"\b\d+(?:[.,]\d+)?\b")
+LIST_ITEM = re.compile(r"^\s*(?:-|\d+\.) ", re.MULTILINE)
+IDENTIFIER = re.compile(r"`([^`\s]+)`")
 
 
 def read(language: str) -> str:
@@ -41,6 +43,22 @@ def test_same_figures_in_tables_as_english(language):
         return [n.replace(",", ".") for row in rows for n in NUMBER.findall(row)]
 
     assert figures(read(language)) == figures(read("en"))
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_same_paragraphs_as_english(language):
+    """A paragraph or list item added in English must not be missing elsewhere."""
+
+    def shape(text: str) -> tuple[int, int]:
+        return len(re.split(r"\n\s*\n", text.strip())), len(LIST_ITEM.findall(text))
+
+    assert shape(read(language)) == shape(read("en"))
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_same_identifiers_as_english(language):
+    """Entities, attributes, services and events are quoted in every language."""
+    assert set(IDENTIFIER.findall(read(language))) == set(IDENTIFIER.findall(read("en")))
 
 
 def test_default_values_table_matches_engine():

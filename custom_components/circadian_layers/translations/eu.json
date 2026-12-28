@@ -10,6 +10,7 @@
           "not_allowed": "Orain ez dago baimenduta",
           "absence_pause": "Pausan kanpoan egoteagatik",
           "no_presence": "Ez dago inor",
+          "waiting_motion": "Lehen mugimenduaren zain",
           "no_target": "Ez dago argirik aurreikusita",
           "bright_enough": "Argi nahikoa dago",
           "sun_high": "Eguzkia nahiko goian dago",
@@ -20,6 +21,15 @@
         }
       },
       "phase": {
+        "name": "Fase zirkadianoa",
+        "state": {
+          "morning": "Goiza",
+          "day": "Eguna",
+          "evening": "Arratsa",
+          "night": "Gaua"
+        }
+      },
+      "room_phase": {
         "name": "Fase zirkadianoa",
         "state": {
           "morning": "Goiza",
@@ -201,6 +211,7 @@
           "bedtime": "Oheratzeko ordua",
           "bedtime_entity": "Oheratzeko ordua entitate batetik",
           "wake_time": "Esnatzeko ordua",
+          "wake_entity": "Esnatzeko ordua entitate batetik",
           "profile": "Profil zirkadianoa",
           "manual_timeout": "Automatikora itzultzeko denbora",
           "manual_scope": "Eskuzko aldaketaren eragina",
@@ -215,6 +226,7 @@
           "bedtime": "Arratseko argia jaitsi egiten da ordu honen aurreko 3 orduetan.",
           "bedtime_entity": "Aukerakoa: input_datetime bat edo ordu-sentsore bat, egunero aldatzen den oheratzeko ordu baterako. Ordu bat ematen duen bitartean, goiko oheratzeko ordua ordezten du.",
           "wake_time": "Gaua ordu honen ondoren detektatutako lehen presentziarekin amaitzen da.",
+          "wake_entity": "Aukerakoa: input_datetime bat edo ordu-sentsore bat, egunero aldatzen den esnatzeko ordu baterako. Ordu bat ematen duen bitartean, goiko esnatzeko ordua ordezten du.",
           "profile": "Neurrizkoa erosoagoa da arratsean; zorrotzak gomendioak zehatz-mehatz betetzen ditu; pertsonalizatuak zure balioak erabiltzen ditu (hurrengo orrian eskatzen dira).",
           "manual_timeout": "Eskuz aldatutako lanpara bat berriro kontrolpean geratzen da denbora hori igarotakoan, edo haren gela husten denean. 0: gela husten denean soilik.",
           "manual_scope": "Aldatutakoa soilik: eskuz ilundutako lanpara batek gelaren koloreari jarraitzen dio; beste kolore bat eman zaion lanpara batek distiraren zatia mantentzen du. Lanpara osoa: edozein aldaketak lanpara osoa bakean uzten du, lehen bezala.",
@@ -269,6 +281,7 @@
           "bedtime": "Oheratzeko ordua",
           "bedtime_entity": "Oheratzeko ordua entitate batetik",
           "wake_time": "Esnatzeko ordua",
+          "wake_entity": "Esnatzeko ordua entitate batetik",
           "profile": "Profil zirkadianoa",
           "manual_timeout": "Automatikora itzultzeko denbora",
           "manual_scope": "Eskuzko aldaketaren eragina",
@@ -283,6 +296,7 @@
           "bedtime": "Arratseko argia jaitsi egiten da ordu honen aurreko 3 orduetan.",
           "bedtime_entity": "Aukerakoa: input_datetime bat edo ordu-sentsore bat, egunero aldatzen den oheratzeko ordu baterako. Ordu bat ematen duen bitartean, goiko oheratzeko ordua ordezten du.",
           "wake_time": "Gaua ordu honen ondoren detektatutako lehen presentziarekin amaitzen da.",
+          "wake_entity": "Aukerakoa: input_datetime bat edo ordu-sentsore bat, egunero aldatzen den esnatzeko ordu baterako. Ordu bat ematen duen bitartean, goiko esnatzeko ordua ordezten du.",
           "profile": "Neurrizkoa erosoagoa da arratsean; zorrotzak gomendioak zehatz-mehatz betetzen ditu; pertsonalizatuak zure balioak erabiltzen ditu (hurrengo orrian eskatzen dira).",
           "manual_timeout": "Eskuz aldatutako lanpara bat berriro kontrolpean geratzen da denbora hori igarotakoan, edo haren gela husten denean. 0: gela husten denean soilik.",
           "manual_scope": "Aldatutakoa soilik: eskuz ilundutako lanpara batek gelaren koloreari jarraitzen dio; beste kolore bat eman zaion lanpara batek distiraren zatia mantentzen du. Lanpara osoa: edozein aldaketak lanpara osoa bakean uzten du, lehen bezala.",
@@ -423,6 +437,11 @@
             "evening_level": "Arratseko intentsitatea",
             "max_kelvin": "Zuri hotzena",
             "bedtime": "Gelako oheratzeko ordua",
+            "bedtime_entity": "Gelako oheratzeko ordua entitate batetik",
+            "wake_time": "Gelako esnatzeko ordua",
+            "wake_entity": "Gelako esnatzeko ordua entitate batetik",
+            "wake_on_motion": "Esnatu lehen mugimenduarekin",
+            "wake_max_delay": "Mugimendurik gabeko gehieneko atzerapena",
             "morning_level": "Goizeko intentsitatea",
             "day_level": "Eguneko intentsitatea",
             "profile": "Gelaren profila",
@@ -449,6 +468,11 @@
             "evening_level": "Aukerakoa. Etxeko arratseko intentsitatea ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "max_kelvin": "Aukerakoa. Etxeko zuri hotzena ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "bedtime": "Aukerakoa. Gela honen arratsak ordu honi jarraitzen dio, etxeko oheratzeko orduaren ordez (adibidez, haur baten logela). Utzi hutsik etxekoa erabiltzeko.",
+            "bedtime_entity": "Aukerakoa: input_datetime bat edo ordu-sentsore bat. Ordu bat ematen duen bitartean, gelako oheratzeko ordua ordezten du.",
+            "wake_time": "Aukerakoa. Gela honen gaua ordu honen ondoren amaitzen da, etxeko esnatzeko orduaren ordez. Utzi hutsik etxekoa erabiltzeko.",
+            "wake_entity": "Aukerakoa: input_datetime bat edo ordu-sentsore bat (ordutegi bat, mugikorreko alarma bat). Ordu bat ematen duen bitartean, gelako esnatzeko ordua ordezten du.",
+            "wake_on_motion": "Esnatzeko orduan, gelak lehen mugimendu baten zain geratzen da, sentsoreak eguneko modura aldatu eta presentziarekin argia piztu aurretik: oraindik lo dagoen pertsona batek ez du ezer pizten.",
+            "wake_max_delay": "Goiko aukerarako: mugimendurik ez badago, gela hala ere esnatzen da, bere esnatzeko ordutik denbora hori igarotakoan.",
             "morning_level": "Aukerakoa. Etxeko goizeko intentsitatea ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "day_level": "Aukerakoa. Etxeko eguneko intentsitatea ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "profile": "Aukerakoa. Gela honek profil zirkadiano hau erabiltzen du, etxekoaren ordez. Hutsik: etxekoa.",
@@ -489,6 +513,11 @@
             "evening_level": "Arratseko intentsitatea",
             "max_kelvin": "Zuri hotzena",
             "bedtime": "Gelako oheratzeko ordua",
+            "bedtime_entity": "Gelako oheratzeko ordua entitate batetik",
+            "wake_time": "Gelako esnatzeko ordua",
+            "wake_entity": "Gelako esnatzeko ordua entitate batetik",
+            "wake_on_motion": "Esnatu lehen mugimenduarekin",
+            "wake_max_delay": "Mugimendurik gabeko gehieneko atzerapena",
             "morning_level": "Goizeko intentsitatea",
             "day_level": "Eguneko intentsitatea",
             "profile": "Gelaren profila",
@@ -515,6 +544,11 @@
             "evening_level": "Aukerakoa. Etxeko arratseko intentsitatea ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "max_kelvin": "Aukerakoa. Etxeko zuri hotzena ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "bedtime": "Aukerakoa. Gela honen arratsak ordu honi jarraitzen dio, etxeko oheratzeko orduaren ordez (adibidez, haur baten logela). Utzi hutsik etxekoa erabiltzeko.",
+            "bedtime_entity": "Aukerakoa: input_datetime bat edo ordu-sentsore bat. Ordu bat ematen duen bitartean, gelako oheratzeko ordua ordezten du.",
+            "wake_time": "Aukerakoa. Gela honen gaua ordu honen ondoren amaitzen da, etxeko esnatzeko orduaren ordez. Utzi hutsik etxekoa erabiltzeko.",
+            "wake_entity": "Aukerakoa: input_datetime bat edo ordu-sentsore bat (ordutegi bat, mugikorreko alarma bat). Ordu bat ematen duen bitartean, gelako esnatzeko ordua ordezten du.",
+            "wake_on_motion": "Esnatzeko orduan, gelak lehen mugimendu baten zain geratzen da, sentsoreak eguneko modura aldatu eta presentziarekin argia piztu aurretik: oraindik lo dagoen pertsona batek ez du ezer pizten.",
+            "wake_max_delay": "Goiko aukerarako: mugimendurik ez badago, gela hala ere esnatzen da, bere esnatzeko ordutik denbora hori igarotakoan.",
             "morning_level": "Aukerakoa. Etxeko goizeko intentsitatea ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "day_level": "Aukerakoa. Etxeko eguneko intentsitatea ordezten du gela honetan. Utzi hutsik etxekoa erabiltzeko.",
             "profile": "Aukerakoa. Gela honek profil zirkadiano hau erabiltzen du, etxekoaren ordez. Hutsik: etxekoa.",
@@ -735,7 +769,7 @@
     },
     "recalibrate": {
       "name": "Birkalibratu lanparak",
-      "description": "Gelen lanpara bakoitzak gelaren argi-sentsore propioari zer gehitzen dion neurtzen du: lanpara guztiak itzaltzen dira, gero bakoitza bakarrik argi-fluxu osoa ematen du une batez, eta lehen zeuden bezala uzten dira. Hobe ilundu ondoren egitea. Eguneko argiaren konpentsazioa berehala has daiteke.",
+      "description": "Gelen lanpara bakoitzak gelaren argi-sentsore propioari zer gehitzen dion neurtzen du: lanpara guztiak itzaltzen dira, gero bakoitzak bere aldetik argi-fluxu osoa ematen du une batez, eta lehen zeuden bezala uzten dira. Hobe ilundu ondoren egitea. Eguneko argiaren konpentsazioa berehala has daiteke.",
       "fields": {
         "area": {
           "name": "Eremuak",
@@ -807,7 +841,15 @@
     },
     "bedtime_entity_missing": {
       "title": "Ez da aurkitu oheratzeko orduaren entitatea",
-      "description": "Oheratzeko orduaren {entity} entitatea ez da existitzen (edo jada ez da existitzen): oheratzeko ordu finkoa erabiltzen da. Aukeratu beste entitate bat integrazioaren aukeretan, edo hustu eremua."
+      "description": "Oheratzeko orduaren {entity} entitatea ez da existitzen (edo jada ez da existitzen): ordu finkoa edo etxekoa erabiltzen da. Aukeratu beste entitate bat integrazioaren edo gelaren ezarpenetan, edo hustu eremua."
+    },
+    "wake_entity_missing": {
+      "title": "Ez da aurkitu esnatzeko orduaren entitatea",
+      "description": "Esnatzeko orduaren {entity} entitatea ez da existitzen (edo jada ez da existitzen): ordu finkoa edo etxekoa erabiltzen da. Aukeratu beste entitate bat integrazioaren edo gelaren ezarpenetan, edo hustu eremua."
+    },
+    "time_entity_unavailable": {
+      "title": "{entity} entitateak ez du ordurik ematen",
+      "description": "{entity} entitatea, oheratzeko edo esnatzeko ordu gisa erabilia, ordubete baino gehiago darama erabilgarri egon gabe edo ordu irakurgarririk eman gabe: ordu finkoa edo etxekoa erabiltzen da."
     },
     "lamp_without_effect": {
       "title": "{room}: lanpara piztuta, eragin neurgarririk gabe",

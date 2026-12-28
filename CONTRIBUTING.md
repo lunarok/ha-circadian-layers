@@ -18,8 +18,8 @@ The tests enforce it:
 - `tests/test_translations.py`: same keys in every language, no empty label,
   same placeholders, and a label for every engine value (decision reasons,
   phases, layers, room usages);
-- `tests/test_docs.py`: a guide per language with the same headings and table
-  figures as the English one, and default values that match
+- `tests/test_docs.py`: a guide per language with the same headings, paragraphs,
+  list items, quoted identifiers and table figures as the English one, and default values that match
   `engine/defaults.py`.
 
 ## Checks
