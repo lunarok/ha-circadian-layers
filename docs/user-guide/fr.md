@@ -260,15 +260,15 @@ repli, 2 et plus pour la chaîne, et si la valeur est gardée),
 `measured_lux_raw`, `measured_lux` et `fallback_since`. Avec une chaîne vide,
 rien ne change pour les pièces existantes.
 
-**Espaces ouverts.** Les pièces qui forment un seul espace (salon, table,
-véranda) se lient avec **Même espace ouvert que** dans les réglages de l'une ou
-l'autre. Les lampes d'une pièce liée ne comptent pas comme lumière du jour sur
-le capteur de cette pièce : tant qu'elles sont allumées, la valeur lue avant est
-gardée, comme pour un capteur partagé. Et tant qu'une pièce liée est occupée et
-allumée, une pièce vide et sombre du même espace reçoit la **Lumière à côté
-d'une pièce liée occupée** (20 % de sa cible par défaut, sur ses lampes
-d'ambiance ; 0 la désactive), et s'éteint avec cette pièce. Le capteur
-**Décision** affiche alors « Pièce liée allumée ».
+**Pièces ouvertes.** Les pièces ouvertes l'une sur l'autre (salon, table,
+véranda) se lient avec **Pièces ouvertes sur celle-ci** dans les réglages de
+l'une ou l'autre. Les lampes d'une pièce liée ne comptent pas comme lumière du
+jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur lue
+avant est gardée, comme pour un capteur partagé. Et tant qu'une pièce liée est
+occupée et allumée, une pièce vide et sombre du même ensemble reçoit la
+**Lumière à côté d'une pièce liée occupée** (20 % de sa cible par défaut, sur
+ses lampes d'ambiance ; 0 la désactive), et s'éteint avec cette pièce. Le
+capteur **Décision** affiche alors « Pièce liée allumée ».
 
 **Plusieurs espaces dans une pièce.** Une pièce peut avoir plusieurs espaces,
 par exemple un séjour avec un coin repas et un coin lecture, chacun avec ses
@@ -289,8 +289,8 @@ son propre espace. Comme les espaces partagent la même pièce, les lampes des
 autres ne comptent pas comme lumière du jour sur le capteur de luminosité d'un
 espace : tant qu'elles sont allumées, la valeur lue avant est gardée, comme pour
 des pièces liées. Pour une lumière douce dans les espaces vides à côté d'un
-espace occupé, liez-les aussi avec **Même espace ouvert que**. Pour changer le
-nom ou les lampes : **Modifier la pièce > Lampes de l'espace**.
+espace occupé, liez-les aussi avec **Pièces ouvertes sur celle-ci**. Pour
+changer le nom ou les lampes : **Modifier la pièce > Lampes de l'espace**.
 
 Les actions **Choisir la scène**, **Rendre les lampes à l'automatique** et
 **Réétalonner les lampes** s'appliquent à tous les espaces des zones Home
@@ -301,8 +301,8 @@ nom (`main` pour l'espace principal). Les événements
 quitté la zone Home Assistant (elle est retirée de son espace), ou qui a été
 supprimée, désactivée ou renommée.
 
-Pour transformer des zones Home Assistant séparées en espaces d'une seule
-pièce :
+Pour transformer des zones Home Assistant séparées en espaces d'une seule pièce
+:
 
 1. Notez les réglages de la pièce à fusionner (détecteurs, niveaux, réglage des
    détecteurs selon la période).

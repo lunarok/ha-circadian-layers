@@ -258,11 +258,11 @@ ocupada** (20 % do seu objetivo por omissão, nas lâmpadas de ambiente; 0
 desliga), e apaga-se com essa divisão. O sensor **Decisão** mostra então
 «Divisão ligada acesa».
 
-**Vários cantos numa divisão.** Uma divisão pode ter várias zonas, por exemplo
+**Várias zonas numa divisão.** Uma divisão pode ter várias zonas, por exemplo
 uma sala com um canto de refeições e um canto de leitura, cada uma com as suas
 luzes, os seus detetores e as suas definições, sem criar uma área do Home
-Assistant por canto. Escolha **Adicionar uma divisão**, a mesma área, dê nome à
-zona e escolha as **Luzes da zona**; indique a superfície do canto, não a da
+Assistant por zona. Escolha **Adicionar uma divisão**, a mesma área, dê nome à
+zona e escolha as **Luzes da zona**; indique a superfície da zona, não a da
 divisão inteira. A divisão sem nome de zona é a zona principal: mantém as suas
 entidades e todas as luzes que as zonas não ocuparam. Uma luz pertence a uma
 única zona e mantém as suas definições quando muda de zona; uma luz ou um sensor
@@ -274,9 +274,9 @@ Cada zona tem o seu próprio dispositivo, com o seu nome, na área da divisão
 como «Sala · Canto de refeições». A presença só atua na sua própria zona. Como
 as zonas partilham o mesmo espaço, as luzes das outras não contam como luz do
 dia no sensor de luz de uma zona: enquanto estão acesas, mantém-se o valor lido
-antes, como nas divisões ligadas. Para uma luz suave nos cantos vazios ao lado
-de um ocupado, ligue-os também com **Mesmo espaço aberto que**. Para mudar o
-nome ou as luzes: **Alterar a divisão > Luzes da zona**.
+antes, como nas divisões ligadas. Para uma luz suave nas zonas vazias ao lado de
+uma ocupada, ligue-as também com **Mesmo espaço aberto que**. Para mudar o nome
+ou as luzes: **Alterar a divisão > Luzes da zona**.
 
 As ações **Escolher a cena**, **Devolver as lâmpadas ao automático** e
 **Recalibrar as lâmpadas** aplicam-se a todas as zonas das áreas indicadas; o

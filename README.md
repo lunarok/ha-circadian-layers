@@ -36,7 +36,7 @@ night mode after the wake-up time until someone actually moves.
 A large room can have several **zones** (a dining corner, a reading corner…),
 each with its own lamps, sensors and settings, while staying a single Home
 Assistant area. Actions on the area apply to all its zones; their `zone` field
-targets a single corner.
+targets a single zone.
 
 ## Documentation
 

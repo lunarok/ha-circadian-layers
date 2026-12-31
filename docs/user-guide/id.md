@@ -260,14 +260,14 @@ tertaut yang berpenghuni** (20 % dari targetnya secara bawaan, pada lampu
 ambien; 0 mematikannya), dan mati bersama ruangan itu. Sensor **Keputusan**
 lalu menampilkan "Ruangan tertaut menyala".
 
-**Beberapa sudut dalam satu ruangan.** Satu ruangan dapat memiliki beberapa
-zona, misalnya ruang keluarga dengan sudut makan dan sudut baca, masing-masing
-dengan lampu, sensor, dan pengaturannya sendiri, tanpa membuat area Home
-Assistant untuk setiap sudut. Pilih **Tambah ruangan**, area yang sama, beri
-nama zona, lalu pilih **Lampu zona**; isi luas sudut itu, bukan luas seluruh
-ruangan. Ruangan tanpa nama zona adalah zona utama: entitasnya tetap, begitu
-juga semua lampu yang tidak diambil zona lain. Satu lampu hanya milik satu zona
-dan mempertahankan pengaturannya saat berpindah zona; lampu atau sensor yang
+**Beberapa zona dalam satu ruangan.** Satu ruangan dapat memiliki beberapa zona,
+misalnya ruang keluarga dengan sudut makan dan sudut baca, masing-masing dengan
+lampu, sensor, dan pengaturannya sendiri, tanpa membuat area Home Assistant
+untuk setiap zona. Pilih **Tambah ruangan**, area yang sama, beri nama zona,
+lalu pilih **Lampu zona**; isi luas zona itu, bukan luas seluruh ruangan.
+Ruangan tanpa nama zona adalah zona utama: entitasnya tetap, begitu juga semua
+lampu yang tidak diambil zona lain. Satu lampu hanya milik satu zona dan
+mempertahankan pengaturannya saat berpindah zona; lampu atau sensor yang
 ditambahkan ke area kemudian disarankan untuk zona utama. Menghapus zona
 mengembalikan lampunya ke zona utama.
 
@@ -277,9 +277,9 @@ sebagai "Ruang keluarga · Sudut makan". Kehadiran hanya berpengaruh pada zonany
 sendiri. Karena semua zona berbagi satu ruang, lampu zona lain tidak dihitung
 sebagai cahaya siang pada sensor cahaya suatu zona: selama lampu itu menyala,
 nilai yang dibaca sebelumnya dipertahankan, seperti pada ruangan yang ditautkan.
-Untuk cahaya lembut di sudut kosong di sebelah sudut yang terisi, tautkan juga
-dengan **Ruang terbuka yang sama dengan**. Untuk mengubah nama atau lampunya: **Ubah
-ruangan > Lampu zona**.
+Untuk cahaya lembut di zona kosong di sebelah zona yang terisi, tautkan juga
+dengan **Ruang terbuka yang sama dengan**. Untuk mengubah nama atau lampunya:
+**Ubah ruangan > Lampu zona**.
 
 Tindakan **Atur adegan**, **Kembalikan lampu ke otomatis**, dan **Kalibrasi
 ulang lampu** berlaku untuk semua zona di area yang dipilih; kolom `zone`

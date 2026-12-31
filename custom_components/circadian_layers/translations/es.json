@@ -410,13 +410,13 @@
       "step": {
         "user": {
           "title": "Añadir una estancia",
-          "description": "Cada estancia corresponde a un área de Home Assistant. Para controlar un rincón por separado, ponle nombre a una zona: varias zonas pueden compartir un área.",
+          "description": "Cada estancia corresponde a un área de Home Assistant. Para controlar una parte por separado, ponle nombre a una zona: varias zonas pueden compartir un área.",
           "data": {
             "area": "Área",
             "zone": "Zona de la estancia"
           },
           "data_description": {
-            "zone": "Para controlar un rincón de la estancia por separado (su detector, sus luces). Dejar vacío para toda la estancia."
+            "zone": "Para controlar una parte de la estancia por separado (su detector, sus luces). Dejar vacío para toda la estancia."
           }
         },
         "zone_lights": {
@@ -428,7 +428,7 @@
             "move_lights": "Mover las luces desde su otra zona"
           },
           "data_description": {
-            "zone": "Para controlar un rincón de la estancia por separado (su detector, sus luces).",
+            "zone": "Para controlar una parte de la estancia por separado (su detector, sus luces).",
             "zone_lights": "Las demás luces de la estancia se quedan en la zona principal.",
             "move_lights": "Dejan su zona actual y conservan sus ajustes."
           }
@@ -765,7 +765,7 @@
         },
         "zone": {
           "name": "Zonas",
-          "description": "Nombres de zonas de estancia, para actuar solo en un rincón (main: la zona principal). Dejar vacío para todas las zonas de las áreas."
+          "description": "Nombres de zonas de estancia, para actuar solo en una parte (main: la zona principal). Dejar vacío para todas las zonas de las áreas."
         }
       }
     },
@@ -779,7 +779,7 @@
         },
         "zone": {
           "name": "Zonas",
-          "description": "Nombres de zonas de estancia, para actuar solo en un rincón (main: la zona principal). Dejar vacío para todas las zonas de las áreas."
+          "description": "Nombres de zonas de estancia, para actuar solo en una parte (main: la zona principal). Dejar vacío para todas las zonas de las áreas."
         },
         "scene": {
           "name": "Escena",
@@ -815,7 +815,7 @@
         },
         "zone": {
           "name": "Zonas",
-          "description": "Nombres de zonas de estancia, para actuar solo en un rincón (main: la zona principal). Dejar vacío para todas las zonas de las áreas."
+          "description": "Nombres de zonas de estancia, para actuar solo en una parte (main: la zona principal). Dejar vacío para todas las zonas de las áreas."
         },
         "forget": {
           "name": "Olvidar",

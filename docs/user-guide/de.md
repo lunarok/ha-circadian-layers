@@ -264,11 +264,11 @@ neben einem belegten verbundenen Raum** (standardmäßig 20 % seines Ziels über
 seine Umgebungslampen; 0 schaltet es ab) und geht mit diesem Raum aus. Der
 Sensor **Entscheidung** zeigt dann „Verbundener Raum beleuchtet“.
 
-**Mehrere Ecken in einem Raum.** Ein Raum kann mehrere Zonen haben, zum Beispiel
+**Mehrere Zonen in einem Raum.** Ein Raum kann mehrere Zonen haben, zum Beispiel
 ein Wohnzimmer mit Essecke und Leseecke, jede mit eigenen Lampen, Sensoren und
-Einstellungen, ohne einen Home-Assistant-Bereich pro Ecke. Wählen Sie **Raum
+Einstellungen, ohne einen Home-Assistant-Bereich pro Zone. Wählen Sie **Raum
 hinzufügen**, denselben Bereich, benennen Sie die Zone und wählen Sie die
-**Lampen der Zone**; geben Sie die Fläche der Ecke an, nicht die des ganzen
+**Lampen der Zone**; geben Sie die Fläche der Zone an, nicht die des ganzen
 Raums. Der Raum ohne Zonennamen ist die Hauptzone: Er behält seine Entitäten und
 alle Lampen, die die Zonen nicht übernommen haben. Eine Lampe gehört nur zu
 einer Zone und behält beim Wechsel ihre Einstellungen; eine später zum Bereich
@@ -281,7 +281,7 @@ sie als „Wohnzimmer · Essecke“. Anwesenheit wirkt nur auf die eigene Zone. 
 sich die Zonen einen Raum teilen, zählen die Lampen der anderen nicht als
 Tageslicht am Lichtsensor einer Zone: Solange sie leuchten, bleibt der vorher
 gelesene Wert erhalten, wie bei verbundenen Räumen. Für ein sanftes Licht in den
-leeren Ecken neben einer belegten verbinden Sie sie zusätzlich mit **Gleicher
+leeren Zonen neben einer belegten verbinden Sie sie zusätzlich mit **Gleicher
 offener Raum wie**. Name oder Lampen ändern: **Raum ändern > Lampen der Zone**.
 
 Die Aktionen **Szene wählen**, **Lampen an die Automatik zurückgeben** und

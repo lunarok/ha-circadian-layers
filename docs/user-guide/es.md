@@ -264,11 +264,11 @@ objetivo por defecto, en sus lámparas de ambiente; 0 la desactiva), y se apaga
 con esa estancia. El sensor **Decisión** muestra entonces «Estancia vinculada
 encendida».
 
-**Varios rincones en una estancia.** Una estancia puede tener varias zonas, por
+**Varias zonas en una estancia.** Una estancia puede tener varias zonas, por
 ejemplo un salón con un rincón comedor y un rincón de lectura, cada una con sus
 luces, sus detectores y sus ajustes, sin crear un área de Home Assistant por
-rincón. Elige **Añadir una estancia**, la misma área, ponle nombre a la zona y
-elige las **Luces de la zona**; indica la superficie del rincón, no la de toda
+zona. Elige **Añadir una estancia**, la misma área, ponle nombre a la zona y
+elige las **Luces de la zona**; indica la superficie de la zona, no la de toda
 la estancia. La estancia sin nombre de zona es la zona principal: conserva sus
 entidades y todas las luces que las zonas no han tomado. Una luz pertenece a una
 sola zona y conserva sus ajustes al cambiar de zona; una luz o un sensor añadido
@@ -281,8 +281,8 @@ muestra como «Salón · Rincón comedor». La presencia solo actúa en su propi
 zona. Como las zonas comparten el mismo espacio, las luces de las demás no
 cuentan como luz del día en el sensor de luz de una zona: mientras están
 encendidas, se conserva el valor leído antes, como en las estancias vinculadas.
-Para una luz suave en los rincones vacíos junto a uno ocupado, vincúlalos
-también con **Mismo espacio abierto que**. Para cambiar el nombre o las luces:
+Para una luz suave en las zonas vacías junto a una ocupada, vincúlalas también
+con **Mismo espacio abierto que**. Para cambiar el nombre o las luces:
 **Modificar la estancia > Luces de la zona**.
 
 Las acciones **Elegir la escena**, **Devolver las lámparas al automático** y

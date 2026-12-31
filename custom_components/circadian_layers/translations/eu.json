@@ -410,13 +410,13 @@
       "step": {
         "user": {
           "title": "Gehitu gela bat",
-          "description": "Gela bakoitza Home Assistant-eko eremu bat da. Haren txoko bat bereizita kontrolatzeko, eman izena gune bati: hainbat gunek eremu bera parteka dezakete.",
+          "description": "Gela bakoitza Home Assistant-eko eremu bat da. Haren zati bat bereizita kontrolatzeko, eman izena gune bati: hainbat gunek eremu bera parteka dezakete.",
           "data": {
             "area": "Eremua",
             "zone": "Gelako gunea"
           },
           "data_description": {
-            "zone": "Gelako txoko bat bereizita kontrolatzeko (bere sentsorea, bere lanparak). Utzi hutsik gela osorako."
+            "zone": "Gelako zati bat bereizita kontrolatzeko (bere sentsorea, bere lanparak). Utzi hutsik gela osorako."
           }
         },
         "zone_lights": {
@@ -428,7 +428,7 @@
             "move_lights": "Mugitu lanparak beste gunetik"
           },
           "data_description": {
-            "zone": "Gelako txoko bat bereizita kontrolatzeko (bere sentsorea, bere lanparak).",
+            "zone": "Gelako zati bat bereizita kontrolatzeko (bere sentsorea, bere lanparak).",
             "zone_lights": "Gelako gainerako lanparak gune nagusian geratzen dira.",
             "move_lights": "Uneko gunea uzten dute eta beren ezarpenak gordetzen dituzte."
           }
@@ -765,7 +765,7 @@
         },
         "zone": {
           "name": "Guneak",
-          "description": "Gelako guneen izenak, txoko batean bakarrik eragiteko (main: gune nagusia). Utzi hutsik eremuetako gune guztietarako."
+          "description": "Gelako guneen izenak, zati batean bakarrik eragiteko (main: gune nagusia). Utzi hutsik eremuetako gune guztietarako."
         }
       }
     },
@@ -779,7 +779,7 @@
         },
         "zone": {
           "name": "Guneak",
-          "description": "Gelako guneen izenak, txoko batean bakarrik eragiteko (main: gune nagusia). Utzi hutsik eremuetako gune guztietarako."
+          "description": "Gelako guneen izenak, zati batean bakarrik eragiteko (main: gune nagusia). Utzi hutsik eremuetako gune guztietarako."
         },
         "scene": {
           "name": "Eszena",
@@ -815,7 +815,7 @@
         },
         "zone": {
           "name": "Guneak",
-          "description": "Gelako guneen izenak, txoko batean bakarrik eragiteko (main: gune nagusia). Utzi hutsik eremuetako gune guztietarako."
+          "description": "Gelako guneen izenak, zati batean bakarrik eragiteko (main: gune nagusia). Utzi hutsik eremuetako gune guztietarako."
         },
         "forget": {
           "name": "Ahaztu",

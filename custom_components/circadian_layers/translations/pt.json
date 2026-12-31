@@ -410,13 +410,13 @@
       "step": {
         "user": {
           "title": "Adicionar uma divisão",
-          "description": "Cada divisão corresponde a uma área do Home Assistant. Para controlar um canto à parte, dê nome a uma zona: várias zonas podem partilhar uma área.",
+          "description": "Cada divisão corresponde a uma área do Home Assistant. Para controlar uma parte à parte, dê nome a uma zona: várias zonas podem partilhar uma área.",
           "data": {
             "area": "Área",
             "zone": "Zona da divisão"
           },
           "data_description": {
-            "zone": "Para controlar um canto da divisão à parte (o seu detetor, as suas luzes). Deixar vazio para a divisão inteira."
+            "zone": "Para controlar uma parte da divisão à parte (o seu detetor, as suas luzes). Deixar vazio para a divisão inteira."
           }
         },
         "zone_lights": {
@@ -428,7 +428,7 @@
             "move_lights": "Mover as luzes da sua outra zona"
           },
           "data_description": {
-            "zone": "Para controlar um canto da divisão à parte (o seu detetor, as suas luzes).",
+            "zone": "Para controlar uma parte da divisão à parte (o seu detetor, as suas luzes).",
             "zone_lights": "As outras luzes da divisão ficam na zona principal.",
             "move_lights": "Saem da zona atual e mantêm as suas definições."
           }
@@ -765,7 +765,7 @@
         },
         "zone": {
           "name": "Zonas",
-          "description": "Nomes de zonas da divisão, para agir só num canto (main: a zona principal). Deixar vazio para todas as zonas das áreas."
+          "description": "Nomes de zonas da divisão, para agir só numa parte (main: a zona principal). Deixar vazio para todas as zonas das áreas."
         }
       }
     },
@@ -779,7 +779,7 @@
         },
         "zone": {
           "name": "Zonas",
-          "description": "Nomes de zonas da divisão, para agir só num canto (main: a zona principal). Deixar vazio para todas as zonas das áreas."
+          "description": "Nomes de zonas da divisão, para agir só numa parte (main: a zona principal). Deixar vazio para todas as zonas das áreas."
         },
         "scene": {
           "name": "Cena",
@@ -815,7 +815,7 @@
         },
         "zone": {
           "name": "Zonas",
-          "description": "Nomes de zonas da divisão, para agir só num canto (main: a zona principal). Deixar vazio para todas as zonas das áreas."
+          "description": "Nomes de zonas da divisão, para agir só numa parte (main: a zona principal). Deixar vazio para todas as zonas das áreas."
         },
         "forget": {
           "name": "Esquecer",

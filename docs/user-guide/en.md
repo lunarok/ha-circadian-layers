@@ -251,11 +251,11 @@ linked room is occupied and lit, an empty room of the space that is dark gets
 ambient lamps; 0 turns it off), and goes off with that room. The **Decision**
 sensor then shows "Linked room lit".
 
-**Several corners in one room.** A room can have several zones, for example a
+**Several zones in one room.** A room can have several zones, for example a
 living room with a dining corner and a reading corner, each with its own lamps,
-sensors and settings, without a Home Assistant area per corner. **Add a room**,
+sensors and settings, without a Home Assistant area per zone. **Add a room**,
 choose the same area, name the zone and pick its **Zone lamps**; enter the floor
-area of the corner, not of the whole room. The room without a zone name is the
+area of the zone, not of the whole room. The room without a zone name is the
 main zone: it keeps its entities and all the lamps the zones have not taken. A
 lamp belongs to one zone only and keeps its settings when it changes zone; a
 lamp or sensor added to the area later is suggested for the main zone. Removing
@@ -266,9 +266,9 @@ Each zone has its own device, named after it, in the room's area
 as "Living room · Dining corner". Presence only acts on its own zone. As the
 zones share one space, the lamps of the others do not count as daylight on a
 zone's light sensor: while they are on, the value read before is kept, as for
-linked rooms. For a soft light in the empty corners next to an occupied one,
-also link them with **Same open space as**. To change the name or the lamps:
-**Change the room > Zone lamps**.
+linked rooms. For a soft light in the empty zones next to an occupied one, also
+link them with **Same open space as**. To change the name or the lamps: **Change
+the room > Zone lamps**.
 
 The actions **Set the scene**, **Give lamps back to automatic** and
 **Recalibrate the lamps** apply to every zone of the areas given; their `zone`

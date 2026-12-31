@@ -410,13 +410,13 @@
       "step": {
         "user": {
           "title": "Add a room",
-          "description": "Each room is a Home Assistant area. To control one corner of it on its own, name a zone: several zones can share an area.",
+          "description": "Each room is a Home Assistant area. To control one part of it on its own, name a zone: several zones can share an area.",
           "data": {
             "area": "Area",
             "zone": "Room zone"
           },
           "data_description": {
-            "zone": "To control one corner of the room on its own (its sensor, its lamps). Leave empty for the whole room."
+            "zone": "To control one part of the room on its own (its sensor, its lamps). Leave empty for the whole room."
           }
         },
         "zone_lights": {
@@ -428,7 +428,7 @@
             "move_lights": "Move the lamps from their other zone"
           },
           "data_description": {
-            "zone": "To control one corner of the room on its own (its sensor, its lamps).",
+            "zone": "To control one part of the room on its own (its sensor, its lamps).",
             "zone_lights": "The room's other lamps stay in the main zone.",
             "move_lights": "They leave their current zone and keep their settings."
           }
@@ -765,7 +765,7 @@
         },
         "zone": {
           "name": "Zones",
-          "description": "Names of room zones, to act on one corner only (main: the main zone). Leave empty for every zone of the areas."
+          "description": "Names of room zones, to act on one part only (main: the main zone). Leave empty for every zone of the areas."
         }
       }
     },
@@ -779,7 +779,7 @@
         },
         "zone": {
           "name": "Zones",
-          "description": "Names of room zones, to act on one corner only (main: the main zone). Leave empty for every zone of the areas."
+          "description": "Names of room zones, to act on one part only (main: the main zone). Leave empty for every zone of the areas."
         },
         "scene": {
           "name": "Scene",
@@ -815,7 +815,7 @@
         },
         "zone": {
           "name": "Zones",
-          "description": "Names of room zones, to act on one corner only (main: the main zone). Leave empty for every zone of the areas."
+          "description": "Names of room zones, to act on one part only (main: the main zone). Leave empty for every zone of the areas."
         },
         "forget": {
           "name": "Forget",

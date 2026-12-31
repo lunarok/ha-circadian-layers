@@ -410,13 +410,13 @@
       "step": {
         "user": {
           "title": "Raum hinzufügen",
-          "description": "Jeder Raum entspricht einem Home-Assistant-Bereich. Um eine Ecke davon getrennt zu steuern, benennen Sie eine Zone: Mehrere Zonen können sich einen Bereich teilen.",
+          "description": "Jeder Raum entspricht einem Home-Assistant-Bereich. Um einen Teil davon getrennt zu steuern, benennen Sie eine Zone: Mehrere Zonen können sich einen Bereich teilen.",
           "data": {
             "area": "Bereich",
             "zone": "Zone des Raums"
           },
           "data_description": {
-            "zone": "Um eine Ecke des Raums getrennt zu steuern (eigener Sensor, eigene Lampen). Leer lassen für den ganzen Raum."
+            "zone": "Um einen Teil des Raums getrennt zu steuern (eigener Sensor, eigene Lampen). Leer lassen für den ganzen Raum."
           }
         },
         "zone_lights": {
@@ -428,7 +428,7 @@
             "move_lights": "Lampen aus ihrer anderen Zone verschieben"
           },
           "data_description": {
-            "zone": "Um eine Ecke des Raums getrennt zu steuern (eigener Sensor, eigene Lampen).",
+            "zone": "Um einen Teil des Raums getrennt zu steuern (eigener Sensor, eigene Lampen).",
             "zone_lights": "Die übrigen Lampen des Raums bleiben in der Hauptzone.",
             "move_lights": "Sie verlassen ihre bisherige Zone und behalten ihre Einstellungen."
           }
@@ -765,7 +765,7 @@
         },
         "zone": {
           "name": "Zonen",
-          "description": "Namen von Raumzonen, um nur eine Ecke anzusprechen (main: die Hauptzone). Leer lassen für alle Zonen der Bereiche."
+          "description": "Namen von Raumzonen, um nur einen Teil des Raums anzusprechen (main: die Hauptzone). Leer lassen für alle Zonen der Bereiche."
         }
       }
     },
@@ -779,7 +779,7 @@
         },
         "zone": {
           "name": "Zonen",
-          "description": "Namen von Raumzonen, um nur eine Ecke anzusprechen (main: die Hauptzone). Leer lassen für alle Zonen der Bereiche."
+          "description": "Namen von Raumzonen, um nur einen Teil des Raums anzusprechen (main: die Hauptzone). Leer lassen für alle Zonen der Bereiche."
         },
         "scene": {
           "name": "Szene",
@@ -815,7 +815,7 @@
         },
         "zone": {
           "name": "Zonen",
-          "description": "Namen von Raumzonen, um nur eine Ecke anzusprechen (main: die Hauptzone). Leer lassen für alle Zonen der Bereiche."
+          "description": "Namen von Raumzonen, um nur einen Teil des Raums anzusprechen (main: die Hauptzone). Leer lassen für alle Zonen der Bereiche."
         },
         "forget": {
           "name": "Vergessen",

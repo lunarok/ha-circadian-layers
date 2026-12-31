@@ -284,11 +284,11 @@ giro-lanparetan; 0 balioak desaktibatzen du), eta gela horrekin batera
 itzaltzen da. **Erabakia** sentsoreak "Lotutako gelako argia piztuta" erakusten du
 orduan.
 
-**Hainbat txoko gela batean.** Gela batek hainbat gune izan ditzake, adibidez
+**Hainbat gune gela batean.** Gela batek hainbat gune izan ditzake, adibidez
 egongela bat jateko txokoarekin eta irakurtzeko txokoarekin, bakoitza bere
-lanpara, sentsore eta ezarpenekin, txoko bakoitzeko Home Assistant-eko eremu bat
+lanpara, sentsore eta ezarpenekin, gune bakoitzeko Home Assistant-eko eremu bat
 sortu gabe. Hautatu **Gehitu gela bat**, eremu bera, eman izena guneari eta
-hautatu **Guneko lanparak**; idatzi txokoaren azalera, ez gela osoarena.
+hautatu **Guneko lanparak**; idatzi gunearen azalera, ez gela osoarena.
 Gune-izenik gabeko gela gune nagusia da: bere entitateak eta guneek hartu ez
 dituzten lanpara guztiak gordetzen ditu. Lanpara bat gune bakar batena da eta
 bere ezarpenak gordetzen ditu gunez aldatzean; geroago eremura gehitutako
@@ -301,8 +301,9 @@ Gune bakoitzak bere gailua du, bere izenarekin, gelaren eremuan
 eragiten du. Guneek espazio bera partekatzen dutenez, besteen lanparak ez dira
 eguneko argitzat hartzen gune baten argi-sentsorean: piztuta dauden bitartean,
 aurretik irakurritako balioa gordetzen da, lotutako geletan bezala. Okupatutako
-txoko baten ondoko txoko hutsetan argi leuna izateko, lotu itzazu **Espazio ireki bereko gelak** aukerarekin ere. Izena edo lanparak aldatzeko: **Aldatu
-gela > Guneko lanparak**.
+gune baten ondoko gune hutsetan argi leuna izateko, lotu itzazu **Espazio ireki
+bereko gelak** aukerarekin ere. Izena edo lanparak aldatzeko: **Aldatu gela >
+Guneko lanparak**.
 
 **Ezarri eszena**, **Itzuli lanparak automatikora** eta **Birkalibratu
 lanparak** ekintzak adierazitako eremuetako gune guztiei aplikatzen zaizkie;

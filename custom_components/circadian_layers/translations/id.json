@@ -410,13 +410,13 @@
       "step": {
         "user": {
           "title": "Tambah ruangan",
-          "description": "Setiap ruangan adalah sebuah area Home Assistant. Untuk mengatur satu sudut secara terpisah, beri nama sebuah zona: beberapa zona dapat berbagi satu area.",
+          "description": "Setiap ruangan adalah sebuah area Home Assistant. Untuk mengatur satu bagian secara terpisah, beri nama sebuah zona: beberapa zona dapat berbagi satu area.",
           "data": {
             "area": "Area",
             "zone": "Zona ruangan"
           },
           "data_description": {
-            "zone": "Untuk mengatur satu sudut ruangan secara terpisah (sensornya, lampunya). Kosongkan untuk seluruh ruangan."
+            "zone": "Untuk mengatur satu bagian ruangan secara terpisah (sensornya, lampunya). Kosongkan untuk seluruh ruangan."
           }
         },
         "zone_lights": {
@@ -428,7 +428,7 @@
             "move_lights": "Pindahkan lampu dari zona lainnya"
           },
           "data_description": {
-            "zone": "Untuk mengatur satu sudut ruangan secara terpisah (sensornya, lampunya).",
+            "zone": "Untuk mengatur satu bagian ruangan secara terpisah (sensornya, lampunya).",
             "zone_lights": "Lampu lain di ruangan tetap berada di zona utama.",
             "move_lights": "Lampu meninggalkan zonanya saat ini dan mempertahankan pengaturannya."
           }
@@ -765,7 +765,7 @@
         },
         "zone": {
           "name": "Zona",
-          "description": "Nama zona ruangan, untuk mengatur satu sudut saja (main: zona utama). Kosongkan untuk semua zona di area tersebut."
+          "description": "Nama zona ruangan, untuk mengatur satu bagian saja (main: zona utama). Kosongkan untuk semua zona di area tersebut."
         }
       }
     },
@@ -779,7 +779,7 @@
         },
         "zone": {
           "name": "Zona",
-          "description": "Nama zona ruangan, untuk mengatur satu sudut saja (main: zona utama). Kosongkan untuk semua zona di area tersebut."
+          "description": "Nama zona ruangan, untuk mengatur satu bagian saja (main: zona utama). Kosongkan untuk semua zona di area tersebut."
         },
         "scene": {
           "name": "Adegan",
@@ -815,7 +815,7 @@
         },
         "zone": {
           "name": "Zona",
-          "description": "Nama zona ruangan, untuk mengatur satu sudut saja (main: zona utama). Kosongkan untuk semua zona di area tersebut."
+          "description": "Nama zona ruangan, untuk mengatur satu bagian saja (main: zona utama). Kosongkan untuk semua zona di area tersebut."
         },
         "forget": {
           "name": "Lupakan",
