@@ -301,8 +301,8 @@ nom (`main` pour l'espace principal). Les événements
 quitté la zone Home Assistant (elle est retirée de son espace), ou qui a été
 supprimée, désactivée ou renommée.
 
-Pour transformer des zones Home Assistant séparées en espaces d'une seule pièce
-:
+Pour transformer des zones Home Assistant séparées en espaces d'une seule
+pièce :
 
 1. Notez les réglages de la pièce à fusionner (détecteurs, niveaux, réglage des
    détecteurs selon la période).
