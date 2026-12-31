@@ -270,6 +270,48 @@ d'une pièce liée occupée** (20 % de sa cible par défaut, sur ses lampes
 d'ambiance ; 0 la désactive), et s'éteint avec cette pièce. Le capteur
 **Décision** affiche alors « Pièce liée allumée ».
 
+**Plusieurs coins dans une pièce.** Une pièce peut avoir plusieurs zones, par
+exemple un séjour avec un coin repas et un coin lecture, chacune avec ses
+lampes, ses détecteurs et ses réglages, sans créer de zone Home Assistant par
+coin. **Ajoutez une pièce**, choisissez la même zone Home Assistant, nommez la
+zone de la pièce et choisissez les **Lampes de la zone** ; indiquez la surface
+du coin, pas celle de toute la pièce. La pièce sans nom de zone est la zone
+principale : elle garde ses entités et toutes les lampes que les zones n'ont pas
+prises. Une lampe n'appartient qu'à une seule zone et garde ses réglages quand
+elle en change ; une lampe ou un capteur ajouté plus tard à la zone Home
+Assistant est suggéré pour la zone principale. Supprimer une zone rend ses
+lampes à la zone principale.
+
+Chaque zone a son appareil, à son nom, placé dans la zone Home Assistant de la
+pièce (`switch.living_room_dining_corner_automation`), et la carte de tableau de
+bord l'affiche sous la forme « Séjour · Coin repas ». La présence n'agit que sur
+sa propre zone. Comme les zones partagent le même espace, les lampes des autres
+ne comptent pas comme lumière du jour sur le capteur de luminosité d'une zone :
+tant qu'elles sont allumées, la valeur lue avant est gardée, comme pour des
+pièces liées. Pour une lumière douce dans les coins vides à côté d'un coin
+occupé, liez-les aussi avec **Même espace ouvert que**. Pour changer le nom ou
+les lampes : **Modifier la pièce > Lampes de la zone**.
+
+Les actions **Choisir la scène**, **Rendre les lampes à l'automatique** et
+**Réétalonner les lampes** s'appliquent à toutes les zones des zones Home
+Assistant indiquées ; leur champ `zone` les limite à certaines zones, par leur
+nom (`main` pour la zone principale). Les événements
+`circadian_layers_manual_control` et `circadian_layers_room_awake` ont une clé
+`zone`, vide pour la zone principale. Les Réparations signalent une lampe de
+zone qui a quitté la zone Home Assistant (elle est retirée de la zone de la
+pièce), ou qui a été supprimée, désactivée ou renommée.
+
+Pour transformer des zones Home Assistant séparées en zones d'une seule pièce :
+
+1. Notez les réglages de la pièce à fusionner (détecteurs, niveaux, réglage des
+   détecteurs selon la période).
+2. Déplacez ses appareils dans la zone Home Assistant de la pièce principale.
+3. Ajoutez une pièce sur cette zone Home Assistant : nommez la zone, choisissez
+   les lampes et activez **Déplacer les lampes depuis leur autre zone**, pour
+   qu'elles gardent leurs réglages. Reportez ensuite les réglages notés.
+4. Supprimez l'ancienne pièce, que les Réparations signalent maintenant sans
+   lampe active.
+
 **Groupes de lampes** (groupes Zigbee2MQTT, deCONZ ou Home Assistant) : voir
 *Réseaux Zigbee et groupes* dans *Pilotage des lumières*.
 

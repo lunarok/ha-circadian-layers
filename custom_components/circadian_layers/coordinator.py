@@ -155,7 +155,15 @@ from .engine.plan import NIGHT_CLOCK, Room, RoomPlan, plan_fixed_level, plan_roo
 from .engine.scenes import TASK_SCENES, Scene
 from .engine.schedule import CircadianClock, between_bed_and_wake, circadian_clock
 from .engine.wake import for_a_later_night, last_occurrence, wake_step
-from .lamps import GROUP_MEMBER_ATTRIBUTES, area_lights, entity_area, is_hidden, room_lamps
+from .lamps import (
+    GROUP_MEMBER_ATTRIBUTES,
+    area_lights,
+    entity_area,
+    is_hidden,
+    room_lamps,
+    room_zone,
+    zones_snapshot,
+)
 from .lamps import enabled as lamp_enabled
 from .period_settings import PeriodSetting, PeriodSettings, parse_settings
 
@@ -233,6 +241,8 @@ class RoomConfig:
     """Sensor settings with a day and a night value (see ``period_settings``)."""
     check_lamp_effect: bool | None = None
     """Look for lamps without effect (None: unless the light sensor is in another area)."""
+    zone: str | None = None
+    """Name of the zone of the area (None: its main zone)."""
 
 
 @dataclass
@@ -496,6 +506,7 @@ def _room_config(
         check_lamp_effect=data[CONF_CHECK_LAMP_EFFECT] == CHECK_ON
         if data.get(CONF_CHECK_LAMP_EFFECT)
         else None,
+        zone=room_zone(data),
     )
 
 
@@ -628,6 +639,8 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
         self.room_of_lamp = {
             lamp.lamp_id: room_id for room_id, c in self.rooms.items() for lamp in c.room.lamps
         }
+        self.zones = zones_snapshot(entry)
+        """Lamps of each zone, to give them back when the zone is removed."""
         self.controls = {room_id: RoomControls() for room_id in self.rooms}
         self.lit: set[str] = set()
         self.calibrating: set[str] = set()
@@ -863,6 +876,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                     "entity_id": lamp_id,
                     "room": config.title if config else None,
                     "area_id": config.area_id if config else None,
+                    "zone": config.zone if config else None,
                     "parts": sorted(merged),
                 },
             )
@@ -992,16 +1006,26 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             if room not in self.rooms:
                 continue
             try:
-                self.daylight_samples[room] = [dl.Sample.from_dict(item) for item in samples]
+                read = [dl.Sample.from_dict(item) for item in samples]
             except (KeyError, TypeError, ValueError):
                 _LOGGER.warning("Learned lamp shares of %s could not be read", room)
+                continue
+            # Light of a lamp the room no longer drives (now in another zone, say)
+            # would be put down to the lamps it kept.
+            own = {lamp.lamp_id for lamp in self.rooms[room].room.lamps}
+            self.daylight_samples[room] = [s for s in read if set(s.lumens) <= own]
         for room, stored in (data.get("anomalies") or {}).items():
             if room not in self.rooms:
                 continue
             try:
-                self.anomalies[room] = an.AnomalyWatch.from_dict(stored)
+                watch = an.AnomalyWatch.from_dict(stored)
             except (KeyError, TypeError, ValueError, IndexError):
                 _LOGGER.warning("Light anomaly watch of %s could not be read", room)
+                continue
+            # Same for an anomaly, or a suspicion, about a lamp that left the room.
+            own = {lamp.lamp_id for lamp in self.rooms[room].room.lamps}
+            if {*watch.lamps, *watch.suspect_lamps} <= own:
+                self.anomalies[room] = watch
         self.period_settings.restore(data.get("period_settings"))
         self._armed = {
             room
@@ -1215,6 +1239,7 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
                     {
                         "room": config.title,
                         "area_id": config.area_id,
+                        "zone": config.zone,
                         "at": local.isoformat(),
                         "cause": step.cause.value,
                     },
@@ -1563,13 +1588,21 @@ class CircadianCoordinator(DataUpdateCoordinator[CircadianData]):
             and (other_id in config.linked_rooms or room_id in other.linked_rooms)
         }
 
+    def siblings(self, config: RoomConfig) -> set[str]:
+        """Return the other zones of the room's area."""
+        return {
+            other_id
+            for other_id, other in self.rooms.items()
+            if config.area_id and other_id != config.subentry_id and other.area_id == config.area_id
+        }
+
     def _lit_by_others(self, config: RoomConfig, entity: str, *, linked: bool = False) -> bool:
         """Return True when a lamp of another room that lights this sensor is on.
 
         Those are the rooms whose own sensor it is and, with ``linked``, the
-        rooms of the same open space.
+        rooms of the same open space and the other zones of the same area.
         """
-        neighbours = self.linked(config.subentry_id) if linked else set()
+        neighbours = self.linked(config.subentry_id) | self.siblings(config) if linked else set()
         for room_id, other in self.rooms.items():
             if room_id == config.subentry_id or (
                 other.illuminance_sensor != entity and room_id not in neighbours

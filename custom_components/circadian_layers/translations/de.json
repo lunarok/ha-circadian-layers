@@ -410,9 +410,27 @@
       "step": {
         "user": {
           "title": "Raum hinzufügen",
-          "description": "Jeder Raum entspricht einem Home-Assistant-Bereich.",
+          "description": "Jeder Raum entspricht einem Home-Assistant-Bereich. Um eine Ecke davon getrennt zu steuern, benennen Sie eine Zone: Mehrere Zonen können sich einen Bereich teilen.",
           "data": {
-            "area": "Bereich"
+            "area": "Bereich",
+            "zone": "Zone des Raums"
+          },
+          "data_description": {
+            "zone": "Um eine Ecke des Raums getrennt zu steuern (eigener Sensor, eigene Lampen). Leer lassen für den ganzen Raum."
+          }
+        },
+        "zone_lights": {
+          "title": "Lampen der Zone",
+          "description": "Benennen Sie die Zone von {area} und wählen Sie ihre Lampen. Eine Lampe gehört nur zu einer Zone; ihre aktuelle Zone steht in Klammern.",
+          "data": {
+            "zone": "Zone des Raums",
+            "zone_lights": "Lampen der Zone",
+            "move_lights": "Lampen aus ihrer anderen Zone verschieben"
+          },
+          "data_description": {
+            "zone": "Um eine Ecke des Raums getrennt zu steuern (eigener Sensor, eigene Lampen).",
+            "zone_lights": "Die übrigen Lampen des Raums bleiben in der Hauptzone.",
+            "move_lights": "Sie verlassen ihre bisherige Zone und behalten ihre Einstellungen."
           }
         },
         "room": {
@@ -486,6 +504,7 @@
           "description": "Was möchten Sie in {area} ändern?",
           "menu_options": {
             "settings": "Raumeinstellungen",
+            "zone_lights": "Lampen der Zone",
             "lamps": "Lampen",
             "sensor_settings": "Sensoreinstellungen nach Tageszeit",
             "calibrate": "Lichtsensor kalibrieren"
@@ -590,6 +609,13 @@
           },
           "data_description": {
             "other_light": "Ein Licht außerhalb des Bereichs, das diesem Raum zugeordnet werden soll."
+          }
+        },
+        "zone_lamps": {
+          "title": "Lampeneinstellungen",
+          "description": "Lampen von {area}. ✓ = von den Automatisierungen genutzt, ✗ = in Ruhe gelassen. Wählen Sie eine zum Ändern. Zum Hinzufügen oder Entfernen dient „Lampen der Zone“.",
+          "data": {
+            "light": "Lampe der Zone"
           }
         },
         "lamp": {
@@ -710,7 +736,11 @@
         "setting_unavailable": "Diese Entität ist nicht verfügbar: Ihre Optionen oder Grenzen können nicht gelesen werden. Versuchen Sie es erneut, sobald sie antwortet.",
         "setting_values": "Geben Sie beide Werte ein.",
         "setting_not_an_option": "Jeder Wert muss eine der Optionen der Entität sein.",
-        "setting_out_of_range": "Jeder Wert muss eine Zahl zwischen Minimum und Maximum der Entität sein."
+        "setting_out_of_range": "Jeder Wert muss eine Zahl zwischen Minimum und Maximum der Entität sein.",
+        "zone_name_taken": "Dieser Raum hat bereits eine Zone mit diesem Namen.",
+        "zone_no_name": "Geben Sie der Zone einen Namen.",
+        "zone_no_lights": "Wählen Sie mindestens eine Lampe für die Zone.",
+        "light_in_other_zone": "Diese Lampe ist bereits in der Zone „{zone}“. Um sie dort herauszunehmen, aktivieren Sie das Verschieben der Lampen."
       }
     }
   },
@@ -732,6 +762,10 @@
         "area": {
           "name": "Bereiche",
           "description": "Leer lassen für alle Räume."
+        },
+        "zone": {
+          "name": "Zonen",
+          "description": "Namen von Raumzonen, um nur eine Ecke anzusprechen (main: die Hauptzone). Leer lassen für alle Zonen der Bereiche."
         }
       }
     },
@@ -742,6 +776,10 @@
         "area": {
           "name": "Bereiche",
           "description": "Zu ändernde Räume."
+        },
+        "zone": {
+          "name": "Zonen",
+          "description": "Namen von Raumzonen, um nur eine Ecke anzusprechen (main: die Hauptzone). Leer lassen für alle Zonen der Bereiche."
         },
         "scene": {
           "name": "Szene",
@@ -775,6 +813,10 @@
           "name": "Bereiche",
           "description": "Zu messende Räume (sie brauchen einen eigenen Lichtsensor)."
         },
+        "zone": {
+          "name": "Zonen",
+          "description": "Namen von Raumzonen, um nur eine Ecke anzusprechen (main: die Hauptzone). Leer lassen für alle Zonen der Bereiche."
+        },
         "forget": {
           "name": "Vergessen",
           "description": "Vergisst, was die Räume gelernt haben, statt zu messen (das Lernen beginnt von vorn)."
@@ -800,6 +842,9 @@
     },
     "recalibration_failed": {
       "message": "Der Lichtsensor von {room} hat nicht geantwortet: Die Lampen wurden wiederhergestellt."
+    },
+    "no_zone": {
+      "message": "Kein Circadian-Layers-Raum dieser Bereiche hat diese Zone: {zone}."
     }
   },
   "issues": {
@@ -858,6 +903,14 @@
     "light_without_lamp": {
       "title": "Licht gemessen, obwohl alle Lampen aus sind, in {room}",
       "description": "Alle Lampen von {room} melden sich als ausgeschaltet und der Raum ist leer, aber sein Lichtsensor misst {measured} lx statt etwa {expected} lx. Das Ausschalten wurde zweimal erneut gesendet, ohne Wirkung. Eine Lampe einer Gruppe hat den Befehl vielleicht verpasst, oder eine andere Quelle beleuchtet den Sensor. Prüfen Sie die Lampen des Raums. Dieser Hinweis verschwindet, sobald der Messwert sinkt oder der Raum wieder eingeschaltet wird."
+    },
+    "zone_light_moved": {
+      "title": "Lampe hat ihre Zone verlassen",
+      "description": "{light} ist nicht mehr im Home-Assistant-Bereich von {room}: Die Lampe wurde aus der Zone entfernt und wird von ihr nicht mehr gesteuert. Ordnen Sie sie wieder dem Bereich zu und wählen Sie sie erneut unter „Lampen der Zone“, oder fügen Sie sie ihrem neuen Raum hinzu. Das Speichern von „Lampen der Zone“ entfernt diese Meldung."
+    },
+    "zone_light_missing": {
+      "title": "Lampe der Zone nicht gefunden",
+      "description": "{light}, eine Lampe von {room}, wurde in Home Assistant gelöscht, deaktiviert oder umbenannt. Aktivieren Sie sie, oder aktualisieren Sie die Liste unter „Lampen der Zone“ in den Raumeinstellungen."
     }
   }
 }

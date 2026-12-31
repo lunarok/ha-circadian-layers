@@ -260,6 +260,46 @@ tertaut yang berpenghuni** (20 % dari targetnya secara bawaan, pada lampu
 ambien; 0 mematikannya), dan mati bersama ruangan itu. Sensor **Keputusan**
 lalu menampilkan "Ruangan tertaut menyala".
 
+**Beberapa sudut dalam satu ruangan.** Satu ruangan dapat memiliki beberapa
+zona, misalnya ruang keluarga dengan sudut makan dan sudut baca, masing-masing
+dengan lampu, sensor, dan pengaturannya sendiri, tanpa membuat area Home
+Assistant untuk setiap sudut. Pilih **Tambah ruangan**, area yang sama, beri
+nama zona, lalu pilih **Lampu zona**; isi luas sudut itu, bukan luas seluruh
+ruangan. Ruangan tanpa nama zona adalah zona utama: entitasnya tetap, begitu
+juga semua lampu yang tidak diambil zona lain. Satu lampu hanya milik satu zona
+dan mempertahankan pengaturannya saat berpindah zona; lampu atau sensor yang
+ditambahkan ke area kemudian disarankan untuk zona utama. Menghapus zona
+mengembalikan lampunya ke zona utama.
+
+Setiap zona memiliki perangkat sendiri dengan namanya, di area ruangan
+(`switch.living_room_dining_corner_automation`), dan kartu dasbor menampilkannya
+sebagai "Ruang keluarga · Sudut makan". Kehadiran hanya berpengaruh pada zonanya
+sendiri. Karena semua zona berbagi satu ruang, lampu zona lain tidak dihitung
+sebagai cahaya siang pada sensor cahaya suatu zona: selama lampu itu menyala,
+nilai yang dibaca sebelumnya dipertahankan, seperti pada ruangan yang ditautkan.
+Untuk cahaya lembut di sudut kosong di sebelah sudut yang terisi, tautkan juga
+dengan **Ruang terbuka yang sama dengan**. Untuk mengubah nama atau lampunya: **Ubah
+ruangan > Lampu zona**.
+
+Tindakan **Atur adegan**, **Kembalikan lampu ke otomatis**, dan **Kalibrasi
+ulang lampu** berlaku untuk semua zona di area yang dipilih; kolom `zone`
+membatasinya ke zona tertentu, menurut namanya (`main` untuk zona utama).
+Peristiwa `circadian_layers_manual_control` dan `circadian_layers_room_awake`
+memiliki kunci `zone`, kosong untuk zona utama. Perbaikan melaporkan lampu zona
+yang keluar dari area (lampu dikeluarkan dari zona), atau yang dihapus,
+dinonaktifkan, atau diganti namanya.
+
+Untuk mengubah area Home Assistant yang terpisah menjadi zona dalam satu
+ruangan:
+
+1. Catat pengaturan ruangan yang akan digabungkan (sensor, tingkat, pengaturan
+   sensor menurut periode).
+2. Pindahkan perangkatnya ke area Home Assistant milik ruangan utama.
+3. Tambahkan ruangan pada area itu: beri nama zona, pilih lampunya, dan aktifkan
+   **Pindahkan lampu dari zona lainnya**, agar pengaturannya tetap. Lalu isi
+   pengaturan yang sudah dicatat.
+4. Hapus ruangan lama, yang kini dilaporkan Perbaikan tidak punya lampu aktif.
+
 **Grup lampu** (grup Zigbee2MQTT, deCONZ, atau Home Assistant): lihat
 *Jaringan Zigbee dan grup* di *Kendali lampu*.
 

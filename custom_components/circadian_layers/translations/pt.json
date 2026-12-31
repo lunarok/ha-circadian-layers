@@ -410,9 +410,27 @@
       "step": {
         "user": {
           "title": "Adicionar uma divisão",
-          "description": "Cada divisão corresponde a uma área do Home Assistant.",
+          "description": "Cada divisão corresponde a uma área do Home Assistant. Para controlar um canto à parte, dê nome a uma zona: várias zonas podem partilhar uma área.",
           "data": {
-            "area": "Área"
+            "area": "Área",
+            "zone": "Zona da divisão"
+          },
+          "data_description": {
+            "zone": "Para controlar um canto da divisão à parte (o seu detetor, as suas luzes). Deixar vazio para a divisão inteira."
+          }
+        },
+        "zone_lights": {
+          "title": "Luzes da zona",
+          "description": "Dê nome à zona de {area} e escolha as suas luzes. Uma luz pertence a uma única zona; a zona atual aparece entre parênteses.",
+          "data": {
+            "zone": "Zona da divisão",
+            "zone_lights": "Luzes da zona",
+            "move_lights": "Mover as luzes da sua outra zona"
+          },
+          "data_description": {
+            "zone": "Para controlar um canto da divisão à parte (o seu detetor, as suas luzes).",
+            "zone_lights": "As outras luzes da divisão ficam na zona principal.",
+            "move_lights": "Saem da zona atual e mantêm as suas definições."
           }
         },
         "room": {
@@ -486,6 +504,7 @@
           "description": "O que quer alterar em {area}?",
           "menu_options": {
             "settings": "Definições da divisão",
+            "zone_lights": "Luzes da zona",
             "lamps": "Luzes",
             "sensor_settings": "Ajuste dos detetores por período",
             "calibrate": "Calibrar o sensor de luz"
@@ -590,6 +609,13 @@
           },
           "data_description": {
             "other_light": "Uma luz fora da área, para associar a esta divisão."
+          }
+        },
+        "zone_lamps": {
+          "title": "Definições das luzes",
+          "description": "Luzes de {area}. ✓ = usada pelas automatizações, ✗ = deixada em paz. Escolha uma para a alterar. Para adicionar ou retirar luzes, use Luzes da zona.",
+          "data": {
+            "light": "Luz da zona"
           }
         },
         "lamp": {
@@ -710,7 +736,11 @@
         "setting_unavailable": "Esta entidade está indisponível: não é possível ler as suas opções ou limites. Tente de novo quando responder.",
         "setting_values": "Indique os dois valores.",
         "setting_not_an_option": "Cada valor tem de ser uma das opções da entidade.",
-        "setting_out_of_range": "Cada valor tem de ser um número entre o mínimo e o máximo da entidade."
+        "setting_out_of_range": "Cada valor tem de ser um número entre o mínimo e o máximo da entidade.",
+        "zone_name_taken": "Esta divisão já tem uma zona com este nome.",
+        "zone_no_name": "Dê um nome à zona.",
+        "zone_no_lights": "Escolha pelo menos uma luz para a zona.",
+        "light_in_other_zone": "Esta luz já está na zona «{zone}». Para a retirar de lá, ative Mover as luzes."
       }
     }
   },
@@ -732,6 +762,10 @@
         "area": {
           "name": "Áreas",
           "description": "Deixar vazio para todas as divisões."
+        },
+        "zone": {
+          "name": "Zonas",
+          "description": "Nomes de zonas da divisão, para agir só num canto (main: a zona principal). Deixar vazio para todas as zonas das áreas."
         }
       }
     },
@@ -742,6 +776,10 @@
         "area": {
           "name": "Áreas",
           "description": "Divisões a mudar."
+        },
+        "zone": {
+          "name": "Zonas",
+          "description": "Nomes de zonas da divisão, para agir só num canto (main: a zona principal). Deixar vazio para todas as zonas das áreas."
         },
         "scene": {
           "name": "Cena",
@@ -775,6 +813,10 @@
           "name": "Áreas",
           "description": "Divisões a medir (precisam do seu próprio sensor de luz)."
         },
+        "zone": {
+          "name": "Zonas",
+          "description": "Nomes de zonas da divisão, para agir só num canto (main: a zona principal). Deixar vazio para todas as zonas das áreas."
+        },
         "forget": {
           "name": "Esquecer",
           "description": "Esquece o que as divisões aprenderam em vez de medir (a aprendizagem recomeça)."
@@ -800,6 +842,9 @@
     },
     "recalibration_failed": {
       "message": "O sensor de luz de {room} não respondeu: as lâmpadas voltaram a ficar como estavam."
+    },
+    "no_zone": {
+      "message": "Nenhuma divisão do Circadian Layers destas áreas tem esta zona: {zone}."
     }
   },
   "issues": {
@@ -858,6 +903,14 @@
     "light_without_lamp": {
       "title": "Luz medida com todas as lâmpadas desligadas em {room}",
       "description": "Todas as lâmpadas de {room} indicam que estão desligadas e a divisão está vazia, mas o seu sensor de luz mede {measured} lx em vez de cerca de {expected} lx. O desligar foi reenviado duas vezes, sem efeito. Uma lâmpada de um grupo pode ter falhado o comando, ou outra fonte ilumina o sensor. Verifique as lâmpadas da divisão. Este aviso desaparece quando a medida baixar ou a divisão voltar a acender."
+    },
+    "zone_light_moved": {
+      "title": "Luz fora da sua zona",
+      "description": "{light} já não está na área do Home Assistant de {room}: foi retirada da zona, que deixou de a controlar. Volte a colocá-la na área e escolha-a de novo em Luzes da zona, ou adicione-a à sua nova divisão. Guardar Luzes da zona apaga esta mensagem."
+    },
+    "zone_light_missing": {
+      "title": "Luz da zona não encontrada",
+      "description": "{light}, uma luz de {room}, foi eliminada, desativada ou renomeada no Home Assistant. Ative-a, ou atualize a lista em Luzes da zona, nas definições da divisão."
     }
   }
 }

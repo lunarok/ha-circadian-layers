@@ -258,6 +258,45 @@ ocupada** (20 % do seu objetivo por omissão, nas lâmpadas de ambiente; 0
 desliga), e apaga-se com essa divisão. O sensor **Decisão** mostra então
 «Divisão ligada acesa».
 
+**Vários cantos numa divisão.** Uma divisão pode ter várias zonas, por exemplo
+uma sala com um canto de refeições e um canto de leitura, cada uma com as suas
+luzes, os seus detetores e as suas definições, sem criar uma área do Home
+Assistant por canto. Escolha **Adicionar uma divisão**, a mesma área, dê nome à
+zona e escolha as **Luzes da zona**; indique a superfície do canto, não a da
+divisão inteira. A divisão sem nome de zona é a zona principal: mantém as suas
+entidades e todas as luzes que as zonas não ocuparam. Uma luz pertence a uma
+única zona e mantém as suas definições quando muda de zona; uma luz ou um sensor
+adicionado mais tarde à área é sugerido para a zona principal. Remover uma zona
+devolve as suas luzes à zona principal.
+
+Cada zona tem o seu próprio dispositivo, com o seu nome, na área da divisão
+(`switch.living_room_dining_corner_automation`), e o cartão do painel mostra-a
+como «Sala · Canto de refeições». A presença só atua na sua própria zona. Como
+as zonas partilham o mesmo espaço, as luzes das outras não contam como luz do
+dia no sensor de luz de uma zona: enquanto estão acesas, mantém-se o valor lido
+antes, como nas divisões ligadas. Para uma luz suave nos cantos vazios ao lado
+de um ocupado, ligue-os também com **Mesmo espaço aberto que**. Para mudar o
+nome ou as luzes: **Alterar a divisão > Luzes da zona**.
+
+As ações **Escolher a cena**, **Devolver as lâmpadas ao automático** e
+**Recalibrar as lâmpadas** aplicam-se a todas as zonas das áreas indicadas; o
+campo `zone` limita-as a algumas zonas, pelo nome (`main` para a zona
+principal). Os eventos `circadian_layers_manual_control` e
+`circadian_layers_room_awake` têm uma chave `zone`, vazia para a zona principal.
+As Reparações avisam de uma luz de zona que saiu da área (é retirada da zona),
+ou que foi eliminada, desativada ou renomeada.
+
+Para transformar áreas separadas do Home Assistant em zonas de uma só divisão:
+
+1. Anote as definições da divisão a juntar (detetores, níveis, ajuste dos
+   detetores por período).
+2. Mova os seus dispositivos para a área do Home Assistant da divisão principal.
+3. Adicione uma divisão nessa área: dê nome à zona, escolha as luzes e ative
+   **Mover as luzes da sua outra zona**, para que mantenham as suas definições.
+   Depois introduza as definições anotadas.
+4. Elimine a divisão antiga, que as Reparações assinalam agora sem nenhuma
+   lâmpada ativa.
+
 **Grupos de lâmpadas** (grupos Zigbee2MQTT, deCONZ ou Home Assistant): ver
 *Redes Zigbee e grupos* em *Controlo das luzes*.
 

@@ -93,7 +93,7 @@ async def test_room_labels(hass: HomeAssistant, entry_with_room, living_area):
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {CONF_AREA: living_area.id}
     )
-    check_abort(result, section)
+    check_form(result, section)  # the area has its main zone: a zone is asked for
     result = await start_subentry(
         hass, entry_with_room, SUBENTRY_ROOM, "reconfigure", room_id(entry_with_room)
     )

@@ -410,9 +410,27 @@
       "step": {
         "user": {
           "title": "Add a room",
-          "description": "Each room is a Home Assistant area.",
+          "description": "Each room is a Home Assistant area. To control one corner of it on its own, name a zone: several zones can share an area.",
           "data": {
-            "area": "Area"
+            "area": "Area",
+            "zone": "Room zone"
+          },
+          "data_description": {
+            "zone": "To control one corner of the room on its own (its sensor, its lamps). Leave empty for the whole room."
+          }
+        },
+        "zone_lights": {
+          "title": "Zone lamps",
+          "description": "Name the zone of {area} and choose its lamps. A lamp belongs to one zone only; its current zone is shown in brackets.",
+          "data": {
+            "zone": "Room zone",
+            "zone_lights": "Zone lamps",
+            "move_lights": "Move the lamps from their other zone"
+          },
+          "data_description": {
+            "zone": "To control one corner of the room on its own (its sensor, its lamps).",
+            "zone_lights": "The room's other lamps stay in the main zone.",
+            "move_lights": "They leave their current zone and keep their settings."
           }
         },
         "room": {
@@ -486,6 +504,7 @@
           "description": "What do you want to change in {area}?",
           "menu_options": {
             "settings": "Room settings",
+            "zone_lights": "Zone lamps",
             "lamps": "Lamps",
             "sensor_settings": "Sensor settings by period",
             "calibrate": "Calibrate the light sensor"
@@ -590,6 +609,13 @@
           },
           "data_description": {
             "other_light": "A light outside the area, to attach to this room."
+          }
+        },
+        "zone_lamps": {
+          "title": "Lamp settings",
+          "description": "Lamps of {area}. ✓ = used by the automations, ✗ = left alone. Pick one to change it. To add or remove lamps, use Zone lamps.",
+          "data": {
+            "light": "Lamp of the zone"
           }
         },
         "lamp": {
@@ -710,7 +736,11 @@
         "setting_unavailable": "This entity is unavailable: its options or limits can't be read. Try again once it answers.",
         "setting_values": "Enter both values.",
         "setting_not_an_option": "Each value must be one of the entity's options.",
-        "setting_out_of_range": "Each value must be a number between the entity's minimum and maximum."
+        "setting_out_of_range": "Each value must be a number between the entity's minimum and maximum.",
+        "zone_name_taken": "This room already has a zone with this name.",
+        "zone_no_name": "Enter a name for the zone.",
+        "zone_no_lights": "Choose at least one lamp for the zone.",
+        "light_in_other_zone": "This lamp is already in the \"{zone}\" zone. To take it from there, turn on Move the lamps."
       }
     }
   },
@@ -732,6 +762,10 @@
         "area": {
           "name": "Areas",
           "description": "Leave empty for every room."
+        },
+        "zone": {
+          "name": "Zones",
+          "description": "Names of room zones, to act on one corner only (main: the main zone). Leave empty for every zone of the areas."
         }
       }
     },
@@ -742,6 +776,10 @@
         "area": {
           "name": "Areas",
           "description": "Rooms to change."
+        },
+        "zone": {
+          "name": "Zones",
+          "description": "Names of room zones, to act on one corner only (main: the main zone). Leave empty for every zone of the areas."
         },
         "scene": {
           "name": "Scene",
@@ -775,6 +813,10 @@
           "name": "Areas",
           "description": "Rooms to measure (they need their own light sensor)."
         },
+        "zone": {
+          "name": "Zones",
+          "description": "Names of room zones, to act on one corner only (main: the main zone). Leave empty for every zone of the areas."
+        },
         "forget": {
           "name": "Forget",
           "description": "Forget what the rooms learned instead of measuring (learning starts again)."
@@ -800,6 +842,9 @@
     },
     "recalibration_failed": {
       "message": "The light sensor of {room} did not answer: the lamps were put back as they were."
+    },
+    "no_zone": {
+      "message": "No Circadian Layers room of these areas has this zone: {zone}."
     }
   },
   "issues": {
@@ -858,6 +903,14 @@
     "light_without_lamp": {
       "title": "Light measured with every lamp off in {room}",
       "description": "Every lamp of {room} reports itself off and the room is empty, but its light sensor reads {measured} lx instead of about {expected} lx. The switch-off was sent again twice, without effect. A lamp of a group may have missed the command, or another light source lights the sensor. Check the lamps of the room. This notice goes away once the reading drops or the room is lit again."
+    },
+    "zone_light_moved": {
+      "title": "Lamp moved out of its zone",
+      "description": "{light} is no longer in the Home Assistant area of {room}: it was taken out of the zone, which does not control it any more. Put it back in the area and choose it again under Zone lamps, or add it to its new room. Saving Zone lamps clears this message."
+    },
+    "zone_light_missing": {
+      "title": "Zone lamp not found",
+      "description": "{light}, a lamp of {room}, was deleted, disabled or renamed in Home Assistant. Enable it, or update the list under Zone lamps in the room's settings."
     }
   }
 }

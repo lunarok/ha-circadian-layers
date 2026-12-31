@@ -142,11 +142,16 @@ async def test_room_prefills_sensors_of_the_area(hass: HomeAssistant, entry, liv
     assert subentry.data[CONF_PRESENCE_SENSORS] == [motion.entity_id]
 
 
-async def test_room_area_only_once(hass: HomeAssistant, entry_with_room, living_area):
-    result = await start_subentry(hass, entry_with_room, SUBENTRY_ROOM)
-    result = await hass.config_entries.subentries.async_configure(
-        result["flow_id"], {CONF_AREA: living_area.id}
-    )
+async def test_one_main_zone_per_area(hass: HomeAssistant, entry, living_area):
+    """Two forms open at once cannot both create the area's main zone."""
+    flows = [await start_subentry(hass, entry, SUBENTRY_ROOM) for _ in range(2)]
+    for flow in flows:
+        result = await hass.config_entries.subentries.async_configure(
+            flow["flow_id"], {CONF_AREA: living_area.id}
+        )
+        assert result["step_id"] == "room"
+    for flow in flows:
+        result = await hass.config_entries.subentries.async_configure(flow["flow_id"], ROOM_INPUT)
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
 

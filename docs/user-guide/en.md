@@ -251,6 +251,42 @@ linked room is occupied and lit, an empty room of the space that is dark gets
 ambient lamps; 0 turns it off), and goes off with that room. The **Decision**
 sensor then shows "Linked room lit".
 
+**Several corners in one room.** A room can have several zones, for example a
+living room with a dining corner and a reading corner, each with its own lamps,
+sensors and settings, without a Home Assistant area per corner. **Add a room**,
+choose the same area, name the zone and pick its **Zone lamps**; enter the floor
+area of the corner, not of the whole room. The room without a zone name is the
+main zone: it keeps its entities and all the lamps the zones have not taken. A
+lamp belongs to one zone only and keeps its settings when it changes zone; a
+lamp or sensor added to the area later is suggested for the main zone. Removing
+a zone gives its lamps back to the main zone.
+
+Each zone has its own device, named after it, in the room's area
+(`switch.living_room_dining_corner_automation`), and the dashboard card shows it
+as "Living room · Dining corner". Presence only acts on its own zone. As the
+zones share one space, the lamps of the others do not count as daylight on a
+zone's light sensor: while they are on, the value read before is kept, as for
+linked rooms. For a soft light in the empty corners next to an occupied one,
+also link them with **Same open space as**. To change the name or the lamps:
+**Change the room > Zone lamps**.
+
+The actions **Set the scene**, **Give lamps back to automatic** and
+**Recalibrate the lamps** apply to every zone of the areas given; their `zone`
+field limits them to some zones, by name (`main` for the main zone). The events
+`circadian_layers_manual_control` and `circadian_layers_room_awake` have a
+`zone` key, empty for the main zone. Repairs reports a zone lamp that left the
+area (it is taken out of the zone) or that was deleted, disabled or renamed.
+
+To turn separate Home Assistant areas into zones of one room:
+
+1. Note the settings of the room to merge (sensors, levels, sensor settings by
+   period).
+2. Move its devices to the Home Assistant area of the main room.
+3. Add a room on that area: name the zone, choose the lamps and turn on **Move
+   the lamps from their other zone**, so that they keep their settings. Then
+   enter the settings you noted.
+4. Delete the old room, which Repairs now reports as having no active lamp.
+
 **Lamp groups** (Zigbee2MQTT, deCONZ or Home Assistant groups): see
 *Zigbee networks and groups* in *Light control*.
 

@@ -264,6 +264,45 @@ neben einem belegten verbundenen Raum** (standardmäßig 20 % seines Ziels über
 seine Umgebungslampen; 0 schaltet es ab) und geht mit diesem Raum aus. Der
 Sensor **Entscheidung** zeigt dann „Verbundener Raum beleuchtet“.
 
+**Mehrere Ecken in einem Raum.** Ein Raum kann mehrere Zonen haben, zum Beispiel
+ein Wohnzimmer mit Essecke und Leseecke, jede mit eigenen Lampen, Sensoren und
+Einstellungen, ohne einen Home-Assistant-Bereich pro Ecke. Wählen Sie **Raum
+hinzufügen**, denselben Bereich, benennen Sie die Zone und wählen Sie die
+**Lampen der Zone**; geben Sie die Fläche der Ecke an, nicht die des ganzen
+Raums. Der Raum ohne Zonennamen ist die Hauptzone: Er behält seine Entitäten und
+alle Lampen, die die Zonen nicht übernommen haben. Eine Lampe gehört nur zu
+einer Zone und behält beim Wechsel ihre Einstellungen; eine später zum Bereich
+hinzugefügte Lampe oder ein Sensor wird für die Hauptzone vorgeschlagen. Beim
+Entfernen einer Zone gehen ihre Lampen an die Hauptzone zurück.
+
+Jede Zone hat ein eigenes Gerät mit ihrem Namen im Bereich des Raums
+(`switch.living_room_dining_corner_automation`), und die Dashboard-Karte zeigt
+sie als „Wohnzimmer · Essecke“. Anwesenheit wirkt nur auf die eigene Zone. Da
+sich die Zonen einen Raum teilen, zählen die Lampen der anderen nicht als
+Tageslicht am Lichtsensor einer Zone: Solange sie leuchten, bleibt der vorher
+gelesene Wert erhalten, wie bei verbundenen Räumen. Für ein sanftes Licht in den
+leeren Ecken neben einer belegten verbinden Sie sie zusätzlich mit **Gleicher
+offener Raum wie**. Name oder Lampen ändern: **Raum ändern > Lampen der Zone**.
+
+Die Aktionen **Szene wählen**, **Lampen an die Automatik zurückgeben** und
+**Lampen neu kalibrieren** gelten für alle Zonen der angegebenen Bereiche; ihr
+Feld `zone` beschränkt sie auf einzelne Zonen, nach Namen (`main` für die
+Hauptzone). Die Ereignisse `circadian_layers_manual_control` und
+`circadian_layers_room_awake` haben einen Schlüssel `zone`, leer für die
+Hauptzone. Die Reparaturen melden eine Lampe, die den Bereich verlassen hat (sie
+wird aus der Zone entfernt) oder die gelöscht, deaktiviert oder umbenannt wurde.
+
+So werden getrennte Home-Assistant-Bereiche zu Zonen eines Raums:
+
+1. Notieren Sie die Einstellungen des Raums, der aufgehen soll (Sensoren,
+   Stufen, Sensoreinstellungen nach Tageszeit).
+2. Verschieben Sie seine Geräte in den Home-Assistant-Bereich des Hauptraums.
+3. Fügen Sie einen Raum in diesem Bereich hinzu: Benennen Sie die Zone, wählen
+   Sie die Lampen und aktivieren Sie **Lampen aus ihrer anderen Zone
+   verschieben**, damit sie ihre Einstellungen behalten. Übertragen Sie dann die
+   notierten Einstellungen.
+4. Löschen Sie den alten Raum, den die Reparaturen nun ohne aktive Lampe melden.
+
 **Lampengruppen** (Zigbee2MQTT-, deCONZ- oder Home-Assistant-Gruppen): siehe
 *Zigbee-Netze und Gruppen* unter *Lichtsteuerung*.
 

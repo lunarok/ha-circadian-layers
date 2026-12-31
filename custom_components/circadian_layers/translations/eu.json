@@ -410,9 +410,27 @@
       "step": {
         "user": {
           "title": "Gehitu gela bat",
-          "description": "Gela bakoitza Home Assistant-eko eremu bat da.",
+          "description": "Gela bakoitza Home Assistant-eko eremu bat da. Haren txoko bat bereizita kontrolatzeko, eman izena gune bati: hainbat gunek eremu bera parteka dezakete.",
           "data": {
-            "area": "Eremua"
+            "area": "Eremua",
+            "zone": "Gelako gunea"
+          },
+          "data_description": {
+            "zone": "Gelako txoko bat bereizita kontrolatzeko (bere sentsorea, bere lanparak). Utzi hutsik gela osorako."
+          }
+        },
+        "zone_lights": {
+          "title": "Guneko lanparak",
+          "description": "Eman izena {area} gelako guneari eta hautatu haren lanparak. Lanpara bat gune bakar batena da; uneko gunea parentesi artean agertzen da.",
+          "data": {
+            "zone": "Gelako gunea",
+            "zone_lights": "Guneko lanparak",
+            "move_lights": "Mugitu lanparak beste gunetik"
+          },
+          "data_description": {
+            "zone": "Gelako txoko bat bereizita kontrolatzeko (bere sentsorea, bere lanparak).",
+            "zone_lights": "Gelako gainerako lanparak gune nagusian geratzen dira.",
+            "move_lights": "Uneko gunea uzten dute eta beren ezarpenak gordetzen dituzte."
           }
         },
         "room": {
@@ -486,6 +504,7 @@
           "description": "Zer aldatu nahi duzu {area} eremuan?",
           "menu_options": {
             "settings": "Gelaren ezarpenak",
+            "zone_lights": "Guneko lanparak",
             "lamps": "Lanparak",
             "sensor_settings": "Sentsoreen ezarpenak aldiaren arabera",
             "calibrate": "Kalibratu argi-sentsorea"
@@ -590,6 +609,13 @@
           },
           "data_description": {
             "other_light": "Eremutik kanpoko argi bat, gela honi lotzeko."
+          }
+        },
+        "zone_lamps": {
+          "title": "Lanparen ezarpenak",
+          "description": "{area} guneko lanparak. ✓ = automatizazioek erabiltzen dute, ✗ = bakean uzten da. Hautatu bat aldatzeko. Lanparak gehitzeko edo kentzeko, erabili Guneko lanparak.",
+          "data": {
+            "light": "Guneko lanpara"
           }
         },
         "lamp": {
@@ -710,7 +736,11 @@
         "setting_unavailable": "Entitate hau ez dago erabilgarri: ezin dira haren aukerak edo mugak irakurri. Saiatu berriro erantzuten duenean.",
         "setting_values": "Sartu bi balioak.",
         "setting_not_an_option": "Balio bakoitzak entitatearen aukeretako bat izan behar du.",
-        "setting_out_of_range": "Balio bakoitzak entitatearen gutxieneko eta gehieneko balioen arteko zenbaki bat izan behar du."
+        "setting_out_of_range": "Balio bakoitzak entitatearen gutxieneko eta gehieneko balioen arteko zenbaki bat izan behar du.",
+        "zone_name_taken": "Gela honek badu izen hori duen gune bat.",
+        "zone_no_name": "Eman izen bat guneari.",
+        "zone_no_lights": "Hautatu gutxienez lanpara bat gunerako.",
+        "light_in_other_zone": "Lanpara hau dagoeneko «{zone}» gunean dago. Handik ateratzeko, gaitu lanparak mugitzeko aukera."
       }
     }
   },
@@ -732,6 +762,10 @@
         "area": {
           "name": "Eremuak",
           "description": "Utzi hutsik gela guztietarako."
+        },
+        "zone": {
+          "name": "Guneak",
+          "description": "Gelako guneen izenak, txoko batean bakarrik eragiteko (main: gune nagusia). Utzi hutsik eremuetako gune guztietarako."
         }
       }
     },
@@ -742,6 +776,10 @@
         "area": {
           "name": "Eremuak",
           "description": "Aldatu beharreko gelak."
+        },
+        "zone": {
+          "name": "Guneak",
+          "description": "Gelako guneen izenak, txoko batean bakarrik eragiteko (main: gune nagusia). Utzi hutsik eremuetako gune guztietarako."
         },
         "scene": {
           "name": "Eszena",
@@ -775,6 +813,10 @@
           "name": "Eremuak",
           "description": "Neurtu beharreko gelak (argi-sentsore propioa behar dute)."
         },
+        "zone": {
+          "name": "Guneak",
+          "description": "Gelako guneen izenak, txoko batean bakarrik eragiteko (main: gune nagusia). Utzi hutsik eremuetako gune guztietarako."
+        },
         "forget": {
           "name": "Ahaztu",
           "description": "Ahaztu gelek ikasitakoa, neurtu beharrean (ikaskuntza berriro hasten da)."
@@ -800,6 +842,9 @@
     },
     "recalibration_failed": {
       "message": "{room} gelako argi-sentsoreak ez du erantzun: lanparak lehen zeuden bezala utzi dira."
+    },
+    "no_zone": {
+      "message": "Eremu hauetako Circadian Layers-eko gela batek ere ez du gune hau: {zone}."
     }
   },
   "issues": {
@@ -858,6 +903,14 @@
     "light_without_lamp": {
       "title": "Argia neurtu da, {room} gelako lanpara guztiak itzalita egon arren",
       "description": "{room} gelako lanpara guztiek itzalita daudela adierazten dute eta gela hutsik dago, baina argi-sentsoreak {measured} lx neurtzen ditu, espero ziren {expected} lx inguruen ordez. Itzaltzeko agindua beste bi aldiz bidali da, eraginik gabe. Baliteke talde bateko lanpara batek agindua jaso ez izana edo beste argi-iturri batek sentsorea argiztatzea. Egiaztatu gelako lanparak. Abisu hau neurketa jaisten denean edo gela berriro argiztatzen denean desagertuko da."
+    },
+    "zone_light_moved": {
+      "title": "Lanpara bere gunetik atera da",
+      "description": "{light} jada ez dago {room} gunearen Home Assistant-eko eremuan: gunetik kendu da, eta guneak ez du gehiago kontrolatzen. Jarri berriro eremuan eta hautatu berriro Guneko lanparak atalean, edo gehitu bere gela berrira. Guneko lanparak gordetzeak mezu hau ezabatzen du."
+    },
+    "zone_light_missing": {
+      "title": "Guneko lanpara ez da aurkitu",
+      "description": "{light}, {room} guneko lanpara bat, ezabatu, desgaitu edo berrizendatu egin da Home Assistant-en. Gaitu ezazu, edo eguneratu zerrenda Guneko lanparak atalean, gelaren ezarpenetan."
     }
   }
 }

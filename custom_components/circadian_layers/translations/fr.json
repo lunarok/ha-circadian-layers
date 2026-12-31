@@ -410,9 +410,27 @@
       "step": {
         "user": {
           "title": "Ajouter une pièce",
-          "description": "Chaque pièce correspond à une zone Home Assistant.",
+          "description": "Chaque pièce correspond à une zone Home Assistant. Pour en piloter un coin à part, nommez une zone de la pièce : plusieurs peuvent partager la même zone Home Assistant.",
           "data": {
-            "area": "Zone"
+            "area": "Zone Home Assistant",
+            "zone": "Zone de la pièce"
+          },
+          "data_description": {
+            "zone": "Pour piloter un coin de la pièce à part (son détecteur, ses lampes). Laisser vide pour la pièce entière."
+          }
+        },
+        "zone_lights": {
+          "title": "Lampes de la zone",
+          "description": "Nommez la zone de {area} et choisissez ses lampes. Une lampe n'appartient qu'à une seule zone ; sa zone actuelle est indiquée entre parenthèses.",
+          "data": {
+            "zone": "Zone de la pièce",
+            "zone_lights": "Lampes de la zone",
+            "move_lights": "Déplacer les lampes depuis leur autre zone"
+          },
+          "data_description": {
+            "zone": "Pour piloter un coin de la pièce à part (son détecteur, ses lampes).",
+            "zone_lights": "Les autres lampes de la pièce restent dans la zone principale.",
+            "move_lights": "Elles quittent leur zone actuelle et gardent leurs réglages."
           }
         },
         "room": {
@@ -486,6 +504,7 @@
           "description": "Que voulez-vous modifier dans {area} ?",
           "menu_options": {
             "settings": "Réglages de la pièce",
+            "zone_lights": "Lampes de la zone",
             "lamps": "Lampes",
             "sensor_settings": "Réglage des détecteurs selon la période",
             "calibrate": "Étalonner le capteur de luminosité"
@@ -590,6 +609,13 @@
           },
           "data_description": {
             "other_light": "Une lumière hors de la zone, à rattacher à cette pièce."
+          }
+        },
+        "zone_lamps": {
+          "title": "Réglages des lampes",
+          "description": "Lampes de {area}. ✓ = utilisée par les automatisations, ✗ = laissée tranquille. Choisissez-en une pour la modifier. Pour ajouter ou retirer des lampes, passez par Lampes de la zone.",
+          "data": {
+            "light": "Lampe de la zone"
           }
         },
         "lamp": {
@@ -710,7 +736,11 @@
         "setting_unavailable": "Cette entité est indisponible : ses options ou ses limites ne peuvent pas être lues. Réessayez quand elle répond.",
         "setting_values": "Indiquez les deux valeurs.",
         "setting_not_an_option": "Chaque valeur doit faire partie des options de l'entité.",
-        "setting_out_of_range": "Chaque valeur doit être un nombre entre le minimum et le maximum de l'entité."
+        "setting_out_of_range": "Chaque valeur doit être un nombre entre le minimum et le maximum de l'entité.",
+        "zone_name_taken": "Cette pièce a déjà une zone de ce nom.",
+        "zone_no_name": "Donnez un nom à la zone.",
+        "zone_no_lights": "Choisissez au moins une lampe pour la zone.",
+        "light_in_other_zone": "Cette lampe est déjà dans la zone « {zone} ». Pour l'en retirer, activez Déplacer les lampes."
       }
     }
   },
@@ -732,6 +762,10 @@
         "area": {
           "name": "Zones",
           "description": "Laisser vide pour toutes les pièces."
+        },
+        "zone": {
+          "name": "Zones de la pièce",
+          "description": "Noms de zones de pièce, pour n'agir que sur un coin (main : la zone principale). Laisser vide pour toutes les zones de la pièce."
         }
       }
     },
@@ -742,6 +776,10 @@
         "area": {
           "name": "Zones",
           "description": "Pièces à changer."
+        },
+        "zone": {
+          "name": "Zones de la pièce",
+          "description": "Noms de zones de pièce, pour n'agir que sur un coin (main : la zone principale). Laisser vide pour toutes les zones de la pièce."
         },
         "scene": {
           "name": "Scène",
@@ -775,6 +813,10 @@
           "name": "Zones",
           "description": "Pièces à mesurer (il leur faut leur propre capteur de lumière)."
         },
+        "zone": {
+          "name": "Zones de la pièce",
+          "description": "Noms de zones de pièce, pour n'agir que sur un coin (main : la zone principale). Laisser vide pour toutes les zones de la pièce."
+        },
         "forget": {
           "name": "Oublier",
           "description": "Oublie ce que les pièces ont appris au lieu de mesurer (l'apprentissage recommence)."
@@ -800,6 +842,9 @@
     },
     "recalibration_failed": {
       "message": "Le capteur de lumière de {room} n'a pas répondu : les lampes ont été remises comme avant."
+    },
+    "no_zone": {
+      "message": "Aucune pièce Circadian Layers de ces zones Home Assistant n'a cette zone : {zone}."
     }
   },
   "issues": {
@@ -858,6 +903,14 @@
     "light_without_lamp": {
       "title": "Lumière mesurée toutes lampes éteintes dans {room}",
       "description": "Toutes les lampes de {room} se disent éteintes et la pièce est vide, mais son capteur de luminosité mesure {measured} lx au lieu d'environ {expected} lx. L'extinction a été renvoyée deux fois, sans effet. Une lampe d'un groupe a pu manquer la commande, ou une autre source éclaire le capteur. Vérifiez les lampes de la pièce. Cet avertissement disparaît dès que la mesure baisse ou que la pièce est rallumée."
+    },
+    "zone_light_moved": {
+      "title": "Lampe sortie de sa zone",
+      "description": "{light} n'est plus dans la zone Home Assistant de {room} : elle a été retirée de la zone de la pièce, qui ne la pilote plus. Remettez-la dans la zone Home Assistant et choisissez-la de nouveau dans Lampes de la zone, ou ajoutez-la à sa nouvelle pièce. Enregistrer Lampes de la zone efface ce message."
+    },
+    "zone_light_missing": {
+      "title": "Lampe de zone introuvable",
+      "description": "{light}, une lampe de {room}, a été supprimée, désactivée ou renommée dans Home Assistant. Réactivez-la, ou mettez à jour la liste dans Lampes de la zone, dans les réglages de la pièce."
     }
   }
 }

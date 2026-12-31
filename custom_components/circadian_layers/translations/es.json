@@ -410,9 +410,27 @@
       "step": {
         "user": {
           "title": "Añadir una estancia",
-          "description": "Cada estancia corresponde a un área de Home Assistant.",
+          "description": "Cada estancia corresponde a un área de Home Assistant. Para controlar un rincón por separado, ponle nombre a una zona: varias zonas pueden compartir un área.",
           "data": {
-            "area": "Área"
+            "area": "Área",
+            "zone": "Zona de la estancia"
+          },
+          "data_description": {
+            "zone": "Para controlar un rincón de la estancia por separado (su detector, sus luces). Dejar vacío para toda la estancia."
+          }
+        },
+        "zone_lights": {
+          "title": "Luces de la zona",
+          "description": "Ponle nombre a la zona de {area} y elige sus luces. Una luz pertenece a una sola zona; su zona actual aparece entre paréntesis.",
+          "data": {
+            "zone": "Zona de la estancia",
+            "zone_lights": "Luces de la zona",
+            "move_lights": "Mover las luces desde su otra zona"
+          },
+          "data_description": {
+            "zone": "Para controlar un rincón de la estancia por separado (su detector, sus luces).",
+            "zone_lights": "Las demás luces de la estancia se quedan en la zona principal.",
+            "move_lights": "Dejan su zona actual y conservan sus ajustes."
           }
         },
         "room": {
@@ -486,6 +504,7 @@
           "description": "¿Qué quieres cambiar en {area}?",
           "menu_options": {
             "settings": "Ajustes de la estancia",
+            "zone_lights": "Luces de la zona",
             "lamps": "Luces",
             "sensor_settings": "Ajuste de los detectores según el periodo",
             "calibrate": "Calibrar el sensor de luz"
@@ -590,6 +609,13 @@
           },
           "data_description": {
             "other_light": "Una luz fuera del área, para asociarla a esta estancia."
+          }
+        },
+        "zone_lamps": {
+          "title": "Ajustes de las luces",
+          "description": "Luces de {area}. ✓ = usada por las automatizaciones, ✗ = se deja en paz. Elige una para cambiarla. Para añadir o quitar luces, usa Luces de la zona.",
+          "data": {
+            "light": "Luz de la zona"
           }
         },
         "lamp": {
@@ -710,7 +736,11 @@
         "setting_unavailable": "Esta entidad no está disponible: no se pueden leer sus opciones ni sus límites. Inténtelo de nuevo cuando responda.",
         "setting_values": "Indique los dos valores.",
         "setting_not_an_option": "Cada valor debe ser una de las opciones de la entidad.",
-        "setting_out_of_range": "Cada valor debe ser un número entre el mínimo y el máximo de la entidad."
+        "setting_out_of_range": "Cada valor debe ser un número entre el mínimo y el máximo de la entidad.",
+        "zone_name_taken": "Esta estancia ya tiene una zona con ese nombre.",
+        "zone_no_name": "Ponle un nombre a la zona.",
+        "zone_no_lights": "Elige al menos una luz para la zona.",
+        "light_in_other_zone": "Esta luz ya está en la zona «{zone}». Para sacarla de ahí, activa Mover las luces."
       }
     }
   },
@@ -732,6 +762,10 @@
         "area": {
           "name": "Áreas",
           "description": "Dejar vacío para todas las estancias."
+        },
+        "zone": {
+          "name": "Zonas",
+          "description": "Nombres de zonas de estancia, para actuar solo en un rincón (main: la zona principal). Dejar vacío para todas las zonas de las áreas."
         }
       }
     },
@@ -742,6 +776,10 @@
         "area": {
           "name": "Áreas",
           "description": "Estancias que cambiar."
+        },
+        "zone": {
+          "name": "Zonas",
+          "description": "Nombres de zonas de estancia, para actuar solo en un rincón (main: la zona principal). Dejar vacío para todas las zonas de las áreas."
         },
         "scene": {
           "name": "Escena",
@@ -775,6 +813,10 @@
           "name": "Áreas",
           "description": "Estancias que medir (necesitan su propio sensor de luz)."
         },
+        "zone": {
+          "name": "Zonas",
+          "description": "Nombres de zonas de estancia, para actuar solo en un rincón (main: la zona principal). Dejar vacío para todas las zonas de las áreas."
+        },
         "forget": {
           "name": "Olvidar",
           "description": "Olvida lo que las estancias aprendieron en lugar de medir (el aprendizaje vuelve a empezar)."
@@ -800,6 +842,9 @@
     },
     "recalibration_failed": {
       "message": "El sensor de luz de {room} no respondió: las lámparas se dejaron como estaban."
+    },
+    "no_zone": {
+      "message": "Ninguna estancia de Circadian Layers de estas áreas tiene esta zona: {zone}."
     }
   },
   "issues": {
@@ -858,6 +903,14 @@
     "light_without_lamp": {
       "title": "Luz medida con todas las lámparas apagadas en {room}",
       "description": "Todas las lámparas de {room} indican que están apagadas y la estancia está vacía, pero su sensor de luz mide {measured} lx en lugar de unos {expected} lx. El apagado se ha reenviado dos veces, sin efecto. Puede que una lámpara de un grupo no recibiera la orden, o que otra fuente ilumine el sensor. Revise las lámparas de la estancia. Este aviso desaparece en cuanto baja la medida o la estancia se vuelve a encender."
+    },
+    "zone_light_moved": {
+      "title": "Luz fuera de su zona",
+      "description": "{light} ya no está en el área de Home Assistant de {room}: se ha quitado de la zona, que ya no la controla. Vuelve a ponerla en el área y elígela de nuevo en Luces de la zona, o añádela a su nueva estancia. Guardar Luces de la zona borra este mensaje."
+    },
+    "zone_light_missing": {
+      "title": "Luz de la zona no encontrada",
+      "description": "{light}, una luz de {room}, se ha eliminado, desactivado o renombrado en Home Assistant. Actívala, o actualiza la lista en Luces de la zona, en los ajustes de la estancia."
     }
   }
 }

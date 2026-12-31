@@ -410,9 +410,27 @@
       "step": {
         "user": {
           "title": "Tambah ruangan",
-          "description": "Setiap ruangan adalah sebuah area Home Assistant.",
+          "description": "Setiap ruangan adalah sebuah area Home Assistant. Untuk mengatur satu sudut secara terpisah, beri nama sebuah zona: beberapa zona dapat berbagi satu area.",
           "data": {
-            "area": "Area"
+            "area": "Area",
+            "zone": "Zona ruangan"
+          },
+          "data_description": {
+            "zone": "Untuk mengatur satu sudut ruangan secara terpisah (sensornya, lampunya). Kosongkan untuk seluruh ruangan."
+          }
+        },
+        "zone_lights": {
+          "title": "Lampu zona",
+          "description": "Beri nama zona di {area} dan pilih lampunya. Satu lampu hanya milik satu zona; zonanya saat ini ditampilkan dalam tanda kurung.",
+          "data": {
+            "zone": "Zona ruangan",
+            "zone_lights": "Lampu zona",
+            "move_lights": "Pindahkan lampu dari zona lainnya"
+          },
+          "data_description": {
+            "zone": "Untuk mengatur satu sudut ruangan secara terpisah (sensornya, lampunya).",
+            "zone_lights": "Lampu lain di ruangan tetap berada di zona utama.",
+            "move_lights": "Lampu meninggalkan zonanya saat ini dan mempertahankan pengaturannya."
           }
         },
         "room": {
@@ -486,6 +504,7 @@
           "description": "Apa yang ingin Anda ubah di {area}?",
           "menu_options": {
             "settings": "Pengaturan ruangan",
+            "zone_lights": "Lampu zona",
             "lamps": "Lampu",
             "sensor_settings": "Pengaturan sensor menurut periode",
             "calibrate": "Kalibrasi sensor cahaya"
@@ -590,6 +609,13 @@
           },
           "data_description": {
             "other_light": "Lampu di luar area, untuk dipasang ke ruangan ini."
+          }
+        },
+        "zone_lamps": {
+          "title": "Pengaturan lampu",
+          "description": "Lampu {area}. ✓ = dipakai otomatisasi, ✗ = dibiarkan. Pilih satu untuk mengubahnya. Untuk menambah atau melepas lampu, gunakan Lampu zona.",
+          "data": {
+            "light": "Lampu di zona ini"
           }
         },
         "lamp": {
@@ -710,7 +736,11 @@
         "setting_unavailable": "Entitas ini tidak tersedia: opsi atau batasnya tidak dapat dibaca. Coba lagi setelah entitas merespons.",
         "setting_values": "Isi kedua nilai.",
         "setting_not_an_option": "Setiap nilai harus salah satu opsi entitas.",
-        "setting_out_of_range": "Setiap nilai harus berupa angka antara minimum dan maksimum entitas."
+        "setting_out_of_range": "Setiap nilai harus berupa angka antara minimum dan maksimum entitas.",
+        "zone_name_taken": "Ruangan ini sudah memiliki zona dengan nama ini.",
+        "zone_no_name": "Beri nama zona ini.",
+        "zone_no_lights": "Pilih setidaknya satu lampu untuk zona ini.",
+        "light_in_other_zone": "Lampu ini sudah ada di zona \"{zone}\". Untuk mengambilnya dari sana, aktifkan pemindahan lampu."
       }
     }
   },
@@ -732,6 +762,10 @@
         "area": {
           "name": "Area",
           "description": "Kosongkan untuk semua ruangan."
+        },
+        "zone": {
+          "name": "Zona",
+          "description": "Nama zona ruangan, untuk mengatur satu sudut saja (main: zona utama). Kosongkan untuk semua zona di area tersebut."
         }
       }
     },
@@ -742,6 +776,10 @@
         "area": {
           "name": "Area",
           "description": "Ruangan yang diubah."
+        },
+        "zone": {
+          "name": "Zona",
+          "description": "Nama zona ruangan, untuk mengatur satu sudut saja (main: zona utama). Kosongkan untuk semua zona di area tersebut."
         },
         "scene": {
           "name": "Adegan",
@@ -775,6 +813,10 @@
           "name": "Area",
           "description": "Ruangan yang diukur (memerlukan sensor cahaya sendiri)."
         },
+        "zone": {
+          "name": "Zona",
+          "description": "Nama zona ruangan, untuk mengatur satu sudut saja (main: zona utama). Kosongkan untuk semua zona di area tersebut."
+        },
         "forget": {
           "name": "Lupakan",
           "description": "Melupakan apa yang telah dipelajari ruangan alih-alih mengukur (pembelajaran dimulai lagi)."
@@ -800,6 +842,9 @@
     },
     "recalibration_failed": {
       "message": "Sensor cahaya {room} tidak merespons: lampu dikembalikan seperti semula."
+    },
+    "no_zone": {
+      "message": "Tidak ada ruangan Circadian Layers di area ini yang memiliki zona ini: {zone}."
     }
   },
   "issues": {
@@ -858,6 +903,14 @@
     "light_without_lamp": {
       "title": "Cahaya terukur saat semua lampu mati di {room}",
       "description": "Semua lampu {room} melaporkan dirinya mati dan ruangan kosong, tetapi sensor cahayanya mengukur {measured} lx, bukan sekitar {expected} lx. Perintah mati sudah dikirim ulang dua kali, tanpa hasil. Lampu dalam grup mungkin tidak menerima perintah, atau sumber cahaya lain menerangi sensor. Periksa lampu-lampu ruangan. Pemberitahuan ini hilang begitu pembacaan turun atau ruangan dinyalakan lagi."
+    },
+    "zone_light_moved": {
+      "title": "Lampu keluar dari zonanya",
+      "description": "{light} tidak lagi berada di area Home Assistant milik {room}: lampu dikeluarkan dari zona, yang tidak lagi mengaturnya. Kembalikan ke area lalu pilih lagi di Lampu zona, atau tambahkan ke ruangan barunya. Menyimpan Lampu zona menghapus pesan ini."
+    },
+    "zone_light_missing": {
+      "title": "Lampu zona tidak ditemukan",
+      "description": "{light}, lampu di {room}, telah dihapus, dinonaktifkan, atau diganti namanya di Home Assistant. Aktifkan lampunya, atau perbarui daftar di Lampu zona pada pengaturan ruangan."
     }
   }
 }

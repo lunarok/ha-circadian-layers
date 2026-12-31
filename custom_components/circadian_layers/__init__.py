@@ -33,7 +33,7 @@ from .const import (
 from .controller import LightController
 from .coordinator import CircadianCoordinator, runtime_store
 from .entity import household_device_fields, room_device_fields
-from .lamps import migrate_lamp_subentries
+from .lamps import give_back_lamps, migrate_lamp_subentries, zones_snapshot
 from .repairs import async_delete_all_issues, async_setup_repairs
 from .services import async_setup_services
 
@@ -142,6 +142,9 @@ _PENDING_RELOAD = "pending_reload"
 
 async def _async_schedule_reload(hass: HomeAssistant, entry: CircadianConfigEntry) -> None:
     """Reload once the settings, rooms or lamps have stopped changing."""
+    if (coordinator := getattr(entry, "runtime_data", None)) is not None:
+        before, coordinator.zones = coordinator.zones, zones_snapshot(entry)
+        give_back_lamps(hass, entry, before)
     _cancel_pending_reload(hass, entry.entry_id)
     if RELOAD_DELAY <= 0:
         await hass.config_entries.async_reload(entry.entry_id)
@@ -166,7 +169,7 @@ def _cancel_pending_reload(hass: HomeAssistant, entry_id: str) -> None:
 def _register_devices(
     hass: HomeAssistant, entry: CircadianConfigEntry, coordinator: CircadianCoordinator
 ) -> None:
-    """One device for the household and one per room, placed in the room's area."""
+    """One device for the household and one per room or zone, placed in its area."""
     registry = dr.async_get(hass)
     registry.async_get_or_create(config_entry_id=entry.entry_id, **household_device_fields(entry))
     areas = ar.async_get(hass)
