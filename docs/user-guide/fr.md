@@ -260,15 +260,58 @@ repli, 2 et plus pour la chaîne, et si la valeur est gardée),
 `measured_lux_raw`, `measured_lux` et `fallback_since`. Avec une chaîne vide,
 rien ne change pour les pièces existantes.
 
-**Espaces ouverts.** Les pièces qui forment un seul espace (salon, table,
-véranda) se lient avec **Même espace ouvert que** dans les réglages de l'une ou
-l'autre. Les lampes d'une pièce liée ne comptent pas comme lumière du jour sur
-le capteur de cette pièce : tant qu'elles sont allumées, la valeur lue avant est
-gardée, comme pour un capteur partagé. Et tant qu'une pièce liée est occupée et
-allumée, une pièce vide et sombre du même espace reçoit la **Lumière à côté
-d'une pièce liée occupée** (20 % de sa cible par défaut, sur ses lampes
-d'ambiance ; 0 la désactive), et s'éteint avec cette pièce. Le capteur
-**Décision** affiche alors « Pièce liée allumée ».
+**Pièces ouvertes.** Les pièces ouvertes l'une sur l'autre (salon, table,
+véranda) se lient avec **Pièces ouvertes sur celle-ci** dans les réglages de
+l'une ou l'autre. Les lampes d'une pièce liée ne comptent pas comme lumière du
+jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur lue
+avant est gardée, comme pour un capteur partagé. Et tant qu'une pièce liée est
+occupée et allumée, une pièce vide et sombre du même ensemble reçoit la
+**Lumière à côté d'une pièce liée occupée** (20 % de sa cible par défaut, sur
+ses lampes d'ambiance ; 0 la désactive), et s'éteint avec cette pièce. Le
+capteur **Décision** affiche alors « Pièce liée allumée ».
+
+**Plusieurs espaces dans une pièce.** Une pièce peut avoir plusieurs espaces,
+par exemple un séjour avec un coin repas et un coin lecture, chacun avec ses
+lampes, ses détecteurs et ses réglages, sans créer de zone Home Assistant par
+espace. **Ajoutez une pièce**, choisissez la même zone Home Assistant, nommez
+l'espace et choisissez les **Lampes de l'espace** ; indiquez la surface de
+l'espace, pas celle de toute la pièce. La pièce sans nom d'espace est l'espace
+principal : elle garde ses entités et toutes les lampes que les autres espaces
+n'ont pas prises. Une lampe n'appartient qu'à un seul espace et garde ses
+réglages quand elle en change ; une lampe ou un capteur ajouté plus tard à la
+zone Home Assistant est suggéré pour l'espace principal. Supprimer un espace
+rend ses lampes à l'espace principal.
+
+Chaque espace a son appareil, à son nom, placé dans la zone Home Assistant de la
+pièce (`switch.living_room_dining_corner_automation`), et la carte de tableau de
+bord l'affiche sous la forme « Séjour · Coin repas ». La présence n'agit que sur
+son propre espace. Comme les espaces partagent la même pièce, les lampes des
+autres ne comptent pas comme lumière du jour sur le capteur de luminosité d'un
+espace : tant qu'elles sont allumées, la valeur lue avant est gardée, comme pour
+des pièces liées. Pour une lumière douce dans les espaces vides à côté d'un
+espace occupé, liez-les aussi avec **Pièces ouvertes sur celle-ci**. Pour
+changer le nom ou les lampes : **Modifier la pièce > Lampes de l'espace**.
+
+Les actions **Choisir la scène**, **Rendre les lampes à l'automatique** et
+**Réétalonner les lampes** s'appliquent à tous les espaces des zones Home
+Assistant indiquées ; leur champ `zone` les limite à certains espaces, par leur
+nom (`main` pour l'espace principal). Les événements
+`circadian_layers_manual_control` et `circadian_layers_room_awake` ont une clé
+`zone`, vide pour l'espace principal. Les Réparations signalent une lampe qui a
+quitté la zone Home Assistant (elle est retirée de son espace), ou qui a été
+supprimée, désactivée ou renommée.
+
+Pour transformer des zones Home Assistant séparées en espaces d'une seule
+pièce :
+
+1. Notez les réglages de la pièce à fusionner (détecteurs, niveaux, réglage des
+   détecteurs selon la période).
+2. Déplacez ses appareils dans la zone Home Assistant de la pièce principale.
+3. Ajoutez une pièce sur cette zone Home Assistant : nommez l'espace, choisissez
+   les lampes et activez **Déplacer les lampes depuis leur autre espace**, pour
+   qu'elles gardent leurs réglages. Reportez ensuite les réglages notés.
+4. Supprimez l'ancienne pièce, que les Réparations signalent maintenant sans
+   lampe active.
 
 **Groupes de lampes** (groupes Zigbee2MQTT, deCONZ ou Home Assistant) : voir
 *Réseaux Zigbee et groupes* dans *Pilotage des lumières*.

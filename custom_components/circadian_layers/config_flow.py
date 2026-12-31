@@ -9,13 +9,16 @@ from __future__ import annotations
 
 import asyncio
 import time
+from collections.abc import Iterable
 from typing import Any
 
 import voluptuous as vol
 from homeassistant.config_entries import (
+    SOURCE_RECONFIGURE,
     ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
+    ConfigSubentry,
     ConfigSubentryFlow,
     OptionsFlow,
     SubentryFlowResult,
@@ -36,8 +39,10 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
     TimeSelector,
 )
+from homeassistant.util import slugify
 
 from .calibration import (
     LINEARITY_WARNING_R2,
@@ -103,6 +108,7 @@ from .const import (
     CONF_MAX_KELVIN,
     CONF_MIN_LEVEL,
     CONF_MODE,
+    CONF_MOVE_LIGHTS,
     CONF_NIGHT_VALUE,
     CONF_NIGHT_WITHOUT_NIGHT_LAMP,
     CONF_OFF_DELAY,
@@ -136,6 +142,9 @@ from .const import (
     CONF_WAKE_TIME,
     CONF_WATTS,
     CONF_WHITE_ONLY,
+    CONF_ZONE,
+    CONF_ZONE_LIGHTS,
+    CONF_ZONE_MOVED,
     CUSTOM_PROFILE_DEFAULTS,
     DAYLIGHT_CHOICES,
     DEFAULT_ADAPT_TRANSITION_S,
@@ -166,6 +175,7 @@ from .const import (
     LAMP_KINDS,
     LAYERS,
     LEVEL_KEYS,
+    MAIN_ZONE,
     MANUAL_SCOPES,
     MAX_LEVEL_PCT,
     MAX_MAX_KELVIN,
@@ -195,12 +205,18 @@ from .engine.photometry import watts_to_lumens
 from .lamps import (
     GROUP_MEMBER_ATTRIBUTES,
     area_lights,
+    area_rooms,
     attach_area_lights,
     attached_elsewhere,
     detect_group,
     guess_values,
     has_separate_colour_light,
+    lamp_owners,
+    main_room,
+    plan_zone_lamps,
     room_lamps,
+    room_zone,
+    store_lamps,
 )
 from .lamps import enabled as lamp_enabled
 from .period_settings import SETTING_DOMAINS
@@ -808,43 +824,232 @@ def _is_outdoor(values: dict[str, Any]) -> bool:
     return values.get(CONF_USAGE) == RoomUsage.OUTDOOR.value
 
 
-def _room_defaults(hass: HomeAssistant, area_id: str) -> dict[str, Any]:
-    """Pre-fill presence and illuminance sensors found in the area."""
+def _room_defaults(
+    hass: HomeAssistant, area_id: str, zones: Iterable[ConfigSubentry] = ()
+) -> dict[str, Any]:
+    """Pre-fill presence and illuminance sensors found in the area.
+
+    Those the other ``zones`` of the area use come last (light level) or are left
+    to them (presence).
+    """
+    used = {sensor for zone in zones for sensor in zone.data.get(CONF_PRESENCE_SENSORS) or ()}
+    used_lux = {zone.data.get(CONF_ILLUMINANCE_SENSOR) for zone in zones}
     presence: list[str] = []
-    illuminance: str | None = None
+    illuminance: list[str] = []
     for entry in area_entities(hass, area_id):
+        if entry.platform == DOMAIN:
+            continue  # what another zone computes is no detector
         device_class = entity_device_class(hass, entry)
         if entry.domain == "binary_sensor" and device_class in PRESENCE_DEVICE_CLASSES:
-            presence.append(entry.entity_id)
-        elif entry.domain == "sensor" and device_class == "illuminance" and illuminance is None:
-            illuminance = entry.entity_id
+            if entry.entity_id not in used:
+                presence.append(entry.entity_id)
+        elif entry.domain == "sensor" and device_class == "illuminance":
+            illuminance.append(entry.entity_id)
     defaults: dict[str, Any] = {CONF_PRESENCE_SENSORS: sorted(presence)}
     if illuminance:
-        defaults[CONF_ILLUMINANCE_SENSOR] = illuminance
+        free = [sensor for sensor in illuminance if sensor not in used_lux]
+        defaults[CONF_ILLUMINANCE_SENSOR] = (free or illuminance)[0]
     return defaults
 
 
+ZONE_SEPARATOR = " · "
+
+
 class RoomSubentryFlow(ConfigSubentryFlow):
-    """Add or change a room (one per Home Assistant area)."""
+    """Add or change a room: a Home Assistant area, or a zone of it."""
 
     _area_id: str
+    _zone: str | None = None
+    _zone_lights: list[str]
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        """Pick the area."""
+        """Pick the area, and name the zone if only a part of it is wanted.
+
+        In an area that already has its main zone, the next step asks for the zone.
+        """
+        errors: dict[str, str] = {}
         if user_input is not None:
             self._area_id = user_input[CONF_AREA]
-            for subentry in self._get_entry().subentries.values():
-                if subentry.subentry_type == SUBENTRY_ROOM and subentry.unique_id == self._area_id:
-                    return self.async_abort(reason="already_configured")
-            return await self.async_step_room()
+            self._zone = room_zone(user_input)
+            if self._zone and self._zone_name_taken(self._zone):
+                errors[CONF_ZONE] = "zone_name_taken"
+            elif self._zone or main_room(self._get_entry(), self._area_id):
+                return await self.async_step_zone_lights()
+            else:
+                return await self.async_step_room()
+        values = user_input or {}
         return self.async_show_form(
-            step_id="user", data_schema=vol.Schema({vol.Required(CONF_AREA): AreaSelector()})
+            step_id="user",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_AREA, description=_suggested(values, CONF_AREA)
+                    ): AreaSelector(),
+                    vol.Optional(
+                        CONF_ZONE, description=_suggested(values, CONF_ZONE)
+                    ): TextSelector(),
+                }
+            ),
+            errors=errors,
+        )
+
+    # --- zones of an area ----------------------------------------------------
+
+    def _room_id(self) -> str | None:
+        """Return the room being changed (None: a new one)."""
+        if self.source != SOURCE_RECONFIGURE:
+            return None
+        return self._get_reconfigure_subentry().subentry_id
+
+    def _area_name(self) -> str:
+        area = ar.async_get(self.hass).async_get_area(self._area_id)
+        return area.name if area else self._area_id
+
+    def _title(self) -> str:
+        name = self._area_name()
+        return f"{name}{ZONE_SEPARATOR}{self._zone}" if self._zone else name
+
+    def _zone_name_taken(self, name: str) -> bool:
+        taken = {MAIN_ZONE} | {
+            (room_zone(subentry.data) or MAIN_ZONE).casefold()
+            for subentry_id, subentry in area_rooms(self._get_entry(), self._area_id).items()
+            if subentry_id != self._room_id()
+        }
+        return name.casefold() in taken
+
+    def _zone_unique_id(self) -> str:
+        """Return ``<area>`` for the main zone, else ``<area>:<slug of the zone>``.
+
+        A renamed zone keeps the id of its first name, which may then be in the way.
+        """
+        if not self._zone:
+            return self._area_id
+        used = {subentry.unique_id for subentry in self._get_entry().subentries.values()}
+        base = candidate = f"{self._area_id}:{slugify(self._zone)}"
+        number = 2
+        while candidate in used:
+            candidate = f"{base}_{number}"
+            number += 1
+        return candidate
+
+    def _owner_label(self, owner: ConfigSubentry) -> str:
+        return room_zone(owner.data) or owner.title
+
+    def _zone_options(self, own: Iterable[str]) -> list[SelectOptionDict]:
+        """Return the lights of the area, with the zone (or room) that has each of them."""
+        owners = lamp_owners(self._get_entry())
+        options = []
+        for light in sorted({*area_lights(self.hass, self._area_id), *own}):
+            label = _state_name(self.hass, light)
+            owner = owners.get(light)
+            if owner is not None and self._is_other_zone(owner):
+                label = f"{label} ({self._owner_label(owner)})"
+            options.append(SelectOptionDict(value=light, label=label))
+        return options
+
+    def _is_other_zone(self, owner: ConfigSubentry) -> bool:
+        """Return True for a room other than this zone and the main zone it takes from."""
+        main = main_room(self._get_entry(), self._area_id)
+        return owner.subentry_id not in (self._room_id(), main.subentry_id if main else None)
+
+    def _zone_group_conflict(self, chosen: list[str]) -> str | None:
+        """Return the light that overlaps, as group or member, with one new to the zone."""
+        entry, room_id = self._get_entry(), self._room_id()
+        own = room_lamps(entry.subentries[room_id].data) if room_id else {}
+        planned = plan_zone_lamps(self.hass, entry, self._area_id, room_id, chosen)
+        after = {
+            subentry_id: room_lamps(subentry.data)
+            for subentry_id, subentry in entry.subentries.items()
+            if subentry.subentry_type == SUBENTRY_ROOM
+        } | planned
+        driven = {
+            light
+            for lamps in after.values()
+            for light, values in lamps.items()
+            if lamp_enabled(values)
+        }
+        for light in chosen:
+            if light not in own and (other := group_conflict(self.hass, light, driven - {light})):
+                return other
+        return None
+
+    async def async_step_zone_lights(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Name the zone and pick its lamps."""
+        reconfiguring = self.source == SOURCE_RECONFIGURE
+        own: list[str] = []
+        if reconfiguring:
+            subentry = self._get_reconfigure_subentry()
+            self._area_id = subentry.data[CONF_AREA]
+            self._zone = room_zone(subentry.data)
+            own = sorted(room_lamps(subentry.data))
+        errors: dict[str, str] = {}
+        placeholders = {"area": self._area_name(), "zone": "", "other": ""}
+        ask_move = False
+        if user_input is not None:
+            name = room_zone(user_input)
+            chosen = user_input.get(CONF_ZONE_LIGHTS) or []
+            owners = lamp_owners(self._get_entry())
+            others = {
+                self._owner_label(owners[light])
+                for light in chosen
+                if light in owners and self._is_other_zone(owners[light])
+            }
+            ask_move = bool(others)
+            if not name or self._zone_name_taken(name):
+                errors[CONF_ZONE] = "zone_name_taken" if name else "zone_no_name"
+            elif not chosen:
+                errors[CONF_ZONE_LIGHTS] = "zone_no_lights"
+            elif others and not user_input.get(CONF_MOVE_LIGHTS):
+                errors["base"] = "light_in_other_zone"
+                placeholders["zone"] = ", ".join(sorted(others))
+            elif conflict := self._zone_group_conflict(chosen):
+                errors["base"] = "group_conflict"
+                placeholders["other"] = _state_name(self.hass, conflict)
+            else:
+                self._zone, self._zone_lights = name, chosen
+                return self._save_zone() if reconfiguring else await self.async_step_room()
+        values = user_input or {CONF_ZONE: self._zone, CONF_ZONE_LIGHTS: own}
+        fields: dict[Any, Any] = {
+            vol.Optional(CONF_ZONE, description=_suggested(values, CONF_ZONE)): TextSelector(),
+            vol.Optional(
+                CONF_ZONE_LIGHTS, default=values.get(CONF_ZONE_LIGHTS) or []
+            ): SelectSelector(
+                SelectSelectorConfig(
+                    options=self._zone_options(own), multiple=True, mode=SelectSelectorMode.LIST
+                )
+            ),
+        }
+        if ask_move:
+            fields[vol.Required(CONF_MOVE_LIGHTS, default=values.get(CONF_MOVE_LIGHTS, False))] = (
+                BooleanSelector()
+            )
+        return self.async_show_form(
+            step_id="zone_lights",
+            data_schema=vol.Schema(fields),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+    def _take_zone_lamps(self) -> dict[str, dict[str, Any]]:
+        """Take the zone's lamps from the rooms that have them; return them."""
+        entry, room_id = self._get_entry(), self._room_id()
+        planned = plan_zone_lamps(self.hass, entry, self._area_id, room_id, self._zone_lights)
+        lamps = planned.pop(room_id)
+        store_lamps(self.hass, entry, {str(room): values for room, values in planned.items()})
+        return lamps
+
+    def _save_zone(self) -> SubentryFlowResult:
+        subentry = self._get_reconfigure_subentry()
+        data = {**subentry.data, CONF_ZONE: self._zone, CONF_LAMPS: self._take_zone_lamps()}
+        data.pop(CONF_ZONE_MOVED, None)  # seen, now that the list is confirmed
+        return self.async_update_and_abort(
+            self._get_entry(), subentry, data=data, title=self._title()
         )
 
     async def async_step_room(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Describe the room."""
-        area = ar.async_get(self.hass).async_get_area(self._area_id)
-        area_name = area.name if area else self._area_id
         if user_input is not None:
             self._room_input = user_input
             if _is_outdoor(user_input):
@@ -854,23 +1059,31 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             step_id="room",
             data_schema=_room_schema(
                 self.hass,
-                _room_defaults(self.hass, self._area_id),
+                _room_defaults(
+                    self.hass,
+                    self._area_id,
+                    area_rooms(self._get_entry(), self._area_id).values(),
+                ),
                 _other_rooms(self._get_entry(), None),
             ),
-            description_placeholders={"area": area_name},
+            description_placeholders={"area": self._title()},
         )
 
     _room_input: dict[str, Any]
 
     def _create_room(self, extra: dict[str, Any] | None = None) -> SubentryFlowResult:
-        area = ar.async_get(self.hass).async_get_area(self._area_id)
-        lamps = attach_area_lights(
-            self.hass, self._area_id, {}, attached_elsewhere(self._get_entry(), None)
-        )
+        data = {CONF_AREA: self._area_id, **self._room_input, **(extra or {})}
+        if self._zone:
+            data[CONF_ZONE] = self._zone
+            data[CONF_LAMPS] = self._take_zone_lamps()
+        elif main_room(self._get_entry(), self._area_id):
+            return self.async_abort(reason="already_configured")  # added meanwhile
+        else:
+            data[CONF_LAMPS] = attach_area_lights(
+                self.hass, self._area_id, {}, attached_elsewhere(self._get_entry(), None)
+            )
         return self.async_create_entry(
-            title=area.name if area else self._area_id,
-            data={CONF_AREA: self._area_id, **self._room_input, **(extra or {}), CONF_LAMPS: lamps},
-            unique_id=self._area_id,
+            title=self._title(), data=data, unique_id=self._zone_unique_id()
         )
 
     async def async_step_outdoor(
@@ -895,8 +1108,9 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             CONF_LAMPS: room_lamps(subentry.data),
         }
         # Edited in their own menu, not in this form.
-        if CONF_PERIOD_SETTINGS in subentry.data:
-            data[CONF_PERIOD_SETTINGS] = subentry.data[CONF_PERIOD_SETTINGS]
+        for key in (CONF_PERIOD_SETTINGS, CONF_ZONE, CONF_ZONE_MOVED):
+            if key in subentry.data:
+                data[key] = subentry.data[key]
         # A calibration belongs to its sensor.
         if user_input.get(CONF_ILLUMINANCE_SENSOR) == subentry.data.get(CONF_ILLUMINANCE_SENSOR):
             for key in (CONF_LUX_OFFSET, CONF_LUX_FACTOR):
@@ -908,10 +1122,14 @@ class RoomSubentryFlow(ConfigSubentryFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> SubentryFlowResult:
         """Change the room's settings or calibrate its light sensor."""
+        subentry = self._get_reconfigure_subentry()
+        options = ["settings", "lamps", "sensor_settings", "calibrate"]
+        if room_zone(subentry.data):
+            options.insert(1, "zone_lights")
         return self.async_show_menu(
             step_id="reconfigure",
-            menu_options=["settings", "lamps", "sensor_settings", "calibrate"],
-            description_placeholders={"area": self._get_reconfigure_subentry().title},
+            menu_options=options,
+            description_placeholders={"area": subentry.title},
         )
 
     async def async_step_settings(
@@ -941,21 +1159,25 @@ class RoomSubentryFlow(ConfigSubentryFlow):
     def _lamp_options(self) -> list[SelectOptionDict]:
         subentry = self._get_reconfigure_subentry()
         lamps = room_lamps(subentry.data)
-        lights = sorted(
-            set(lamps)
-            | (
-                set(area_lights(self.hass, subentry.data.get(CONF_AREA)))
-                - attached_elsewhere(self._get_entry(), subentry.subentry_id)
-            )
-        )
+        lights = set(lamps)
+        if not room_zone(subentry.data):
+            lights |= set(
+                area_lights(self.hass, subentry.data.get(CONF_AREA))
+            ) - attached_elsewhere(self._get_entry(), subentry.subentry_id)
         return [
             SelectOptionDict(
                 value=light,
                 label=f"{_state_name(self.hass, light)} "
                 f"({'✓' if light in lamps and lamp_enabled(lamps[light]) else '✗'})",
             )
-            for light in lights
+            for light in sorted(lights)
         ]
+
+    async def async_step_zone_lamps(
+        self, user_input: dict[str, Any] | None = None
+    ) -> SubentryFlowResult:
+        """Pick a lamp of the zone to change (the list has its own menu entry)."""
+        return await self.async_step_lamps(user_input)
 
     async def async_step_lamps(
         self, user_input: dict[str, Any] | None = None
@@ -979,11 +1201,13 @@ class RoomSubentryFlow(ConfigSubentryFlow):
             fields[vol.Optional(CONF_LIGHT)] = SelectSelector(
                 SelectSelectorConfig(options=options, mode=SelectSelectorMode.LIST)
             )
-        fields[vol.Optional(CONF_OTHER_LIGHT)] = EntitySelector(
-            EntitySelectorConfig(domain="light")
-        )
+        zone = room_zone(subentry.data)
+        if not zone:
+            fields[vol.Optional(CONF_OTHER_LIGHT)] = EntitySelector(
+                EntitySelectorConfig(domain="light")
+            )
         return self.async_show_form(
-            step_id="lamps",
+            step_id="zone_lamps" if zone else "lamps",
             data_schema=vol.Schema(fields),
             errors=errors,
             description_placeholders={"area": subentry.title},

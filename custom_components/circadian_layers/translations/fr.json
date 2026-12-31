@@ -410,9 +410,27 @@
       "step": {
         "user": {
           "title": "Ajouter une pièce",
-          "description": "Chaque pièce correspond à une zone Home Assistant.",
+          "description": "Chaque pièce correspond à une zone Home Assistant. Pour en piloter une partie à part, nommez un espace : plusieurs espaces peuvent partager la même zone Home Assistant.",
           "data": {
-            "area": "Zone"
+            "area": "Zone Home Assistant",
+            "zone": "Espace de la pièce"
+          },
+          "data_description": {
+            "zone": "Pour piloter une partie de la pièce à part (son détecteur, ses lampes). Laisser vide pour la pièce entière."
+          }
+        },
+        "zone_lights": {
+          "title": "Lampes de l'espace",
+          "description": "Nommez l'espace de {area} et choisissez ses lampes. Une lampe n'appartient qu'à un seul espace ; son espace actuel est indiqué entre parenthèses.",
+          "data": {
+            "zone": "Espace de la pièce",
+            "zone_lights": "Lampes de l'espace",
+            "move_lights": "Déplacer les lampes depuis leur autre espace"
+          },
+          "data_description": {
+            "zone": "Pour piloter une partie de la pièce à part (son détecteur, ses lampes).",
+            "zone_lights": "Les autres lampes de la pièce restent dans l'espace principal.",
+            "move_lights": "Elles quittent leur espace actuel et gardent leurs réglages."
           }
         },
         "room": {
@@ -432,7 +450,7 @@
             "allowed_from": "Allumage automatique à partir de",
             "allowed_until": "Allumage automatique jusqu'à",
             "allow_entity": "Seulement quand ceci est actif",
-            "linked_rooms": "Même espace ouvert que",
+            "linked_rooms": "Pièces ouvertes sur celle-ci",
             "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée",
             "evening_level": "Intensité du soir",
             "max_kelvin": "Blanc le plus froid",
@@ -463,7 +481,7 @@
             "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
             "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
-            "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
+            "linked_rooms": "Pièces ouvertes sur celle-ci, qui forment un seul volume avec elle (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
             "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé.",
             "evening_level": "Facultatif. Remplace l'intensité du soir du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "max_kelvin": "Facultatif. Remplace le blanc le plus froid du foyer dans cette pièce. Laissez vide pour utiliser celui du foyer.",
@@ -486,6 +504,7 @@
           "description": "Que voulez-vous modifier dans {area} ?",
           "menu_options": {
             "settings": "Réglages de la pièce",
+            "zone_lights": "Lampes de l'espace",
             "lamps": "Lampes",
             "sensor_settings": "Réglage des détecteurs selon la période",
             "calibrate": "Étalonner le capteur de luminosité"
@@ -508,7 +527,7 @@
             "allowed_from": "Allumage automatique à partir de",
             "allowed_until": "Allumage automatique jusqu'à",
             "allow_entity": "Seulement quand ceci est actif",
-            "linked_rooms": "Même espace ouvert que",
+            "linked_rooms": "Pièces ouvertes sur celle-ci",
             "linked_ambient_pct": "Lumière à côté d'une pièce liée occupée",
             "evening_level": "Intensité du soir",
             "max_kelvin": "Blanc le plus froid",
@@ -539,7 +558,7 @@
             "allowed_from": "Créneau journalier facultatif : la présence n'allume la pièce qu'entre ces deux heures. Une pièce déjà allumée le reste jusqu'à ce qu'elle se vide.",
             "allowed_until": "Fin du créneau. Elle peut être après minuit.",
             "allow_entity": "Facultatif : un capteur binaire, une entrée booléenne, un interrupteur ou un planning qui doit être actif, par exemple après le scénario du matin.",
-            "linked_rooms": "Pièces qui forment un seul espace avec celle-ci (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
+            "linked_rooms": "Pièces ouvertes sur celle-ci, qui forment un seul volume avec elle (salon, table, véranda). Leurs lampes ne comptent pas comme lumière du jour sur le capteur de cette pièce : tant qu'elles sont allumées, la valeur d'avant est gardée.",
             "linked_ambient_pct": "Tant qu'une pièce liée est occupée et allumée, cette pièce, si personne n'y est et qu'il fait sombre, reçoit cette part de sa cible sur ses lampes d'ambiance, pour éviter un trou noir à côté de la zone éclairée. 0 : désactivé.",
             "evening_level": "Facultatif. Remplace l'intensité du soir du foyer dans cette pièce. Laissez vide pour utiliser celle du foyer.",
             "max_kelvin": "Facultatif. Remplace le blanc le plus froid du foyer dans cette pièce. Laissez vide pour utiliser celui du foyer.",
@@ -590,6 +609,13 @@
           },
           "data_description": {
             "other_light": "Une lumière hors de la zone, à rattacher à cette pièce."
+          }
+        },
+        "zone_lamps": {
+          "title": "Réglages des lampes",
+          "description": "Lampes de {area}. ✓ = utilisée par les automatisations, ✗ = laissée tranquille. Choisissez-en une pour la modifier. Pour ajouter ou retirer des lampes, passez par Lampes de l'espace.",
+          "data": {
+            "light": "Lampe de l'espace"
           }
         },
         "lamp": {
@@ -710,7 +736,11 @@
         "setting_unavailable": "Cette entité est indisponible : ses options ou ses limites ne peuvent pas être lues. Réessayez quand elle répond.",
         "setting_values": "Indiquez les deux valeurs.",
         "setting_not_an_option": "Chaque valeur doit faire partie des options de l'entité.",
-        "setting_out_of_range": "Chaque valeur doit être un nombre entre le minimum et le maximum de l'entité."
+        "setting_out_of_range": "Chaque valeur doit être un nombre entre le minimum et le maximum de l'entité.",
+        "zone_name_taken": "Cette pièce a déjà un espace de ce nom.",
+        "zone_no_name": "Donnez un nom à l'espace.",
+        "zone_no_lights": "Choisissez au moins une lampe pour l'espace.",
+        "light_in_other_zone": "Cette lampe est déjà dans l'espace « {zone} ». Pour l'en retirer, activez Déplacer les lampes."
       }
     }
   },
@@ -732,6 +762,10 @@
         "area": {
           "name": "Zones",
           "description": "Laisser vide pour toutes les pièces."
+        },
+        "zone": {
+          "name": "Espaces de la pièce",
+          "description": "Noms des espaces sur lesquels agir (main : l'espace principal). Laisser vide pour tous les espaces des pièces."
         }
       }
     },
@@ -742,6 +776,10 @@
         "area": {
           "name": "Zones",
           "description": "Pièces à changer."
+        },
+        "zone": {
+          "name": "Espaces de la pièce",
+          "description": "Noms des espaces sur lesquels agir (main : l'espace principal). Laisser vide pour tous les espaces des pièces."
         },
         "scene": {
           "name": "Scène",
@@ -775,6 +813,10 @@
           "name": "Zones",
           "description": "Pièces à mesurer (il leur faut leur propre capteur de lumière)."
         },
+        "zone": {
+          "name": "Espaces de la pièce",
+          "description": "Noms des espaces sur lesquels agir (main : l'espace principal). Laisser vide pour tous les espaces des pièces."
+        },
         "forget": {
           "name": "Oublier",
           "description": "Oublie ce que les pièces ont appris au lieu de mesurer (l'apprentissage recommence)."
@@ -800,6 +842,9 @@
     },
     "recalibration_failed": {
       "message": "Le capteur de lumière de {room} n'a pas répondu : les lampes ont été remises comme avant."
+    },
+    "no_zone": {
+      "message": "Aucune pièce Circadian Layers de ces zones Home Assistant n'a cet espace : {zone}."
     }
   },
   "issues": {
@@ -858,6 +903,14 @@
     "light_without_lamp": {
       "title": "Lumière mesurée toutes lampes éteintes dans {room}",
       "description": "Toutes les lampes de {room} se disent éteintes et la pièce est vide, mais son capteur de luminosité mesure {measured} lx au lieu d'environ {expected} lx. L'extinction a été renvoyée deux fois, sans effet. Une lampe d'un groupe a pu manquer la commande, ou une autre source éclaire le capteur. Vérifiez les lampes de la pièce. Cet avertissement disparaît dès que la mesure baisse ou que la pièce est rallumée."
+    },
+    "zone_light_moved": {
+      "title": "Lampe sortie de son espace",
+      "description": "{light} n'est plus dans la zone Home Assistant de {room} : elle a été retirée de cet espace, qui ne la pilote plus. Remettez-la dans la zone Home Assistant et choisissez-la de nouveau dans Lampes de l'espace, ou ajoutez-la à sa nouvelle pièce. Enregistrer Lampes de l'espace efface ce message."
+    },
+    "zone_light_missing": {
+      "title": "Lampe de l'espace introuvable",
+      "description": "{light}, une lampe de {room}, a été supprimée, désactivée ou renommée dans Home Assistant. Réactivez-la, ou mettez à jour la liste dans Lampes de l'espace, dans les réglages de la pièce."
     }
   }
 }

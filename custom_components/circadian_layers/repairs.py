@@ -29,6 +29,8 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import LIGHT_LUX, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.event import (
@@ -43,15 +45,18 @@ from .config_flow import area_entities, entity_device_class, group_conflict
 from .const import (
     ANOMALY_LAMP_WITHOUT_EFFECT,
     ANOMALY_LIGHT_WITHOUT_LAMP,
+    CONF_AREA,
     CONF_ENABLED,
+    CONF_LAMPS,
     CONF_LUMENS,
+    CONF_ZONE_MOVED,
     DOMAIN,
     PRESENCE_DEVICE_CLASSES,
     SUBENTRY_ROOM,
 )
 from .coordinator import TIME_ENTITY_GRACE, entity_time
 from .engine.illuminance import Conversion
-from .lamps import enabled, room_lamps
+from .lamps import enabled, entity_area, lamp_owners, room_lamps, room_zone
 
 if TYPE_CHECKING:
     from .coordinator import CircadianCoordinator
@@ -68,6 +73,8 @@ SENSOR_NOT_LUX = "sensor_not_lux"
 SENSOR_NEVER_DARK = "sensor_never_dark"
 SENSOR_UNAVAILABLE = "sensor_unavailable"
 LAMP_UNAVAILABLE = "lamp_unavailable"
+ZONE_LIGHT_MOVED = "zone_light_moved"
+ZONE_LIGHT_MISSING = "zone_light_missing"
 BEDTIME_ENTITY_MISSING = "bedtime_entity_missing"
 WAKE_ENTITY_MISSING = "wake_entity_missing"
 TIME_ENTITY_UNAVAILABLE = "time_entity_unavailable"
@@ -82,6 +89,8 @@ PREFIXES = (
     SENSOR_NEVER_DARK,
     SENSOR_UNAVAILABLE,
     LAMP_UNAVAILABLE,
+    ZONE_LIGHT_MOVED,
+    ZONE_LIGHT_MISSING,
     *TIME_ENTITY_PREFIXES,
     ANOMALY_LAMP_WITHOUT_EFFECT,
     ANOMALY_LIGHT_WITHOUT_LAMP,
@@ -137,7 +146,11 @@ def adaptive_lighting_conflicts(hass: HomeAssistant, lamps: set[str]) -> dict[st
 
 
 def new_entities(hass: HomeAssistant, coordinator: CircadianCoordinator) -> dict[str, list[str]]:
-    """Return, per room, lights and sensors of its area that are not configured yet."""
+    """Return, per room, lights and sensors of its area that are not configured yet.
+
+    In an area with zones, they are suggested to its main zone only, without the
+    sensors the other zones use.
+    """
     # Lights attached to a room, used by the automations or not, are settled.
     configured = {
         light
@@ -147,13 +160,17 @@ def new_entities(hass: HomeAssistant, coordinator: CircadianCoordinator) -> dict
     }
     result: dict[str, list[str]] = {}
     for room_id, room in coordinator.rooms.items():
-        if not room.area_id:
+        if not room.area_id or room.zone:
             continue
+        zones = [coordinator.rooms[other] for other in coordinator.siblings(room)]
+        elsewhere = {sensor for zone in zones for sensor in zone.presence_sensors}
+        elsewhere |= {zone.illuminance_sensor for zone in zones if zone.illuminance_sensor}
         found: list[str] = []
         for entry in area_entities(hass, room.area_id):
             if (
                 entry.platform == DOMAIN
                 or entry.entity_id in configured
+                or entry.entity_id in elsewhere
                 or entry.hidden_by is not None
             ):
                 continue
@@ -189,6 +206,7 @@ def async_check_issues(hass: HomeAssistant, coordinator: CircadianCoordinator) -
     if coordinator.ready_since is None:
         return  # Home Assistant is starting: checked as soon as it is done
     wanted = _kept_time_issues(hass, coordinator)
+    _release_moved_lamps(hass, coordinator.config_entry)
 
     for lamp, title in adaptive_lighting_conflicts(hass, set(coordinator.room_of_lamp)).items():
         issue_id = f"{AL_ISSUE}_{lamp}"
@@ -276,13 +294,85 @@ def _reading(state: Any) -> float | None:
         return None
 
 
+@callback
+def _release_moved_lamps(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Take the lamps whose device left the area out of their zone, and note them.
+
+    A lamp gone from the registry stays (``zone_light_missing``), and nothing moves
+    when the area itself was deleted.
+    """
+    registry, areas = er.async_get(hass), ar.async_get(hass)
+    for subentry in list(entry.subentries.values()):
+        area_id = subentry.data.get(CONF_AREA)
+        if (
+            subentry.subentry_type != SUBENTRY_ROOM
+            or not room_zone(subentry.data)
+            or areas.async_get_area(area_id) is None
+        ):
+            continue
+        lamps = room_lamps(subentry.data)
+        moved = {
+            light
+            for light in lamps
+            if (found := registry.async_get(light)) is not None
+            and found.disabled_by is None
+            and entity_area(hass, light) != area_id
+        }
+        if not moved:
+            continue
+        data = {
+            **subentry.data,
+            CONF_LAMPS: {light: values for light, values in lamps.items() if light not in moved},
+            CONF_ZONE_MOVED: sorted(moved | set(subentry.data.get(CONF_ZONE_MOVED) or ())),
+        }
+        hass.config_entries.async_update_subentry(entry, subentry, data=data)
+
+
+def _zone_issues(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> tuple[list[tuple[str, str, dict[str, str]]], set[str]]:
+    """Return the issues about lamps that left their zone, and the missing lamps."""
+    registry = er.async_get(hass)
+    owners = lamp_owners(entry)
+    issues: list[tuple[str, str, dict[str, str]]] = []
+    missing: set[str] = set()
+    for room_id, subentry in entry.subentries.items():
+        if subentry.subentry_type != SUBENTRY_ROOM or not room_zone(subentry.data):
+            continue
+        for light in room_lamps(subentry.data):
+            found = registry.async_get(light)
+            if found is not None and found.disabled_by is None:
+                continue
+            missing.add(light)
+            issues.append(
+                (
+                    f"{ZONE_LIGHT_MISSING}_{light}",
+                    ZONE_LIGHT_MISSING,
+                    {"light": _name(hass, light), "room": subentry.title},
+                )
+            )
+        # Settled once back in the area, attached to another room, or deleted.
+        issues.extend(
+            (
+                f"{ZONE_LIGHT_MOVED}_{room_id}_{light}",
+                ZONE_LIGHT_MOVED,
+                {"light": _name(hass, light), "room": subentry.title},
+            )
+            for light in subentry.data.get(CONF_ZONE_MOVED) or ()
+            if light not in owners
+            and registry.async_get(light) is not None
+            and entity_area(hass, light) != subentry.data.get(CONF_AREA)
+        )
+    return issues, missing
+
+
 def config_issues(
     hass: HomeAssistant, coordinator: CircadianCoordinator
 ) -> list[tuple[str, str, dict[str, str]]]:
     """Return the configuration issues that apply now: (issue id, key, placeholders)."""
     watch = _WATCHES.setdefault(coordinator.config_entry.entry_id, Watch())
     now = dt_util.utcnow()
-    issues: list[tuple[str, str, dict[str, str]]] = []
+    issues, missing_lamps = _zone_issues(hass, coordinator.config_entry)
 
     for room_id, subentry in coordinator.config_entry.subentries.items():
         if subentry.subentry_type != SUBENTRY_ROOM:
@@ -317,7 +407,7 @@ def config_issues(
 
     for lamp in sorted(coordinator.room_of_lamp):
         down = _down_for(watch, lamp, hass.states.get(lamp), now)
-        if down is not None and down >= LAMP_DOWN:
+        if down is not None and down >= LAMP_DOWN and lamp not in missing_lamps:
             room = coordinator.rooms.get(coordinator.room_of_lamp[lamp])
             issues.append(
                 (

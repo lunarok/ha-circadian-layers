@@ -264,6 +264,46 @@ objetivo por defecto, en sus lámparas de ambiente; 0 la desactiva), y se apaga
 con esa estancia. El sensor **Decisión** muestra entonces «Estancia vinculada
 encendida».
 
+**Varias zonas en una estancia.** Una estancia puede tener varias zonas, por
+ejemplo un salón con un rincón comedor y un rincón de lectura, cada una con sus
+luces, sus detectores y sus ajustes, sin crear un área de Home Assistant por
+zona. Elige **Añadir una estancia**, la misma área, ponle nombre a la zona y
+elige las **Luces de la zona**; indica la superficie de la zona, no la de toda
+la estancia. La estancia sin nombre de zona es la zona principal: conserva sus
+entidades y todas las luces que las zonas no han tomado. Una luz pertenece a una
+sola zona y conserva sus ajustes al cambiar de zona; una luz o un sensor añadido
+más tarde al área se sugiere para la zona principal. Al eliminar una zona, sus
+luces vuelven a la zona principal.
+
+Cada zona tiene su propio dispositivo, con su nombre, en el área de la estancia
+(`switch.living_room_dining_corner_automation`), y la tarjeta del panel la
+muestra como «Salón · Rincón comedor». La presencia solo actúa en su propia
+zona. Como las zonas comparten el mismo espacio, las luces de las demás no
+cuentan como luz del día en el sensor de luz de una zona: mientras están
+encendidas, se conserva el valor leído antes, como en las estancias vinculadas.
+Para una luz suave en las zonas vacías junto a una ocupada, vincúlalas también
+con **Mismo espacio abierto que**. Para cambiar el nombre o las luces:
+**Modificar la estancia > Luces de la zona**.
+
+Las acciones **Elegir la escena**, **Devolver las lámparas al automático** y
+**Recalibrar las lámparas** se aplican a todas las zonas de las áreas indicadas;
+su campo `zone` las limita a algunas zonas, por su nombre (`main` para la zona
+principal). Los eventos `circadian_layers_manual_control` y
+`circadian_layers_room_awake` tienen una clave `zone`, vacía para la zona
+principal. Las Reparaciones avisan de una luz de zona que ha salido del área (se
+quita de la zona), o que se ha eliminado, desactivado o renombrado.
+
+Para convertir áreas separadas de Home Assistant en zonas de una sola estancia:
+
+1. Anota los ajustes de la estancia que quieres fusionar (detectores, niveles,
+   ajuste de los detectores según el periodo).
+2. Mueve sus dispositivos al área de Home Assistant de la estancia principal.
+3. Añade una estancia en esa área: ponle nombre a la zona, elige las luces y
+   activa **Mover las luces desde su otra zona**, para que conserven sus
+   ajustes. Después, introduce los ajustes anotados.
+4. Elimina la estancia antigua, que las Reparaciones señalan ahora sin ninguna
+   lámpara activa.
+
 **Grupos de lámparas** (grupos de Zigbee2MQTT, deCONZ o Home Assistant): ver
 *Redes Zigbee y grupos* en *Control de las luces*.
 

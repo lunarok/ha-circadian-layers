@@ -17,7 +17,7 @@ from homeassistant.core import (
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 
-from .const import ALL_PARTS, DOMAIN, PART_BRIGHTNESS, PART_COLOR
+from .const import ALL_PARTS, DOMAIN, MAIN_ZONE, PART_BRIGHTNESS, PART_COLOR
 from .engine.scenes import Scene
 from .recalibrate import async_recalibrate
 
@@ -35,12 +35,21 @@ ATTR_PARTS = "parts"
 ATTR_AT = "at"
 ATTR_AREA = "area"
 ATTR_SCENE = "scene"
+ATTR_ZONE = "zone"
+
+ZONES = vol.All(cv.ensure_list, [cv.string])
 
 BEDTIME_SCHEMA = vol.Schema({vol.Optional(ATTR_AT): cv.time})
-RESET_MANUAL_SCHEMA = vol.Schema({vol.Optional(ATTR_AREA): vol.All(cv.ensure_list, [cv.string])})
+RESET_MANUAL_SCHEMA = vol.Schema(
+    {
+        vol.Optional(ATTR_AREA): vol.All(cv.ensure_list, [cv.string]),
+        vol.Optional(ATTR_ZONE): ZONES,
+    }
+)
 SET_SCENE_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_AREA): vol.All(cv.ensure_list, [cv.string]),
+        vol.Optional(ATTR_ZONE): ZONES,
         vol.Required(ATTR_SCENE): vol.In([scene.value for scene in Scene]),
     }
 )
@@ -48,6 +57,7 @@ SET_SCENE_SCHEMA = vol.Schema(
 RECALIBRATE_SCHEMA = vol.Schema(
     {
         vol.Required(ATTR_AREA): vol.All(cv.ensure_list, [cv.string]),
+        vol.Optional(ATTR_ZONE): ZONES,
         vol.Optional(ATTR_FORGET, default=False): cv.boolean,
     }
 )
@@ -70,14 +80,39 @@ def _coordinator(hass: HomeAssistant) -> CircadianCoordinator:
     raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_loaded")
 
 
+def _rooms(
+    coordinator: CircadianCoordinator, areas: list[str] | None, zones: list[str] | None
+) -> list[str]:
+    """Return the rooms of these areas (None: all), only these zones of them if given.
+
+    ``main`` is the main zone. A zone name found nowhere is an error: a typing mistake
+    would otherwise do nothing, or less than asked, without a word.
+    """
+    rooms = {
+        room_id: config
+        for room_id, config in coordinator.rooms.items()
+        if not areas or config.area_id in areas
+    }
+    if not zones:
+        return list(rooms)
+    wanted = {name.strip().casefold(): name for name in zones}
+    names = {room_id: (config.zone or MAIN_ZONE).casefold() for room_id, config in rooms.items()}
+    if unknown := [name for key, name in wanted.items() if key not in names.values()]:
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="no_zone",
+            translation_placeholders={"zone": ", ".join(unknown)},
+        )
+    return [room_id for room_id, name in names.items() if name in wanted]
+
+
 async def _async_recalibrate(hass: HomeAssistant, call: ServiceCall) -> ServiceResponse:
     """Measure each lamp of the rooms, or forget what they learned."""
     coordinator = _coordinator(hass)
-    areas = call.data[ATTR_AREA]
     rooms = [
         room_id
-        for room_id, c in coordinator.rooms.items()
-        if c.area_id in areas and c.outdoor is None
+        for room_id in _rooms(coordinator, call.data[ATTR_AREA], call.data.get(ATTR_ZONE))
+        if coordinator.rooms[room_id].outdoor is None
     ]
     if not rooms:
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_room")
@@ -103,19 +138,13 @@ def async_setup_services(hass: HomeAssistant) -> None:
 
     async def reset_manual(call: ServiceCall) -> None:
         coordinator = _coordinator(hass)
-        areas = call.data.get(ATTR_AREA)
-        rooms = (
-            None
-            if not areas
-            else {room_id for room_id, c in coordinator.rooms.items() if c.area_id in areas}
-        )
-        coordinator.clear_manual(rooms)
+        areas, zones = call.data.get(ATTR_AREA), call.data.get(ATTR_ZONE)
+        coordinator.clear_manual(set(_rooms(coordinator, areas, zones)) if areas or zones else None)
         coordinator.async_recompute()
 
     async def set_scene(call: ServiceCall) -> None:
         coordinator = _coordinator(hass)
-        areas = call.data[ATTR_AREA]
-        rooms = [room_id for room_id, c in coordinator.rooms.items() if c.area_id in areas]
+        rooms = _rooms(coordinator, call.data[ATTR_AREA], call.data.get(ATTR_ZONE))
         if not rooms:
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="no_room")
         for room_id in rooms:

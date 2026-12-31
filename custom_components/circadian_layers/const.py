@@ -71,6 +71,15 @@ CUSTOM_PROFILE_KEYS: Final = tuple(CUSTOM_PROFILE_DEFAULTS)
 
 # Room subentry
 CONF_AREA: Final = "area"
+# Zone of a room: several rooms may share one Home Assistant area, each with its own
+# lamps and sensors. Not set: the area's main zone (the whole room when it is alone).
+CONF_ZONE: Final = "zone"
+CONF_ZONE_LIGHTS: Final = "zone_lights"
+CONF_MOVE_LIGHTS: Final = "move_lights"
+CONF_ZONE_MOVED: Final = "zone_moved_lights"
+"""Lamps taken out of the zone because they left the area (shown in Repairs)."""
+MAIN_ZONE: Final = "main"
+"""Name of the main zone in the actions: no other zone can have it."""
 CONF_USAGE: Final = "usage"
 CONF_SURFACE: Final = "surface"
 CONF_PRESENCE_SENSORS: Final = "presence_sensors"
@@ -233,10 +242,10 @@ MIN_INTENSITY_PCT: Final = 10.0
 MAX_INTENSITY_PCT: Final = 200.0
 
 EVENT_MANUAL_CONTROL: Final = f"{DOMAIN}_manual_control"
-"""Fired when a lamp comes under manual control (entity_id, room, area_id, parts)."""
+"""Fired when a lamp comes under manual control (entity_id, room, area_id, zone, parts)."""
 
 EVENT_ROOM_AWAKE: Final = f"{DOMAIN}_room_awake"
-"""Fired when a room with "wake on first motion" wakes up (room, area_id, at, cause)."""
+"""Fired when a room with "wake on first motion" wakes up (room, area_id, zone, at, cause)."""
 
 # Daylight compensation (closed loop, V2): the room's own sensor keeps the lamps
 # making up only what daylight does not bring. Household switch (off by default,

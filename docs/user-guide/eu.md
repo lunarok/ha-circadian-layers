@@ -284,6 +284,46 @@ giro-lanparetan; 0 balioak desaktibatzen du), eta gela horrekin batera
 itzaltzen da. **Erabakia** sentsoreak "Lotutako gelako argia piztuta" erakusten du
 orduan.
 
+**Hainbat gune gela batean.** Gela batek hainbat gune izan ditzake, adibidez
+egongela bat jateko txokoarekin eta irakurtzeko txokoarekin, bakoitza bere
+lanpara, sentsore eta ezarpenekin, gune bakoitzeko Home Assistant-eko eremu bat
+sortu gabe. Hautatu **Gehitu gela bat**, eremu bera, eman izena guneari eta
+hautatu **Guneko lanparak**; idatzi gunearen azalera, ez gela osoarena.
+Gune-izenik gabeko gela gune nagusia da: bere entitateak eta guneek hartu ez
+dituzten lanpara guztiak gordetzen ditu. Lanpara bat gune bakar batena da eta
+bere ezarpenak gordetzen ditu gunez aldatzean; geroago eremura gehitutako
+lanpara edo sentsore bat gune nagusirako proposatzen da. Gune bat kentzean,
+haren lanparak gune nagusira itzultzen dira.
+
+Gune bakoitzak bere gailua du, bere izenarekin, gelaren eremuan
+(`switch.living_room_dining_corner_automation`), eta panelaren txartelak
+«Egongela · Jateko txokoa» gisa erakusten du. Presentziak bere gunean bakarrik
+eragiten du. Guneek espazio bera partekatzen dutenez, besteen lanparak ez dira
+eguneko argitzat hartzen gune baten argi-sentsorean: piztuta dauden bitartean,
+aurretik irakurritako balioa gordetzen da, lotutako geletan bezala. Okupatutako
+gune baten ondoko gune hutsetan argi leuna izateko, lotu itzazu **Espazio ireki
+bereko gelak** aukerarekin ere. Izena edo lanparak aldatzeko: **Aldatu gela >
+Guneko lanparak**.
+
+**Ezarri eszena**, **Itzuli lanparak automatikora** eta **Birkalibratu
+lanparak** ekintzak adierazitako eremuetako gune guztiei aplikatzen zaizkie;
+`zone` eremuak gune batzuetara mugatzen ditu, izenaren arabera (`main` gune
+nagusirako). `circadian_layers_manual_control` eta `circadian_layers_room_awake`
+gertaerek `zone` gakoa dute, hutsik gune nagusirako. Konponketek jakinarazten
+dute guneko lanpara bat eremutik atera bada (gunetik kentzen da), edo ezabatu,
+desgaitu edo berrizendatu bada.
+
+Home Assistant-eko eremu bereiziak gela bakarreko gune bihurtzeko:
+
+1. Idatzi bateratu nahi duzun gelaren ezarpenak (sentsoreak, mailak, sentsoreen
+   ezarpenak aldiaren arabera).
+2. Eraman haren gailuak gela nagusiaren Home Assistant-eko eremura.
+3. Gehitu gela bat eremu horretan: eman izena guneari, hautatu lanparak eta
+   gaitu **Mugitu lanparak beste gunetik**, beren ezarpenak gorde ditzaten.
+   Gero, sartu idatzitako ezarpenak.
+4. Ezabatu gela zaharra; Konponketek lanpara aktiborik gabe dagoela jakinarazten
+   dute orain.
+
 **Lanpara-taldeak** (Zigbee2MQTT, deCONZ edo Home Assistant-eko taldeak): ikus
 *Zigbee sareak eta taldeak*, *Argien kontrola* atalean.
 

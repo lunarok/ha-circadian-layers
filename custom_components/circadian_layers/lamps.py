@@ -28,6 +28,7 @@ from .const import (
     CONF_SEPARATE_COMMANDS,
     CONF_START_LEVEL,
     CONF_WHITE_ONLY,
+    CONF_ZONE,
     DEFAULT_LAMP_KIND,
     DEFAULT_LAYER,
     SUBENTRY_LAMP,
@@ -36,7 +37,7 @@ from .const import (
 from .detection import guess_lamp
 
 if TYPE_CHECKING:
-    from homeassistant.config_entries import ConfigEntry
+    from homeassistant.config_entries import ConfigEntry, ConfigSubentry
     from homeassistant.core import HomeAssistant, State
 
 # Attributes listing the members of a group: Home Assistant light groups use
@@ -248,6 +249,113 @@ def attached_elsewhere(entry: ConfigEntry, room_id: str | None) -> set[str]:
         if subentry.subentry_type == SUBENTRY_ROOM and subentry_id != room_id
         for light in room_lamps(subentry.data)
     }
+
+
+def room_zone(data: Any) -> str | None:
+    """Return the zone name in a room's data (None: the main zone of its area)."""
+    return str(data.get(CONF_ZONE) or "").strip() or None
+
+
+def area_rooms(entry: ConfigEntry, area_id: str | None) -> dict[str, ConfigSubentry]:
+    """Return the rooms (main zone and zones) of a Home Assistant area."""
+    return {
+        subentry_id: subentry
+        for subentry_id, subentry in entry.subentries.items()
+        if subentry.subentry_type == SUBENTRY_ROOM and subentry.data.get(CONF_AREA) == area_id
+    }
+
+
+def main_room(entry: ConfigEntry, area_id: str | None) -> ConfigSubentry | None:
+    """Return the main zone of an area."""
+    rooms = area_rooms(entry, area_id).values()
+    return next((room for room in rooms if room_zone(room.data) is None), None)
+
+
+def lamp_owners(entry: ConfigEntry) -> dict[str, ConfigSubentry]:
+    """Return the room each attached light belongs to."""
+    return {
+        light: subentry
+        for subentry in entry.subentries.values()
+        if subentry.subentry_type == SUBENTRY_ROOM
+        for light in room_lamps(subentry.data)
+    }
+
+
+def plan_zone_lamps(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    area_id: str,
+    room_id: str | None,
+    chosen: list[str],
+) -> dict[str | None, dict[str, dict[str, Any]]]:
+    """Return the lamps of each room that changes when a zone gets ``chosen``.
+
+    The zone itself is under ``room_id`` (None: not created yet). A light belongs to
+    one room only and keeps its settings when it moves. Lights the zone gives up go
+    back to the main zone. A light picked for the zone is meant to be used: it is
+    enabled, even without a known output (Repairs then asks for it).
+    """
+    owners = lamp_owners(entry)
+    rooms: dict[str | None, dict[str, dict[str, Any]]] = {
+        room_id: room_lamps(entry.subentries[room_id].data) if room_id else {}
+    }
+    own = rooms[room_id]
+    for light in chosen:
+        if light in own:
+            continue
+        owner = owners.get(light)
+        if owner is None:
+            values = guess_values(hass, light)
+        else:
+            lamps = rooms.setdefault(owner.subentry_id, room_lamps(owner.data))
+            values = lamps.pop(light)
+        own[light] = {**values, CONF_ENABLED: True}
+    given_up = {light: own.pop(light) for light in set(own) - set(chosen)}
+    main = main_room(entry, area_id)
+    if main is not None and (back := _in_area(hass, area_id, given_up)):
+        rooms.setdefault(main.subentry_id, room_lamps(main.data)).update(back)
+    return rooms
+
+
+def _in_area(
+    hass: HomeAssistant, area_id: str | None, lamps: dict[str, dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
+    present = set(area_lights(hass, area_id))
+    return {light: values for light, values in sorted(lamps.items()) if light in present}
+
+
+def store_lamps(
+    hass: HomeAssistant, entry: ConfigEntry, rooms: dict[str, dict[str, dict[str, Any]]]
+) -> None:
+    """Save the lamps of several rooms."""
+    for room_id, lamps in rooms.items():
+        subentry = entry.subentries[room_id]
+        hass.config_entries.async_update_subentry(
+            entry, subentry, data={**subentry.data, CONF_LAMPS: lamps}
+        )
+
+
+type ZonesSnapshot = dict[str, tuple[str | None, dict[str, dict[str, Any]]]]
+
+
+def zones_snapshot(entry: ConfigEntry) -> ZonesSnapshot:
+    """Return the area and the lamps of every zone other than the main ones."""
+    return {
+        subentry_id: (subentry.data.get(CONF_AREA), room_lamps(subentry.data))
+        for subentry_id, subentry in entry.subentries.items()
+        if subentry.subentry_type == SUBENTRY_ROOM and room_zone(subentry.data)
+    }
+
+
+def give_back_lamps(hass: HomeAssistant, entry: ConfigEntry, before: ZonesSnapshot) -> None:
+    """Attach the lamps of the zones removed since ``before`` to the main zone of their area."""
+    for room_id, (area_id, lamps) in before.items():
+        if room_id in entry.subentries or (main := main_room(entry, area_id)) is None:
+            continue
+        owners = lamp_owners(entry)
+        free = {light: values for light, values in lamps.items() if light not in owners}
+        if back := _in_area(hass, area_id, free):
+            store_lamps(hass, entry, {main.subentry_id: {**room_lamps(main.data), **back}})
 
 
 def migrate_lamp_subentries(hass: HomeAssistant, entry: ConfigEntry) -> None:

@@ -8,6 +8,7 @@
  *   type: custom:circadian-layers-card
  *   title: Lighting          # optional
  *   rooms:                   # optional: area ids or room names, in this order
+ *                            # (an area id shows every zone of the area)
  *     - living_room
  *   show_household: true     # optional: phase, bedtime, sleep mode, pause
  *
@@ -17,6 +18,7 @@
 
 const CARD_TYPE = "circadian-layers-card";
 const DOMAIN = "circadian_layers";
+const DEVICE_NAME = "Circadian Layers";
 const DOCS_URL = "https://github.com/lunarok/ha-circadian-layers/blob/main/docs/user-guide/en.md#dashboard-card";
 
 /* STRINGS-BEGIN */
@@ -169,7 +171,11 @@ function discover(hass) {
       household = { deviceId, entities };
     } else if (entities.automation) {
       const area = device.area_id ? (hass.areas || {})[device.area_id] : null;
-      const name = (area && area.name) || device.name_by_user || device.name || deviceId;
+      // The device of a zone has the zone's name, the others the integration's.
+      const zone = area && device.name !== DEVICE_NAME ? device.name_by_user || device.name : null;
+      const name = area
+        ? [area.name, zone].filter(Boolean).join(" · ")
+        : device.name_by_user || device.name || deviceId;
       rooms.push({ deviceId, areaId: device.area_id || null, name, entities });
     }
   }
@@ -182,10 +188,11 @@ function selectRooms(rooms, wanted) {
   const picked = [];
   for (const item of wanted) {
     const key = String(item).toLowerCase();
-    const room = rooms.find(
-      (r) => r.areaId === item || r.deviceId === item || r.name.toLowerCase() === key
-    );
-    if (room && !picked.includes(room)) picked.push(room);
+    for (const room of rooms) {
+      const wantedRoom =
+        room.areaId === item || room.deviceId === item || room.name.toLowerCase() === key;
+      if (wantedRoom && !picked.includes(room)) picked.push(room);
+    }
   }
   return picked;
 }

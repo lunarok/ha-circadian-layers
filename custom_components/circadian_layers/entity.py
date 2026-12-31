@@ -36,11 +36,12 @@ def room_device_fields(config: RoomConfig) -> dict[str, Any]:
 
     The device sits in the room's area, and Home Assistant puts the area name in
     front of entity names, so the device is named after the integration rather
-    than the room (``switch.living_room_circadian_layers_automation``).
+    than the room (``switch.living_room_circadian_layers_automation``). The device
+    of a zone has the zone's name (``switch.living_room_dining_corner_automation``).
     """
     return {
         "identifiers": {(DOMAIN, config.subentry_id)},
-        "name": DEVICE_NAME if config.area_id else config.title,
+        "name": (config.zone or DEVICE_NAME) if config.area_id else config.title,
         "entry_type": DeviceEntryType.SERVICE,
     }
 
